@@ -29,7 +29,7 @@ return {
 		local far = w.far
 		local held
 		held = Held.new(w, {
-			lean = 22,
+			lean = 32,
 			bones = { { at = V(APART * 0.5, LOW, 0) }, { at = V(APART * 0.5, LOW - 0.24, 0) } },
 			move = function(i, s)
 				if i == 2 then

@@ -152,6 +152,7 @@ function Clay.roll(w: Any, places: { Vector3 }, r: any, o: Any?): Any
 	local far = w.far
 	local closed, seed = m.closed == true, (m.seed or 1) * 3.7
 	local uneven, ends = if far then 0 else m.uneven or 0.14, m.ends or 0.55
+	local blunt = if m.soft then -0.5 else 0.6 -- (soft: an end like the tip of a finger)
 	local n = #places
 	local function radius(i: number): number
 		local t = if closed then (i - 1) / n else (i - 1) / (n - 1)
@@ -211,12 +212,12 @@ function Clay.roll(w: Any, places: { Vector3 }, r: any, o: Any?): Any
 			end
 			if i == 1 and one.cap then
 				for k = 1, sides do
-					shape:Triangle(one.cap, one[k], one[k % sides + 1], tone, 0.6, owner)
+					shape:Triangle(one.cap, one[k], one[k % sides + 1], tone, blunt, owner)
 				end
 			end
 			if i == n - 1 and two.cap then
 				for k = 1, sides do
-					shape:Triangle(two.cap, two[k % sides + 1], two[k], tone, 0.6, owner)
+					shape:Triangle(two.cap, two[k % sides + 1], two[k], tone, blunt, owner)
 				end
 			end
 		end

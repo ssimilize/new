@@ -1,7 +1,7 @@
 --!native
 --[[
-	Garlic Press: hair pushed through holes. Fat round strings come out of her head, bend over and are cut off blunt; no lock, no
-	point, no parting. All of it shakes after her head on twos. Page: design/hero/lands/clay.md.
+	Garlic Press: hair pushed through holes. Round strings come out of her head, bend over and end in a soft tip that rolls up a little; no lock,
+	no point, no parting. (Cut off blunt they were slats of wood.) All of it shakes after her head on twos. Page: design/hero/lands/clay.md.
 ]]
 local Systems = game:GetService("ReplicatedStorage").Systems
 local Build = script.Parent.Parent.Parent.Build
@@ -17,11 +17,11 @@ local OWN = 0x86C740 -- the hair it was drawn in
 -- the brows.
 local ROWS = {
 	{ 80, 2, 20, 0.95, 0.44 },
-	{ 58, 7, 0, 1.12, 0.46 },
-	{ 35, 10, 16, 1.18, 0.4 },
-	{ 12, 11, 0, 1.08, 0.32 },
-	{ -11, 11, 16, 0.86, 0.25 },
-	{ -31, 9, 0, 0.5, 0.2 },
+	{ 58, 8, 0, 1.12, 0.46 },
+	{ 35, 12, 14, 1.2, 0.4 },
+	{ 12, 14, 0, 1.1, 0.32 },
+	{ -11, 14, 12, 0.88, 0.25 },
+	{ -31, 11, 0, 0.52, 0.2 },
 }
 
 return {
@@ -87,23 +87,30 @@ return {
 					end
 					path[k] = p
 				end
+				-- The tip rolls up, away from her head, now to one side, now to the other.
+				local tip = path[5]
+				path[6] = tip
+					+ flat * 0.17
+					+ flat:Cross(V(0, 1, 0)) * (if n % 2 == 0 then 0.07 else -0.07)
+					+ V(0, -0.02 + 0.05 * odd, 0)
 				local places = {}
-				for k, p in w.Lock.along(w.Lock.soft(path, 4), if far then 3 else 6) do
+				for k, p in w.Lock.along(w.Lock.soft(path, 4), if far then 3 else 7) do
 					places[k] = HEAD + p
 				end
 				local tone = if n % 5 == 0 then c.tip elseif n % 5 == 3 then shade else c.hair
 				w:Put(
-					Clay.roll(w, places, 0.17 * (1 + 0.1 * odd), {
+					Clay.roll(w, places, 0.145 * (1 + 0.1 * odd), {
 						colour = tone,
-						sides = 7,
+						sides = 8,
 						ink = 6,
-						ends = 0.9,
-						uneven = 0.1,
+						ends = 0.68,
+						soft = true,
+						uneven = 0.12,
 						seed = n,
 					}),
 					{
 						name = "string",
-						bind = whole(places[#places - 1]),
+						bind = whole(places[#places - 2]),
 						home = "neck",
 						tones = { tint = Clay.tone },
 						line = 0.026,
