@@ -4,43 +4,50 @@
 	  plays/ear        one ear, its root at the origin, 1.5 long, upright; its inside looks to +z
 	  plays/flame      the light on its head: root at the origin
 ]]
+local Tint = require(game:GetService("ReplicatedStorage").Systems.Plays.Tint)
 local GOLD, DEEP, NOSE, SCARF = 0xFFC62E, 0xFF9A1F, 0xFF4A4A, 0x3E7BFF
 
 local function body(make, ah: boolean)
 	local Shape, Craft = make.Shape, make.Craft
-	local ball = Shape.ball(Vector3.new(2, 1.86, 1.92), 8):Paint(GOLD):Move(0, 0.95, 0)
-	-- warmer towards its foot, like a lamp of paper
-	ball:Split(function(x, y, z)
-		return 0.42 + 0.05 * math.sin(math.atan2(x, z) * 9) - y
-	end, DEEP)
-	for side = -1, 1, 2 do -- two small feet
-		ball:Add(Shape.ball(Vector3.new(0.5, 0.26, 0.62), 3):Paint(0xF0721A), side * 0.42, 0.1, 0.28)
+	-- turned in rings: rounder at its rim than a ball of as many triangles
+	local round = {}
+	for i = 0, 9 do
+		local a = i / 9 * math.pi
+		table.insert(round, { math.sin(a), 0.95 + 0.93 * math.cos(a) })
 	end
-	-- a scarf, for it has a cold
+	local ball = Shape.lathe(round, { sides = 20, colour = GOLD, soft = 180 }):Scale(1, 1, 0.96)
+	-- warmer towards its foot, like a lamp of paper
+	ball:Paint(DEEP, function(_, y)
+		return 1 - y / 0.7
+	end)
+	-- a scarf, for it has a cold: knitted in two colours
 	local ring = {}
-	for i = 0, 27 do
-		local a = i / 28 * 2 * math.pi
+	for i = 0, 19 do
+		local a = i / 20 * 2 * math.pi
 		table.insert(ring, { math.sin(a) * 0.92, 0.42 + 0.03 * math.sin(a * 3), math.cos(a) * 0.9 })
 	end
-	local scarf = Shape.tube(ring, 0.16, { sides = 10, closed = true, colour = SCARF })
-	scarf:Split(function(x, _, z) -- knitted in two colours
-		return math.sin(math.atan2(x, z) * 9) - 0.72
-	end, 0xFFF3DC)
-	ball:Add(scarf)
-	ball:Add(Shape.ball(Vector3.new(0.36, 0.34, 0.3), 4):Paint(SCARF), 0.5, 0.42, 0.92) -- its knot
-	for n, one in { { -16, 0.44, -0.62 }, { 14, 0.62, -0.5 } } do
-		local tail = Shape.slab(
-			Shape.Outline.smooth({ { -0.1, 0 }, { -0.19, one[3] }, { 0.19, one[3] }, { 0.1, 0 } }, 2),
-			0.12,
-			{ round = 0.05, steps = 2, colour = SCARF }
+	local scarf = Shape.tube(ring, 0.16, { sides = 5, smooth = 1, closed = true, colour = SCARF })
+	ball:Add(Tint(scarf, 0xFFF3DC, function(x, _, z)
+		return math.floor(math.atan2(x, z) / (2 * math.pi) * 20 + 20.01) % 4 == 3
+	end))
+	for n, one in { { -16, 0.44, -0.62, SCARF }, { 14, 0.62, -0.5, 0xFFF3DC } } do
+		ball:Add(
+			Shape.slab(
+				{ { -0.1, 0 }, { -0.19, one[3] }, { 0, one[3] - 0.05 }, { 0.19, one[3] }, { 0.1, 0 } },
+				0.1,
+				{ round = 0, steps = 1, colour = one[4] }
+			):Turn(-20, 26, one[1]),
+			one[2],
+			0.4,
+			0.98 - n * 0.04
 		)
-		tail:Split(function(_, y)
-			return if y < one[3] + 0.2 and y > one[3] + 0.08 then 1 else -1
-		end, 0xFFF3DC)
-		ball:Add(tail:Turn(-20, 26, one[1]), one[2], 0.4, 0.98 - n * 0.04)
 	end
 	local pieces = Craft.toon(ball, { unit = 1.9, line = 0.05, strokes = 0, shade = 0.12 })
 	local face = pieces[1].shape
+	for side = -1, 1, 2 do -- two small feet
+		face:Add(Shape.ball(Vector3.new(0.5, 0.26, 0.62), 2):Paint(0xF0721A):Bare(), side * 0.42, 0.1, 0.28)
+	end
+	face:Add(Shape.ball(Vector3.new(0.38, 0.35, 0.32), 2):Paint(SCARF):Bare(), 0.5, 0.42, 0.95) -- the knot of the scarf
 	Craft.Faces.put(face, {
 		y = 1.2,
 		size = 0.52,
@@ -56,10 +63,10 @@ local function body(make, ah: boolean)
 		tall = if ah then 1.35 else nil,
 		drop = if ah then 1.15 else 1.05,
 		cheeks = 0xFF8A5C,
-		sides = 16,
+		sides = 10,
 	})
 	face:Add(
-		Shape.ball(if ah then Vector3.new(0.42, 0.36, 0.34) else Vector3.new(0.34, 0.29, 0.28), 3)
+		Shape.ball(if ah then Vector3.new(0.42, 0.36, 0.34) else Vector3.new(0.34, 0.29, 0.28), 2)
 			:Paint(NOSE)
 			:Bare(),
 		0,
@@ -67,13 +74,13 @@ local function body(make, ah: boolean)
 		0.98
 	)
 	face:Add(
-		Shape.ball(Vector3.new(0.12, 0.08, 0.06), 2):Paint(0xFFFFFF):Bare(),
+		Shape.ball(Vector3.new(0.12, 0.08, 0.06), 1):Paint(0xFFFFFF):Bare(),
 		-0.06,
 		if ah then 1.22 else 1.07,
 		1.11
 	)
 	if not ah then -- and a drop hangs from it
-		face:Add(Shape.ball(Vector3.new(0.13, 0.2, 0.13), 2):Paint(0x9FE3FF):Bare(), 0.05, 0.8, 1.08)
+		face:Add(Shape.ball(Vector3.new(0.13, 0.2, 0.13), 1):Paint(0x9FE3FF):Bare(), 0.05, 0.8, 1.08)
 	end
 	return pieces
 end
@@ -96,27 +103,28 @@ return {
 				{ 0.23, 1.22 },
 				{ 0.37, 0.62 },
 				{ 0.2, 0 },
-			}, 4),
+			}, 2),
 			0.24,
-			{ round = 0.1, steps = 3, puff = 0.09, rings = 3, colour = GOLD }
+			{ round = 0.09, steps = 2, puff = 0.09, rings = 2, colour = GOLD }
 		)
-		ear:Split(function(x, y)
-			return y - 1.12 - 0.05 * math.sin(x * 22)
-		end, 0xF0721A)
-		ear:Add(
+		ear:Paint(0xF0721A, function(_, y)
+			return (y - 0.95) / 0.3
+		end)
+		local pieces = make.Craft.toon(ear, { unit = 1.2, line = 0.05, strokes = 0, shade = 0.14 })
+		pieces[1].shape:Add(
 			Shape.slab(
 				Shape.Outline.smooth(
 					{ { -0.1, 0.14 }, { -0.2, 0.58 }, { 0, 1.04 }, { 0.2, 0.58 }, { 0.1, 0.14 } },
-					4
+					2
 				),
 				0.06,
 				{ round = 0.02, steps = 1, colour = 0xFF9DB4 }
-			),
+			):Bare(),
 			0,
 			0,
 			0.19
 		)
-		return make.Craft.toon(ear, { unit = 1.2, line = 0.05, strokes = 0, shade = 0.14 })
+		return pieces
 	end,
 	["plays/flame"] = function(make)
 		local flame = make.Shape.lathe(
@@ -136,27 +144,29 @@ return {
 		local Shape = make.Shape
 		local crown = Shape.lathe(
 			{ { 0.42, 0 }, { 0.5, 0.42 }, { 0.6, 0.45 }, { 0.5, 0 } },
-			{ sides = 30, colour = 0xFFD23F, open = true }
+			{ sides = 20, colour = 0xFFD23F, open = true }
 		)
 		for i = 0, 4 do
 			local a = i / 5 * 2 * math.pi
-			local x, z = math.sin(a) * 0.56, math.cos(a) * 0.56
 			crown:Add(
-				Shape.lathe(
-					{ { 0.2, 0 }, { 0.1, 0.24 }, { 0, 0.4 } },
-					{ sides = 10, smooth = 1, colour = 0xFFD23F }
-				),
-				x,
+				Shape.lathe({ { 0.2, 0 }, { 0.1, 0.24 }, { 0, 0.4 } }, { sides = 8, colour = 0xFFD23F }),
+				math.sin(a) * 0.56,
 				0.38,
-				z
-			)
-			crown:Add(
-				Shape.ball(Vector3.new(0.17, 0.17, 0.17), 3):Paint(if i % 2 == 0 then 0xFF6F91 else 0x4FC3F7),
-				x,
-				0.8,
-				z
+				math.cos(a) * 0.56
 			)
 		end
-		return make.Craft.toon(crown, { unit = 1, line = 0.04, strokes = 0, shade = 0.2 })
+		local pieces = make.Craft.toon(crown, { unit = 1, line = 0.04, strokes = 0, shade = 0.2 })
+		for i = 0, 4 do -- a pearl on every point
+			local a = i / 5 * 2 * math.pi
+			pieces[1].shape:Add(
+				Shape.ball(Vector3.new(0.2, 0.2, 0.2), 2)
+					:Paint(if i % 2 == 0 then 0xFF6F91 else 0x4FC3F7)
+					:Bare(),
+				math.sin(a) * 0.56,
+				0.8,
+				math.cos(a) * 0.56
+			)
+		end
+		return pieces
 	end,
 }

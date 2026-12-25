@@ -5,6 +5,7 @@
 	  plays/soup       the soup, 108 across, flat on y = 0; white, so that each soup gives it a colour
 	  plays/toast, plays/carrot, plays/lemon, plays/potato      what floats: 2 across, its top at y = 0
 ]]
+local Tint = require(game:GetService("ReplicatedStorage").Systems.Plays.Tint)
 local WOOD, WOODY, DARK, CREAM, ROSE, BLUE = 0xE0A060, 0xC47C3C, 0x3A2140, 0xFFF3DC, 0xFF6F91, 0x3E9BFF
 local SIDES = 64
 
@@ -31,20 +32,20 @@ return {
 		make = function(make)
 			local Shape, Craft = make.Shape, make.Craft
 			local spoon = Shape.tube({ { 0, -2, 0 }, { 0.5, 9, 0 }, { -0.3, 19, 0 }, { 0, 28, 0 } }, 1.7, {
-				sides = 12,
+				sides = 10,
 				smooth = 2,
 				colour = WOOD,
 			})
-			spoon:Add(Shape.ball(Vector3.new(15, 19, 7), 6, 2.2):Paint(WOOD), 0, 33, 0)
+			spoon:Add(Shape.ball(Vector3.new(15, 19, 7), 5, 2.2):Paint(WOOD), 0, 33, 0)
 			-- the hollow of it, where the face is
-			spoon:Add(Shape.ball(Vector3.new(12, 15.4, 4), 5, 2.2):Paint(0xF2BE7E), 0, 33, 1.9)
+			spoon:Add(Shape.ball(Vector3.new(12, 15.4, 4), 4, 2.2):Paint(0xF2BE7E), 0, 33, 1.9)
 			for i = 0, 2 do -- grain
 				spoon:Add(
 					Shape.tube(
 						{ { -0.9 + i * 0.9, 6 + i * 3, 1.5 }, { -0.7 + i * 0.8, 13 + i * 3, 1.6 } },
 						0.18,
 						{
-							sides = 5,
+							sides = 4,
 							colour = WOODY,
 						}
 					)
@@ -56,7 +57,7 @@ return {
 				local a = i / 14 * 2 * math.pi
 				table.insert(ring, { math.sin(a) * 2.4, 23.4 + 0.3 * math.sin(a * 2), math.cos(a) * 2.4 })
 			end
-			spoon:Add(Shape.tube(ring, 0.9, { sides = 7, closed = true, colour = ROSE }))
+			spoon:Add(Shape.tube(ring, 0.9, { sides = 7, smooth = 1, closed = true, colour = ROSE }))
 			spoon:Add(
 				Shape.slab(
 					{ { -4.6, 0 }, { 0, -7.6 }, { 4.6, 0 } },
@@ -90,7 +91,7 @@ return {
 				tall = 1.2,
 				tongue = ROSE,
 				cheeks = 0xFF9D7A,
-				sides = 16,
+				sides = 14,
 			})
 			return pieces
 		end,
@@ -135,7 +136,7 @@ return {
 				hair = 0x1C4FB0,
 				mouth = "smile",
 				cheeks = ROSE,
-				sides = 16,
+				sides = 14,
 			})
 			return pieces
 		end,
@@ -147,36 +148,37 @@ return {
 			local wall = Shape.lathe({
 				{ 54, 0 },
 				{ 55, 5 },
-				{ 57, 9.4 },
+				{ 55.9, 7.2 },
+				{ 56.8, 9 },
 				{ 58.2, 10.4 },
 				{ 59.6, 9.8 },
-				{ 58.6, 6 },
+				{ 59.4, 9 },
+				{ 58.9, 7.2 },
 				{ 57, 0 },
 			}, { sides = SIDES, colour = CREAM, open = true })
 			-- a broad stripe and a row of dots, as on a plate at grandmother's
-			wall:Split(function(_, y)
-				return 0.9 - math.abs(y - 8.2)
-			end, BLUE)
+			Tint(wall, BLUE, function(_, y)
+				return y > 7.2 and y < 9
+			end)
+			-- a dot is a flat coin, not a ball: nobody sees it from the side
+			local function dot(a: number, r: number, y: number, out: number, colour: number)
+				local coin = Shape.lathe(
+					{ { 0, 0.25 }, { 0.95, 0 } },
+					{ sides = 9, colour = colour, open = true }
+				)
+				coin:Turn(90, 0, 0):Turn(0, math.deg(a) + (if out > 0 then 0 else 180), 0)
+				return coin:Bare(), math.sin(a) * r, y, math.cos(a) * r
+			end
+			local pieces =
+				make.Craft.toon(wall, { unit = 22, line = 0.26, strokes = 0, shade = 0.12, shine = true })
 			for i = 0, 31 do
 				local a = i / 32 * 2 * math.pi
-				wall:Add(
-					Shape.ball(Vector3.new(1.9, 1.9, 0.7), 2)
-						:Paint(if i % 2 == 0 then ROSE else 0xFFD23F)
-						:Turn(0, math.deg(a), 0),
-					math.sin(a) * 57.8,
-					4.4,
-					math.cos(a) * 57.8
-				)
+				pieces[1].shape:Add(dot(a, 58.2, 4.4, 1, if i % 2 == 0 then ROSE else 0xFFD23F))
 				if i % 2 == 0 then
-					wall:Add(
-						Shape.ball(Vector3.new(1.9, 1.9, 0.7), 2):Paint(ROSE):Turn(0, math.deg(a), 0),
-						math.sin(a) * 54.9,
-						5.4,
-						math.cos(a) * 54.9
-					)
+					pieces[1].shape:Add(dot(a, 54.6, 4.4, -1, ROSE))
 				end
 			end
-			return make.Craft.toon(wall, { unit = 22, line = 0.26, strokes = 0, shade = 0.12, shine = true })
+			return pieces
 		end,
 	},
 	["plays/soup"] = {
@@ -245,7 +247,7 @@ return {
 	end,
 	["plays/carrot"] = function(make)
 		local Shape = make.Shape
-		local slice = coin(make, 0.34, 0xFF8A2A, 30, function(a)
+		local slice = coin(make, 0.34, 0xFF8A2A, 24, function(a)
 			return 1 + 0.03 * math.sin(a * 7)
 		end)
 		slice:Split(function(x, y, z) -- its heart, a star
@@ -255,7 +257,7 @@ return {
 		for i = 0, 6 do
 			local a = i / 7 * 2 * math.pi + 0.2
 			slice:Add(
-				Shape.ball(Vector3.new(0.06, 0.03, 0.2), 2):Paint(0xFFB347):Turn(0, math.deg(a), 0),
+				Shape.ball(Vector3.new(0.06, 0.03, 0.2), 1):Paint(0xFFB347):Turn(0, math.deg(a), 0),
 				math.sin(a) * 0.74,
 				0,
 				math.cos(a) * 0.74
@@ -265,7 +267,7 @@ return {
 	end,
 	["plays/lemon"] = function(make)
 		local Shape = make.Shape
-		local slice = coin(make, 0.3, 0xFFD93B, 32)
+		local slice = coin(make, 0.3, 0xFFD93B, 24)
 		slice:Split(function(x, y, z)
 			return if y > -0.02 then 0.84 - math.sqrt(x * x + z * z) else -1
 		end, 0xFFFBE0)
@@ -293,13 +295,13 @@ return {
 	["plays/potato"] = function(make)
 		local Shape = make.Shape
 		-- a dumpling, flat on its head, with a face at its side: it does not mind
-		local lump = coin(make, 0.62, 0xFFE3B0, 26, function(a, share)
+		local lump = coin(make, 0.62, 0xFFE3B0, 20, function(a, share)
 			return 1 + 0.035 * math.sin(a * 3 + 1) + 0.02 * math.sin(a * 5) * (share or 0)
 		end)
 		for i = 0, 5 do
 			local a = i * 2.4
 			lump:Add(
-				Shape.ball(Vector3.new(0.12, 0.03, 0.09), 2):Paint(0x5FB548):Turn(0, i * 50, 0),
+				Shape.ball(Vector3.new(0.12, 0.03, 0.09), 1):Paint(0x5FB548):Turn(0, i * 50, 0),
 				math.sin(a) * (0.2 + i * 0.1),
 				0,
 				math.cos(a) * (0.2 + i * 0.1)
@@ -308,7 +310,7 @@ return {
 		local pieces = floats(make, lump)
 		for side = -1, 1, 2 do
 			pieces[1].shape:Add(
-				Shape.ball(Vector3.new(0.13, 0.17, 0.08), 3):Paint(DARK):Bare(),
+				Shape.ball(Vector3.new(0.13, 0.17, 0.08), 2):Paint(DARK):Bare(),
 				side * 0.24,
 				-0.17,
 				0.98

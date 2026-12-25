@@ -5,6 +5,7 @@
 	  plays/ring_a, ring_b    the colour of a team, flat on the ground, 2 across
 	  plays/bulb              a light of a team's hand, 1.6 across
 ]]
+local Tint = require(game:GetService("ReplicatedStorage").Systems.Plays.Tint)
 local CREAM, DARK, TONGUE = 0xFFF3DC, 0x3A2140, 0xFF7F9E
 local TEAMS = { a = { 0x2F7DF6, 0x9CCBFF, 0x1C4FB0 }, b = { 0xFF7A2F, 0xFFD08A, 0xC24A12 } }
 
@@ -19,7 +20,7 @@ local function shoe(make, colours)
 		{ 12.2, -18 },
 		{ 11, -25 },
 		{ 0, -27 },
-	}, { sides = 28, smooth = 1, colour = main, open = true }):Turn(90, 0, 0)
+	}, { sides = 24, smooth = 1, colour = main, open = true }):Turn(90, 0, 0)
 	local throat = Shape.lathe(
 		{ { 0, -21 }, { 8.6, -20 }, { 9.6, 0 } },
 		{ sides = 24, colour = DARK, open = true }
@@ -28,8 +29,8 @@ local function shoe(make, colours)
 	local body = pipe:Outward()
 	body:Move(0, 11, 0)
 	-- the foot, straight up
-	body:Add(Shape.ball(Vector3.new(24, 34, 22), 5, 2.4):Paint(main), 0, 20, -17)
-	body:Add(Shape.ball(Vector3.new(23.4, 17, 22), 5, 2.2):Paint(light), 0, 33, -16.4)
+	body:Add(Shape.ball(Vector3.new(24, 34, 22), 4, 2.4):Paint(main), 0, 20, -17)
+	body:Add(Shape.ball(Vector3.new(23.4, 17, 22), 4, 2.2):Paint(light), 0, 33, -16.4)
 	-- the sole behind it
 	body:Add(
 		Shape.slab({
@@ -41,7 +42,7 @@ local function shoe(make, colours)
 			{ 12.8, 30 },
 			{ 12.4, 12 },
 			{ 11, -1 },
-		}, 4, { round = 1, steps = 2, colour = CREAM }),
+		}, 4, { round = 1, steps = 1, colour = CREAM }),
 		0,
 		0,
 		-28.4
@@ -55,9 +56,9 @@ local function shoe(make, colours)
 					{ { -5.4 * side, y, -6.6 }, { 0, y + 1.4, -5 }, { 5.4 * side, y + 2.8, -6.4 } },
 					0.62,
 					{
-						sides = 6,
+						sides = 5,
 						smooth = 2,
-						cap = "round",
+						cap = "flat",
 						colour = CREAM,
 					}
 				)
@@ -77,7 +78,7 @@ local function shoe(make, colours)
 		hair = deep,
 		mouth = false,
 		cheeks = 0xFF9DB4,
-		sides = 16,
+		sides = 14,
 	})
 	-- a thick woollen cuff, and the tongue hangs out of it
 	local soft = Shape.new()
@@ -86,7 +87,7 @@ local function shoe(make, colours)
 		local a = i / 20 * 2 * math.pi
 		table.insert(ring, { math.sin(a) * 11, 11 + math.cos(a) * 11, 0.4 })
 	end
-	soft:Add(Shape.tube(ring, 1.9, { sides = 8, closed = true, colour = light }))
+	soft:Add(Shape.tube(ring, 1.9, { sides = 7, smooth = 1, closed = true, colour = light }))
 	soft:Add(
 		Shape.slab(
 			{ { -5.4, 0 }, { -5.8, -5 }, { -3.4, -8.6 }, { 0, -9.4 }, { 3.4, -8.6 }, { 5.8, -5 }, { 5.4, 0 } },
@@ -113,7 +114,7 @@ local function ring(make, colours)
 	end
 	return {
 		make.Craft.piece(
-			Shape.tube(at, 0.13, { sides = 5, closed = true, colour = colours[1] }):Bare(),
+			Shape.tube(at, 0.13, { sides = 5, smooth = 1, closed = true, colour = colours[1] }):Bare(),
 			"SmoothPlastic",
 			{ tile = false }
 		),
@@ -146,31 +147,38 @@ return {
 	end,
 	["plays/sock"] = function(make)
 		local Shape = make.Shape
-		local sock = Shape.ball(Vector3.new(1.9, 1.9, 1.9), 6):Paint(CREAM)
-		for i, y in { -0.5, 0.05, 0.6 } do -- its stripes, as it was rolled
-			sock:Split(function(_, at)
-				return 0.13 - math.abs(at - y)
-			end, if i == 2 then 0xFF6F91 else 0x35C2B0)
+		-- a ball turned in rings, for a stripe is a ring
+		local profile = {}
+		for i = 0, 11 do
+			local a = i / 11 * math.pi
+			table.insert(profile, { math.sin(a) * 0.95, math.cos(a) * 0.95 })
 		end
+		local sock = Shape.lathe(profile, { sides = 20, colour = CREAM })
+		Tint(sock, 0x35C2B0, function(_, y)
+			return y > 0.4 and y < 0.63 or y < -0.4 and y > -0.63
+		end)
+		Tint(sock, 0xFF6F91, function(_, y)
+			return math.abs(y) < 0.13
+		end)
 		-- the end that is turned over everything
 		local roll = {}
 		for i = 0, 11 do
 			local a = i / 11 * math.pi * 1.5 + 0.4
 			table.insert(roll, { math.sin(a) * 0.86, math.cos(a) * 0.86, 0.24 + i * 0.012 })
 		end
-		sock:Add(Shape.tube(roll, 0.17, { sides = 7, smooth = 1, cap = "round", colour = 0x35C2B0 }))
+		sock:Add(Shape.tube(roll, 0.17, { sides = 6, smooth = 1, cap = "round", colour = 0x35C2B0 }))
 		-- its heel sticks out like a nose
-		sock:Add(Shape.ball(Vector3.new(0.5, 0.42, 0.4), 3):Paint(0xFF6F91), 0, -0.12, 0.92)
+		sock:Add(Shape.ball(Vector3.new(0.5, 0.42, 0.4), 2):Paint(0xFF6F91), 0, -0.12, 0.92)
 		local pieces = make.Craft.toon(sock, { unit = 1.9, line = 0.05, strokes = 0, shade = 0.16 })
 		for side = -1, 1, 2 do -- two buttons see where it goes
 			pieces[1].shape:Add(
-				Shape.ball(Vector3.new(0.3, 0.34, 0.12), 3):Paint(0x241726):Turn(-14, side * 20, 0):Bare(),
+				Shape.ball(Vector3.new(0.3, 0.34, 0.12), 2):Paint(0x241726):Turn(-14, side * 20, 0):Bare(),
 				side * 0.33,
 				0.24,
 				0.88
 			)
 			pieces[1].shape:Add(
-				Shape.ball(Vector3.new(0.1, 0.11, 0.05), 2):Paint(0xFFFFFF):Bare(),
+				Shape.ball(Vector3.new(0.1, 0.11, 0.05), 1):Paint(0xFFFFFF):Bare(),
 				side * 0.33 - 0.05,
 				0.31,
 				0.95

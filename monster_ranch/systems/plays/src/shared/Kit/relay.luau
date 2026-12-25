@@ -5,6 +5,7 @@
 	  plays/here       a fat arrow that points down, 2 high, its tip at the origin
 	  plays/thistle, plays/hurdle, plays/puddle, plays/blocks      what lies in the way; they stand on y = 0, across the track = x
 ]]
+local Tint = require(game:GetService("ReplicatedStorage").Systems.Plays.Tint)
 local CREAM, ROSE, WOOD, RED, GREEN = 0xFFF3DC, 0xFF6F91, 0xC47C3C, 0xE8654A, 0x58B947
 local TEAMS = { a = { 0x2F7DF6, 0x9CCBFF }, b = { 0xFF7A2F, 0xFFD08A } }
 local SIDES = 72
@@ -13,7 +14,7 @@ local function flag(make, colours)
 	local Shape = make.Shape
 	-- a pennant that waves, with a paw on it
 	local cloth = Shape.sheet(11, 7, {
-		cells = { 12, 4 },
+		cells = { 10, 5 },
 		thick = 0.35,
 		colour = colours[1],
 		at = function(u, v)
@@ -21,10 +22,10 @@ local function flag(make, colours)
 			return u * 11, (v - 0.5) * 7 * slim, math.sin(u * 7) * 0.9 * u
 		end,
 	})
-	cloth:Split(function(x, y)
-		return 0.75 - math.abs(y) + x * 0.02
-	end, colours[2])
-	cloth:Add(Shape.ball(Vector3.new(1.6, 1.6, 1.6), 3):Paint(0xFFD23F))
+	Tint(cloth, colours[2], function(x, y)
+		return math.abs(y) < 0.7 * (1 - 0.05 * x)
+	end)
+	cloth:Add(Shape.ball(Vector3.new(1.6, 1.6, 1.6), 2):Paint(0xFFD23F))
 	return make.Craft.toon(cloth, { unit = 8, line = 0.18, strokes = 0, shade = 0.12 })
 end
 
@@ -117,7 +118,7 @@ return {
 					{ sides = 20, smooth = 1, colour = 0x7A4B8C }
 				)
 			)
-			mast:Add(Shape.ball(Vector3.new(3.2, 3.2, 3.2), 5):Paint(0xFFD23F), 0, 33.2, 0)
+			mast:Add(Shape.ball(Vector3.new(3.2, 3.2, 3.2), 3):Paint(0xFFD23F), 0, 33.2, 0)
 			return make.Craft.toon(mast, { unit = 14, line = 0.22, strokes = 0, shade = 0.16 })
 		end,
 	},
@@ -152,19 +153,19 @@ return {
 					{ { x * 0.3, 0, z * 0.3 }, { x * 0.8, high * 0.6, z * 0.8 }, { x * 1.2, high, z * 1.2 } },
 					0.16,
 					{
-						sides = 5,
+						sides = 4,
 						smooth = 1,
 						colour = GREEN,
 					}
 				)
 			)
-			bush:Add(Shape.ball(Vector3.new(1, 0.9, 1), 3):Paint(0x7ACF5B), x * 1.2, high + 0.2, z * 1.2)
+			bush:Add(Shape.ball(Vector3.new(1, 0.9, 1), 2):Paint(0x7ACF5B), x * 1.2, high + 0.2, z * 1.2)
 			bush:Add(
 				Shape.lathe({ { 0.62, 0.8 }, { 0.5, 0.25 }, { 0.32, 0 } }, {
-					sides = 12,
+					sides = 10,
 					colour = 0xD65BE0,
 					wave = function(at)
-						return 1 + 0.22 * math.sin(at * 6)
+						return 1 + 0.22 * math.sin(at * 5)
 					end,
 				}),
 				x * 1.2,
@@ -175,7 +176,7 @@ return {
 				Shape.slab(
 					{ { 0, 0 }, { -0.5, 0.8 }, { 0, 2.1 }, { 0.5, 0.8 } },
 					0.14,
-					{ round = 0.05, steps = 1, colour = GREEN }
+					{ round = 0, steps = 1, colour = GREEN }
 				):Turn(48, math.deg(a) + 36, 0),
 				math.sin(a + 0.6) * 0.3,
 				0.1,
@@ -187,32 +188,31 @@ return {
 	["plays/hurdle"] = function(make)
 		local Shape = make.Shape
 		-- across the track: along z of the ring's own direction, 18 wide
-		local bar = Shape.new()
-		for k = 0, 5 do
-			bar:Add(
-				Shape.box(Vector3.new(0.9, 1.5, 3), { round = 0.25, steps = 2 })
-					:Paint(if k % 2 == 0 then RED else CREAM),
-				0,
-				3.4,
-				-7.5 + k * 3
-			)
+		-- a round bar in six colours, one body
+		local along = {}
+		for k = 0, 6 do
+			table.insert(along, { 0, 3.4, -9 + k * 3 })
 		end
+		local bar = Shape.tube(along, 0.72, { sides = 9, smooth = 1, cap = "flat", colour = CREAM })
+		Tint(bar, RED, function(_, _, z)
+			return math.floor((z + 9) / 3) % 2 == 0
+		end)
 		for side = -1, 1, 2 do
 			bar:Add(
 				Shape.tube(
 					{ { 0, 0, side * 8.4 }, { 0, 4.4, side * 8.4 } },
 					0.45,
-					{ sides = 8, cap = "round", colour = WOOD }
+					{ sides = 7, cap = "flat", colour = WOOD }
 				)
 			)
 			bar:Add(
 				Shape.tube(
 					{ { -1.8, 0.3, side * 8.4 }, { 1.8, 0.3, side * 8.4 } },
 					0.4,
-					{ sides = 7, cap = "round", colour = WOOD }
+					{ sides = 6, cap = "flat", colour = WOOD }
 				)
 			)
-			bar:Add(Shape.ball(Vector3.new(1.3, 1.3, 1.3), 3):Paint(0xFFD23F), 0, 4.9, side * 8.4)
+			bar:Add(Shape.ball(Vector3.new(1.3, 1.3, 1.3), 2):Paint(0xFFD23F), 0, 4.9, side * 8.4)
 		end
 		return make.Craft.toon(bar, { unit = 8, line = 0.14, strokes = 0, shade = 0.14 })
 	end,
@@ -232,11 +232,11 @@ return {
 		mud:Add(lake(0.96, 0.12):Paint(0x59C2F5))
 		mud:Add(lake(0.5, 0.15):Paint(0x8FDCFF), -0.8, 0, 0.6)
 		-- a duck of paper has got lost in it
-		local duck = Shape.ball(Vector3.new(1.5, 0.9, 2), 3):Paint(0xFFD93B):Move(1.4, 0.5, 1)
-		duck:Add(Shape.ball(Vector3.new(0.95, 0.95, 0.95), 3):Paint(0xFFD93B), 1.4, 1.25, 1.75)
-		duck:Add(Shape.ball(Vector3.new(0.5, 0.2, 0.5), 2):Paint(0xFF8A2A), 1.4, 1.15, 2.3)
-		duck:Add(Shape.ball(Vector3.new(0.15, 0.18, 0.1), 2):Paint(0x241726), 1.15, 1.42, 2.14)
-		duck:Add(Shape.ball(Vector3.new(0.15, 0.18, 0.1), 2):Paint(0x241726), 1.65, 1.42, 2.14)
+		local duck = Shape.ball(Vector3.new(1.5, 0.9, 2), 2):Paint(0xFFD93B):Move(1.4, 0.5, 1)
+		duck:Add(Shape.ball(Vector3.new(0.95, 0.95, 0.95), 2):Paint(0xFFD93B), 1.4, 1.25, 1.75)
+		duck:Add(Shape.ball(Vector3.new(0.5, 0.2, 0.5), 1):Paint(0xFF8A2A), 1.4, 1.15, 2.3)
+		duck:Add(Shape.ball(Vector3.new(0.15, 0.18, 0.1), 1):Paint(0x241726), 1.15, 1.42, 2.14)
+		duck:Add(Shape.ball(Vector3.new(0.15, 0.18, 0.1), 1):Paint(0x241726), 1.65, 1.42, 2.14)
 		return make.Craft.pieces(
 			{ make.Craft.piece(mud:Bare(), "SmoothPlastic", { tile = false }) },
 			make.Craft.toon(duck, { unit = 2, line = 0.05, strokes = 0, shade = 0.12 })
@@ -252,7 +252,7 @@ return {
 			for i = 1, row[1] do
 				n += 1
 				tower:Add(
-					Shape.box(Vector3.new(row[2], row[2], row[2]), { round = 0.3, steps = 2 })
+					Shape.box(Vector3.new(row[2], row[2], row[2]), { round = 0.26, steps = 1 })
 						:Paint(colours[(n - 1) % #colours + 1])
 						:Turn(0, (n * 37) % 30 - 15, 0),
 					((n * 7) % 3 - 1) * 0.2,
