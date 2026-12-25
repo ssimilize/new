@@ -4,6 +4,7 @@
     python tools/playable.py play2 core/client/UI a.luau   the same, with these files and folders as they are now
     python tools/playable.py play2 --now                   the whole folder as it is now
     python tools/playable.py play2 --shelves               and a player is not sent at joining what she needs later or never (packages/Shelf)
+    python tools/playable.py play2 --try                   and the whole game has to start from exactly these files, server and client, before it is built
 
 Never build over a place that is open in Studio: take a new name each time.
 """
@@ -58,6 +59,11 @@ def main():
         print(run(["lune", "run", "scripts/shelves", "--", "core/server/ShelfIndex.luau"], TREE))
     if os.path.isfile(os.path.join(TREE, "scripts", "strip.luau")):  # what only people read stays at home; the compiler proves that nothing else is gone
         print(run(["lune", "run", "scripts/strip", "--", "boot", "content", "core", "packages", "systems"], TREE))
+    if "--try" in sys.argv:
+        told = run(["lune", "run", "scripts/runtime/worker", "--", "core/tests/WildBoot.spec.luau"], TREE)
+        if '"failed":0' not in told[-400:]:
+            sys.exit("it does not start:\n" + told[-3000:])
+        print("the whole game starts from these files: " + told.splitlines()[-1])
     run(["rojo", "build", "-o", out], TREE)
     if os.path.isfile(os.path.join(TREE, "scripts", "pack.luau")):  # 80 MB become 57, every block compared with what it was
         print(run(["lune", "run", "scripts/pack", "--", out], TREE))
