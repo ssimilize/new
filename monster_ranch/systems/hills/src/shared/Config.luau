@@ -15,6 +15,7 @@
 	  ways    how it goes, for the picture (client/Ways.luau): house = "hop" | "ink", horse = "drawn", kitten = "cover" | "well";
 	          scale = of the cover; lit = the cover on the place where it really is
 	          cover = the recipe that stands on each hiding place, say = the sound it makes when somebody under it cannot hold still
+	  song    another place where its chord can be played, and the cue that says somebody has (a friend; systems/toon: the wet stones of the lake)
 	  shakes  true: it shakes itself like a wet dog; whoever is not of plush flies off (Event.shakes)
 ]]
 
@@ -79,6 +80,7 @@ local Rows: { any } = {
 		name = "Bolster",
 		line = "staticat",
 		friend = true,
+		song = { cue = "Toon.Chord", x = 0, z = 95, r = 145 },
 		x = 365,
 		z = -75,
 		turn = -76,

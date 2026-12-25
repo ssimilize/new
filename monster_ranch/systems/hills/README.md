@@ -34,6 +34,7 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - **An event is over after 420 seconds at the latest** (`Config.MOST`): when nearly every part runs to its end, the later ones are shorter, none below `LEAST`.
 - **Up to eleven lights, a called Hill has one itch that wants a hill and a house at once** (`DOUBLE`): nobody does it alone, two do.
 - **For other systems, on the server:** `Hills:Claim(from, long, who?)` books a time free of gongs and wonders, one booking a name, long 0 gives it back; `Hills:Keep(key, till)` lets a Hill sleep on; `Hills:Come(player, x, z)` calls the friend Hill of a land. **On the client:** `Hills:Bed(key)`; `Hills:Moods(name, fn)` gives a sleeping Hill a pose (nod to 20 up and down, look 25, a paw 30 hold without a tear: `labs/hollow/bed`).
+- **Bolster's song sounds in the lake too** (`song` in his row, cue `Toon.Chord`): with ten hearts it calls him from there, with fewer he stirs and yawns, so she learns whose song it was.
 - A sleeping head that lies on the earth turns about the shoulders and lifts when it nods deep; one that sits turns about the neck.
 
 - **Two bodies.** Asleep it is a sculpted hill about 100 studs high (ears 115); on its feet the monster of its family at 150. They change places

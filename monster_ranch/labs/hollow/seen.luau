@@ -105,7 +105,7 @@ local ctx: any = {
 	Net = {
 		Request = function()
 			say("REQUEST")
-			return answer
+			return answer ~= nil, answer or "no"
 		end,
 	},
 	Get = function(_, name)

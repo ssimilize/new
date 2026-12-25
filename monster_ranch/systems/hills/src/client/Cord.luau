@@ -267,14 +267,14 @@ function Cord:_holds(dt: number, me: Vector3?, size: number, state: any): boolea
 			self.asks, self.free = true, false
 			local ctx = self.ctx
 			task.spawn(function()
-				local said = ctx.Net:Request("Cord", { land = self.row.land })
+				local ok, said = ctx.Net:Request("Cord", { land = self.row.land })
 				local at = ctx:Now()
 				self.asks = false
-				if said and said.at then
+				if ok and said.at then
 					self.pulled, self.rang = at, false
 					Stage.Sound:Play("hill.gong", { at = foot + V(0, 20, 0), pitch = 1.8 })
 					Stage.Fx:Burst("stars", foot + V(0, Cords.LOW + 12, 0), { size = 5 })
-				elseif said and said.rest then
+				elseif ok and said.rest then
 					self.grabs = at
 					Stage.Sound:Play("whoosh", { at = foot + V(0, 10, 0) })
 				end

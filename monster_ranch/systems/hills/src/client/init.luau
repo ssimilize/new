@@ -561,6 +561,23 @@ local function chord(now: number, see: any)
 	end
 end
 
+-- Its chord was played somewhere else (Config, song): it hears it there too. Whoever has not all its hearts yet hears it stir: that was its song.
+local function sung(row: any)
+	local mine = known.chords[row.land]
+	if mine and mine.share >= 1 then
+		task.spawn(function()
+			ctx.Net:Request("Call", { land = row.land })
+		end)
+	else
+		ctx.Stage.Sound:Voice(
+			row.line,
+			"yawn",
+			{ kg = 4000, at = Vector3.new(row.x, row.y + 40, row.z), volume = 1 }
+		)
+		ctx.Stage.Camera:Shake(0.12)
+	end
+end
+
 -- The cords of the lands, and my light when somebody has pulled one.
 local function threads(now: number, dt: number)
 	local wonder, at, large = known.wonder, me(), size()
@@ -701,6 +718,11 @@ function Hills.Start()
 			paws[row.key] = Paws.new(ctx, row)
 			if row.friend and Lands.open(row.land) then
 				table.insert(chords, Chord.new(ctx, row))
+				if row.song then
+					ctx.Cue:Subscribe(row.song.cue, function()
+						sung(row)
+					end)
+				end
 			end
 		end
 		for _, row in Config.Rows do

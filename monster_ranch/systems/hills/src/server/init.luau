@@ -759,7 +759,10 @@ local function call(player: any, land: string)
 	end
 	if not row or Story:Hearts(player, land) < needed(player, land) then
 		ctx:Fail("You do not know its chord yet.")
-	elseif not Mount:Near(player, row.x, row.z, Config.CALL_FROM) then
+	elseif
+		not Mount:Near(player, row.x, row.z, Config.CALL_FROM)
+		and not (row.song and Mount:Near(player, row.song.x, row.song.z, row.song.r))
+	then
 		ctx:Fail("It cannot hear you from here.")
 	end
 	-- It always hears: at once when nobody else is up, however near the gong is; else it waits for its turn and the stones go on shining.
