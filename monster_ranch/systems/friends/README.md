@@ -28,6 +28,10 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
   lands the nine tricks (saved by ring, `profile.Ring.tricks`; all nine: the page glows and a sock theatre comes home) and the weathers she made.
 - A friend that comes along at once because her hands are full says so on a label (`Join { tell }`).
 
+- **The evening of the twelfth light** (`server/Abreast`, DAY14.md 6): her three grow once by themselves, one every 1.2 s, a hill, a house and a horse
+  side by side: twelve is exactly that. It waits until she has three, is free and stands where there is room; whoever has lived most is the hill. It
+  stays so until she changes it (who has lived too little gets dizzy, as always). Once for ever: `grown` in the save.
+
 ## Decided here
 
 - Of other players you see the monster they ride and those they have set down; the two that run behind them are not drawn (`NUMBERS.md` 14.11).

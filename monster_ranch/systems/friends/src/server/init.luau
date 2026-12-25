@@ -7,6 +7,7 @@
 	                    a page: bit 0 = in its plain coat, then the ten looks in the order of content/Coats
 	          wardrobe = { ["coat_" .. id | "hat_" .. id] = true }
 	          named = when she last gave a name (all of them share one clock), in a monster also given = a name that waits for the filter
+	          grown = true: her three have grown once by themselves, the evening her twelfth light came (server/Abreast)
 	Global    out = { [key] = { x, z, r } }          the ones that were set down
 	          packs = { [u<id>] = { { key, line, stuff, coat, hat } } }     the other two of every player's team: everybody sees them;
 	          where they run is up to each screen
@@ -58,6 +59,7 @@ local Toys = require(ReplicatedStorage.Content.Toys)
 local Ways = require(ReplicatedStorage.Content.Ways)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
+local Abreast = require(script.Abreast)
 local Firsts = require(script.Firsts)
 
 -- Which bit of a page a look has. The place in the list is in every save: a new coat goes to its end, never between.
@@ -93,6 +95,7 @@ local Friends = {
 				lost = {},
 				wise = {},
 				named = 0,
+				grown = false,
 			}
 		end,
 	},
@@ -615,6 +618,15 @@ function Friends:Whistle(player: any, id: string?)
 	end
 end
 
+local function put(player: any, id: string, x: number, z: number, r: number): string
+	local body = key(player, id)
+	ctx:Global().out[body] =
+		{ x = math.round(x * 10) / 10, z = math.round(z * 10) / 10, r = math.round(r * 100) / 100 }
+	ctx:DirtyGlobal("out", body)
+	ctx.Bus:Publish("Out", player, { key = body, on = true })
+	return body
+end
+
 local function set(player: any, args: any): any
 	local place = table.find(save(player).team, args.id)
 	local x, z, r = where(player)
@@ -625,12 +637,7 @@ local function set(player: any, args: any): any
 	elseif not x or blocked(player, "set") then
 		ctx:Fail("Not just now.")
 	end
-	local body = key(player, args.id)
-	ctx:Global().out[body] =
-		{ x = math.round(x * 10) / 10, z = math.round(z * 10) / 10, r = math.round(r * 100) / 100 }
-	ctx:DirtyGlobal("out", body)
-	ctx.Bus:Publish("Out", player, { key = body, on = true })
-	return { key = body }
+	return { key = put(player, args.id, x, z, r) }
 end
 
 -- ─── Who goes ───────────────────────────────────────────────────────────────────────
@@ -1002,6 +1009,19 @@ function Friends.Start()
 	local Land, Mount = ctx:GetSystem("Land"), ctx:GetSystem("Mount")
 	if Land and Mount then
 		Firsts.start({ ctx = ctx, Friends = Friends, Big = Big, Land = Land, Mount = Mount })
+		Abreast.start({
+			ctx = ctx,
+			Friends = Friends,
+			Big = Big,
+			Land = Land,
+			Mount = Mount,
+			Put = put,
+			Free = function(player)
+				return not blocked(player, "set")
+					and not blocked(player, "team")
+					and Mount:Busy(player) == nil
+			end,
+		})
 	end
 end
 
