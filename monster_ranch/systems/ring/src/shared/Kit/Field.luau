@@ -5,7 +5,7 @@
 ]]
 
 local TAU = 2 * math.pi
-local sin, cos = math.sin, math.cos
+local sin, cos, abs, max = math.sin, math.cos, math.abs, math.max
 
 -- Eight to sixteen of them make a round: each is bent like the middle one of these circles, its hollow side (z) to the middle.
 local function round(shape: any): any
@@ -271,41 +271,24 @@ return {
 		return { make.Craft.piece(round(wave), "SmoothPlastic", { shine = 0.3 }) }
 	end,
 
-	-- A quilting seam: three long flat stitches, and the cloth on both sides of it pulled up a little.
+	-- A round braided rug, rolled out circle by circle: three cords of felt over and under each other. Rose, cream and blue, because the
+	-- ground here is of any colour: two pale threads on a cream patch were not to be seen in Studio (24 December 2026).
 	["plush/ring_lay"] = function(make)
 		local Shape = make.Shape
-		local seam = Shape.new()
-		for i, x in { -0.34, 0, 0.34 } do
-			seam:Add(
-				Shape.tube(
-					{
-						{ x - 0.13, -0.004, 0 },
-						{ x - 0.05, 0.014, 0 },
-						{ x + 0.05, 0.014, 0 },
-						{ x + 0.13, -0.004, 0 },
-					},
-					0.017,
-					{ sides = 5, smooth = 1, soft = 180, colour = if i == 2 then 0xFFF6E0 else 0xFFEFD2 }
-				)
+		local braid = Shape.new()
+		for i, colour in { 0xE2568C, 0xFFF3DA, 0x5FB4E6 } do
+			local points = {}
+			for n = 0, 8 do
+				local u = n / 8
+				local a = (u + i / 3) * TAU
+				-- Its ends dive, so that the next piece begins on top of them.
+				local dive = 0.05 * max(0, abs(u - 0.5) * 2 - 0.86) / 0.14
+				points[n + 1] = { u - 0.5, 0.016 + 0.018 * sin(2 * a) - dive, 0.075 * sin(a) }
+			end
+			braid:Add(
+				Shape.tube(points, 0.046, { sides = 5, smooth = 1, soft = 180, flat = 0.6, colour = colour })
 			)
 		end
-		for _, side in { -1, 1 } do
-			seam:Add(Shape.tube(
-				{
-					{ -0.52, -0.012, side * 0.075 },
-					{ 0, 0.012, side * 0.07 },
-					{ 0.52, -0.012, side * 0.075 },
-				},
-				0.03,
-				{
-					sides = 5,
-					smooth = 2,
-					soft = 180,
-					flat = 0.5,
-					colour = 0xF3CBD8,
-				}
-			))
-		end
-		return { make.Craft.piece(round(seam), "SmoothPlastic") }
+		return { make.Craft.piece(round(braid), "Fabric") }
 	end,
 }
