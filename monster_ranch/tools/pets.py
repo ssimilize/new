@@ -257,6 +257,14 @@ def tidy(paths):
         subprocess.run(["stylua", *paths], cwd=ROOT, check=True)
 
 
+CARDS = (
+    ("local V, V2 = Vector3.new, Vector2.new\n", "local V, V2 = Vector3.new, Vector2.new\nlocal Cards = require(script.Parent.Parent.Parent.Cards)\n"),
+    ("\tfunction F.word(text: string)\n", "\tlocal function draw(text: string)\n"),
+    ("\tfor _, text in { \"BOO!\"", "\tfunction F.word(english: string)\n\t\tfor _, text in Cards.all(english) do\n\t\t\tdraw(text)\n\t\tend\n\tend\n\tfor _, text in { \"BOO!\""),
+    ("\"card\" .. text, {", "\"card\" .. Cards.now(text), {"),
+)
+
+
 def copy(source, target):
     with open(os.path.join(SHOP, *source.split("/")), encoding="utf8") as fh:
         text = fh.read()
@@ -273,6 +281,10 @@ def copy(source, target):
         ):
             text, n = re.subn(old, new, text)
             assert n == 1, "the workshop's Fx.luau is written in another way now: " + old
+    if source == "looks/film_fx.luau":  # the cards speak the player's language (core/client/Critters/Cards)
+        for old, new in CARDS:
+            assert text.count(old) == 1, "the workshop's film_fx is written in another way now: " + old
+            text = text.replace(old, new)
     if re.search(r"\bRandom\b", text):  # not everywhere this code runs has it
         up = "script.Parent" if source.count("/") == 0 else "script.Parent.Parent"
         if source.startswith("lines/"):

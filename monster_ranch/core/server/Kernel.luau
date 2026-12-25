@@ -305,7 +305,7 @@ function Kernel:_prepareProfile(player, data)
 							to
 						)
 					)
-					return nil, "This server runs an older version of the game. Please rejoin."
+					return nil, "There is something new here! Please come in again."
 				elseif from < to and spec.Migrate then
 					local ok, result = xpcall(spec.Migrate, debug.traceback, section, from)
 					if not ok or type(result) ~= "table" then
@@ -318,8 +318,7 @@ function Kernel:_prepareProfile(player, data)
 								tostring(result)
 							)
 						)
-						return nil,
-							"Your data could not be updated and was left as it is. Please try again later."
+						return nil, "We could not open your ranch. Nothing is lost. Please try again later."
 					end
 					section = result
 				end
@@ -341,7 +340,10 @@ function Kernel:_onPlayerAdded(player)
 	local data, err = self.Data:Load(player)
 	if not data then
 		self._players[player] = nil
-		self.Adapters.Players.Kick(player, err or "Your data could not be loaded. Please rejoin.")
+		self.Adapters.Players.Kick(
+			player,
+			err or "We could not find your ranch just now. Please come in again."
+		)
 		return
 	end
 	if record.leaving then

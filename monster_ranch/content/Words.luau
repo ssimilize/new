@@ -464,6 +464,11 @@ return {
 		["Enough sewn for today. Come back tomorrow!"] = "Ya basta de coser por hoy. ¡Mañana más!",
 		["%s is on top of the three friends!"] = "¡%s llegó arriba de los tres amigos!",
 		["HEE HEE HEE!"] = "¡JI, JI, JI!",
+		-- When her ranch cannot be opened (core/server/Farewell)
+		["We could not find your ranch just now. Please come in again."] = "No encontramos tu rancho en este momento. Vuelve a entrar, por favor.",
+		["Your ranch was opened somewhere else. Everything is safe there."] = "Tu rancho se abrió en otro lugar. Allí está todo a salvo.",
+		["There is something new here! Please come in again."] = "¡Hay algo nuevo! Vuelve a entrar, por favor.",
+		["We could not open your ranch. Nothing is lost. Please try again later."] = "No pudimos abrir tu rancho. No se perdió nada. Inténtalo más tarde, por favor.",
 	},
 	pt = {
 		-- Lands
@@ -923,5 +928,10 @@ return {
 		["Enough sewn for today. Come back tomorrow!"] = "Chega de costura por hoje. Amanhã tem mais!",
 		["%s is on top of the three friends!"] = "%s chegou no topo dos três amigos!",
 		["HEE HEE HEE!"] = "HI HI HI!",
+		-- When her ranch cannot be opened (core/server/Farewell)
+		["We could not find your ranch just now. Please come in again."] = "Não achamos seu rancho agora. Entre de novo, por favor.",
+		["Your ranch was opened somewhere else. Everything is safe there."] = "Seu rancho foi aberto em outro lugar. Está tudo a salvo lá.",
+		["There is something new here! Please come in again."] = "Tem novidade aqui! Entre de novo, por favor.",
+		["We could not open your ranch. Nothing is lost. Please try again later."] = "Não conseguimos abrir seu rancho. Nada se perdeu. Tente mais tarde, por favor.",
 	},
 }

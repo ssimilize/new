@@ -14,6 +14,7 @@ F.eyes(fx, pet, seconds, list) eyes on that black: { { x, y, size, wait, odd }, 
 F.hole(fx, at, size, seconds)  a hole torn in the film     F.roll(fx, pet) the picture slips: a black bar runs through it    F.scratch(fx, pet, n)
 F.pop(fx, at, size, n)         stars and lines out of one point ]]
 local V, V2 = Vector3.new, Vector2.new
+local Cards = require(script.Parent.Parent.Parent.Cards)
 local TAU = 2 * math.pi
 
 -- letters of a title card: strokes on a field 4 wide and 6 high
@@ -224,7 +225,7 @@ return function(T: any, id: string, tint: string, deep: string): any
 	}
 
 	-- ---------------------------------------------------------------- title cards
-	function F.word(text: string)
+	local function draw(text: string)
 		local n = #text
 		local k = 0.13
 		local w, high = n * 5 * k / 2 + 0.24, 0.72
@@ -250,6 +251,11 @@ return function(T: any, id: string, tint: string, deep: string): any
 			end
 		end
 		S["card" .. text] = shape
+	end
+	function F.word(english: string)
+		for _, text in Cards.all(english) do
+			draw(text)
+		end
 	end
 	for _, text in { "BOO!", "OH!", "?", "HEE HEE" } do
 		F.word(text)
@@ -384,7 +390,7 @@ return function(T: any, id: string, tint: string, deep: string): any
 	function F.card(fx: any, pet: any, text: string, o: any?)
 		o = o or {}
 		local s, side = pet.size, (o :: any).side or 1
-		F.add(fx, "card" .. text, {
+		F.add(fx, "card" .. Cards.now(text), {
 			size = s * ((o :: any).size or 0.17),
 			stay = (o :: any).life or 1.3,
 			pop = 0.07,

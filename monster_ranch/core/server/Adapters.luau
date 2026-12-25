@@ -7,6 +7,7 @@
 	Every adapter call that can fail is wrapped in pcall and returns a safe default.
 ]]
 
+local Farewell = require(script.Parent.Farewell)
 local RemindersAdapter = require(script.Parent.RemindersAdapter)
 local MemoryStores = require(script.Parent.MemoryStores)
 
@@ -190,7 +191,10 @@ function Adapters.Roblox()
 		end,
 		Kick = function(player, message: string)
 			if player and player.Parent then
-				player:Kick(message)
+				local ok, locale = pcall(function()
+					return player.LocaleId
+				end)
+				player:Kick(Farewell.say(if ok then locale else nil, message))
 			end
 		end,
 		IsFriendsWith = function(player, userId: number): boolean
