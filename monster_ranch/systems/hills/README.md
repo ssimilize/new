@@ -57,6 +57,18 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - **In Burble's Hollow one sees the sea from below** (`shared/Deep`, `client/Burble`): bubbles lift her to four sleepers; when all four sing, the shoal makes a heart. A tea pot throws her and blows a whale.
 - **In Blot's Hollow she draws** (`shared/Sketch`, `client/Blot`, `Doodle`): through the ink, and what she runs round gets up (small chick, larger bunny, very large whale, long worm) and follows her. The one before it jumps into a picture on the wall, which has its colours from then on, for good (`profile.Hills.art`, `hung`). The last one goes home with her for 15 minutes, until it gets wet (`global.Hills.drawn`, action `Draw`; the server only believes the kind, there is nothing to win).
 - **In Mizzle's Hollow clouds are washed** (`shared/Wash`, `client/Mizzle`, `Lamb`): five grey lambs follow her into a machine with a face and come out clean; each lifts the rainbow a fifth; the machine burps up the sock it ate; whoever waits under a clean one takes it home. She can be washed as well.
+- **Granny Bun** (`shared/Covers`, `client/Granny`, `Kit/covers`): nine blankets lie on her floor, one from each land. Grab a corner, walk away, and it
+  flies to its hook on the wall. Under the last three somebody is found who was lost there years ago. A warm bun comes along. Then she sneezes, and all nine lie there again.
+- **Uncle Floe** (`Eggs`, `Floe`, `Kit/eggs`): six eggs that others forgot. Sit still on one (a horse: close beside it) for 4.5 s and it opens; nobody expects who is in it. They
+  waddle after her one behind the other, five of them into the rocking chair nobody ever sat in, the last one home with her.
+- **Aunt Pancake** (`Airs`, `Pancake`, `Kit/airs`): the hangar of her weather. One weather at a time over one's head, and the room is as it is. Five wait for one: a sunflower, an umbrella,
+  a puddle that was a snowman, a robot, a kite. Then the gate opens. On the map and in the evening behind the gate one island blushes and whistles.
+- **Lamplight** (`Lamps`, `Lamplight`, `Kit/lamps`): nine night lights, one of each land, each the next note; ten of ninety small ones go on with each. Then a cord comes down. It puts
+  out everything: stars, and two eyes under the bed. The dark was afraid too; he has a lamp of his own and comes along.
+- **Who comes home from a Hollow** (`client/Fellow`, `client/Doodle`, action `Draw{kind}`, `global.drawn` 900 s): the last one she took. Only a picture that follows her, for everybody to see; no monster, no save.
+- **What a gong gives** (lead, 25 Dec): no page of the family yet: it joins. A page: once more, in the weather of its Hill. Both: none, it only plays with her in the Hollow. The shy ones in a
+  Hollow join only while there is no page. Checked when it is offered, so one that waits in `owed` is right as well.
+- **A solid thing in a Hollow:** `push(x, z, r) -> x, z, deep` and `TALL` in its numbers module (the machine, the oven, the rocking chair).
 - **Through the door one is swallowed, and sneezed out** (`client/Gulp`): a mouth over the screen, 0.4 s in, a tickle and a flight of 42 studs out. All nine doors lead onto dry, flat ground (checked with `Land/Ground`).
 - **The pillar has the colour of the weather its Hill wrings out** (`coat` in its row); until she has helped once it is gold.
 - **Lamps go out by themselves and Fluff lights the darkest**; a kitten that touches one helps. All seven burning: his heart beats faster, the picture shines.
@@ -67,7 +79,7 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 `lune run labs/hollow/dump Hills bolster/,hollow/door,hollow/picture build/hollow.json` then `python labs/hollow/view.py build/hollow.json room` (or `sheet`):
 the Hollow in two minutes, without a slot. Light only roughly.
 
-`python tools/shot.py hills/pairs --strip 6 --size 480x360` all nine: asleep, one eye, awake, up · `hills/waking` the gong · `hills/twenty` · `hills/hollow` ·
+`python tools/shot.py hills/pairs --strip 6 --size 480x360` all nine: asleep, one eye, awake, up · `hills/waking` the gong · `hills/twenty` · `hills/hollow` · `hills/tour_toon|plush|jelly` a kitten does in each Hollow what there is to do ·
 `lune run scripts/kit -- --of Hills` triangles
 - **The Hill and the pet are one animal.** Asleep it is a model of its own, on its feet a real pet; so the sleeper has the pet's colours and marks,
   and the pet wears the meadow: `toon/sod_cap`, `sod_collar`, `sod_rug` (Forms.luau, `load`; every Hill of the land can use them). They change
