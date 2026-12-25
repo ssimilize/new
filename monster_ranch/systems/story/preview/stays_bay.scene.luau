@@ -23,6 +23,27 @@ return function(s)
 		whale = self
 		return step(self, ...)
 	end
+	-- What is large grows out of the ground when it is baked. The film of the bay stands still until all of it is up.
+	local Bay, still, film = require(mine.Story.Bay), false, nil
+	film = Bay.Step
+	function Bay.Step(self, ...)
+		if not still then
+			film(self, ...)
+		end
+	end
+	local function shot(name: string)
+		g.ground()
+		still = true
+		s.Core.World.Kit:Ready(nil, 20)
+		for _ = 1, 15 do
+			s:Step(1 / 30, 1 / 30)
+		end
+		still = false
+		if whale then
+			whale.away = 0
+		end
+		g.shot(name)
+	end
 	local pet = s.Core.Critters.New({ line = "budling", form = 1, size = 11, stuff = "ink", still = true })
 	-- She stands here and looks there; the eye is behind her, as in the game.
 	local function rides(at: Vector3, to: Vector3, seconds: number, up: number?, back: number?)
@@ -35,13 +56,17 @@ return function(s)
 	local function bank(x: number, z: number): Vector3 -- from the middle of the bay
 		return V(bay.X + x, g.floor.Height(bay.X + x, bay.Z + z), bay.Z + z)
 	end
+	-- The same bank before and after: free of the bear in his bubble (85, -139) and of the gate of ribs on the road (15, -158).
+	local function shore(seconds: number)
+		rides(bank(-50, -140), bay + V(30, 0, 20), seconds, 17, 28)
+	end
 	-- before
-	rides(bank(95, -165), bay + V(-70, 0, -20), 2, 20, 34)
-	g.shot("from the road: a bay without its sea")
+	shore(2)
+	shot("from the road: a bay without its sea")
 	rides(bank(-114, -128), tub, 1, 13, 24)
-	g.shot("a sea in a tub")
+	shot("a sea in a tub")
 	rides(hole + V(-34, C.BAY.up, -14), hole + V(60, 0, 50), 1)
-	g.shot("the hole, shells, the shoes of a thief")
+	shot("the hole, shells, the shoes of a thief")
 	-- on the way
 	Story:Turn(player, "jelly", 0, "hat")
 	Big:SetSize(player, "s_duck", 1)
@@ -49,25 +74,24 @@ return function(s)
 	Big:SetSize(player, "s_plug", 2)
 	Story:Turn(player, "jelly", 0, "tub")
 	Story:Turn(player, "jelly", 1)
-	rides(bank(75, -128), bay + V(-30, 0, 20), 1.1, 17, 28)
-	g.shot("it comes back")
-	rides(bank(75, -128), bay + V(-30, 0, 20), 2.2, 17, 28)
-	g.shot("out she leaps")
-	rides(bank(75, -128), bay + V(-30, 0, 20), 4, 17, 28)
-	g.shot("a sea, and a boat on it")
+	shore(1.1)
+	shot("it comes back")
+	shore(2.2)
+	shot("out she leaps")
+	shore(4)
+	shot("a sea, and a boat on it")
 	-- for ever
 	local function there(z: number, y: number): Vector3
 		return (Belly.at(0, bay) * CFrame.new(0, y, z)).Position
 	end
-	local mouth = there(138, 0)
-	rides(bank(mouth.X - bay.X, mouth.Z - bay.Z), there(0, -24), 0.3, 13, 24)
-	g.shot("into her mouth")
+	rides(there(112, -24), there(0, -24), 0.3, 19, 30)
+	shot("into her mouth")
 	for n = 1, 7 do
 		whale.lit[n] = true
 	end
 	whale.away = 0
 	rides(there(14, -24), there(-90, -24), 0.1, 15, 27)
-	g.shot("past twelve ribs")
+	shot("past twelve ribs")
 	for n = 8, 12 do
 		whale.lit[n] = true
 	end
@@ -78,6 +102,6 @@ return function(s)
 	whale.away = 0
 	local up = there(-120, 14)
 	pet:Place(CFrame.lookAlong(up, (up - there(0, 14)).Unit))
-	g.look(there(-172, 34) + V(-26, 0, 10), there(-60, 0), 62, 0.1)
-	g.shot("and out at the back")
+	g.look((Belly.at(0, bay) * CFrame.new(40, 42, -200)).Position, there(-80, 14), 62, 0.1)
+	shot("and out at the back")
 end
