@@ -2,6 +2,7 @@
 return function(s)
 	local w = require("./Set")(s, { hour = 14, seed = 7 })
 	w.Hold(1)
+	w.Size(1)
 	w.Live(1.6)
 	w.Shot("horse")
 	w.Size(0)
