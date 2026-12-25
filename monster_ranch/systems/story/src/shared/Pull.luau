@@ -608,10 +608,17 @@ end
 local ICONS: { [string]: string } = {
 	bridge = "fight",
 	friend = "fight",
-	champion = "fight",
+	champion = "crown",
 	team = "paw",
-	lamp = "paw",
+	lamp = "flame",
 	page = "paw",
+	hill = "flag",
+	stones = "hammer",
+	cord = "hand",
+	cap = "hanger",
+	came = "friends",
+	errand = "gift",
+	stolen = "bag",
 	place = "home",
 	work = "home",
 	home = "home",
@@ -624,6 +631,7 @@ local ICONS: { [string]: string } = {
 	["new law"] = "cloud",
 	["new wonder"] = "camera",
 }
+Pull.ICONS = ICONS
 function Pull.icon(goal: any): string?
 	local what = goal.what
 	return if what and (string.sub(what, 1, 5) == "wild " or string.sub(what, 1, 5) == "page ")

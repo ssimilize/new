@@ -67,6 +67,14 @@ return function(t)
 		it("are effects, and pictures for its prompts", function()
 			expect(unknown({ 'Fx:Burst%(%s*"([%w_]+)"' }, keys("core/client/Stage/Effects.luau", {}))).toEqual({})
 			expect(unknown({ 'icon = "([%w_]+)"' }, keys("core/client/UI/Pictures.luau", {}))).toEqual({})
+			-- And those of the pointer at the edge of the screen: Hud's kit stops at a name it does not know.
+			local drawn, missing = keys("core/client/UI/Pictures.luau", {}), {}
+			for id, name in t.Shared("Story", "Pull").ICONS do
+				if not keys("systems/hud/src/client/Kit/Acts.luau", drawn)[name] then
+					table.insert(missing, id .. ": " .. name)
+				end
+			end
+			expect(missing).toEqual({})
 		end)
 
 		it("are recipes", function()

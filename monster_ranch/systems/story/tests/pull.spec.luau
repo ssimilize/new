@@ -593,6 +593,7 @@ return function(t)
 			expect(of("new", "wild budling") .. of("new", "rival") .. of("new", "stalk")).toBe(
 				"pawfightlight"
 			)
+			expect(of("hill") .. of("cap") .. of("champion") .. of("lamp")).toBe("flaghangercrownflame")
 			expect(of("task") .. of("hole")).toBe("lightlight")
 		end)
 
