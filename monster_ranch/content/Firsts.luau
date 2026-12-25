@@ -570,7 +570,7 @@ local List: { Row } = {
 		with = { kind = "picture" },
 		land = "toon",
 		built = true,
-		cap = { 0xE8524A, 0x2F3A6B, "eyes" },
+		cap = { 0xE8524A, 0x2F3A6B, "lenses" },
 	},
 	-- Not built yet; whoever builds it turns it on (NUMBERS.md 21).
 	{
