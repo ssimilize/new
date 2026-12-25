@@ -24,6 +24,8 @@ return function(t)
 				local h = t.TestKernel.new({ systems = list, startTime = 1_800_000_720 })
 				local p = h:Join()
 				h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+				local story = h:Section(p, "Story")
+				story.seen.hill, story.under = true, true -- the time of her first Hill is not kept free any more
 				h:Advance(200)
 				local Mount, Warm = h:System("Mount"), h:System("Warm")
 				local see = Warm:Come(land, 0.98)
@@ -64,7 +66,7 @@ return function(t)
 				expect(Warm:Now().glows).toBe(1)
 				expect(h:System("Big"):Free(p)).toBe(free - 1)
 				local waited = 0
-				while Warm:Now().phase ~= "call" and waited < 2400 do
+				while Warm:Now().phase ~= "call" and waited < 1100 do
 					live(5, 0.25)
 					waited += 5
 				end

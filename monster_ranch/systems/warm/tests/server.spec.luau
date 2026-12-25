@@ -3,6 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config, Ride = t.Shared("Warm", "Config"), t.Shared("Warm", "Ride")
 
+	-- They have been under a Hill before: for whoever has not, the story keeps the time of her first one free (Claim, "first").
 	local function start(players)
 		local h = t.TestKernel.new({
 			systems = {
@@ -27,6 +28,8 @@ return function(t)
 			local p = h:Join()
 			h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 			w.list[n] = p
+			local seen = h:Section(p, "Story")
+			seen.seen.hill, seen.under = true, true
 		end
 		h:Advance(200) -- the story has told them its first minute
 		function w.To(p, far, n)
@@ -71,6 +74,45 @@ return function(t)
 			expect(w.Warm:Now().glows).toBe(2)
 		end)
 
+		it("comes first: at once when no giant is about, else right behind the one that is up", function()
+			local w = start(1)
+			local Hills = w.h:System("Hills")
+			local function about() -- one is up, a wonder has been told, or the next gong is near
+				local now = w.h.kernel.Clock.Unix()
+				local all = w.h:Client(w.list[1]).global.Hills
+				return Hills:Awake() or all.wonder or all.next - now < 200
+			end
+			local waited = 0
+			while about() and waited < 3000 do
+				w.Live(5)
+				waited += 5
+			end
+			expect(not about()).toBe(true)
+			w.Warm:Come("toon", 1)
+			w.Live(6)
+			expect(w.Warm:Now().phase).toBe("call")
+
+			w = start(1)
+			Hills = w.h:System("Hills")
+			if not Hills:Awake() then
+				expect(Hills:Wake((next(t.Shared("Hills", "Config").ByKey)))).toBe(true)
+			end
+			w.Warm:Come("toon", 1)
+			waited = 0
+			local ended
+			while w.Warm:Now().phase ~= "call" and waited < 900 do
+				w.Live(1)
+				waited += 1
+				if Hills:Awake() then
+					expect(ended).toBe(nil) -- nobody else gets up before her
+				else
+					ended = ended or waited
+				end
+			end
+			expect(w.Warm:Now().phase).toBe("call")
+			expect(waited - ended <= 130).toBe(true) -- two quiet minutes behind him
+		end)
+
 		for _, many in { 1, 2, 20 } do
 			it(`carries {many} up, over the clouds, and sets them down again`, function()
 				local w = start(many)
@@ -81,7 +123,7 @@ return function(t)
 				w.Live(1)
 				expect(w.Ask(w.list[1], "Glow", {})).toBe(true)
 				local waited = 0
-				while w.Warm:Now().phase ~= "call" and waited < 2400 do
+				while w.Warm:Now().phase ~= "call" and waited < 1100 do
 					w.Live(1)
 					waited += 1
 				end
@@ -124,6 +166,15 @@ return function(t)
 				local x, _, z = Ride.star(1, now)
 				local at = head * t.Roblox.Vector3.new(x * 0.8, (Ride.back(x * 0.8, z * 0.8) or 60), z * 0.8)
 				w.Mount:Put(p, at.X, at.Y, at.Z, "test")
+				local lent, lend = 0, w.Mount.Lend
+				w.Mount.Lend = function(self, who, move, seconds)
+					lent += 1
+					return lend(self, who, move, seconds)
+				end
+				w.Live(3)
+				w.Mount.Lend = lend
+				expect(lent >= 2).toBe(true) -- else the server does not believe the slides
+				w.Mount:Put(p, at.X, at.Y, at.Z, "test")
 				w.Live(0)
 				expect(w.Ask(p, "Catch", { k = 1 })).toBe(true)
 				expect(w.Ask(p, "Catch", { k = 1 })).toBe(false)
@@ -149,7 +200,7 @@ return function(t)
 			end
 			w.Live(1)
 			local waited = 0
-			while w.Warm:Now().phase ~= "call" and waited < 2400 do
+			while w.Warm:Now().phase ~= "call" and waited < 1100 do
 				w.Live(1)
 				waited += 1
 			end

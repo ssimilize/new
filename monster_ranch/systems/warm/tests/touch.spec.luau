@@ -4,7 +4,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Config = t.Shared("Warm", "Config")
 
-	local function start(warm)
+	local function start(warm, giant)
 		local list = {
 			"big",
 			"bag",
@@ -23,11 +23,16 @@ return function(t)
 		local w =
 			{ h = h, p = h:Join(), Big = h:System("Big"), Mount = h:System("Mount"), Warm = h:System("Warm") }
 		h:System("Friends"):Join(w.p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+		local story = h:Section(w.p, "Story")
+		story.seen.hill, story.under = true, true -- the time of her first Hill is not kept free any more
 		h:Advance(200)
 		for _, why in { "friend", "toon", "jelly", "clay", "plush" } do
 			if w.Big:Pool(w.p) < 3 then
 				w.Big:Grant(w.p, why)
 			end
+		end
+		if giant then -- one is up: she waits for him
+			h:System("Hills"):Wake((next(t.Shared("Hills", "Config").ByKey)))
 		end
 		w.see = w.Warm:Come("jelly", warm)
 		w.key = w.Mount:Lead(w.p)
@@ -125,7 +130,7 @@ return function(t)
 		)
 
 		it("before it begins, in the call, asleep and after the end", function()
-			local w = start(1)
+			local w = start(1, true)
 			w.Until("soon")
 			w.Press(20)
 			local function open()
@@ -137,7 +142,7 @@ return function(t)
 			end
 			local early = open()
 			expect(early < #w.place.flowers).toBe(true) -- buds: she still waits
-			w.Live(300, 0.25)
+			w.Live(60, 0.25)
 			w.Press(20)
 			expect(open() > early).toBe(true)
 			expect(w.Big:Size(w.key)).toBe(2) -- she is warm: that costs nobody her size

@@ -41,6 +41,7 @@ local done = -1 -- the last hour that has been
 local left = 0 -- so warm she has fallen asleep
 local out: { [any]: number } = {} -- [player] = unix when her light flies home
 local lent = 0
+local waits = false -- a giant was up when she looked last
 
 local function floor(x: number, z: number): number
 	return Land:Floor(x, z)
@@ -188,12 +189,17 @@ local function people(): number
 	return #ctx:Players()
 end
 
+-- She comes first: nobody awake and nobody called, and she calls at once, all else moves behind her ride. Otherwise she is the next.
+local function claims(now: number)
+	local long = Config.CALL + Config.RISE + Config.UP + Config.DOWN + Config.NAP
+	Hour.claim(hour, Hills:Claim(now + 2, long, "warm", { first = true }))
+end
+
 local function heard(facts: { any }, now: number)
 	local see = hour.see
 	for _, fact in facts do
 		if fact.what == "warm" then
-			local long = Config.CALL + Config.RISE + Config.UP + Config.DOWN + Config.NAP
-			Hour.claim(hour, Hills:Claim(now + 2, long, "warm", { first = true }))
+			claims(now)
 		elseif fact.what == "call" then
 			ctx.Bus:Publish("Called", nil, { land = see.land, at = now })
 		elseif fact.what == "rise" then
@@ -256,7 +262,15 @@ local function step()
 		end
 		return
 	end
-	local warm = hour.see.warm
+	local see = hour.see
+	-- He has gone home, perhaps early: she asks again. Only then, for whoever asks gives up the place that he had.
+	local giant = Hills:Awake() ~= nil
+	if waits and not giant and see.phase == "soon" and see.call - now > 7 then
+		claims(now)
+		tell()
+	end
+	waits = giant
+	local warm = see.warm
 	local facts = Hour.step(hour, now, people())
 	heard(facts, now)
 	if #facts > 0 or hour.see.warm ~= warm then
@@ -390,7 +404,7 @@ function Warm.Init(context)
 		ctx:GetSystem("Hills"),
 		ctx:GetSystem("Land"),
 		ctx:GetSystem("Mount")
-	hour, done, left, out, lent = nil, -1, 0, {}, 0
+	hour, done, left, out, lent, waits = nil, -1, 0, {}, 0, false
 	local global = ctx:Global()
 	global.now, global.rides, global.caught, global.star = false, {}, {}, false
 	Mount:Frames("warm_head", function(now)
