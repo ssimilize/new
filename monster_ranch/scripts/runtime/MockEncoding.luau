@@ -4,7 +4,7 @@
 
 	Lune has no zstd of its own, but it reads binary model files, whose chunks may be zstd frames. So a frame is
 	wrapped into the smallest such file, as the value of one BinaryStringValue, and Lune unpacks it.
-	Compressing is not done: no game code needs it.
+	What game code has compressed itself Lune's serde opens at once.
 
 	Lune reads a model file in the background, which only the thread of the test itself may wait for. A game thread
 	that asks sleeps until the next frame begins (MockEncoding.pump, called by World:Frame); what was unpacked once is
@@ -150,6 +150,8 @@ function MockEncoding.pump(world)
 	end
 end
 
+local own: { [buffer]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- packed by CompressBuffer
+
 function MockEncoding.install(mock)
 	mock.define("EncodingService", {
 		methods = {
@@ -157,10 +159,22 @@ function MockEncoding.install(mock)
 				Heap.Pace()
 				return MockEncoding.unbase64(input)
 			end,
+			CompressBuffer = function(_, input: buffer, algorithm, level: number?): buffer
+				Heap.Pace()
+				if algorithm.Name ~= "Zstd" then
+					error("the mock only knows Zstd", 2)
+				end
+				local out = buffer.fromstring(serde.compress("zstd", buffer.tostring(input), level or 1))
+				own[out] = true
+				return out
+			end,
 			DecompressBuffer = function(self, input: buffer, algorithm): buffer
 				Heap.Pace()
 				if algorithm.Name ~= "Zstd" then
 					error("the mock only knows Zstd", 2)
+				end
+				if own[input] then
+					return buffer.fromstring(serde.decompress("zstd", buffer.tostring(input)))
 				end
 				local key, world = serde.hash("sha1", input), mock.recOf(self).world
 				if not known[key] and world.sched.running then

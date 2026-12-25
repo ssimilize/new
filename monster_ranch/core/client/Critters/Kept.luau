@@ -19,8 +19,11 @@
 		    bright as it is, and would be one flat gold; so its pattern stays, in three tones.
 
 	How bright a pixel is stands there for each one, its hue once for four: a third of the room, and how bright it is is all a
-	look asks for. 256 wide = 96 KB, 512 wide = 384 KB.
+	look asks for. 256 wide = 96 KB, 512 wide = 384 KB, and both lie packed (zstd, nothing is lost): a quarter of that, 30 bodies
+	6.7 MB before and 1.7 after. They are unpacked while a coat is painted and thrown away after it; most bodies never get one.
 ]]
+
+local EncodingService = game:GetService("EncodingService") :: any
 
 local Kept = {}
 
@@ -35,9 +38,9 @@ export type Look = {
 }
 export type Kept = {
 	side: number,
-	light: buffer,
-	hue: buffer,
-	bare: { any },
+	light: buffer, -- packed
+	hue: buffer, -- packed
+	bare: { any }, -- a `skin` is packed, too
 	middle: number,
 	spread: { number }, -- of `hue`: the tone half of the body is darker than, and how far its tones lie apart
 }
@@ -204,6 +207,13 @@ function Kept.skin(face: any, body: any, isDrawn: (number) -> boolean, rest: () 
 	return out
 end
 
+local function pack(plain: buffer): buffer
+	return EncodingService:CompressBuffer(plain, (Enum :: any).CompressionAlgorithm.Zstd)
+end
+local function open(packed: buffer): buffer
+	return EncodingService:DecompressBuffer(packed, (Enum :: any).CompressionAlgorithm.Zstd)
+end
+
 function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, rest: () -> ()): Kept
 	local step = 1
 	while side // step > most do
@@ -244,17 +254,17 @@ function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, res
 	for i, one in bare do
 		squares[i] = { x = one.x // step, y = one.y // step, side = one.side // step, skin = one.skin }
 	end
-	return {
-		side = small,
-		light = light,
-		hue = hue,
-		bare = squares,
-		middle = middleOf(light, small, squares),
-		spread = spreadOf(light, hue, small, squares),
-	}
+	local middle, spread = middleOf(light, small, squares), spreadOf(light, hue, small, squares)
+	rest()
+	for _, one in squares do
+		one.skin = one.skin and pack(one.skin)
+	end
+	local first = pack(light)
+	rest()
+	return { side = small, light = first, hue = pack(hue), bare = squares, middle = middle, spread = spread }
 end
 
-local function lay(kept: Kept, out: buffer, ramp: { number }?, square: any, rest: () -> ())
+local function lay(kept: any, out: buffer, ramp: { number }?, square: any, rest: () -> ())
 	local side, light, hue = kept.side, kept.light, kept.hue
 	local read8, write32 = buffer.readu8, buffer.writeu32
 	local hued = ramp and ramp[HUE] ~= nil
@@ -297,9 +307,14 @@ end
 function Kept.paint(kept: Kept, ramp: { number }?, rest: () -> ()): (buffer, number)
 	local side = kept.side
 	local out = buffer.create(side * side * 4)
-	lay(kept, out, ramp, { x = 0, y = 0, side = side }, rest)
+	local plain: any = { side = side, light = open(kept.light), hue = open(kept.hue) }
+	lay(plain, out, ramp, { x = 0, y = 0, side = side }, rest)
 	for _, square in kept.bare do
-		lay(kept, out, nil, square, rest)
+		if square.skin then
+			square = table.clone(square)
+			square.skin = open(square.skin)
+		end
+		lay(plain, out, nil, square, rest)
 	end
 	return out, side
 end

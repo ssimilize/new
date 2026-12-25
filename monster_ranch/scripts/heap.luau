@@ -6,6 +6,8 @@
 		lune run scripts/heap -- --side server   one side only
 		lune run scripts/heap -- --modules yes   the modules of the client, too (many minutes)
 
+		lune run scripts/heap -- --walk yes      what a client that plays holds, code and data, by folder (lib/weighed)
+
 	Pictures and meshes are mocks here: this is tables, strings and buffers of our own, not what the engine draws. Budgets:
 	budgets.json, luau_heap_mb. In Studio labs/play says the same for each side as `heap`.
 ]]
@@ -32,6 +34,9 @@ end
 -- Lune cannot collect: make garbage until a probe is gone, three times over, and take the least there was, which is right
 -- after a sweep. In MB.
 local function heap(): number
+	if options.walk then
+		return gcinfo() / 1024 -- with garbage: --walk counts what is held by itself
+	end
 	local least = math.huge
 	for _ = 1, 3 do
 		local probe = setmetatable({}, { __mode = "k" })
@@ -171,6 +176,46 @@ if options.side ~= "server" then
 			options.seconds
 		)
 	)
+	if options.walk then
+		-- A finished picture or mesh is the engine's; only the mock keeps its pixels in a table.
+		local MockAssets = require("./runtime/MockAssets")
+		local sorted, total, _, modules = require("./lib/weighed")(Loader, c, function(value)
+			return RobloxMock.isInstance(value) or MockAssets.isContent(value)
+		end)
+		local code, data = 0, 0
+		for _, row in sorted do
+			code += row.code
+			data += row.data
+		end
+		print(
+			string.format(
+				"\nthe client holds %.1f MB that can be seen: code %.1f, data %.1f",
+				total,
+				code,
+				data
+			)
+		)
+		for i = 1, math.min(45, #sorted) do
+			local row = sorted[i]
+			print(
+				string.format(
+					"%6.2f MB  code %5.2f  data %6.2f  %4d modules  %s",
+					row.code + row.data,
+					row.code,
+					row.data,
+					row.count,
+					row.name
+				)
+			)
+			for n = 1, math.min(9, #row.holds) do
+				print(string.format("              %6.2f  %s", row.holds[n][2], row.holds[n][1]))
+			end
+		end
+		print("\nthe largest modules by code:")
+		for i = 1, math.min(60, #modules) do
+			print(string.format("%6.0f KB  %s", modules[i][2] / 1024, modules[i][1]))
+		end
+	end
 end
 
 local list = {}
