@@ -152,11 +152,13 @@ local AGAIN = 60 -- seconds until a no is asked again: they may have become frie
 local tall: { [number]: number } = {} -- user id -> things as large as a hill; nil: count them again
 local kept: { [string]: number } = {} -- key -> as large as it was in the save: so large it may be again in a shell that is smaller now
 local later: { [number]: { any } } = {} -- user id -> { { user, done } }: what guests did here goes back after the night
+local trails: { [string]: any } = {} -- [site id] = what of a ranch is new since when, for the neighbours (traced)
 local laid: { [any]: number } = {} -- the day whose scenes she has had
 local ups: { [any]: any } = {} -- who is not up yet: { left = seconds, from?, woke }
 local UP = { seconds = 25, studs = 3 }
 local blooms: { [any]: string } = {} -- the slot of a flower that opened while she was away
 local owed: { [number]: { any } } = {} -- guest's user id -> { { owner, kind, id, n } }: her light was found while she was away
+local TRAIL = 200 -- so many put away pieces are remembered for the neighbours, then they get everything once
 local LINES = 1000 -- more than there are: everybody who would come at all
 local wakes: { [any]: any } = {} -- who has just come in: { left = seconds until she stands somewhere, away = seconds she was not here, gone = the
 -- same without the kernel's end at seven days }
@@ -1458,6 +1460,34 @@ end
 
 -- ─── Others ──────────────────────────────────────────────────────────────────────────
 
+-- What a neighbour's phone has not seen yet: at which rev each piece was last another one. Looked at once for each rev somebody asks for.
+local function traced(site: string, row: any, owner: any): any
+	local seen = trails[site]
+	if not seen or seen.row ~= row or seen.many > TRAIL then
+		seen = { row = row, base = row.rev, rev = 0, words = {}, at = {}, many = 0 }
+		trails[site] = seen
+	end
+	if seen.rev == row.rev then
+		return seen
+	end
+	local words, pieces = {}, Home:Pieces(owner)
+	for slot, piece in pieces do
+		words[slot] =
+			`{piece.recipe} {piece.x} {piece.z} {piece.turn} {piece.on or ""} {piece.at or ""} {piece.n or ""}`
+		if words[slot] ~= seen.words[slot] then
+			seen.at[slot] = row.rev
+		end
+	end
+	for slot in seen.words do
+		if not words[slot] then
+			seen.at[slot] = row.rev
+			seen.many += 1
+		end
+	end
+	seen.words, seen.rev = words, row.rev
+	return seen
+end
+
 local function look(player: any, args: any)
 	local row = ctx:Global().sites[args.site]
 	local owner = row and owners[row.user] -- also while she is still coming in: her site is told already
@@ -1466,17 +1496,30 @@ local function look(player: any, args: any)
 	elseif row.rev == args.rev then
 		return { rev = row.rev, may = Home:May(player, owner) }
 	end
-	local list = {}
+	local list, gone = {}, {}
+	local seen = traced(args.site, row, owner)
+	local part = args.rev >= seen.base and args.rev < row.rev -- she has the rest already
 	for slot, piece in Home:Pieces(owner) do
+		if part and seen.at[slot] <= args.rev then
+			continue
+		end
 		local one = { slot, piece.recipe, piece.x, piece.z, piece.turn }
 		if piece.on then
 			one[6], one[7], one[8] = piece.on, piece.at, piece.n or 0
 		end
 		table.insert(list, one)
 	end
+	if part then
+		for slot, rev in seen.at do
+			if rev > args.rev and not seen.words[slot] then
+				table.insert(gone, slot)
+			end
+		end
+	end
 	return {
 		rev = row.rev,
 		pieces = list,
+		gone = if part then gone else nil, -- there: only what is new since the rev she has
 		may = Home:May(player, owner),
 		guests = ctx:Section(owner).guests,
 		pals = Home:Pals(owner),
@@ -2792,6 +2835,7 @@ function Home.PlayerRemoving(player)
 	local site = Home:Site(player)
 	if site then
 		ctx:Global().sites[site.id] = false
+		trails[site.id] = nil
 		ctx:DirtyGlobal("sites", site.id)
 	end
 end

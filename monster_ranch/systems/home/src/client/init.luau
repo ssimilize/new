@@ -199,7 +199,10 @@ local function ask(at: Vector3)
 		if ok and others[found.user] == found then
 			found.rev, found.may = if news.rev > 0 then news.rev else number, news.may
 			if news.pieces then
-				local pieces = {}
+				local pieces = if news.gone and found.told then found.told else {}
+				for _, slot in news.gone or {} do
+					pieces[slot] = nil
+				end
 				for _, one in news.pieces do
 					pieces[one[1]] = {
 						recipe = one[2],
@@ -211,6 +214,7 @@ local function ask(at: Vector3)
 						n = one[8],
 					}
 				end
+				found.told = pieces -- the next answer has only what is new
 				found:Sync(pieces)
 				found.guests, found.pals = news.guests, news.pals
 			end

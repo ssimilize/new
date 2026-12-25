@@ -139,6 +139,25 @@ return function(t)
 			local seen = h:Call(b, "Home.Look", { site = site, rev = 0 })
 			expect(#seen.pieces).toBe(2)
 			expect(h:Call(b, "Home.Look", { site = site, rev = seen.rev }).pieces).toBeNil()
+			expect(seen.gone).toBeNil() -- all of it
+			-- From then on only what is new since what she has.
+			h:Call(a, "Home.Move", { slot = slot, x = 14, z = 8, turn = 3 })
+			h:Advance(1)
+			local new = h:Call(b, "Home.Look", { site = site, rev = seen.rev })
+			expect(#new.pieces).toBe(1)
+			expect({ new.pieces[1][1], new.pieces[1][3] }).toEqual({ slot, 14 })
+			expect(new.gone).toEqual({})
+			h:Call(a, "Home.Away", { slot = slot })
+			h:Advance(1)
+			local less = h:Call(b, "Home.Look", { site = site, rev = new.rev })
+			expect({ less.pieces, less.gone }).toEqual({ {}, { slot } })
+			local both = h:Call(b, "Home.Look", { site = site, rev = seen.rev }) -- one who has missed an answer
+			expect({ both.pieces, both.gone }).toEqual({ {}, { slot } })
+			h:Advance(1)
+			slot = h:Call(a, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 3 }).slot
+			h:Advance(1)
+			less = h:Call(b, "Home.Look", { site = site, rev = both.rev })
+			expect({ #less.pieces, #less.gone }).toEqual({ 1, 0 })
 			h:Call(b, "Home.Visit", { site = site })
 			expect(Home:Owner(at[b.UserId].x, at[b.UserId].z)).toBe(a)
 			local no = "This is somebody's home. Ask for an invitation."
