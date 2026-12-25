@@ -502,7 +502,7 @@ local function look(owner: any)
 				HomeRules.key(owner.UserId, answer.slot)
 			) or nil,
 			wait = answer.wait,
-			since = if answer.met then was and was.since or now else nil,
+			since = if answer.met then was and was.wish == ask.wish and was.since or now else nil, -- the seconds are those of this wish
 		})
 		if seen.since and now - seen.since >= Config.SECONDS then
 			met(owner, name, ask, seen)

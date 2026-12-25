@@ -91,14 +91,15 @@ return function(t)
 			h:Advance(8)
 			expect(asks(h, p).f1.met).toBeNil()
 			Big:SetSize(p, key, 1)
-			local treats = Bag:Count(p, "treat")
+			-- What the folk give; a visitor who is content by the way pays with the food of its own land.
+			local treats = Bag:Count(p, "treat", "apple")
 			h:Advance(12)
 			expect(asks(h, p).f1.met ~= nil).toBe(true)
-			expect(Bag:Count(p, "treat")).toBe(treats + 4) -- the first of its kind pays twice
+			expect(Bag:Count(p, "treat", "apple")).toBe(treats + 4) -- the first of its kind pays twice
 			expect(h:LastEvent(p, "Village.Fitted").payload.wish).toBe("tub")
 			h:Advance(30)
 			expect(asks(h, p).f1).toBeNil()
-			expect(Bag:Count(p, "treat")).toBe(treats + 4)
+			expect(Bag:Count(p, "treat", "apple")).toBe(treats + 4)
 			h:Advance(60)
 			expect(asks(h, p).f1).toBeNil() -- the next one comes in six hours
 			expect(h:Section(p, "Village").thanks.tub).toBe(true)
@@ -186,12 +187,24 @@ return function(t)
 		end)
 
 		it("never asks for more than she can make, and never says no", function()
+			-- A full ranch: four fountains, and of everything that somebody can wish for one piece.
+			local Match, Decor = t.Shared("Village", "Match"), t.Content("Decor")
 			local all = {
 				{ "toon_fountain", 10, -8 },
 				{ "toon_fountain", -14, -10 },
 				{ "toon_fountain", 22, 8 },
 				{ "toon_fountain", -24, 10 },
 			}
+			for _, wish in t.Shared("Village", "Wishes").List do
+				if wish.want and (wish.want.kind or wish.want.words) then
+					for _, row in Decor.List do
+						if Match.is(row.id, wish.want) then
+							table.insert(all, { row.id, (#all * 13) % 60 - 30, (#all * 7) % 50 - 25 })
+							break
+						end
+					end
+				end
+			end
 			local ids = {}
 			for id in t.Shared("Village", "Wishes").ById do
 				table.insert(ids, id)
