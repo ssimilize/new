@@ -3,6 +3,7 @@
 	row is written when somebody's weight, the leaf or the whale pulls him another way, always LEAD seconds ahead.
 
 	Save      day = game day, had = { [what] = how often it has paid on that day }
+	Opens     when content/Opening says so. Until then he is not there at all: no legs, no islets, no ground, no leaf
 	Global    legs = { row, row, row }: the last three, the oldest first
 	          lines = { [u<id>] = { at, bites, size, n } }: tails in the water; n counts what has bitten
 	          shelf = { { id, user, n } }: what lies round his navel until the game day is over
@@ -11,12 +12,13 @@
 	Cheats    fishing from the shore or without waiting, islets from afar, a tail larger than one is: place, size and time are the server's
 
 	API
-	  Raft:Where(now?) -> CFrame                 him in the world
+	  Raft:Where(now?) -> CFrame | nil           him in the world; nil: he has not come yet
 	  Raft:Aboard() -> { player }                who is on him
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
 local Shared = ReplicatedStorage.Systems.Raft
 local Config = require(Shared.Config)
 local Course = require(Shared.Course)
@@ -41,14 +43,15 @@ local SETTLED = 60 -- seconds on him until she has lived there
 
 local ctx, Bag, Big, Mount
 local swim: any
+local out = false -- is he there
 local aboard: { any } = {}
 local since: { [any]: number } = {} -- [player] = when she has got on
 local hops: { any } = {} -- { t, weight }
 local laughed = -math.huge
 local shelf: any = {} -- what Tail and Shore share
 
-function Raft:Where(now: number?): CFrame
-	return swim:Where(now or ctx:Exact())
+function Raft:Where(now: number?): CFrame?
+	return if out then swim:Where(now or ctx:Exact()) else nil
 end
 
 function Raft:Aboard(): { any }
@@ -63,7 +66,7 @@ end
 -- In his own numbers, or nil when she is not on him.
 function shelf.On(player: any): (number?, number?)
 	local here = Mount:Where(player)
-	if not here or Mount:Behind(player) or Mount:Busy(player) then
+	if not out or not here or Mount:Behind(player) or Mount:Busy(player) then
 		return nil, nil
 	end
 	local now = ctx:Exact()
@@ -118,7 +121,23 @@ local function steer(side: number, sail: number)
 	ctx:DirtyGlobal("legs")
 end
 
+local function comes()
+	if out or not Opening.open("raft", ctx:Now()) then
+		return
+	end
+	out = true
+	local legs = { Course.start(0.3, 1, ctx:Exact()) }
+	ctx:Global().legs = legs
+	swim:Set(legs)
+	ctx:DirtyGlobal("legs")
+	Shore.Open()
+end
+
 local function look()
+	comes()
+	if not out then
+		return
+	end
 	local now = ctx:Exact()
 	local at = swim:Where(now)
 	local bodies = {}
@@ -191,18 +210,18 @@ function Raft.Init(context)
 	Bag, Big, Mount = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Mount")
 	aboard, hops, since, laughed = {}, {}, {}, -math.huge
 	swim = Swim.new()
-	local legs = { Course.start(0.3, 1, ctx:Exact()) }
-	ctx:Global().legs = legs
-	swim:Set(legs)
+	out = false
+	ctx:Global().legs = {}
 	shelf.ctx, shelf.Mount, shelf.swim = ctx, Mount, swim
 	Tail.Init(shelf)
 	Shore.Init(shelf)
+	comes()
 	Mount:Frames("raft", function(now)
-		return swim:Where(now)
+		return Raft:Where(now)
 	end, { half = 74, low = -16, high = 200 })
 	Big:RegisterKind("b", {
 		Look = function(key: string): any
-			if key ~= Config.LEAF then
+			if not out or key ~= Config.LEAF then
 				return nil
 			end
 			local at = swim:Where(ctx:Exact()):PointToWorldSpace(Config.STEM)

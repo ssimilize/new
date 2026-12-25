@@ -39,6 +39,9 @@ local function act(player: any, args: any): any
 	local ctx = shelf.ctx
 	local now, n = ctx:Exact(), args.n
 	local row, state = rows[n], ctx:Global().isles.list[n]
+	if not row or not state then -- he has not come yet
+		return { ok = false }
+	end
 	local at = Isles.place(n)
 	if
 		shelf.Mount:Busy(player)
@@ -105,13 +108,18 @@ function Shore.Look(now: number)
 	end
 end
 
+function Shore.Open()
+	local day = Calendar.day(shelf.ctx:Now())
+	rows = Isles.today(day)
+	shelf.ctx:Global().isles = { day = day, list = fresh() }
+	shelf.ctx:DirtyGlobal("isles")
+end
+
 function Shore.Init(given: any)
-	shelf = given
+	shelf, rows = given, {}
 	local ctx = shelf.ctx
 	table.clear(last)
-	local day = Calendar.day(ctx:Now())
-	rows = Isles.today(day)
-	ctx:Global().isles = { day = day, list = fresh() }
+	ctx:Global().isles = { day = false, list = {} }
 	ctx.Net:Handle("Isle", act)
 end
 

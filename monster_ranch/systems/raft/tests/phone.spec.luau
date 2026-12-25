@@ -7,6 +7,7 @@ return function(t)
 	local FRAME = 1 / 20
 
 	local function game()
+		t.Content("Opening").ById.raft.built = true -- the real row may still say no
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "land", "friends", "jelly", "mount", "raft" },
 		})

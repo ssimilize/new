@@ -6,6 +6,7 @@ return function(t)
 	local Body = t.Shared("Raft", "Body")
 
 	local function game()
+		t.Content("Opening").ById.raft.built = true -- the real row may still say no
 		local h =
 			t.TestKernel.new({ systems = { "big", "bag", "land", "friends", "jelly", "mount", "raft" } })
 		local p = h:Join()

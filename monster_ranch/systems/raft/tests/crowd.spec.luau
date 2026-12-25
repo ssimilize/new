@@ -4,7 +4,9 @@ return function(t)
 	local Body, Config, Isles =
 		t.Shared("Raft", "Body"), t.Shared("Raft", "Config"), t.Shared("Raft", "Isles")
 
-	local function game(many)
+	-- content/Opening may still say no: here he is there
+	local function game(many, closed)
+		t.Content("Opening").ById.raft.built = not closed
 		local h =
 			t.TestKernel.new({ systems = { "big", "bag", "land", "friends", "jelly", "mount", "raft" } })
 		local g = {
@@ -193,6 +195,29 @@ return function(t)
 				expect(g.stars(p) - was).toBe(4) -- a tenth
 			end
 		)
+
+		it("as long as content/Opening says no he is not there, and nothing answers", function()
+			local g = game(1, true)
+			local p = g.ps[1]
+			expect(g.Raft:Where()).toBe(nil)
+			expect(#g.root().legs).toBe(0)
+			expect(g.root().isles.day).toBe(false)
+			local at = Isles.place(1)
+			g.Mount:Put(p, at.X, at.Y + 1, at.Z, "spec", 0)
+			g.h:Advance(3)
+			local was = g.stars(p)
+			expect(g.h:Call(p, "Raft.Isle", { n = 1, key = 0 }).ok).toBe(false)
+			expect(g.h:Call(p, "Raft.Pull").got).toBe(false)
+			g.h:Call(p, "Raft.Line", { on = true })
+			g.h:Call(p, "Raft.Hop")
+			expect(g.Raft:Aboard()[1]).toBe(nil)
+			expect(g.stars(p)).toBe(was)
+			-- the day he comes nobody has to start the server again
+			t.Content("Opening").ById.raft.built = true
+			g.h:Advance(2)
+			expect(g.Raft:Where() ~= nil).toBe(true)
+			expect(#g.root().isles.list).toBe(5)
+		end)
 
 		it("a cheat on the shore gets nothing", function()
 			local g = game(1)

@@ -9,6 +9,7 @@ A giant swims on his back through the Jelly Lagoon, hat over his eyes, and one l
 
 ## Decided here
 
+- He comes when `content/Opening` says so (row `raft`); the server asks twice a second, so nobody has to start it again on the day. Until then there is no way, no ground, no leaf and no islet, and the client draws nothing. Specs and pictures open the row for themselves.
 - He goes there and back along a horseshoe and never crosses Medusa's bell; there and back takes about twelve minutes.
 - The tail goes in by itself after a second of standing still at his rim. A hop pulls it out. Missing costs nothing, the next one comes.
 - Kitten: button, letter, fish. Horse: boot, teapot. House: the whale if none came in the last four minutes, else an armchair. Hill: the moon.

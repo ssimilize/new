@@ -146,7 +146,7 @@ end
 function Shore:Step(dt: number, now: number)
 	local ctx = self.ctx
 	local isles = ctx.Store:Get("global.Raft.isles")
-	if not isles then
+	if not isles or not isles.day then
 		return
 	end
 	self.looks -= dt
