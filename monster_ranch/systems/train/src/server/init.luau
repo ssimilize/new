@@ -131,7 +131,7 @@ local function clock(now: number)
 	elseif not coming and n ~= missed and due - now < 3 * Config.TOLD and Opening.open("train", due) then
 		-- Not into a gong or a wonder; when that would make him very late he does not come this time.
 		local at = Hills:Claim(due, Config.LONG + 60, "train")
-		if at - due < 900 then
+		if at - due < Config.LATE then
 			coming = { at = at, n = n }
 		else
 			missed = n
@@ -155,10 +155,15 @@ end
 -- With somebody in there, or in his way, he stays longer than he had said: the time goes on being his.
 local function keep(now: number)
 	if booked > 0 and booked - now < 30 and now < ends() then
-		if Hills:Claim(now, 90, "train") <= now + 1 then
+		-- All of it at once: into steps of a minute and a half a wonder of the clock would slip. What he does not need he gives back (over).
+		local rest = see.at + Config.OVER - now
+		if Hills:Claim(now, rest, "train") <= now + 1 then
+			booked = now + rest
+		elseif Hills:Claim(now, 90, "train") <= now + 1 then
 			booked = now + 90
 		else
-			-- A wonder of the land is told already, two minutes after what was his: he is gone before it begins.
+			-- Something great is told already, two minutes after what was his: he is gone before it begins. Nobody holds him any more and
+			-- nobody gets in; whoever is inside may finish.
 			Hills:Claim(now, 0, "train")
 			last, booked = booked + 110, 0
 		end
@@ -288,6 +293,9 @@ local function leave(player: any, stays: boolean?)
 end
 
 local function boards(now: number)
+	if last < math.huge then
+		return
+	end
 	local _, v = Run.at(see.run, now)
 	local slack = v * 0.15 -- she sees him where he was a moment ago
 	local tail, hole = Visit.place(see, now, Config.TAIL + slack), Visit.place(see, now, Config.HOLE + slack)
@@ -573,7 +581,11 @@ local function step()
 	end
 	if see.phase ~= "rides" then
 		return
-	elseif now > ends() or see.lights == 0 and Visit.leaves(see, now) and #crowd() == 0 then
+	elseif
+		now > see.at + Config.OVER
+		or now > last and #crowd() == 0
+		or see.lights == 0 and Visit.leaves(see, now) and #crowd() == 0
+	then
 		away(now)
 	else
 		keep(now)

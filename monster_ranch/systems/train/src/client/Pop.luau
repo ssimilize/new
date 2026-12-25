@@ -77,10 +77,10 @@ function Pop:_house(i: number, key: string, t: number, see: any)
 	if u < 1 then
 		local high = 60 + (to - one.from).Magnitude * 0.25
 		local p = one.from:Lerp(to, u) + V(0, high * 4 * u * (1 - u), 0)
-		local k = (row.scale or 1) * (0.06 + 0.34 * u)
+		local k = (row.scale or 1) * (0.1 + 0.55 * u)
 		one.it:At(CF(p) * TURN((1 - u) * 7, u * 6 + (row.turn or 0), (1 - u) * 4), k, V(1, 1.2, 1))
 	elseif not see.home or not see.home[key] then
-		one.it:At(CF(to) * TURN(0, row.turn or 0, 0), (row.scale or 1) * 0.4, V(1.25, 0.7, 1.25))
+		one.it:At(CF(to) * TURN(0, row.turn or 0, 0), (row.scale or 1) * 0.65, V(1.25, 0.7, 1.25))
 	else
 		-- The land has it again and lets it grow (its own burst); what is left for here is the plop.
 		one.gone = true

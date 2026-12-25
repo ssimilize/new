@@ -22,7 +22,7 @@ return function(s)
 	s:Step(1)
 	s:Shot("1 the village of matchboxes")
 	local at = f.c.kernel:Get("Train"):Part("Left").rows[1].at
-	f:At(f:Base(at.X, at.Z), { 11, 7, 15 }, { 0, 4.5, 0 }, 45)
+	f:At(f:Base(at.X, at.Z), { -9, 7, -17 }, { 0, 4.5, 0 }, 45)
 	s:Step(0.6)
 	s:Shot("2 he holds up his house")
 	f:Eyes()

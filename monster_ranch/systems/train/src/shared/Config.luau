@@ -16,6 +16,7 @@ local Config = {
 	FIRST = Wonders.FIRST, -- so long after that gong
 	TOLD = 45, -- so long before one hears him whistle far away
 	LONG = 540, -- then he has enough and goes, if nobody is in his way or in his train
+	LATE = 1900, -- so long he lets a wonder, or the first Hill of somebody new (Story), go before him; else he leaves this time out
 	OVER = 1500, -- nobody may keep him longer than this
 	BEFORE = 330, -- studs of rail before the village: there he comes out of his painted tunnel
 
@@ -36,7 +37,7 @@ local Config = {
 	BOARD = { 9, 10 }, -- how near a kitten has to be to the hole, a horse to the platform
 	RAILS = { 120, 62 }, -- laid so far before his nose, and still there behind his tail
 
-	SUCK = 1.7, -- a house flies so long
+	SUCK = 2.1, -- a house flies so long
 	SWALLOW = 15, -- studs of rail from one house to the next
 
 	UNDER = -400,

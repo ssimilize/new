@@ -90,6 +90,15 @@ function Inside.new(ctx: any, see: any): any
 	local Kit = ctx.World.Kit
 	self.still = {}
 	for side = -1, 1, 2 do
+		-- Behind the engine and behind the last platform: her eye may stand behind an open end (_doll).
+		table.insert(
+			self.still,
+			Kit:Put(
+				"train/in_sky",
+				self.base * CF(0, 30, if side < 0 then -120 else WHOLE + 90) * TURN(0, side * math.pi / 2, 0),
+				{ parent = self.folder, shadow = false, scale = 3.4 }
+			)
+		)
 		table.insert(
 			self.still,
 			Kit:Put(
@@ -241,7 +250,7 @@ function Inside:_room(n: number)
 		put("train/in_ceil", at * flip * CF(0, T, z), { top = not over })
 		room.lamps[half + 1] = {
 			it = Kit:Put("train/in_lamp", at, { parent = self.folder, shadow = false }),
-			at = at * flip * CF(0, T, z),
+			at = at * flip * CF(if half == 0 then -5.6 else 5.6, T, z), -- never before what one walks towards
 			light = lamp(self.folder, at * CF(0, T - 5, z), 36),
 		}
 	end

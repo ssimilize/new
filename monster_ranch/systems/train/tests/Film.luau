@@ -122,6 +122,14 @@ function Film:At(base: CFrame, from: any, at: any, fov: number?)
 	end, fov)
 end
 
+-- Something that moves: place = fn() -> CFrame, looks to -z.
+function Film:On(place: () -> CFrame, from: any, at: any, fov: number?)
+	self:_take(function()
+		local base = place()
+		return CF.lookAt(base * vec(from), base * vec(at))
+	end, fov)
+end
+
 -- A place on the ground, to look at from a camera that stands still.
 function Film:Base(x: number, z: number): CFrame
 	return CF.new(x, self.d.Land:Height(x, z), z)

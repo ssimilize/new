@@ -172,10 +172,13 @@ function Rolling:_rails(see: any, nose: number, tail: number)
 		local thrown = math.clamp((far - ahead) / 34, 0, 1)
 		local eaten = math.clamp((behind - 30) / 30, 0, 1)
 		if ahead > 0 and thrown < 1 then
-			-- From the bumper in a high arc; it turns over once and lies.
+			-- From the bumper in an arc beside him, never before his face; it turns over once and lies.
 			local from = self:_pose(-15, 2) * CF(if n % 2 == 0 then 4 else -4, 5, 0)
 			local u = Ease.inOutQuad(thrown)
-			local p = from.Position:Lerp(rail.at.Position, u) + V(0, 26 * 4 * thrown * (1 - thrown), 0)
+			local out = math.sin(thrown * math.pi)
+			local p = from.Position:Lerp(rail.at.Position, u)
+				+ V(0, 13 * out, 0)
+				+ from.RightVector * ((if n % 2 == 0 then 15 else -15) * out)
 			rail.it:PivotTo(
 				CF(p) * rail.at.Rotation * TURN((1 - thrown) * 2 * math.pi, 0, (1 - thrown) * 0.8)
 			)
@@ -260,7 +263,7 @@ function Rolling:_drawn(key: string, t: number, dt: number)
 	-- Round the funnel once before it goes in.
 	local ring = math.max(0, u - 0.62) / 0.38
 	p += V(math.sin(ring * 7), 0, math.cos(ring * 7)) * 11 * math.sin(ring * math.pi)
-	local scale = one.scale * math.max(0.05, (1 - u) ^ 0.8)
+	local scale = one.scale * math.max(0.06, 1 - 0.3 * u - 0.7 * u ^ 5) -- large until it is over him: then, plop, a crumb
 	one.it:At(
 		CF(p) * TURN(u * 5, u * 9, u * 3),
 		scale,

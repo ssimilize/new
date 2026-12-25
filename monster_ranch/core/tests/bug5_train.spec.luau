@@ -142,10 +142,13 @@ return function(t)
 				for _, name in { "Train", "Mount", "Big", "Land", "Bag" } do
 					w[name] = w.h:System(name)
 				end
-				local p = w:Join(3)
 				w:Until(function()
 					return w.Train:Now() or nil
 				end, 1500)
+				local p = w:Join(3)
+				local story = w.h:Section(p, "Story") -- she is not new: else Story books her first Hill, and he makes room for it
+				story.seen.hill, story.under = true, true
+				w.h:System("Hills"):Claim(w:Now(), 0, "first")
 				local see, woke = w.Train:Now(), {}
 				w.h:Advance(see.at + 20 - w:Now())
 				w:Size(p, 2)
