@@ -2,12 +2,11 @@
 	Odd, recipes. The front is +z.
 
 	  odd/ears      the shadow of somebody's head with two ears too many: flat, lies on the ground, 1 wide, its tips at +z
-	  odd/mirror    a drop of water that stands up and holds itself like a mirror: 2 high, stands on the origin
+	  odd/mirror    a puddle that shines: 2 long, 2.6 wide, upright, its near edge on the origin; whoever sets it down leans it back
 	  odd/tail      a tail for whoever has none: 1.6 long, fixed at the origin, hangs out to -z
-	  odd/hat       the hat of somebody who has dressed in a hurry
 ]]
 local NIGHT = 0x2A1A47
-local FOAM, WATER, DEEP = 0xFFFFFF, 0x8FE3FF, 0x3FA9E8
+local FOAM, WATER, DEEP, SHINE = 0xFFFFFF, 0x8FE3FF, 0x3FA9E8, 0xBDF1FF
 
 return {
 	["odd/ears"] = function(make)
@@ -35,45 +34,52 @@ return {
 	["odd/mirror"] = function(make)
 		local Shape, Craft = make.Shape, make.Craft
 		local line = Shape.Outline.smooth({
-			{ -0.5, 0.05 },
-			{ 0, -0.05 },
-			{ 0.5, 0.05 },
-			{ 0.86, 0.6 },
-			{ 0.8, 1.35 },
-			{ 0.42, 1.86 },
-			{ 0, 1.98 },
-			{ -0.42, 1.86 },
-			{ -0.8, 1.35 },
-			{ -0.86, 0.6 },
+			{ -0.7, 0.06 },
+			{ 0, -0.02 },
+			{ 0.66, 0.08 },
+			{ 1.2, 0.5 },
+			{ 1.28, 1.12 },
+			{ 0.92, 1.72 },
+			{ 0.3, 1.9 },
+			{ -0.24, 1.98 },
+			{ -0.98, 1.7 },
+			{ -1.34, 1.06 },
+			{ -1.16, 0.44 },
 		}, 5)
-		local small = {}
-		for n, point in line do
-			small[n] = { point[1] * 0.86, 0.97 + (point[2] - 0.97) * 0.87 }
+		local function within(share: number)
+			local small = {}
+			for n, point in line do
+				small[n] = { point[1] * share, 0.98 + (point[2] - 0.98) * share }
+			end
+			return small
 		end
-		local rim = Shape.slab(line, 0.26, { puff = 0.5, rings = 3, colour = DEEP })
-		local glass = Shape.slab(small, 0.12, { puff = 0.35, rings = 3, colour = WATER }):Move(0, 0, 0.12)
-		-- Two strokes of light, and the foam it has brought up with it.
-		glass:Add(Shape.tube({ { -0.52, 1.1, 0.24 }, { -0.36, 1.45, 0.25 }, { -0.14, 1.64, 0.24 } }, 0.045, {
-			sides = 5,
-			smooth = 3,
-			cap = "round",
-			colour = FOAM,
-		}))
-		glass:Add(Shape.ball(Vector3.new(0.12, 0.12, 0.06), 2):Paint(FOAM), -0.58, 0.9, 0.24)
+		local rim = Shape.slab(line, 0.2, { puff = 0.5, rings = 3, colour = DEEP })
+		-- The wet edge catches the light all the way round; inside it the water lies still and pale.
+		local edge = Shape.slab(within(0.94), 0.12, { puff = 0.4, rings = 3, colour = FOAM }):Move(0, 0, 0.07)
+		local glass = Shape.slab(within(0.88), 0.1, { puff = 0.3, rings = 3, colour = SHINE })
+			:Move(0, 0, 0.12)
+		for _, stroke in
+			{
+				{ { -0.98, 0.98, 0.2 }, { -0.9, 1.3, 0.2 }, { -0.66, 1.56, 0.2 } },
+				{ { 0.98, 1.06, 0.2 }, { 0.92, 0.74, 0.2 }, { 0.72, 0.5, 0.2 } },
+				{ { -0.4, 0.26, 0.2 }, { 0, 0.21, 0.21 }, { 0.36, 0.27, 0.2 } },
+			}
+		do
+			glass:Add(Shape.tube(stroke, 0.04, { sides = 5, smooth = 3, cap = "round", colour = FOAM }))
+		end
+		glass:Add(Shape.ball(Vector3.new(0.12, 0.12, 0.06), 2):Paint(FOAM), -1, 0.78, 0.2)
 		local foam = Shape.bunch({
-			{ -0.62, 0.06, 0.05, 0.2, FOAM },
-			{ -0.34, 0.02, 0.18, 0.24, WATER },
-			{ 0, 0.02, 0.22, 0.22, FOAM },
-			{ 0.32, 0.03, 0.16, 0.25, WATER },
-			{ 0.62, 0.05, 0.05, 0.19, FOAM },
-			{ 0.2, 0.02, -0.16, 0.24, FOAM },
-			{ -0.24, 0.02, -0.16, 0.25, FOAM },
-			{ 0.42, 1.98, 0, 0.1, FOAM },
-			{ 0.6, 2.18, 0, 0.06, WATER },
+			{ -0.8, 0.08, 0.08, 0.18, FOAM },
+			{ -0.46, 0.02, 0.16, 0.22, WATER },
+			{ -0.1, 0, 0.2, 0.18, FOAM },
+			{ 0.28, 0.02, 0.16, 0.23, WATER },
+			{ 0.72, 0.08, 0.1, 0.19, FOAM },
+			{ 1.16, 1.86, 0, 0.09, FOAM },
+			{ 1.34, 1.68, 0, 0.06, WATER },
 		}, { detail = 3 })
 		return Craft.pieces(
-			Craft.toon(rim:Add(foam), { unit = 2, line = 0.035, strokes = 0, shade = 0.16 }),
-			{ Craft.piece(glass, "SmoothPlastic", { reflectance = 0.12, tile = false }) }
+			Craft.toon(rim:Add(edge):Add(foam), { unit = 2, line = 0.03, strokes = 0, shade = 0.12 }),
+			{ Craft.piece(glass, "SmoothPlastic", { reflectance = 0.18, tile = false }) }
 		)
 	end,
 

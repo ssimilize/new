@@ -14,13 +14,17 @@ return function(s)
 	r:Baked({ "odd/hands", "odd/peep" })
 	s:Step(2)
 	local ground = r.Land:Height(x, z)
-	local from, at = Vector3.new(x + 10, ground + 44, z + 62), Vector3.new(x, ground + 3, z)
+	-- From within the yard: whatever stands around it is behind the eye.
+	local from, at = Vector3.new(x + 4, ground + 47, z + 28), Vector3.new(x, ground + 2, z - 3)
 	r:Look(from, at)
 	s:Step(0.5)
 	s:Shot("five lamps")
 	r:Tap(2)
 	s:Step(0.35)
 	s:Shot("the ground shakes")
+	if Film.short then
+		return
+	end
 	s:Step(0.7)
 	local lx, lz = r.h:System("Home"):Spot(r.p, lamp.x, lamp.z)
 	r:Look(Vector3.new(lx + 9, ground + 7, lz + 15), Vector3.new(lx, ground + 4, lz))

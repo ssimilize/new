@@ -12,8 +12,39 @@ Film.__index = Film
 
 local TILE = 128
 
+-- One start of the game for several scenes: it costs more than all their pictures.
+--		return Film.tour({ the scenes, required })      the first one has to ask for all systems (more)
+local running: { [any]: any } = {}
+
+function Film.tour(scenes: { (any) -> () }, more: { string }?): (any) -> ()
+	return function(s)
+		Film.new(s, { more = more })
+		for n, scene in scenes do
+			local ok, why = pcall(scene, s)
+			if not ok then
+				print("film: scene " .. n .. " of the tour stopped: " .. tostring(why))
+			end
+		end
+	end
+end
+
+-- The next scene of a tour: the hour it wants, a horse again, and her own eyes.
+function Film:_again(o: any): any
+	self:Eyes()
+	self.h:Advance(((o.hour or 11) - self.Land:Hour()) % 24 * 60)
+	self.c.world:Run(function()
+		self.c.kernel:Get("Land"):Ask(o.hour or 11, "clear")
+	end)
+	self:Tap(1)
+	self.s:Step(1)
+	return self
+end
+
 function Film.new(s: any, options: any?): any
 	local o = options or {}
+	if running[s] then
+		return running[s]:_again(o)
+	end
 	local server, client = table.clone(Phone.SERVER), table.clone(Phone.CLIENT)
 	for _, id in o.more or {} do
 		table.insert(server, #server, id)
@@ -33,6 +64,7 @@ function Film.new(s: any, options: any?): any
 	sea.Color, sea.Transparency, sea.CastShadow = Color3.fromRGB(38, 176, 224), 0.25, false
 	sea.Parent = s.workspace
 	r.sea = sea
+	running[s] = r
 	return r
 end
 

@@ -22,15 +22,18 @@ local function around(
 	x: number,
 	z: number,
 	far: number,
-	floor: (number, number) -> number
+	floor: (number, number) -> number,
+	r: number?
 ): (number?, number?)
-	local best, bx, bz = Config.BACK.wet, nil, nil
+	local best, bx, bz = math.huge, nil, nil
 	for step = 0, 15 do
 		local a = step / 16 * 2 * math.pi
 		local px, pz = x + far * math.sin(a), z + far * math.cos(a)
 		local low = floor(px, pz)
-		if low < best then
-			best, bx, bz = low, px, pz
+		-- Deep is good, before her eyes (she looks along -Z) is better.
+		local score = low - (if r then 8 * -math.cos(a - r) else 0)
+		if low < Config.BACK.wet and score < best then
+			best, bx, bz = score, px, pz
 		end
 	end
 	return bx, bz
@@ -40,10 +43,11 @@ function Rules.mirror(
 	x: number,
 	z: number,
 	reach: number,
-	floor: (number, number) -> number
+	floor: (number, number) -> number,
+	r: number?
 ): (number?, number?)
 	for ring = 1, 3 do
-		local px, pz = around(x, z, reach * ring / 3, floor)
+		local px, pz = around(x, z, reach * ring / 3, floor, r)
 		if px then
 			return px, pz
 		end

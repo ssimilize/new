@@ -17,6 +17,7 @@ local Rules = require(ReplicatedStorage.Systems.Odd.Rules)
 
 local WAY = "onYourBack"
 local BACK = Config.BACK
+local DAY = 86400
 
 local Back = {}
 Back.__index = Back
@@ -119,7 +120,7 @@ function Back:_glass(body: any): (number?, number?)
 	end
 	return Rules.mirror(body.x, body.z, BACK.reach[body.size + 1], function(x, z)
 		return Land:Floor(x, z)
-	end)
+	end, body.r)
 end
 
 function Back:Step(now: number)
@@ -144,6 +145,23 @@ function Back:Step(now: number)
 	end
 end
 
+-- One thanks for one back and one real day, and it stands in the save of whoever is thanked: a run ends when the carrier leaves.
+function Back:_thanks(player: any, user: number): boolean
+	local ctx = self.shelf.ctx
+	local save, day, key = ctx:Section(player), ctx:Now() // DAY, "u" .. user
+	local pointed = save.pointed
+	if not pointed or pointed.day ~= day then
+		pointed = { day = day, n = 0, by = {} }
+	elseif pointed.by[key] or pointed.n >= BACK.thanks then
+		return false
+	end
+	pointed.by[key] = true
+	pointed.n += 1
+	save.pointed = pointed
+	ctx:Dirty(player, "pointed")
+	return true
+end
+
 function Back:_point(player: any, user: number): any
 	local shelf = self.shelf
 	local ctx = shelf.ctx
@@ -164,7 +182,8 @@ function Back:_point(player: any, user: number): any
 	if run.by[player.UserId] then
 		return {}
 	end
-	if next(run.by) == nil then
+	if not run.paid and self:_thanks(player, user) then
+		run.paid = true
 		local Bag, land = ctx:GetSystem("Bag"), shelf.Land:At(a.x, a.z)
 		for _, food in Foods.List do
 			if Bag and food.world == land then

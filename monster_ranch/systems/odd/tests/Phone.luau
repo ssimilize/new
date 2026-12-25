@@ -4,6 +4,7 @@
 		Phone.new(h, c, p) -> r                                    in a scene that has started them itself, with Phone.SERVER, Phone.CLIENT
 		r:Go(x, z, turn?, player?)    there at once                r:Tap(size)      a thumb on the ladder
 		r:Ranch() -> x, z             her ranch with four lamps
+		r:Join(x, z) -> player        another one, whom this phone sees; r:Figure(player) after she has moved
 		r:Offer()                     a thumb on the button that hangs over a thing
 		r:Size(size, player)          somebody else                r:Begin(way, player?) -> boolean
 		r:Lights(n, player?)          so many of her own           r:Friends() -> { [way] = line }
@@ -69,14 +70,32 @@ function Phone:Join(x: number, z: number): any
 	self:Lights(12, q)
 	self:Go(x, z, nil, q)
 	self.h:Advance(1)
-	self:Walk(q)
+	self:Figure(q)
 	return q
 end
 
--- One step: before it no other phone sees somebody who has no phone herself.
-function Phone:Walk(player: any)
-	local at = self.Mount:Where(player)
-	self.h:Invoke(player, "Mount.Walk", { x = at.x + 0.5, y = at.y, z = at.z, r = 0 })
+-- In the game the physics shows everybody to everybody; this phone knows nobody but its own player. So whoever else rides here gets a
+-- figure in its world, where the server has her.
+function Phone:Figure(player: any)
+	local c, at = self.c, self.Mount:Where(player)
+	self.figures = self.figures or {}
+	c.world:Run(function()
+		local root = self.figures[player]
+		if not root then
+			local figure, body, human =
+				c.Instance.new("Player"), c.Instance.new("Model"), c.Instance.new("Humanoid")
+			root = c.Instance.new("Part")
+			figure.Name, figure.DisplayName, figure.UserId = player.Name, player.Name, player.UserId
+			root.Name, root.Anchored, root.Transparency, root.Parent = "HumanoidRootPart", true, 1, body
+			human.Parent = body
+			body.Name, body.PrimaryPart, body.Parent = player.Name, root, c.world.workspace
+			figure.Character, figure.Parent = body, c.localPlayer.Parent
+			self.figures[player] = root
+		end
+		local human = root.Parent:FindFirstChildOfClass("Humanoid")
+		local C = c.globals.CFrame
+		root.CFrame = C.new(at.x, at.y + human.HipHeight + root.Size.Y / 2, at.z) * C.Angles(0, at.r or 0, 0)
+	end)
 end
 
 function Phone:Lights(lights: number, player: any?)
@@ -198,9 +217,11 @@ function Phone:There(name: string): number
 	return n
 end
 
--- A recipe two other systems make is their matter; core/tests/Kit.spec looks for it.
+-- What other systems still owe the kit is their matter; core/tests/Kit.spec looks for it.
 function Phone:Wrong(): { string }
-	return self.c:Problems({ "^%[Kit%] %w+/[%w_]+ is made twice" })
+	return self.c:Problems({
+		"^%[Kit%] %w+/[%w_]+ is made twice",
+	})
 end
 
 function Phone:Seen(name: string): string

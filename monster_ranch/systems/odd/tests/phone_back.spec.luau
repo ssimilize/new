@@ -38,7 +38,6 @@ return function(t)
 			local q = r:Join(x0 + 14, z0)
 			r:Go(x0, z0)
 			expect(r:Begin("onYourBack", q)).toBe(true)
-			r:Walk(q)
 			r.c:Advance(2, 1 / 30)
 			expect(r:There("odd/ears")).toBe(0) -- not my shadow
 			local before = #r.h:Events(r.p, "Odd.Told")

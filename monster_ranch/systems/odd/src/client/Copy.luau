@@ -215,6 +215,9 @@ function Copy:Step(dt: number)
 			if show.guest then
 				show.guest:Destroy()
 			end
+			if show.mine then
+				show.mine:LookAt(nil)
+			end
 			table.remove(self.shows, n)
 			self.over = nil
 		end
@@ -236,8 +239,41 @@ function Copy:Told(news: any)
 end
 
 -- Every size at once, around itself, over, a cloud; and there sits who it was, in much too much hat, and laughs.
-local SPINS, FALLS = 0.95, 0.5
+local SPINS, FALLS, LEAPS = 0.95, 0.5, 0.7
 local MIXED = { 1, 0, 2, 0, 1, 2, 0, 1 }
+
+-- One leap to her side, where neither of the two hides the other, and its face to the eye.
+function Copy:_beside(show: any, at: Vector3, dt: number)
+	local shelf = self.shelf
+	local mine, me = shelf.Mount():Body(), shelf.Mount():Place().Position
+	local eye = workspace.CurrentCamera.CFrame
+	local tall = if mine then mine.height else 5
+	if not show.leaps then
+		show.leaps = 0
+		show.guest:Tall(math.clamp(tall * 0.5, 5, 40), 0.3)
+		local right = eye.RightVector
+		show.side = if (at - me):Dot(right) < -1 then -1 else 1
+	end
+	show.leaps = math.min(1, show.leaps + dt / LEAPS)
+	local u = math.clamp(show.leaps * 1.35 - 0.35, 0, 1) -- first it sits there
+	local right = V3(eye.RightVector.X, 0, eye.RightVector.Z).Unit
+	local to = me + right * show.side * (tall * 0.62 + 3)
+	local spot = V3(at.X, 0, at.Z):Lerp(V3(to.X, 0, to.Z), u)
+	local y = math.max(shelf.Land():Floor(spot.X, spot.Z), 0) + 4 * u * (1 - u) * (3 + tall * 0.3)
+	local face = math.atan2(-(eye.Position.X - spot.X), -(eye.Position.Z - spot.Z))
+	show.guest:Place(CFrame.new(spot.X, y, spot.Z) * CFrame.Angles(0, face, 0))
+	if u >= 1 and not show.there then
+		show.there = true
+		show.guest.critter:Squash(0.4)
+		show.guest:Do("dance")
+		shelf.ctx.Stage.Fx:Burst("land", V3(to.X, y, to.Z), { size = 0.8 })
+		shelf.Sound("giggle", to, { pitch = 1.5 })
+		if mine then
+			mine:LookAt(show.guest.critter)
+			show.mine = mine
+		end
+	end
+end
 
 function Copy:_falls(show: any, dt: number): boolean
 	local shelf, news = self.shelf, show.news
@@ -276,13 +312,11 @@ function Copy:_falls(show: any, dt: number): boolean
 		shelf.ctx.Stage.Fx:Burst("confetti", at + UP * 5, { size = 1.4 })
 		shelf.Sound("poof", at)
 		show.guest = shelf.Guest({ line = news.line, stuff = news.stuff, tall = 5, own = true })
-		local me = shelf.Mount():Place().Position
-		show.face = math.atan2(-(me.X - at.X), -(me.Z - at.Z))
-		show.guest:Do("roll", { seconds = 1.2 })
+		show.guest:Do("roll", { seconds = 0.5 })
 		shelf.Sound("giggle", at, { pitch = 1.4 })
 	end
 	if show.guest then
-		show.guest:Place(CFrame.new(at) * CFrame.Angles(0, show.face, 0))
+		self:_beside(show, at, dt)
 	end
 	return t < COPY.falls + 0.1
 end
@@ -298,6 +332,9 @@ function Copy:Destroy()
 		end
 		if show.guest then
 			show.guest:Destroy()
+		end
+		if show.mine then
+			show.mine:LookAt(nil)
 		end
 	end
 	table.clear(self.shows)

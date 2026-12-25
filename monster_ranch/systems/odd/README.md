@@ -5,7 +5,7 @@ slip is a joke, and the server decides by place, size and its own clock.
 
 | way | what gives it away | what one does | server / client |
 |---|---|---|---|
-| `onYourBack` | two ears too many in my shadow; in water and foil a mirror shows two; everybody else sees it | two sizes down at once | `Back` |
+| `onYourBack` | two ears too many in my shadow; in water and foil a puddle that shines shows both, upside down; everybody else sees it | two sizes down at once | `Back` |
 | `extraPlayer` | somebody in my clothes with a tail, a beat late, no name | three different sizes before it has done the first | `Copy` |
 | `shadow` | a long shadow late in the day, and nobody there | stand at its feet as large as it is, three times | `Shadow` |
 | `photo` | on the picture stands somebody who was not there | the same picture again | `Photo` |
@@ -22,10 +22,12 @@ slip is a joke, and the server decides by place, size and its own clock.
   phone learns that the shutter was pressed from the button that vanishes; a cue of hud would be better (`client/Photo` `_pressed`).
 - **Lamp.** Only the owner's phone draws it. A guest may shake the yard, but the tap is hers.
 - **Copy.** Every phone draws it in the clothes of whoever looks, so nothing about a player is sent.
+- **Pointing** pays once for one back and one real day, in the save of whoever pointed (`pointed`).
 
 ## Look and test
 
     python tools/line.py odd + test odd
-    python tools/line.py odd + shot odd/back --strip 2 --size 568x320      also: copy, shadow, photo
+    python tools/line.py odd + shot odd/back --strip 2 --size 568x320 --limit 1500      also: copy, shadow, photo, lamp
+    python tools/line.py odd + shot odd/tour --strip 4 --size 568x320 --limit 2400      those four with one start of the game
 
 `tests/World` is a server in a land of numbers, `tests/Phone` the real lands on a phone, `tests/Film` the same for pictures.

@@ -21,6 +21,7 @@ return {
 		wet = -0.8, -- so low lies the ground where water is a mirror
 		reach = { 14, 20, 34, 80 }, -- studs around her body in which water still shows her, by her size
 		point = 45, -- studs, and half of both bodies: near enough to point at it
+		thanks = 40, -- so many backs a day one is thanked for: a limit for the save, nobody meets it
 		look = 420, -- studs around her in which the cap looks for water
 	},
 

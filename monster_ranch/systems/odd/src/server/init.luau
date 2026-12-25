@@ -4,6 +4,7 @@
 
 	Save      capped = { [way] = true }       its cap has hung for her: the way is open from then on, however few friends she has
 	          evenings (Shadow), pictures, photo, lamp           the modules Photo and Lamp say what is in them
+	          pointed = false | { day, n, by = { [u<id>] = true } }       whose backs she was thanked for today (Back)
 	Session   back, backs (Back), photo (Photo), lamp (Lamp)
 	Global    copies (Copy), shades (Shadow)
 	Hears     Big.Sized
@@ -42,7 +43,7 @@ local Odd = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { capped = {}, evenings = 0, pictures = {}, photo = false, lamp = false }
+			return { capped = {}, evenings = 0, pictures = {}, photo = false, lamp = false, pointed = false }
 		end,
 	},
 }

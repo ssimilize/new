@@ -89,7 +89,7 @@ function Shadow:_lay(one: any, side: number, long: number, wave: number)
 	local across = V3(0, math.clamp(tilt, -0.5, 0.5), 1).Unit
 	local far = 0
 	local from = ground(0, 0)
-	local lift = 0.07 + 0.012 * tall
+	local lift = 0.12 + 0.02 * tall -- the drawn ground is coarser than the true one
 	local head
 	for n = 1, 6 do
 		local share = if n == 6 then HEAD else PIECE
@@ -104,6 +104,15 @@ function Shadow:_lay(one: any, side: number, long: number, wave: number)
 		local at = CFrame.fromMatrix(from + normal * lift, right, normal, along)
 		one.pieces[n]:At(at, 1, V3(tall, tall, size))
 		if n == 6 then
+			-- Ears are what one sees first: they are never still, and now and then they twitch.
+			local time = self.time
+			local twitch = math.max(0, math.sin(time * 1.3)) ^ 6 * math.sin(time * 26)
+			at *= CFrame.Angles(0, 0.13 * math.sin(time * 2.3) + 0.1 * twitch, 0)
+			one.pieces[n]:At(
+				at,
+				1,
+				V3(tall * (1 + 0.1 * twitch), tall, size * (1 + 0.07 * math.sin(time * 3.7)))
+			)
 			head = { at = at, size = size }
 			if one.twin then
 				one.twin:At(

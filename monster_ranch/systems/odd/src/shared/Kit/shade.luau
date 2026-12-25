@@ -2,12 +2,12 @@
 	Odd, the shadow of somebody who is not there. It lies on hills, so it comes in six pieces, one behind the other; each is 1 long (z 0..1),
 	as wide as it is for a body that is 1 high, and flat.
 
-	  odd/shade1 .. odd/shade5     feet to neck       odd/shade6     the head with its ears, 1 long at the chin's width
+	  odd/shade1 .. odd/shade5     feet to neck       odd/shade6     the head, 0.75 long at the chin's width, and ears twice as long as anybody has them
 	  odd/shade_eyes               two eyes that lie in the head, open; the middle between them is the origin
 	  odd/feet                     two pale prints: here one stands
 ]]
 
-local NIGHT = 0x2A1A47
+local NIGHT, LIGHT = 0x2A1A47, 0xFFD86B
 local WIDE = { 0.29, 0.35, 0.385, 0.36, 0.28, 0.215 } -- half as wide at the joints between the pieces
 
 local function wide(t: number): number -- 1..6, smooth through all joints
@@ -20,9 +20,23 @@ local function wide(t: number): number -- 1..6, smooth through all joints
 	return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * from + (3 * u2 - 2 * u3) * b + (u3 - u2) * to
 end
 
-local function flat(make, line)
-	local slab = make.Shape.slab(line, 0.04, { colour = NIGHT }):Turn(90, 0, 0)
-	return { make.Craft.piece(slab, "SmoothPlastic", { transparency = 0.42, tile = false }) }
+-- `rims`: the edges that catch the last light. None where two pieces meet, so it runs around the whole of it.
+local function flat(make, line, rims)
+	local Shape = make.Shape
+	local slab = Shape.slab(line, 0.04, { colour = NIGHT }):Turn(90, 0, 0)
+	local gold = nil
+	for _, rim in rims do
+		local path = {}
+		for n, point in rim do
+			path[n] = { point[1], 0.012, point[2] }
+		end
+		local tube = Shape.tube(path, 0.02, { sides = 5, smooth = 1, colour = LIGHT })
+		gold = if gold then gold:Add(tube) else tube
+	end
+	return {
+		make.Craft.piece(slab, "SmoothPlastic", { transparency = 0.3, tile = false }),
+		make.Craft.piece(gold, "Neon", { tile = false }),
+	}
 end
 
 local kit = {}
@@ -46,7 +60,12 @@ for n = 1, 5 do
 		for step = 6, 1, -1 do
 			table.insert(line, { -wide(n + step / 6), step / 6 })
 		end
-		return flat(make, line)
+		local left, right = {}, {}
+		for step = 0, 6 do
+			table.insert(left, { -wide(n + step / 6), step / 6 })
+			table.insert(right, { wide(n + step / 6), step / 6 })
+		end
+		return flat(make, line, { left, right })
 	end
 end
 
@@ -54,12 +73,13 @@ kit["odd/shade6"] = function(make)
 	local half = make.Shape.Outline.smooth({
 		{ 0.215, 0 },
 		{ 0.36, 0.13 },
-		{ 0.42, 0.36 },
-		{ 0.37, 0.56 },
-		{ 0.47, 0.95 },
-		{ 0.36, 1.06 },
-		{ 0.17, 0.72 },
-		{ 0.06, 0.66 },
+		{ 0.44, 0.34 },
+		{ 0.46, 0.56 },
+		{ 0.74, 1.12 },
+		{ 0.72, 1.6 },
+		{ 0.5, 1.5 },
+		{ 0.2, 0.86 },
+		{ 0.06, 0.74 },
 	}, 3, true)
 	local line = {}
 	for _, point in half do
@@ -68,7 +88,7 @@ kit["odd/shade6"] = function(make)
 	for i = #half, 1, -1 do
 		table.insert(line, { -math.max(0.02, half[i][1]), math.max(0, half[i][2]) })
 	end
-	return flat(make, line)
+	return flat(make, line, { line })
 end
 
 kit["odd/shade_eyes"] = function(make)

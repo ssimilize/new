@@ -14,6 +14,7 @@ local V3, UP = Vector3.new, Vector3.yAxis
 local SEEN = 260 -- studs
 local LOOKS = 60 -- studs, and more for a large one: my monster cannot help looking
 local PATIENT = 7 -- seconds at the mirror; then a finger shows what helps
+local LEANS = -0.5 -- so far the puddle leans back
 local ACTS = { "wave", "peek", "shake", "dance" }
 
 local Back = {}
@@ -150,7 +151,7 @@ function Back:_offer(uid: string?)
 			end,
 			up = 3,
 			reach = BACK.point,
-			order = 4,
+			order = 40, -- before the button of folk for a player (31): one tap, then that one is back; whoever asks (50) comes first
 			fn = function()
 				self:_point(sit)
 			end,
@@ -217,6 +218,9 @@ end
 function Back:_glass(row: any)
 	local glass = self.glass
 	if glass then
+		if glass.looked then
+			glass.looked:LookAt(nil)
+		end
 		glass.thing:Destroy()
 		glass.me:Destroy()
 		glass.guest:Destroy()
@@ -238,12 +242,12 @@ function Back:_glass(row: any)
 	self.glass.guest:Act({ "wave", "peek" }, 2.6)
 end
 
--- It comes up out of the water where she looks at it, and turns to her eye.
+-- A puddle that lifts its far edge, so that she sees into it; as in all water, whoever is in it stands on his head.
 function Back:_shows(glass: any, dt: number)
 	local shelf = self.shelf
 	local ctx, mine = shelf.ctx, shelf.Mount():Body()
 	glass.t += dt
-	local tall = math.clamp(mine.height * 1.25, 5, 74)
+	local tall = math.clamp(mine.height * 1.2, 5, 70)
 	local up = math.min(1, glass.t / 0.7)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local floor = math.max(0, shelf.Land():Floor(glass.x, glass.z))
@@ -253,14 +257,14 @@ function Back:_shows(glass: any, dt: number)
 	local spring = 1 - (1 - up) ^ 3 * math.cos(up * 7)
 	local frame = CFrame.lookAlong(at + UP * (0.04 * tall * math.sin(self.time * 1.7)), -face)
 	local scale = tall / 2 * math.max(0.02, spring)
-	glass.thing:At(
-		frame * CFrame.Angles(0.03 * math.sin(self.time * 1.3), 0, 0.04 * math.sin(self.time)),
-		scale
-	)
-	-- In the glass she stands and looks out at herself, a little turned; behind her somebody waves.
-	local small = tall * 0.44 * math.max(0.05, spring)
-	local inside = frame
-		* CFrame.new(-0.03 * tall, 0.13 * tall, 0.15 * tall)
+	local pool = frame
+		* CFrame.Angles(LEANS + 0.03 * math.sin(self.time * 1.3), 0, 0.03 * math.sin(self.time))
+	glass.thing:At(pool, scale)
+	-- She looks out at herself, a little turned, her feet at the far edge; and on her back somebody waves.
+	local small = tall * 0.46 * math.max(0.05, spring)
+	local inside = pool
+		* CFrame.new(0.05 * tall, 0.8 * tall * math.max(0.05, spring), 0.16 * tall)
+		* CFrame.Angles(0, 0, math.pi)
 		* CFrame.Angles(0, math.pi - 0.75, 0)
 	if math.abs((glass.small or 0) - small) > 0.02 * tall then
 		glass.small = small
@@ -275,6 +279,9 @@ function Back:_shows(glass: any, dt: number)
 		shelf.Sound("bubble", at, { pitch = 1.2 })
 	elseif glass.t > 1 and not glass.said then
 		glass.said = true
+		-- Whoever has her back to the water sees where her monster looks.
+		mine:LookAt(glass.me.critter)
+		glass.looked = mine
 		glass.me:Do("jump", { seconds = 0.4 })
 		shelf.Sound("surprised", at)
 	end
