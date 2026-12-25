@@ -233,7 +233,10 @@ function Data:Save(player: any, release: boolean?): boolean?
 		elseif result == "lost" and self._profiles[player] then
 			warn(string.format("[Data] lost session lock for %d; kicking this copy", player.UserId))
 			self._profiles[player] = nil
-			self._adapters.Players.Kick(player, "Your ranch was opened somewhere else. Everything is safe there.")
+			self._adapters.Players.Kick(
+				player,
+				"Your ranch was opened somewhere else. Everything is safe there."
+			)
 		end
 	until not self._again[player] or not self._profiles[player]
 	self._again[player] = nil
