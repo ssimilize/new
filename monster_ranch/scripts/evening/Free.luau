@@ -217,23 +217,31 @@ return function(bot, t, hands)
 		for _, id in Friends:List(bot.player) do
 			known[Friends:Get(bot.player, id).line] = true
 		end
-		for _, row in bot:Wild(at, 500) do
-			if not known[row.line] and not row.only and not row.way and row.size <= 2 then
+		local wild, there = bot:Wild(at, 500), {}
+		for _, row in wild do -- the nearest of each
+			if
+				not known[row.line]
+				and not there[row.line]
+				and not row.only
+				and not row.way
+				and row.size <= 2
+			then
+				there[row.line] = true
 				add("a wild one", row.line, row.x, row.z, function()
 					hands.meet(row)
 				end)
-				break
 			end
 		end
 		-- Or one she knows in a stuff her book does not have.
 		local book = save("Friends").book or {}
-		for _, row in bot:Wild(at, 500) do
+		for _, row in wild do
 			local page = row.line .. "_" .. tostring(row.stuff)
-			if known[row.line] and not book[page] and not row.only and not row.way and row.size <= 2 then
-				add("a new coat", row.line .. "_" .. row.stuff, row.x, row.z, function()
+			local fits = known[row.line] and not book[page] and not there[page]
+			if fits and not row.only and not row.way and row.size <= 2 then
+				there[page] = true
+				add("a new coat", page, row.x, row.z, function()
 					hands.meet(row)
 				end, "fight")
-				break
 			end
 		end
 
@@ -529,12 +537,12 @@ return function(bot, t, hands)
 			end
 			local dull = call.quiet >= DULL
 			local light = dull and Pull.where(call) or nil
-			call = dull and Pull.new(call) or nil
-			if light and not call then
-				called[light.id] = (called[light.id] or 0) + 1
+			call = if light and light.what then light else nil -- something new; else what the light shows then
+			local key = light and Pull.key(light)
+			if key then
+				called[key] = (called[key] or 0) + 1
 			end
 			if call then
-				called["new " .. call.what] = (called["new " .. call.what] or 0) + 1
 				if call.whom then
 					bot.company[call.whom] = true
 				end
@@ -563,13 +571,14 @@ return function(bot, t, hands)
 			end
 			local best, least = nil, math.huge
 			for _, idea in list do
-				local worth = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
+				local way = bot:Far(idea.x, idea.z) / 50
+				local worth = way + AGAIN * (had[idea.kind] or 0)
 				if idea.kind == "wake a hill" or idea.kind == "under a cap" then
 					worth -= 2 * CALLS
 				end
 				local to = call or light
 				if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
-					worth -= CALLS
+					worth = if idea.verb == "fight" then way - CALLS else worth - CALLS -- a face she has never seen is not the same again
 				end
 				if idea.kind ~= before and worth < least and not (tired and other and idea.verb == tired) then
 					best, least = idea, worth
