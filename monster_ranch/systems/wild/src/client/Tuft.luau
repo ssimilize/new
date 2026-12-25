@@ -1,6 +1,6 @@
 --[[
-	Tuft: whoever should have a body and has none yet sleeps under a leaf as large as itself: nobody sees a bare shape near by.
-	When the body is there the leaf flies off. If it has to go meanwhile, the leaf hops along.
+	Tuft: whoever has no body, not yet or because there are too many near her, sits under a leaf as large as itself and peeps out:
+	nobody sees a bare shape near by. When the body is there the leaf flies off. If it has to go meanwhile, the leaf hops along.
 
 		local tuft = Tuft.new(ctx)
 		tuft:Show(row, x, y, z, r, speed, now)      this frame it is under its leaf
@@ -57,7 +57,7 @@ function Tuft:Show(row, x: number, y: number, z: number, r: number, speed: numbe
 				colour = LEAF[row.stuff] or LEAF.ink,
 			}),
 			from = now,
-			turn = (row.id * 2.4) % (2 * pi), -- no two lie the same way
+			turn = ((row.id * 0.618) % 1 - 0.5) * 0.9, -- no two lie the same way, but the eyes look where it goes
 		}
 		row.tuft = one
 		self.on[row] = true
@@ -71,7 +71,7 @@ function Tuft:Show(row, x: number, y: number, z: number, r: number, speed: numbe
 	-- It breathes: the leaf goes up and down on somebody's back.
 	local breath = sin(now * 1.6 + row.id)
 	one.place = CFrame.new(x, y + hop + 0.012 * breath * s, z)
-		* CFrame.Angles(0, r + one.turn, 0)
+		* CFrame.Angles(0, r + pi + one.turn, 0) -- the eyes are at its tip
 		* CFrame.Angles(0.025 * breath, 0, 0.02 * sin(now * 0.9 + row.id))
 	one.scale = s * k * (2 - k)
 	one.thing:At(one.place, math.max(one.scale, 0.02))

@@ -58,7 +58,8 @@ local SILENT = 2.5 -- seconds without a word while others are told: it is far aw
 local STILL = 9 -- seconds without a word about anybody. Before that the server only stutters, and nobody vanishes for it
 local BOWS = 46 -- studs: so far one can be asked to play
 local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
-local BARE = 24 -- pixels: larger than this nobody may see a mere shape; it sleeps under a leaf until its body is there
+local BARE = 24 -- pixels: larger than this nobody may see a mere shape; it sits under a leaf until its body is there
+local CLOSE = 150 -- studs: nearer than this neither, however small, nor who gets no body at all because there are too many
 local FOE = 120 -- studs from her: the nearest awake one may be her next fight
 local ACTS = Herd.ACTS
 local atan2, max, clamp, exp = math.atan2, math.max, math.clamp, math.exp
@@ -204,6 +205,7 @@ local function told(data: buffer, at: number)
 				act = act,
 				slope = 0,
 				pixels = 0,
+				away = 1e9,
 			}
 			row.sees = function()
 				return (viewer(row))
@@ -390,7 +392,7 @@ local function rank()
 		elseif row.veiled then
 			pixels = 0
 		end
-		row.pixels = pixels
+		row.pixels, row.away = pixels, away
 		row.calm = false
 	end
 	table.sort(list, function(a, b)
@@ -596,7 +598,7 @@ local function step(dt: number)
 				body.critter:Squash(0.3)
 			end
 			row.seen = true
-		elseif act ~= HELD and row.due and row.pixels > (if row.tuft then 0.7 * BARE else BARE) then
+		elseif act ~= HELD and (row.away < CLOSE or row.pixels > (if row.tuft then 0.7 * BARE else BARE)) then
 			far:Hide(row)
 			row.seen = true
 			tuft:Show(row, x, y, z, r, speed, now)

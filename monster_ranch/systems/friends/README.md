@@ -40,7 +40,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 - A set-down friend comes back by itself from 260 studs away. Its lights come back with it.
 - A memory is written as `"<land> <size> <day>"`: enough to draw its patch again; photos are not saved, the engine has no place for them.
 - A friend that goes over to another player (`Move`, both at once: `Swap`) goes through `ctx.Handover` (kind `friend`): never in two saves,
-  never in none, whenever the server dies. It takes its name, its first times and its coat along. The coat stays on it.
+  never in none, whenever the server dies. It takes its first times and its coat along, not its given name. The coat stays on it.
   Big Mama never goes, nor the last one, nor one that is set down or at work.
 - `Wish` chooses for all ways who comes: first a family she lacks, then one she lacks in the stuff of this land.
 - What works at home is told by `RegisterPost`: then its lights come from the purse `home`.
@@ -49,3 +49,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 
 Riding what one does not own, the same one twice, a coat she does not have, lights for one that runs behind, a friend
 in two saves: `tests/friends.spec.luau`.
+
+## Names (design/wild/PEOPLE.md, 4)
+- A given name is seen by its owner only: `packs` does not carry it, others read the name of the family, and it is gone when the monster
+  changes hands. One name in 60 seconds for all monsters together (`named` is in the save, so leaving does not help).
+- When she comes, every stored name waits in `given` until the filter has passed it again; silence of the filter: asked again each minute.

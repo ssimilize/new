@@ -103,7 +103,8 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
 - Cloth in a recipe is `Snow`, never `Fabric`: Roblox draws that almost black. A family she knows in full gives its egg (`Wild:Give`).
 
 ## Nobody is bare near by (client/Tuft)
-- Larger than 24 pixels nobody is shown as a mere shape. Until its body is there it sleeps under a leaf as large as itself (`wild/leaf`,
-  green in Toon, pink in Plush), hops along with the leaf when it has to go, and asks nobody for a fight. Then the leaf flies off.
+- Nearer than 150 studs, or larger than 24 pixels, nobody is shown as a mere shape. Until its body is there, or as long as there are more
+  than the limit of bodies (`Config.BODIES`), it sits under a leaf as large as itself (`wild/leaf`,
+  green in Toon, pink in Plush, with two eyes looking out), hops along with the leaf when it has to go, and asks nobody for a fight. Then the leaf flies off.
 - `Wild:Soon(x, z)`: whoever moves her (a film, a flight) says where she will be; the bodies of the nearest eight kinds there are made first.
 - `Wild:Stats().leaves` says how many still lie under one: zero is what a film of the game should show after a few seconds.

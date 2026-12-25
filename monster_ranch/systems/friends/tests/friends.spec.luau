@@ -130,11 +130,11 @@ return function(t)
 			expect(Friends:Get(p, id)).toBe(nil)
 			expect(Friends:Team(p)).toEqual({ "m1" })
 			local got = Friends:Get(q, new)
-			expect({ got.name, got.memories.race ~= nil, got.line }).toEqual({ "Pip", true, "budling" })
+			expect({ got.name, got.memories.race ~= nil, got.line }).toEqual({ "", true, "budling" }) -- her word stays with her
 			expect(Friends:Team(q)).toEqual({ "m1", "m2" })
 			expect({ Friends:Move(p, id, q) }).toEqual({ nil, "away" })
 			expect(h:Client(p).profile.Friends.monsters[id]).toBe(nil)
-			expect(h:Client(q).profile.Friends.monsters[new].name).toBe("Pip")
+			expect(h:Client(q).profile.Friends.monsters[new].name).toBe("")
 		end)
 
 		it(
@@ -481,6 +481,44 @@ return function(t)
 			expect(Friends:Get(p, "m1").name).toBe("")
 			h:Advance(4)
 			h:Reject(p, "Friends.Name", { id = "m7", name = "Mine" })
+		end)
+
+		it(
+			"takes one name a minute for all of them, also from who leaves and comes back, and tells it nobody else",
+			function()
+				local h, Friends = world()
+				local p = h:Join()
+				local id = Friends:Join(p, wild())
+				h:Call(p, "Friends.Name", { id = id, name = "Pip" })
+				h:Advance(30)
+				h:Reject(p, "Friends.Name", { id = "m1", name = "Boom" })
+				for _, row in h:Client(h:Join()).global.Friends.packs["u" .. p.UserId] do
+					expect(row.name).toBe(nil)
+				end
+				p = h:Rejoin(p, 5) or p
+				h:Advance(2)
+				expect(Friends:Get(p, id).name).toBe("Pip") -- the filter has said yes once more
+				h:Reject(p, "Friends.Name", { id = "m1", name = "Boom" })
+				h:Advance(30)
+				h:Call(p, "Friends.Name", { id = "m1", name = "Boom" })
+				expect(Friends:Get(p, "m1").name).toBe("Boom")
+			end
+		)
+
+		it("shows no stored name the filter has not passed again", function()
+			local h, Friends = world()
+			local p = h:Join()
+			local id = Friends:Join(p, wild())
+			Friends:Get(p, "m1").name, Friends:Get(p, id).name = "Pip", "badword"
+			local real = h.adapters.Text.Filter
+			h.adapters.Text.Filter = function() end -- Roblox does not answer
+			p = h:Rejoin(p, 5) or p
+			h:Advance(2)
+			expect({ Friends:Get(p, "m1").name, Friends:Get(p, id).name }).toEqual({ "", "" })
+			h.adapters.Text.Filter = real
+			h:Advance(61)
+			expect({ Friends:Get(p, "m1").name, Friends:Get(p, id).name }).toEqual({ "Pip", "" })
+			expect(Friends:Get(p, id).given).toBe(nil)
 		end)
 
 		it(

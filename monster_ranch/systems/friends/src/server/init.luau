@@ -6,8 +6,9 @@
 	          next, team = { id }, trust = { [line] = hearts }, book = { [line .. "_" .. stuff] = bits },
 	                    a page: bit 0 = in its plain coat, then the ten looks in the order of content/Coats
 	          wardrobe = { ["coat_" .. id | "hat_" .. id] = true }
+	          named = when she last gave a name (all of them share one clock), in a monster also given = a name that waits for the filter
 	Global    out = { [key] = { x, z, r } }          the ones that were set down
-	          packs = { [u<id>] = { { key, line, stuff, coat, hat, name } } }     the other two of every player's team: everybody sees them;
+	          packs = { [u<id>] = { { key, line, stuff, coat, hat } } }     the other two of every player's team: everybody sees them;
 	          where they run is up to each screen
 
 	Every player has Big Mama from the first minute. A new friend walks along at once while there is room in the team.
@@ -38,7 +39,7 @@
 	  Friends:Leave(player, id) -> boolean                      out of the team, still hers; never the last one
 	  Friends:Move(from, id, to) -> new id | nil, why           for good, both saves or none (ctx.Handover); yields. why: "mama" "last"
 	      "team" "full" "away" "busy" "store" "later" (settled within minutes); instead of the id true: it waits in the other save
-	      it takes along its name, its first times and what it wears; the coat stays on it and is not in the new wardrobe
+	      it takes along its first times and what it wears, not its given name; the coat stays on it and is not in the new wardrobe
 	  Friends:Swap(a, id of a, b, id of b) -> new id at b, new id at a | nil, nil, why       both at once, else as Move
 	  Friends:RegisterPost(name, fn(player, id) -> boolean)     true = it works at home: its lights come from the purse "home"
 	  Friends:RegisterBlock(name, fn(player, what) -> boolean)  true = the team stays as it is now (what: "team" "set")
@@ -90,6 +91,7 @@ local Friends = {
 				under = {},
 				lost = {},
 				wise = {},
+				named = 0,
 			}
 		end,
 	},
@@ -157,8 +159,7 @@ local function pack(player: any)
 				line = one.line,
 				stuff = one.stuff,
 				coat = one.coat,
-				hat = one.hat,
-				name = one.name,
+				hat = one.hat, -- its given name is hers alone (PEOPLE.md 4): others read that of its family
 			})
 		end
 	end
@@ -714,6 +715,7 @@ function hand.take(player: any, what: any): any
 	-- through in one evening, or in the minute in which the day changes.
 	local now = ctx:Now()
 	monster.paged = now + HOURS
+	monster.name, monster.given = "", nil -- no words of one child reach another (PEOPLE.md 4)
 	while Calendar.day(monster.paged) == Calendar.day(now) do
 		monster.paged += 3600
 	end
@@ -800,7 +802,14 @@ local function name(player: any, args: any): any
 		ctx:Fail("That is not your friend yet.")
 	end
 	local text = string.gsub(string.match(args.name, "^%s*(.-)%s*$") or "", "%s+", " ")
-	if text ~= "" then
+	if text ~= "" and text ~= monster.name then
+		-- One text a minute, for all her monsters together, also over leaving and coming back (PEOPLE.md 4, a rule of Roblox).
+		local mine, now = save(player), ctx:Now()
+		if now - (mine.named or 0) < Config.NAMING then
+			ctx:Fail("Not just now.")
+		end
+		mine.named = now
+		ctx:Dirty(player, "named")
 		local clean = ctx.Services.Text.Filter(text, player.UserId)
 		if not clean then
 			ctx:Fail("Not just now.")
@@ -812,10 +821,45 @@ local function name(player: any, args: any): any
 			ctx:Fail("That is not your friend yet.")
 		end
 	end
-	monster.name = text
+	monster.name, monster.given = text, nil
 	ctx:Dirty(player, "monsters", args.id)
 	changed(player)
 	return { name = text }
+end
+
+-- A stored name goes through the filter again when she comes, and stands there only when that has said yes. Silent: asked again a minute
+-- later, until then the family's name stands there.
+local asking: { [any]: boolean } = {}
+local function clean(player: any)
+	if asking[player] then
+		return
+	end
+	local list = {}
+	for id, one in save(player).monsters do
+		if one.given then
+			table.insert(list, id)
+		end
+	end
+	if #list == 0 then
+		return
+	end
+	asking[player] = true
+	ctx.Services.Spawn(function()
+		for _, id in list do
+			local one = owners[player.UserId] == player and Friends:Get(player, id)
+			if one and one.given then
+				local text = one.given
+				local fine = ctx.Services.Text.Filter(text, player.UserId)
+				if owners[player.UserId] ~= player then
+					break
+				elseif Friends:Get(player, id) == one and one.given == text and fine then
+					one.name, one.given = if fine == text then text else "", nil
+					ctx:Dirty(player, "monsters", id)
+				end
+			end
+		end
+		asking[player] = nil
+	end)
 end
 
 local function dress(player: any, args: any): any
@@ -923,6 +967,7 @@ function Friends.Init(context)
 		unfolded(player)
 		overnight(player)
 		wise(player)
+		clean(player)
 	end)
 	ctx.Bus:Subscribe("Ring.Trick", function(player, told)
 		wise(player, told.stuff)
@@ -930,6 +975,7 @@ function Friends.Init(context)
 	ctx:Every(60, function()
 		for _, player in ctx:Players() do
 			overnight(player)
+			clean(player)
 		end
 	end)
 	ctx:Every(1, function()
@@ -960,6 +1006,11 @@ function Friends.PlayerAdded(player)
 		if Lines.ById[one.line] and Stuffs.ById[one.stuff] then
 			mine.lost[id], mine.monsters[id] = nil, one
 			ctx:Dirty(player)
+		end
+	end
+	for _, one in mine.monsters do
+		if one.name ~= "" then
+			one.name, one.given = "", one.name
 		end
 	end
 	if next(mine.monsters) == nil then
