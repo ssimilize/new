@@ -175,27 +175,11 @@ function Fighter:Ready(): boolean
 	return self.body.mesh ~= nil
 end
 
--- Another form for the same critter, in one frame (as systems/mount does it until the core has a word for it).
-local function form(critter: any, wanted: number)
-	if critter.form == wanted then
-		return
-	elseif critter.Pop then
-		critter:Pop(wanted)
-		return
-	end
-	critter:_drop()
-	critter:_wearForm(wanted)
-	critter.hitK = nil
-	critter:_scale()
-	critter.wear:Dress()
-	critter:_fetch()
-end
-
 function Fighter:Set(size: number, home: Vector3, turn: number)
 	self.size, self.home, self.turn, self.at = size, home, turn, home
 	self.tall = Places.studs(size)
 	self.pop, self.pose = nil, nil
-	form(self.body, size + 1)
+	self.body:Pop(size + 1)
 	self:_resize(self.tall)
 end
 
@@ -298,7 +282,7 @@ end
 function Fighter:_swap()
 	local pop = self.pop
 	pop.swapped = true
-	form(self.body, pop.to + 1)
+	self.body:Pop(pop.to + 1) -- while the new one is still made it wears the old one, at the height told here
 	self.ctx.Stage.Moment(
 		"size",
 		self.stand:World(pop.start),
@@ -433,13 +417,13 @@ function Fighter:Head(): Vector3
 	return self.stand:Local((self.body.place * self.body:Local("head")).Position)
 end
 
--- As high as its eyes reach, however it is stretched, thrown and turned just now (ears and crowns may leave the picture).
 -- The top of its head where it will stand when its pop is over: the lens goes there before the body does. nil when it does not grow.
 function Fighter:Crown(): Vector3?
 	local pop = self.pop
 	return if pop and pop.up and not self.pose then self.home + V(0, Places.studs(pop.to), 0) else nil
 end
 
+-- As high as its eyes reach, however it is stretched, thrown and turned just now (ears and crowns may leave the picture).
 function Fighter:Brow(): Vector3
 	local face, tall = self:_measure(), self.tall
 	return self.stand:Local(

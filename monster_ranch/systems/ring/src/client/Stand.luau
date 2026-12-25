@@ -24,6 +24,7 @@ local Room = require(ReplicatedStorage.Systems.Ring.Room)
 
 local rad, sin, cos, max, abs = math.rad, math.sin, math.cos, math.max, math.abs
 local FLAT = 0.045 -- size of a burst (1 = a player) for each stud from the lens, at most: its dust is then a tenth of the picture high
+local COVERS = 0.28 -- of the picture's height: no flash and no star of a hit is taller, however large the two are who meet
 local BEHIND = 1.5
 
 local Stand = {}
@@ -183,9 +184,22 @@ function Stand:Clear(far: number)
 	self.room:Clear(far * BEHIND + Places.BACK, Places.WEDGE * max(Places.PHONE, aspect))
 end
 
+-- The largest an element of an effect gets, in studs at size 1.
+local function widest(size: any): number
+	if type(size) == "number" then
+		return size
+	end
+	local most = 0.01
+	for _, key in size do
+		most = max(most, key[2])
+	end
+	return most
+end
+
 -- What a burst does in this picture. The lens stands a stud over the ground: a flat thing as wide as a house hangs before it like a
 -- ceiling where the ground falls, and dust that rolls towards it hides both. So both stay small for their distance, and nothing
--- cracks: the ring in the grass is there for that.
+-- cracks: the ring in the grass is there for that. The star of a hit between house and hill was three quarters of the picture high and hid
+-- both faces in the very moment one wants to see them.
 function Stand:_burst(place: any, element: any): (boolean, any?)
 	if element.chunk then
 		return element.colour == "base" and self.clods:Throw(place, element)
@@ -198,11 +212,21 @@ function Stand:_burst(place: any, element: any): (boolean, any?)
 			small.size = most
 			return false, small
 		end
+	elseif element.sprite and not element.behind then
+		local camera = workspace.CurrentCamera
+		if camera then
+			local away = max(1, (camera.CFrame.Position - place.cframe.Position).Magnitude)
+			local most = COVERS * 2 * away * math.tan(rad(camera.FieldOfView) / 2) / widest(element.size or 1)
+			if place.size > most then
+				local small = table.clone(place)
+				small.size = most
+				return false, small
+			end
+		end
 	end
 	return false
 end
 
--- The ring in the ground and what flies out of it.
 -- What will lie, stand and fly in a fight at this place: asked for as soon as somebody has bowed. -> is all of it here?
 function Stand.Expect(ctx, x: number, z: number): boolean
 	local where = Lands.at(x, z)
@@ -214,6 +238,7 @@ function Stand.Expect(ctx, x: number, z: number): boolean
 	return ctx.World.Kit:Expect(names, 60)
 end
 
+-- The ring in the ground and what flies out of it.
 function Stand:Dress()
 	Stand.Expect(self.ctx, self.x, self.z)
 	local folder = Instance.new("Folder")

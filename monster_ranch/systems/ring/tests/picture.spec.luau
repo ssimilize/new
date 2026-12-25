@@ -195,6 +195,11 @@ return function(t)
 							} :: any
 							case.w, case.l = body(case.dw, hw), body(case.dl, hl)
 							local lens = Lens.new({
+								Prefs = {
+									Motion = function()
+										return true
+									end,
+								},
 								Stage = {
 									Camera = {
 										Take = function()
@@ -298,6 +303,7 @@ return function(t)
 					end
 				end
 			end)
+			expect(c.world.errors).toEqual({}) -- the runner swallows a fault: this case was blind for three hours
 			expect(bad).toEqual({})
 		end
 	)

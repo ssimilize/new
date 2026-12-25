@@ -70,7 +70,7 @@ return function(t)
 							show.lens:Go(was, its, true)
 							show:_pop(me, size)
 							for _ = 1, 30 do
-								show:Step(1 / 60)
+								show:Step(1 / 60, show.now) -- the music stands still, only the pop goes on
 								local body = me.fighter
 								local top = body.at + up * body.tall * (body.body.press or 1)
 								local _, y = Places.see(show.lens.at, top, 1)
@@ -83,6 +83,7 @@ return function(t)
 					end
 				end
 			end)
+			expect(c.world.errors).toEqual({}) -- the runner swallows a fault, and then nothing was looked at
 			expect(cut).toEqual({})
 		end
 	)
@@ -248,6 +249,15 @@ return function(t)
 		expect(small.size * 19 < 40 and place.size == 9).toBe(true)
 		expect((stand:_burst(place, { sprite = "crack", lie = true }))).toBe(true)
 		expect(select(2, stand:_burst(place, { sprite = "star" }))).toBeNil()
+		-- The star of a hit between house and hill: 0.28 of the picture high, no more; and nothing else is touched.
+		local camera = c.world.game:GetService("Workspace").CurrentCamera
+		local away = (camera.CFrame.Position - place.cframe.Position).Magnitude
+		local high = 2 * away * math.tan(math.rad(camera.FieldOfView) / 2)
+		local rays = { sprite = "rays", size = { { 0, 2 }, { 0.3, 6 }, { 1, 6.5 } } }
+		local star = select(2, stand:_burst({ cframe = place.cframe, size = 14 }, rays))
+		expect(math.abs(star.size * 6.5 / high - 0.28) < 0.001).toBe(true)
+		local little = high * 0.2 / 6.5
+		expect(select(2, stand:_burst({ cframe = place.cframe, size = little }, rays))).toBeNil()
 		local ducked, cheered, most, blocks = false, false, 0, 0
 		expect(until_(c, 40, function()
 			player(m, p, c, ring)
