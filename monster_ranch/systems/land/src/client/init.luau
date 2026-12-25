@@ -44,6 +44,7 @@ local Lamps = require(script.Lamps)
 local Roof = require(script.Roof)
 local Sky = require(script.Sky)
 local Stream = require(script.Stream)
+local Toys = require(script.Toys)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
@@ -59,6 +60,7 @@ local litter: any
 local drawn: any
 local sky: any
 local lamps: any
+local toys: any
 local glitter: any
 local golden: any
 local frozen: any
@@ -212,12 +214,23 @@ function Land.Init(context)
 		end,
 		shown = function(one)
 			lamps:Shown(one)
+			if toys then
+				toys:Shown(one)
+			end
 		end,
 		hidden = function(one)
 			lamps:Hidden(one)
+			if toys then
+				toys:Hidden(one)
+			end
 		end,
 		moved = function(one, move)
 			lamps:Moved(one, move)
+		end,
+		changed = function(one)
+			if toys then
+				toys:Changed(one)
+			end
 		end,
 	})
 	ctx.Cue:Subscribe("Big.Sized", function(key)
@@ -337,6 +350,11 @@ function Land.Start()
 		for id, round in rounds do
 			grass:Round(id, round)
 		end
+		toys = Toys.new(ctx, stream)
+		Land._toys = toys -- for specs
+		ctx:OnStep(function(dt)
+			toys:Step(dt, ctx.Stage.Beat())
+		end, { name = "Toys" })
 		golden = Golden.new(ctx, stream)
 		Land._golden = golden -- for specs
 		ctx.Net:On("Touched", function(fact)

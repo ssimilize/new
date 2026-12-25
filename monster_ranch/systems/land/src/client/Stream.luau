@@ -4,7 +4,7 @@
 	Stream: the things of all lands near by, each as far away as it is large, a little work every frame.
 
 		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, taken = fn(site) -> boolean, shown = fn(one), hidden = fn(one),
-		                             moved = fn(one, move | nil) }) -> stream
+		                             moved = fn(one, move | nil), changed = fn(one) }) -> stream
 		                             one = { row, at, factor, long }: a thing that stands now, or not any more
 		stream:Step()
 		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing.
@@ -14,6 +14,8 @@
 		stream:Root(row) -> instance | nil
 		stream:Lay(row, move | nil)  the thing and all that is fastened to it stand at move * their place for now; nil: at their place again
 		stream:Carry(row, move | nil) somebody else moves it for a moment (client/Golden): what burns in it goes along
+		stream:Lend(row, root | nil) client/Toys has it for a while and root is there instead; nil: it stands here again. What
+		                             happens to it meanwhile (its size, a story) is said with `changed`
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
 ]]
@@ -182,7 +184,21 @@ end
 
 function Stream:Root(row: any): any
 	local one = self._of[row]
-	return one and one.thing
+	return one and (one.thing or one.root)
+end
+
+function Stream:Lend(row: any, root: any)
+	for _, part in { row, table.unpack(row.parts or {}) } do
+		local one = self._of[part]
+		if one and (part == row or part.toy) then
+			one.lent, one.root = root ~= nil, if part == row then root else nil
+			if root then
+				self:_drop(one)
+			elseif not one.thing and not one.gone then
+				self:_put(one)
+			end
+		end
+	end
 end
 
 function Stream:Waiting(): number
@@ -202,6 +218,8 @@ function Stream:Lay(row: any, to: CFrame?)
 			if one.thing then
 				move(one, placed(one) + Vector3.new(0, one.deep or 0, 0))
 				self._ask.moved(one, to)
+			elseif one.lent then
+				self._ask.changed(one)
 			end
 		end
 	end
@@ -252,6 +270,11 @@ function Stream:_again(row: any, was: number?)
 	for _, part in { row, table.unpack(row.parts or {}) } do
 		local it = self._of[part]
 		if not it then -- its land is being read just now
+			continue
+		end
+		if it.lent then
+			measure(self, it)
+			self._ask.changed(it)
 			continue
 		end
 		local before, shown, gone = it.factor, it.thing ~= nil, it.gone
@@ -332,7 +355,7 @@ function Stream:Step()
 			if one.gone or d > STAY * STAY then
 				self:_drop(one)
 			end
-		elseif not one.waits and not one.gone and d < 1 then
+		elseif not one.waits and not one.gone and not one.lent and d < 1 then
 			one.waits = true
 			self._waiting += 1
 			local bucket = clamp(floor(math.sqrt(d) * BUCKETS) + 1, 1, BUCKETS)
@@ -348,7 +371,12 @@ function Stream:Step()
 			local one: any = table.remove(list)
 			one.waits = nil
 			self._waiting -= 1
-			if not one.thing and not one.gone and smaller(eye, reach, one, close) < STAY * STAY then
+			if
+				not one.thing
+				and not one.gone
+				and not one.lent
+				and smaller(eye, reach, one, close) < STAY * STAY
+			then
 				self:_put(one)
 			end
 		end
