@@ -2,7 +2,7 @@
 	Which modules a player does not get at joining (packages/Shelf), worked out from the files and from the list in
 	core/server/ShelfList:
 		local index, about = require("./lib/shelves")(Loader, list?)
-		    index = { [key] = { needs = { key }, read = true? } }       what core/server/Shelves takes away
+		    index = { [key] = { needs = { key }, read?, soon? } }       what core/server/Shelves takes away
 		    about = { units, stays = { [key] = why }, open = { "file: text" }, files = { [key] = path } }
 	A module goes on a shelf only when no module that is sent needs it: everything reached from those by `require` of a fixed
 	place stays, whatever the list says. What a shelved module requires, and is shelved as well, is in `needs` and arrives before it.
@@ -180,7 +180,7 @@ return function(Loader: Any, list: Any?): (Any, Any)
 						not files[child]
 						and not table.find(row.stay or {}, string.match(child, "[^.]+$") :: string)
 					then
-						table.insert(every, { at = child })
+						table.insert(every, { at = child, soon = row.soon, server = row.server })
 					end
 				end
 			end
@@ -213,7 +213,7 @@ return function(Loader: Any, list: Any?): (Any, Any)
 						fits = fits and row.known[string.match(key, "[^.]+$") .. "/" .. name] ~= nil
 					end
 					if fits and not units[child] and not kept[child] then
-						units[child] = { read = row.server == true }
+						units[child] = { read = row.server == true, soon = row.soon == true }
 						belongs(child, child)
 					end
 				end
@@ -298,7 +298,7 @@ return function(Loader: Any, list: Any?): (Any, Any)
 				end
 			end
 			table.sort(needs)
-			index[unit] = { needs = needs, read = how.read or nil }
+			index[unit] = { needs = needs, read = how.read or nil, soon = how.soon or nil }
 			count += 1
 		end
 	end

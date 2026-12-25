@@ -4,9 +4,11 @@
 	everything it requires that she does not have yet, those first. Nobody else receives it.
 
 		Shelves.Start() -> Shelves | nil        nil: this place was not built with a list (ShelfIndex, scripts/shelves): all stays where it is
-		Shelves.new(index, roots) -> self       index = { [key] = { needs = { key }, read } }, roots = { ["" | "~"] = where such keys begin }
+		Shelves.new(index, roots) -> self       index = { [key] = { needs = { key }, read, soon } }, roots = { ["" | "~"] = where such keys begin }
 		self:Take(key) -> instance | nil        for the server's own use; what the list marks with `read` has been required already
 		self:Ask(player, keys)                  what a client says; anything at all may come here
+		self:Came(player)                       from now on she also gets what is marked `soon`, without asking: after QUIET seconds
+		                                        one every GAP, and only while she waits for nothing else
 		self:Step()                             hands out what is waiting, STEP for each player
 		self:Gone(player)
 
@@ -21,6 +23,7 @@ Shelves.__index = Shelves
 
 local STEP = 12 -- modules for one player in a frame
 local CALLS = 30 -- questions a second
+local QUIET, GAP = 5, 0.05
 local AT_ONCE = 100 -- names of one question
 
 local function find(root: Any, key: string): Any
@@ -72,6 +75,12 @@ function Shelves.new(index: Any, roots: { [string]: Any }): Any
 	for _, one in read do
 		off(one[1], one[2])
 	end
+	self.soon = {}
+	for _, key in keys do
+		if self.on[key] and index[key].soon then
+			table.insert(self.soon, key)
+		end
+	end
 	for parent, names in marks do
 		parent:SetAttribute("Shelved", table.concat(names, " "))
 	end
@@ -85,10 +94,25 @@ end
 function Shelves:_of(player: Any): Any
 	local one = self.players[player]
 	if not one then
-		one = { had = {}, line = {}, calls = 0, since = 0 }
+		one = { had = {}, line = {}, calls = 0, since = 0, next = 1, at = math.huge }
 		self.players[player] = one
 	end
 	return one
+end
+
+-- Puts one in her line, behind everything it needs.
+function Shelves:_add(one: Any, key: string)
+	if self.on[key] and not one.had[key] then
+		one.had[key] = true -- before its needs: two that need each other end here
+		for _, need in self.index[key].needs do
+			self:_add(one, need)
+		end
+		table.insert(one.line, key)
+	end
+end
+
+function Shelves:Came(player: Any)
+	self:_of(player).at = os.clock() + QUIET
 end
 
 function Shelves:Ask(player: Any, keys: any)
@@ -101,21 +125,12 @@ function Shelves:Ask(player: Any, keys: any)
 	if one.calls > CALLS or type(keys) ~= "table" then
 		return
 	end
-	local function add(key: string)
-		if self.on[key] and not one.had[key] then
-			one.had[key] = true -- before its needs: two that need each other end here
-			for _, need in self.index[key].needs do
-				add(need)
-			end
-			table.insert(one.line, key)
-		end
-	end
 	for i = 1, AT_ONCE do
 		local key = rawget(keys, i)
 		if type(key) ~= "string" then
 			break
 		end
-		add(key)
+		self:_add(one, key)
 	end
 end
 
@@ -137,6 +152,13 @@ function Shelves:Step()
 		if not player.Parent then -- a last question from somebody who has left
 			self.players[player] = nil
 			continue
+		end
+		if #one.line == 0 and self.soon[one.next] and os.clock() >= one.at then
+			one.at = os.clock() + GAP
+			while self.soon[one.next] and #one.line == 0 do -- not those she has asked for herself
+				self:_add(one, self.soon[one.next])
+				one.next += 1
+			end
 		end
 		local box = if #one.line > 0 then boxOf(player) else nil
 		if box then
@@ -181,6 +203,12 @@ function Shelves.Start(): Any
 		self:Ask(player, keys)
 	end)
 	remote.Parent = ReplicatedStorage
+	Players.PlayerAdded:Connect(function(player)
+		self:Came(player)
+	end)
+	for _, player in Players:GetPlayers() do
+		self:Came(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		self:Gone(player)
 	end)

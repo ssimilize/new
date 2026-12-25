@@ -318,6 +318,46 @@ return function(t)
 			expect(next(server.players)).toBeNil()
 		end)
 
+		it("sends by itself what she meets soon, slowly, once, and never before what she asks for", function()
+			local index = {
+				["Systems.Hero.Wear.crown"] = { needs = {}, soon = true },
+				["Systems.Hero.Wear.cap"] = { needs = { "Systems.Hero.Build.Felt" }, soon = true },
+				["Systems.Hero.Build.Felt"] = { needs = {} },
+				["Systems.Hero.Build.Thread"] = { needs = {} },
+			}
+			local one = build(index)
+			local server = one.open()
+			local a = player()
+			server:Came(a)
+			one.wait(4.5)
+			expect(a.gui:FindFirstChild("Shelf")).toBeNil()
+			one.wait(2)
+			local names = {}
+			for _, thing in a.gui.Shelf:GetChildren() do
+				table.insert(names, thing.Name)
+			end
+			expect(names).toEqual({
+				"Systems.Hero.Build.Felt",
+				"Systems.Hero.Wear.cap",
+				"Systems.Hero.Wear.crown",
+			})
+			local b = player()
+			server:Ask(b, { "Systems.Hero.Wear.crown" }) -- before anything is said about her
+			server:Came(b)
+			one.wait(7)
+			expect(#b.gui.Shelf:GetChildren()).toBe(3)
+		end)
+
+		it("finds a place for what comes by itself", function()
+			local one = build({ ["Systems.Hero.Wear.crown"] = { needs = {}, soon = true } })
+			one.open():Came(one.player)
+			one.wait(6)
+			expect(one.wear:FindFirstChild("crown")).toBeNil()
+			one.Shelf.settle()
+			expect(one.wear:FindFirstChild("crown") ~= nil).toBe(true)
+			expect(one.asked).toEqual({})
+		end)
+
 		it("reads nonsense as nothing, and not more than some questions a second", function()
 			local one = build()
 			local server = one.open()

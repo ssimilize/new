@@ -77,11 +77,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Laws = require(ReplicatedStorage.Content.Laws)
-local Lines = require(ReplicatedStorage.Content.Lines)
 local Release = require(ReplicatedStorage.Content.Release)
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Pool = require(ReplicatedStorage.Packages.Pool)
 local Rng = require(ReplicatedStorage.Packages.Rng)
+local Shelf = require(ReplicatedStorage.Packages.Shelf)
 
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Critter = require(script.Critter)
@@ -104,7 +104,6 @@ local Critters = {}
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
 local RANK_EVERY = 0.25
-local QUIET = 20 -- seconds after the start in which only those monsters are sent for that are seen
 local TIDY = 10 -- seconds between two looks at what nobody wears
 -- A body from the workshop costs about eight times what an old one does (its solver), so small ones move at a lower rate
 -- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
@@ -536,12 +535,7 @@ end
 
 -- Who may have a full body, who a light one, and how often each is posed.
 function World:_rank()
-	-- The lines that were not sent at joining come one after the other while she looks round, before she meets one of them.
-	local next = Lines.List[(self.fetched or 0) + 1]
-	if next and self.now > QUIET + (self.fetched or 0) then
-		self.fetched = (self.fetched or 0) + 1
-		Here.of(next.id)
-	end
+	Shelf.settle() -- the monsters of other lands and much else come while she looks round
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return

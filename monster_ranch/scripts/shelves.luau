@@ -34,10 +34,11 @@ if out then
 		table.insert(
 			lines,
 			string.format(
-				"\t[%q] = { needs = { %s }%s },",
+				"\t[%q] = { needs = { %s }%s%s },",
 				key,
 				table.concat(needs, ", "),
-				if index[key].read then ", read = true" else ""
+				if index[key].read then ", read = true" else "",
+				if index[key].soon then ", soon = true" else ""
 			)
 		)
 	end

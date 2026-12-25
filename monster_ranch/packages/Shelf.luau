@@ -9,6 +9,7 @@
 		Shelf.load(folder, name) -> value | nil         the same, required
 		Shelf.has(folder, name) -> boolean              is there one, here or on a shelf?
 		Shelf.names(folder) -> { name }                 all of them, here or on a shelf, in the order of the alphabet
+		Shelf.settle()                                  puts in its place what has come by itself (ShelfList, soon); now and then
 		Shelf.soon(folder, names?)                      asks for them (or all) and waits for nothing
 ]]
 
@@ -86,7 +87,7 @@ end
 
 -- Puts everything in its place that is here with all that belongs to it: an instance may come before what is in it, and a
 -- module before the one it requires.
-local function settle()
+function Shelf.settle()
 	local player = (game:GetService("Players") :: any).LocalPlayer
 	local gui = player and player:FindFirstChildOfClass("PlayerGui")
 	box = if box and box.Parent then box else gui and gui:FindFirstChild("Shelf")
@@ -165,7 +166,7 @@ function Shelf.soon(folder: Any, names: { string }?)
 	end
 	if #list > 0 then
 		ask(list)
-		settle() -- some of them may have come since
+		Shelf.settle() -- some of them may have come since
 	end
 end
 
@@ -181,7 +182,7 @@ function Shelf.need(folder: Any, name: string): Any
 	if Shelf.Take then
 		return Shelf.Take(key)
 	end
-	settle()
+	Shelf.settle()
 	child = folder:FindFirstChild(name)
 	if child then
 		return child
@@ -193,7 +194,7 @@ function Shelf.need(folder: Any, name: string): Any
 	end
 	while os.clock() - began < Shelf.SECONDS do
 		task.wait()
-		settle()
+		Shelf.settle()
 		child = folder:FindFirstChild(name)
 		if child then
 			missed[key] = nil
