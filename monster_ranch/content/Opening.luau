@@ -12,9 +12,12 @@
 	                                                 own = { day = own day, step = of her home, ..., guest = a friend takes her along }
 	  Opening.next(unix, count?) -> { { id, at } }   what is still to come and built, the soonest first; at = unix. Empty without a date
 	  Opening.lands(unix) -> { land }                unfolded in the world: for Lands.choose, before anything asks for a height
-	  Opening.due(unix, own) -> land | nil           the next land that opens for HER now, one at a time (19.6, 20.2);
-	                                                 own = { day, opened = { [land] = own day it opened for her }, light = fn(land) -> has its light }
-	                                                 The caller writes own.opened[land] = own.day down in her save and asks again another time
+	  Opening.invite(unix, own) -> id | nil          the next large thing that calls HER now, one at a time (22.25): in the order of CALLS the first
+	                                                 that is open for her and has not called yet, never sooner than CALM own days after the last one,
+	                                                 two new lands APART own days from each other. What is not ready is passed over and calls later.
+	                                                 own = as above; began = { [id] = own day it called her, or she joined in by herself };
+	                                                 there = fn(id) -> boolean, optional: can she get there on this server.
+	                                                 Who asks writes began[id] = own.day down in her save (systems/caps). It closes nothing
 	  Opening.pretend(day?)                          specs, pictures, Studio: it is this day of the release, whatever the clock says; nil: the clock
 ]]
 
@@ -33,13 +36,37 @@ export type Own = { [string]: any }
 
 local ZERO: number? = nil -- Saturday 15:00 UTC, the day the owner opens the game
 local DAY = 86400
-local LATE = 21 -- own days after which a further land waits for no light
 local APART = 7 -- own days between two new lands
+local CALM = 3 -- own days between two invitations
+local SETTLED = 5 -- own days before the first of them: until then her first evenings are full enough. care is small and may come sooner
+local SOONER: { [string]: number } = { care = 2 }
+-- In this order the large things call whoever starts later; whoever is there from the first day meets them on their Saturdays. Every row of
+-- LIST stands here once (core/tests/Opening.spec).
+local CALLS = {
+	"care",
+	"dusk",
+	"raft",
+	"night",
+	"train",
+	"small_cup",
+	"painted",
+	"warm",
+	"dreams",
+	"kites",
+	"shops",
+	"fluff",
+	"plans",
+	"clay",
+	"foil",
+	"film",
+	"great_cup",
+	"moon",
+}
 
 local LIST: { Row } = {
 	-- D164 (25 Dec 2026): the first six Saturdays get the loud things, because after three full patches nothing large was left for days 8 to 23.
 	-- D167 (design/wild/MORE.md): between them the other new ones, so that every week has two; whoever builds one sets built = true
-	{ id = "care", day = 3, built = false }, -- a giant that needs a bath, a thorn out, breakfast
+	{ id = "care", day = 3, built = true }, -- a giant that needs a bath, a thorn out, breakfast
 	{ id = "dusk", day = 7, built = true }, -- giants at dusk
 	{ id = "raft", day = 10, built = false }, -- the hill that swims
 	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
@@ -59,7 +86,8 @@ local LIST: { Row } = {
 	{ id = "moon", day = 126, land = true, built = false },
 }
 
-local Opening = { ALWAYS = 9999, List = LIST, ById = {} :: { [string]: Row } }
+local Opening =
+	{ ALWAYS = 9999, CALM = CALM, APART = APART, List = LIST, Calls = CALLS, ById = {} :: { [string]: Row } }
 for _, row in LIST do
 	Opening.ById[row.id] = row
 end
@@ -125,16 +153,27 @@ function Opening.lands(unix: number): { string }
 	return list
 end
 
-function Opening.due(unix: number, own: Own): string?
-	local before, last = "jelly", -APART
-	for _, land in Lands.NEXT do
-		local opened = own.opened[land]
-		if opened then
-			before, last = land, opened
-		elseif not Opening.open(land, unix) or own.day < last + APART then
-			return nil
-		else
-			return if own.day >= LATE or own.light(before) then land else nil
+function Opening.invite(unix: number, own: Own): string?
+	local last, land = -math.huge, -math.huge
+	for id, day in own.began do
+		last = math.max(last, day)
+		if Opening.ById[id] and Opening.ById[id].land then
+			land = math.max(land, day)
+		end
+	end
+	if own.day < last + CALM then
+		return nil
+	end
+	for _, id in CALLS do
+		local row = Opening.ById[id]
+		if
+			not own.began[id]
+			and own.day >= (SOONER[id] or SETTLED)
+			and not (row.land and own.day < land + APART)
+			and (not own.there or own.there(id))
+			and Opening.open(id, unix, own)
+		then
+			return id
 		end
 	end
 	return nil

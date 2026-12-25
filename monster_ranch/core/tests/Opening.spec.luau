@@ -86,48 +86,148 @@ return function(t)
 			end)
 		end)
 
-		-- Plays the own days of somebody who starts on `began` and gets the light of a new land `takes` days after it opened for her.
-		local function play(began: number, takes: number, days: number): { [string]: number }
-			local own = { day = 0, opened = {} }
-			own.light = function(land)
-				return own.day >= (own.opened[land] or 0) + takes
-			end
+		-- The own days of somebody who starts on `start`, goes to everything that calls her and is ready for it as `grows` says: { [id] = own day }.
+		local function play(start: number, days: number, grows: (number) -> any, joins: any?): any
+			local own: any = { began = {} }
 			for day = 0, days do
+				for name, value in grows(day) do
+					own[name] = value
+				end
 				own.day = day
-				Opening.pretend(began + day)
-				local land = Opening.due(0, own)
-				if land then
-					own.opened[land] = day
+				Opening.pretend(start + day)
+				for id, on in joins or {} do
+					if on == day and not own.began[id] then
+						own.began[id] = day
+					end
+				end
+				local id = Opening.invite(0, own)
+				if id then
+					expect(Opening.open(id, 0, own)).toBe(true)
+					own.began[id] = day
 				end
 			end
-			return own.opened
+			return own.began
+		end
+		local function regular(day: number): any
+			return {
+				step = math.min(10, 1 + day // 2),
+				winners = math.min(9, day // 3),
+				small_cups = day // 14,
+			}
+		end
+		local MORE = { "care", "raft", "train", "warm", "kites" }
+		local function without(fn: () -> ())
+			for _, id in MORE do
+				Opening.ById[id].built = false
+			end
+			fn()
 		end
 
-		it("gives whoever is there from the first day each land on its Saturday", function()
+		it("knows for every row when it calls", function()
+			local calls = {}
+			for _, id in Opening.Calls do
+				expect(calls[id]).toBe(nil)
+				calls[id] = true
+				expect(Opening.ById[id] ~= nil).toBe(true)
+			end
+			for _, row in Opening.List do
+				expect(calls[row.id]).toBe(true)
+			end
+		end)
+
+		it("calls whoever is there from the first day to each thing on its day", function()
 			all(function()
-				local opened = play(0, 3, 130)
-				for _, land in Lands.NEXT do
-					expect(opened[land]).toBe(Opening.ById[land].day)
+				local began = play(0, 130, regular)
+				for _, row in Opening.List do
+					expect(row.id .. " " .. began[row.id]).toBe(row.id .. " " .. row.day)
 				end
 			end)
 		end)
 
-		it("gives a later one the lands one by one, never two within a week", function()
+		it("calls whoever starts on day 75 as the page says (NUMBERS.md 22.25)", function()
 			all(function()
-				for _, takes in { 0, 2, 9, 999 } do
-					for _, began in { 30, 60, 150, 400 } do
-						local opened = play(began, takes, 160)
-						local last = -7
-						for _, land in Lands.NEXT do
-							expect(opened[land] ~= nil).toBe(true)
-							expect(opened[land] >= last + 7).toBe(true)
-							expect(began + opened[land] >= Opening.ById[land].day).toBe(true)
-							last = opened[land]
+				without(function()
+					local began = play(75, 40, regular)
+					local list = {}
+					for _, id in
+						{
+							"dusk",
+							"night",
+							"small_cup",
+							"painted",
+							"dreams",
+							"shops",
+							"fluff",
+							"plans",
+							"clay",
+						}
+					do
+						table.insert(list, began[id])
+					end
+					expect(list).toEqual({ 5, 8, 11, 14, 17, 20, 23, 26, 30 })
+				end)
+			end)
+		end)
+
+		it("never two within three own days, never two lands within seven, whenever she starts", function()
+			all(function()
+				for _, start in { 20, 60, 90, 150, 400 } do
+					for _, slow in { 1, 3 } do -- somebody who has a quarter of an hour a day needs three times as long
+						local began = play(start, 220, function(day)
+							return regular(day // slow)
+						end)
+						local list = {}
+						for _, row in Opening.List do
+							expect(began[row.id] ~= nil).toBe(true)
+							expect(start + began[row.id] >= row.day).toBe(true)
+							table.insert(list, { day = began[row.id], land = row.land })
+						end
+						table.sort(list, function(a, b)
+							return a.day < b.day
+						end)
+						local land = -7
+						for i, one in list do
+							expect(i == 1 or one.day >= list[i - 1].day + Opening.CALM).toBe(true)
+							if one.land then
+								expect(one.day >= land + Opening.APART).toBe(true)
+								land = one.day
+							end
 						end
 					end
 				end
-				expect(play(400, 999, 60).painted).toBe(21) -- no light: after three weeks all the same
-				expect(play(400, 2, 60).painted).toBe(2)
+			end)
+		end)
+
+		it("passes over what she is not ready for, and ticks off what she has joined by herself", function()
+			all(function()
+				without(function()
+					local none = play(75, 30, function()
+						return { step = 1, winners = 0 }
+					end)
+					expect(none.night).toBe(nil)
+					expect(none.small_cup).toBe(nil)
+					expect(none.dusk).toBe(5)
+					expect(none.painted).toBe(8)
+					local joined = play(75, 30, regular, { night = 1 })
+					expect(joined.night).toBe(1)
+					expect(joined.dusk).toBe(5)
+					expect(joined.painted).toBe(8) -- not three winners yet: passed over, and next
+					expect(joined.small_cup).toBe(11)
+				end)
+			end)
+		end)
+
+		it("calls nobody to where this server cannot take her", function()
+			all(function()
+				Opening.pretend(400)
+				local own = {
+					day = 9,
+					began = { dusk = 5 },
+					there = function(id)
+						return id == "raft"
+					end,
+				}
+				expect(Opening.invite(0, own)).toBe("raft")
 			end)
 		end)
 
