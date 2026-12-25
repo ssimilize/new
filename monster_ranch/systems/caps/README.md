@@ -23,8 +23,9 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
 The row goes on for ever: over what is most worthwhile for HER today (`shared/News` which, `server/Wants` what there is). A guest's wish, a wonder she has not
 seen, a Hill she has never helped, a family she lacks or a way to one, a flag, a champion, a first time one of her three lacks, a page,
 a look while its weather hangs, a golden thing, the camp fire of the day, a sleeper she has walked past,
-something she has not done for two weeks. Of what is used up once (flags, families, pages, golden things, champions) two a day at most, so that there is some
-of it for months: `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
+tonight's giant when she has never met him, a need of a Hill she has never tended, a place she knows under a great weather she has never won it in,
+something she has not done for three days. Of what is used up once (flags and their weathers, families, pages, golden things, champions) two a day at most, from her
+thirtieth day on one, so that there is some of it for months: `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
 has. Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had.
 
 ## What calls her

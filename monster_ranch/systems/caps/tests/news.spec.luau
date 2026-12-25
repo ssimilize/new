@@ -32,7 +32,7 @@ return function(t)
 					table.insert(list, item(kind, "n" .. n))
 				end
 			end
-			for sun = 1, 90 do
+			for sun = 1, 8 * 15 do
 				local one = News.pick(list, shown, sun)
 				expect(#shown == 0 or string.match(shown[#shown], "^%S+") ~= one.kind).toBe(true)
 				expect(table.find(shown, News.key(one))).toBe(nil)
@@ -178,8 +178,8 @@ return function(t)
 				end,
 			},
 		}
-		for name in options or {} do
-			stubs[name] = nil
+		for name, stub in options or {} do
+			stubs[name] = if type(stub) == "table" then stub else nil
 		end
 		w.h = t.TestKernel.new({ systems = { "caps" }, stubs = stubs, startTime = START })
 		w.Caps = w.h:System("Caps")
@@ -387,6 +387,103 @@ return function(t)
 			expect(w.Caps:Up(p)).toBe(nil)
 		end)
 
+		it("a look only as long as its weather hangs over that wild one", function()
+			local coat = "clear"
+			local w = boot({
+				Land = {
+					WeatherAt = function()
+						return coat
+					end,
+				},
+			})
+			w.h:System("Friends").Worn = function(_, _, line, look)
+				return line == "budling" and look == "golden"
+			end
+			w.Meet("a", "budling", "ink", 200, 100)
+			w.pages.budling_ink = true
+			local p = w.Join(1)
+			coat = "rainbow"
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("news look budling_rainbow")
+			w.h:Advance(40)
+			expect(w.Caps:Up(p).id).toBe("news look budling_rainbow")
+			coat = "clear"
+			w.h:Advance(40)
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+
+		it(
+			"a place she knows under a great weather she has never won it in, once for each weather",
+			function()
+				local coat, toon, dog = "clear", t.Content("Lands").ById.toon, nil :: any
+				for _, place in Tasks.PLACES.toon do
+					dog = if place.id == "round_dog" then place else dog
+				end
+				local w = boot({
+					Land = {
+						WeatherAt = function(_, x, z)
+							return if x == dog.x + toon.x and z == dog.z + toon.z then coat else "clear"
+						end,
+					},
+				})
+				local p = w.Join(1)
+				local save = w.h:Section(p, "Caps")
+				w.Done(p, "Tasks.Done", { task = "round_dog", kind = "race", land = "toon" })
+				expect(save.stripes.round_dog).toBe(nil) -- under a clear sky
+				coat = "golden"
+				w.h:Advance(2)
+				expect(w.Caps:Up(p).id).toBe("news stripe round_dog_golden")
+				w.Done(p, "Tasks.Done", { task = "round_dog", kind = "race", land = "toon" })
+				expect(w.Caps:Up(p)).toBe(nil)
+				expect(save.stripes.round_dog > 0).toBe(true)
+				w.h:Advance(2 * SUN)
+				for _, up in w.rose do
+					expect(up.id == "news stripe round_dog_golden" and up ~= w.rose[1]).toBe(false)
+				end
+				local one = save.stripes.round_dog
+				coat = "rainbow"
+				w.Done(p, "Tasks.Done", { task = "round_dog", kind = "race", land = "toon" })
+				expect(save.stripes.round_dog > one).toBe(true)
+			end
+		)
+
+		it("tonight's giant and a need of a Hill she has never met, only while they are there", function()
+			local giant, care = nil, nil
+			local w = boot({
+				Dusk = {
+					Now = function()
+						return giant
+					end,
+				},
+				Care = {
+					Now = function(_, land)
+						return if land == "toon" then care else nil
+					end,
+				},
+			})
+			local p = w.Join(1)
+			local save = w.h:Section(p, "Caps")
+			for id in save.woken do
+				save.last[id] = 999
+			end
+			giant = { giant = "angler", land = "toon" }
+			w.h:Advance(2)
+			expect(w.Caps:Up(p).id).toBe("news giant angler")
+			w.Done(p, "Dusk.Gone", { giant = "angler", land = "toon", share = 1 })
+			expect(w.Caps:Up(p)).toBe(nil)
+			expect(save.knows["giant angler"]).toBe(true)
+			care = { key = "g_toon_1", kind = "bath", stage = "asks" }
+			w.h:Advance(2 * SUN)
+			expect(w.Caps:Up(p).id).toBe("news need g_toon_1_bath")
+			care = { key = "g_toon_1", kind = "bath", stage = "shines" }
+			w.h:Advance(40)
+			expect(w.Caps:Up(p)).toBe(nil)
+			care = { key = "g_toon_1", kind = "bath", stage = "asks" }
+			w.Done(p, "Care.Done", { key = "g_toon_1", kind = "bath", land = "toon" })
+			w.h:Advance(2 * SUN)
+			expect(w.Caps:Up(p)).toBe(nil)
+		end)
+
 		it("two used-up things a day at most, but never the same kind twice for it", function()
 			local flag = { kind = "flag", what = "a", x = 0, z = 0 }
 			local fire = { kind = "fire", what = "toon", x = 0, z = 0 }
@@ -394,6 +491,10 @@ return function(t)
 			expect(News.pick({ flag, fire }, {}, 1, true).kind).toBe("fire")
 			expect(News.pick({ flag, fire }, { "fire plush" }, 1, true).kind).toBe("flag")
 			expect(News.pick({ flag }, {}, 1, true).kind).toBe("flag")
+			expect({ News.daily(0), News.daily(29), News.daily(30) }).toEqual({ 2, 2, 1 })
+			-- What she does again is another game each time.
+			local bath, race = { kind = "again", what = "bath" }, { kind = "again", what = "race" }
+			expect(News.pick({ bath, race }, { "again bath" }, 1).what).toBe("race")
 		end)
 
 		it("comes down when she is there, never the same kind twice in a row, for weeks", function()
@@ -412,7 +513,7 @@ return function(t)
 			end
 			local last
 			for _, up in w.rose do
-				local kind = string.match(up.id, "^news (%S+)") or "again"
+				local kind = string.match(up.id, "^news (%S+)") or up.id -- what she does again is each time another game
 				expect(kind == last).toBe(false)
 				last = kind
 			end

@@ -5,6 +5,7 @@
 	  local wants = Wants.new(ctx, { row = fn(player, id) -> { land, x, z } | nil, places = { place of Tasks }, awake = fn(player, kind) })
 	  wants:List(player, at, save, state) -> { item }        state as for Firsts.lacks (pool, friends, step ..) and day; not what lies under her feet
 	  wants:Stays(player, up, save) -> { land, x, z } | nil  where the one that hangs is now; nil = there is nothing under it any more
+	  wants:Stripe(id of a place) -> bit | 0                 the great weather over it just now, as a bit of save.stripes[id]
 	  wants:Register(kind, fn(player) -> { { what, x, z, worth? } })      somebody else knows one more: a kind of its own, with a WORTH in News
 
 	Cost: who is out there is written down once every five seconds for all players together, the golden things of a land once for ever.
@@ -13,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Calendar = require(ReplicatedStorage.Content.Calendar)
+local Coats = require(ReplicatedStorage.Content.Coats)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
@@ -25,7 +27,7 @@ local News = require(ReplicatedStorage.Systems.Caps.News)
 local FRESH = 5 -- seconds one list of the wild ones is good for
 local ROUND = 925 -- studs from the middle of a land to its corners
 local HERE = 100 -- studs: what is so near she has before her eyes
-local LONG = 14 -- own days
+local LONG = 3 -- own days
 local WELL, CLEAN = 2, 4 -- the second and the third flag (systems/tasks server/Flags)
 
 -- First times that happen at the place of a row of Firsts. Those of tasks say it themselves (KINDS memory).
@@ -43,6 +45,11 @@ local MEMORY = {
 local ways: { [string]: boolean } = {}
 for _, way in Ways.List do
 	ways[way.id] = true
+end
+
+local bitOf: { [string]: number } = {} -- the place in the list is in every save, as in the book of Friends
+for index, coat in Coats.List do
+	bitOf[coat.id] = 2 ^ (index - 1)
 end
 
 local Wants = {}
@@ -318,6 +325,66 @@ function SOURCES.flag(self, player, _, _, state)
 	return list
 end
 
+-- A place she has won before, under a great weather she has never won it in.
+function SOURCES.stripe(self, player, _, save, state)
+	local Tasks, Config, Land =
+		self.ctx:GetSystem("Tasks"), self:_of("Tasks", "Config"), self.ctx:GetSystem("Land")
+	local flags = if Tasks and Tasks.Flags and Land and Land.WeatherAt then Tasks:Flags(player) else {}
+	local list = {}
+	for _, place in if Config then self.env.places() else {} do
+		local kind = Config.KINDS[place.kind]
+		if
+			flags[place.id]
+			and kind
+			and not place.later
+			and Lands.open(place.land)
+			and not (kind.bodies and (state.friends < 2 or state.pool < 4))
+			and self.env.awake(player, place.kind)
+		then
+			local coat = Land:WeatherAt(place.x, place.z)
+			if bitOf[coat] and bit32.band(save.stripes[place.id] or 0, bitOf[coat]) == 0 then
+				table.insert(
+					list,
+					{ kind = "stripe", what = place.id .. "_" .. coat, x = place.x, z = place.z }
+				)
+			end
+		end
+	end
+	return list
+end
+
+function Wants:Stripe(id: string): number
+	local Land = self.ctx:GetSystem("Land")
+	for _, place in if Land and Land.WeatherAt then self.env.places() else {} do
+		if place.id == id then
+			return bitOf[Land:WeatherAt(place.x, place.z)] or 0
+		end
+	end
+	return 0
+end
+
+-- Tonight's giant and this morning's Hill, once she knows from their first cap how that goes.
+function SOURCES.giant(self, player, _, save, state)
+	local Dusk = self.ctx:GetSystem("Dusk")
+	local now = Dusk and state.done.dusk and state.pool >= 3 and Dusk:Now()
+	local there = now and not save.knows["giant " .. now.giant] and self.env.row(player, "dusk")
+	return if there then { { kind = "giant", what = now.giant, x = there.x, z = there.z } } else {}
+end
+
+function SOURCES.need(self, _, _, save, state)
+	local Care, Config = self.ctx:GetSystem("Care"), self:_of("Hills", "Config")
+	local list = {}
+	for _, land in if Care and Config and state.done.care and state.pool >= 3 then Lands.List else {} do
+		local now = Lands.open(land.id) and Care:Now(land.id)
+		local what = now and now.stage ~= "shines" and now.key .. "_" .. now.kind
+		local row = what and not save.knows["need " .. what] and Config.ByKey[now.key]
+		if row then
+			table.insert(list, { kind = "need", what = what, x = row.x, z = row.z })
+		end
+	end
+	return list
+end
+
 function SOURCES.memory(self, player, at, _, state)
 	local Friends, Config = self.ctx:GetSystem("Friends"), self:_of("Tasks", "Config")
 	if not Friends or not Friends.Team then
@@ -447,6 +514,19 @@ function Wants:List(player: any, at: any, save: any, state: any): { any }
 	return list
 end
 
+-- Is this wild one still what the cap has promised? The rain may be over, and its number may belong to somebody else.
+function Wants:_is(kind: string, what: string, row: any): boolean
+	if kind == "family" then
+		return row.line == what
+	elseif kind == "page" then
+		return row.line .. "_" .. row.stuff == what
+	elseif kind == "look" then
+		local Land = self.ctx:GetSystem("Land")
+		return row.line .. "_" .. (row.coat or Land and Land:WeatherAt(row.x, row.z) or "clear") == what
+	end
+	return true
+end
+
 function Wants:Stays(player: any, up: any, save: any, state: any): any
 	local kind, what = string.match(up.id, "^news (%S+) (.+)$")
 	if not kind then
@@ -455,7 +535,7 @@ function Wants:Stays(player: any, up: any, save: any, state: any): any
 	if up.key then -- one that walks about
 		local Wild = self.ctx:GetSystem("Wild")
 		local row = Wild and Wild:Get(up.key)
-		if row then
+		if row and self:_is(kind, what, row) then
 			return { land = Lands.at(row.x, row.z), x = row.x, z = row.z, key = up.key }
 		end
 	elseif kind == "gold" or kind == "flag" then

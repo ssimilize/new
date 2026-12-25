@@ -5,7 +5,7 @@
 
 	NEWS_TABLE=1 timeout 170 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau     writes previews/reports/news.md
 
-	A guess, not a measurement: how fast somebody grows (GROWS), that the way takes a minute and a half and the play two, that she takes somebody else along once a week, that she walks past
+	A guess, not a measurement: how fast somebody grows (GROWS), that the way takes a minute and a half and the play two, that she takes somebody else along once a week and with every new family, that she walks past
 	every fifth sleeper, that nobody else is there. She finds nothing by herself, so the row is used up as fast as it can be.
 ]]
 return function(t)
@@ -15,6 +15,7 @@ return function(t)
 	local Opening = t.Content("Opening")
 	local Herds, Hills, Tasks =
 		t.Shared("Wild", "Herds"), t.Shared("Hills", "Config"), t.Shared("Tasks", "Config")
+	local Dusk, Visit, Need = t.Shared("Dusk", "Config"), t.Shared("Dusk", "Visit"), t.Shared("Care", "Need")
 	local Twelve, Air, Cast = t.Shared("Land", "Twelve"), t.Shared("Land", "Air"), t.Shared("Folk", "Cast")
 	local DAY, DAYS = 86400, 180
 	local BEAT, WAY, PLAY = 10, 90, 120 -- seconds
@@ -41,7 +42,7 @@ return function(t)
 	end
 
 	-- One player, `days` long, `minutes` a day; starts on the day `start` of the release. { [day] = { news } }, calls = { [id] = own day }
-	-- `loyal`: she never changes her three by herself.
+	-- `loyal`: her first three stay with her for ever.
 	local function run(minutes: number, days: number, start: number?, loyal: boolean?): any
 		local h: any
 		local at, hours = MINE, 0
@@ -199,6 +200,27 @@ return function(t)
 						return false
 					end,
 				},
+				Dusk = {
+					Now = function()
+						local due, n = Visit.due(now())
+						local known = {}
+						for _, row in Dusk.Giants do
+							if Opening.open(row.opens, now()) then
+								table.insert(known, row)
+							end
+						end
+						return if #known > 0 and now() - (due - Dusk.EVERY) < Dusk.LONG
+							then { giant = Visit.who(n - 1, known).id, land = "toon" }
+							else nil
+					end,
+				},
+				Care = {
+					Now = function(_, land)
+						local sun = Firsts.sun(now())
+						local key = Need.pick(land, sun, {})
+						return key and { key = key, kind = Need.kind(land, sun), stage = "asks" }
+					end,
+				},
 				Tasks = {
 					Flags = function()
 						return flags
@@ -311,9 +333,11 @@ return function(t)
 					p,
 					{ line = wild.line, stuff = wild.stuff, look = coat, first = true }
 				)
-				table.insert(three, { memories = {}, n = joined }) -- whoever is new comes along, and the oldest of the three stays at home
-				table.remove(three, 1)
-				joined += 1
+				if kind == "family" and not loyal then -- somebody of a new family comes along, and the oldest of the three stays at home
+					table.insert(three, { memories = {}, n = joined })
+					table.remove(three, 1)
+					joined += 1
+				end
 			elseif kind == "flag" then
 				local won = flags[what] and flags[what].won or 0
 				won = if won == 0 then 1 elseif bit32.band(won, 2) == 0 then won + 2 else 7
@@ -338,6 +362,13 @@ return function(t)
 			elseif kind == "champion" then
 				beaten[what] = true
 				bus:Publish("Folk.Beaten", p, { who = what, kind = "champion", land = up.land })
+			elseif kind == "giant" then
+				bus:Publish("Dusk.Gone", p, { giant = what, land = up.land, share = 1 })
+			elseif kind == "need" then
+				local key, need = string.match(what, "^(.+)_(%l+)$")
+				bus:Publish("Care.Done", p, { key = key, kind = need, land = up.land })
+			elseif kind == "stripe" then
+				bus:Publish("Tasks.Done", p, { task = string.match(what, "^(.+)_%l+$"), land = up.land })
 			elseif kind == "fire" then
 				bus:Publish("Folk.Camp", p, { land = what })
 				return -- the row never ends because of it, but nobody calls it new
@@ -424,7 +455,21 @@ return function(t)
 
 	-- ─── The table ───────────────────────────────────────────────────────────────────────
 
-	local KINDS = { "wish", "wonder", "hill", "champion", "look", "family", "flag", "page", "gold", "memory" }
+	local KINDS = {
+		"wish",
+		"wonder",
+		"hill",
+		"champion",
+		"look",
+		"family",
+		"flag",
+		"page",
+		"gold",
+		"stripe",
+		"giant",
+		"need",
+		"memory",
+	}
 	local GROUPS =
 		{ { 1, 7 }, { 8, 14 }, { 15, 30 }, { 31, 60 }, { 61, 90 }, { 91, 120 }, { 121, 150 }, { 151, 180 } }
 
@@ -455,10 +500,10 @@ return function(t)
 			"Written by `NEWS_TABLE=1 lune run scripts/runtime/worker -- systems/caps/tests/year.spec.luau`; do not edit. Three players, alone, who start on the day of",
 			"the release and do nothing but follow the caps and what calls them. The real rules (`content/Firsts`, `content/Opening`, `caps/News`, `caps/Wants`) on the rows of the",
 			"game **as it stands today**: three lands, what is not built is not there. How fast somebody grows, the way (90 s), the play (120 s)",
-			"and that she takes another friend along once a week are guesses. She finds nothing by herself, so everything is used up as fast as it can be; the real one has more time.",
+			"and that she takes another friend along once a week and with every new family are guesses. She finds nothing by herself, so everything is used up as fast as it can be; the real one has more time.",
 			"",
-			"A plain word is the row of `content/Firsts` done for the first time; **x calls** an invitation; wish, wonder, hill, champion, look, family, flag, page, gold and",
-			"memory (a first time of one of her three) are the endless row, only when it was never there before. The camp fire of the day and what she does again are not counted.",
+			"A plain word is the row of `content/Firsts` done for the first time; **x calls** an invitation; wish, wonder, hill, champion, look, family, flag, page, gold, stripe (a place under a great weather),",
+			"giant (of the dusk), need (of a Hill) and memory (a first time of one of her three) are the endless row, only when it was never there before. The camp fire of the day and what she does again are not counted.",
 			"",
 			"## In short",
 			"",
@@ -498,7 +543,7 @@ return function(t)
 			table.insert(
 				out,
 				string.format(
-					"The spec asks for less than 2 and less than 4. It rests on that weekly change of friends: with 90 minutes a day and always the same three it is %d and %d days.",
+					"The spec asks for less than 2 and less than 4. With 90 minutes a day and the same three friends for ever it is %d and %d days.",
 					early,
 					late
 				)
@@ -576,6 +621,35 @@ return function(t)
 		return table.concat(out, "\n") .. "\n"
 	end
 
+	local only: string? = process.env.YEAR_ONLY -- "20", "45", "90" or "same": this player alone, the whole takes two minutes on a busy PC
+
+	-- YEAR_SHOW=1: what is new in each month, and its longest gap.
+	local function show(name: string, out: any)
+		if not process.env.YEAR_SHOW then
+			return
+		end
+		print(name, longest(out, 1, 60), longest(out, 60, DAYS))
+		local kinds, from = {}, 1
+		for day, list in out.days do
+			for _, one in list do
+				local kind = if table.find(KINDS, one)
+					then one
+					elseif string.sub(one, 1, 4) == "CALL" then "call"
+					else "sleeper"
+				kinds[kind] = (kinds[kind] or 0) + 1
+			end
+			if day % 30 == 0 then
+				local names = {}
+				for kind, n in kinds do
+					table.insert(names, kind .. " " .. n)
+				end
+				table.sort(names)
+				print(from .. "-" .. day, longest(out, from, day), table.concat(names, ", "))
+				kinds, from = {}, day + 1
+			end
+		end
+	end
+
 	local runs: { [number]: any } = {}
 
 	describe("Half a year of mornings", function()
@@ -584,8 +658,12 @@ return function(t)
 				minutes
 					.. " minutes a day: never two days without anything new before day 60, never four before day 180",
 				function()
+					if only and only ~= tostring(minutes) then
+						return
+					end
 					local out = run(minutes, DAYS)
 					runs[minutes] = out
+					show(minutes .. " minutes", out)
 					local early = longest(out, 1, 60)
 					local late = longest(out, 60, DAYS)
 					expect(early < 2).toBe(true)
@@ -594,7 +672,24 @@ return function(t)
 			)
 		end
 
+		it(
+			"90 minutes a day, and always the same three friends: no four days without anything new",
+			function()
+				if only and only ~= "same" then
+					return
+				end
+				local out = run(90, DAYS, 0, true)
+				runs.loyal = out
+				show("same three", out)
+				expect(longest(out, 1, 60) < 2).toBe(true)
+				expect(longest(out, 60, DAYS) < 4).toBe(true)
+			end
+		)
+
 		it("whoever starts on day 75 is called to one thing at a time", function()
+			if only then
+				return
+			end
 			local out = run(45, 40, 75)
 			local days = {}
 			for _, day in out.calls do
@@ -607,7 +702,6 @@ return function(t)
 			end
 			runs.late = out
 			if process.env.NEWS_TABLE then
-				runs.loyal = run(90, DAYS, 0, true)
 				require("@lune/fs").writeFile("previews/reports/news.md", report(runs))
 			end
 		end)

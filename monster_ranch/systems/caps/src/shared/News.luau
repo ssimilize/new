@@ -3,15 +3,15 @@
 	News: over what the sunrise hangs a cap when nobody sleeps any more (content/Firsts has no row left that she can do). Pure: what there is for
 	her says server/Wants, here is only which of it. The rules, in this order:
 
-	  1. never the kind of the last one, as long as there is any other
+	  1. never the kind of the last one, as long as there is any other. What she does AGAIN is each time another game: only never the same one
 	  2. a kind counts for its WORTH, and one more for each cap since it last hung (WAITS at most): so every kind has its turn
 	  3. what has hung among the last KEEPS counts STALE less: first what she has not been shown
 	  4. inside a kind the one with the most worth, then the seed (her and the sunrise): two players side by side see different ones
 
-	  5. what stands there for ever is used up once (STANDS): at most DAILY of it a real day, then what comes by itself or grows again. Whoever plays
+	  5. what stands there for ever is used up once (STANDS): at most News.daily(own day) of it a real day, then what comes by itself or grows again. Whoever plays
 	     for two hours would else have seen all of it after a month (tests/year)
 
-	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her DAILY today
+	  News.pick(list, shown, seed, full?) -> item | nil       full = she has had her News.daily(own day) today
 	      list = { { kind, what, x, z, land, worth = 0..1, id?, cap? } }      what she could do today; id = a row of content/Firsts, cap =
 	             the row whose cap it wears
 	      shown = { "kind what" }, the newest last
@@ -37,12 +37,13 @@ export type Item = {
 
 local News = {}
 
-News.WAITS = 15 -- with twelve kinds each has had its turn after at most so many
+News.WAITS = 18 -- with fifteen kinds each has had its turn after at most so many
 News.STALE = 5
 News.KEEPS = 30
-News.DAILY = 2
+News.DAILY = { 2, 1 }
+News.EARLY = 30 -- own days with two of them
 News.STANDS =
-	{ champion = true, family = true, flag = true, page = true, gold = true } :: { [string]: boolean }
+	{ champion = true, family = true, flag = true, page = true, gold = true, stripe = true } :: { [string]: boolean }
 
 -- What passes by itself comes first (a guest waits, a wonder is there today), then who becomes a friend, then what always stands there.
 News.WORTH = {
@@ -52,12 +53,15 @@ News.WORTH = {
 	look = 4, -- a great weather hangs over a land, and somebody there wears a look her book does not have of this family
 	champion = 4, -- one of the nine whom she may ask into the ring, and has not beaten
 	family = 4, -- somebody of a family she has no friend from, or a way to one
+	giant = 4, -- who comes over the horizon tonight has never met her
+	need = 4, -- a Hill needs something this morning that she has never done for this one
+	stripe = 3, -- a great weather hangs over a place she knows, and she has never won there in it
 	flag = 3, -- a place with a clock or a score, and one of its three flags is not hers
 	memory = 3, -- a first time that one of her three has not had
 	page = 2, -- a family she knows, in a stuff her book does not have
 	gold = 2, -- a thing with a golden rim that she has never touched
 	fire = 1, -- the camp fire of a land: the three of a real person, other ones every day. There is always one
-	again = 1, -- a sleeper she has walked past, or something she has not done for two weeks
+	again = 1, -- a sleeper she has walked past, or something she has not done for days
 } :: { [string]: number }
 
 local LOOK: { [string]: { any } } = {
@@ -68,6 +72,9 @@ local LOOK: { [string]: { any } } = {
 	look = { 0x7E57C2, 0xFFEB3B, "bolts" },
 	champion = { 0xC62828, 0xFFD700, "crowns" },
 	fire = { 0xFF7043, 0xFFF3DC, "flames" },
+	giant = { 0x8E24AA, 0xFFB74D, "moons" },
+	need = { 0x8A4B2A, 0xF6C65B, "bubbles" },
+	stripe = { 0x26A69A, 0xFFF3DC, "rain" },
 	flag = { 0xE8483F, 0xFFD54F, "steps" },
 	memory = { 0x4FC3F7, 0xFFD54F, "paws" },
 	page = { 0x8E5AC8, 0xFFD9EC, "patches" },
@@ -106,7 +113,7 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 		for _, item in list do
 			if not News.STANDS[item.kind] then
 				table.insert(rest, item)
-				other = other or item.kind ~= last
+				other = other or item.kind ~= last or last == "again" and News.key(item) ~= shown[#shown]
 			end
 		end
 		list = if other then rest else list -- rule 1 comes before this one
@@ -118,7 +125,7 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 	end
 	local best, most, only = nil, -math.huge, true
 	for _, item in list do
-		local same = item.kind == last
+		local same = item.kind == last and (last ~= "again" or News.key(item) == shown[#shown])
 		if same and not only then
 			continue
 		end
@@ -135,6 +142,10 @@ function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?):
 		end
 	end
 	return best
+end
+
+function News.daily(day: number): number
+	return if day < News.EARLY then News.DAILY[1] else News.DAILY[2]
 end
 
 function News.show(shown: { string }, key: string)
@@ -169,6 +180,12 @@ local PROOFS: { [string]: (any) -> string? } = {
 	end,
 	["Folk.Camp"] = function(news)
 		return news.land and "fire " .. news.land
+	end,
+	["Dusk.Gone"] = function(news)
+		return news.giant and "giant " .. news.giant
+	end,
+	["Care.Done"] = function(news)
+		return news.key and news.kind and "need " .. news.key .. "_" .. news.kind
 	end,
 	["Village.Fitted"] = function(news)
 		return news.wish and "wish " .. news.wish

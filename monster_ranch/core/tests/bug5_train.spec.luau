@@ -335,31 +335,8 @@ return function(t)
 			expect(save.been.dusk).toBeNil()
 		end)
 
-		-- Twenty days later; the only thing with a place is the round one stalks.
-		local function twenty(played: boolean): any
-			local w = boot()
-			w.Caps:Register("stalk", function()
-				return { x = 200, z = 100 }
-			end)
-			local p = w.Join()
-			w.h:Advance(2) -- so that it is saved
-			expect(w.Caps:Up(p)).toBeNil()
-			p = w.h:Rejoin(p, 20 * DAY)
-			if played then
-				w.h.kernel.Bus:Publish("Tasks.Done", p, { kind = "stalk", task = "x" })
-			end
-			w.Stand(p)
-			w.h:Advance(2 * SUN)
-			return w.Caps:Up(p)
-		end
-
-		it("control: what she has not done for twenty days hangs again", function()
-			expect((twenty(false) or {}).id).toBe("news again stalk")
-		end)
-
-		it("10. what she has done an hour ago is not 'long ago'", function()
-			expect((twenty(true) or {}).id).toBeNil()
-		end)
+		-- 10 has moved to systems/caps/tests/server.spec ("long ago is counted from the last time"): the climb says Toon.Climbed, not Tasks.Done, and
+		-- the cap of something old has the id of its row.
 
 		for _, y in { 0, -400 } do
 			it(

@@ -11,7 +11,9 @@
 	                joins, for another server counts them anew
 	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
 	          stood = { day, n }               so many of today hung over something that is used up once (News.STANDS)
-	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day }     what nobody else writes down
+	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day,
+	                ["giant <id>"] = true, ["need <hill>_<kind>"] = true }     what nobody else writes down
+	          stripes = { [place of Tasks] = bits }      the great weathers (content/Coats) in which she has won there
 	          calls = { [id] = own day }       the large things (content/Opening) that have called her; lands also when she went there by herself
 	          call = false | { id, day, x?, z? }     the one that calls just now, until she is there or the next one calls; where it is
 	          cups = { n, day }                evenings with a small cup, the last one: the great cup asks for three
@@ -54,6 +56,7 @@ local ASKS = 5 -- seconds between two questions where it is now
 local LOST = 6 -- so many times nobody knows: it is gone, and the sunrise gives another one
 local MOVED = 6 -- studs
 local SIDE = 650 -- studs from the middle of a land to its seams
+local DEEP = -100 -- studs: lower than this is a train, a dream, a hollow; Mount:Near looks at x and z only
 local QUIET = 300 -- seconds without anything new, and the next one does not wait for the sun
 local STAYS = 120 -- seconds she has at least for what she has just come to
 local AGAIN = 30 -- seconds until somebody looks again when there was nothing
@@ -108,6 +111,7 @@ local Caps = {
 				shown = {},
 				stood = { day = 0, n = 0 },
 				knows = {},
+				stripes = {},
 				calls = {},
 				call = false,
 				cups = { n = 0, day = 0 },
@@ -253,7 +257,8 @@ local function fly(player: any, at: any, now: number): boolean
 	else
 		local seed, today = player.UserId .. " " .. Firsts.sun(now), Calendar.day(now)
 		local stood = if save.stood.day == today then save.stood.n else 0
-		local item = News.pick(wants:List(player, at, save, state), save.shown, seed, stood >= News.DAILY)
+		local item =
+			News.pick(wants:List(player, at, save, state), save.shown, seed, stood >= News.daily(state.day))
 		if item then
 			if News.STANDS[item.kind] then
 				save.stood = { day = today, n = stood + 1 }
@@ -460,6 +465,9 @@ local function look()
 		local save, at = ctx:Section(player), Mount:Where(player)
 		if not save or not at then
 			continue
+		elseif at.y < DEEP then
+			fresh[player] = now -- she sees no cap from there, and is near none
+			continue
 		end
 		local up = save.up
 		if up and Mount:Near(player, up.x, up.z, Rules.NEAR) and there(player, up) then
@@ -503,7 +511,24 @@ local function done(player: any, row: any)
 	ctx.Bus:Publish("Woke", player, { id = row.id, n = n })
 end
 
+-- She has won at a place, and a great weather hung over it.
+local function striped(player: any, id: string?)
+	local save = player and id and ctx:Section(player)
+	local bit = if save then wants:Stripe(id) else 0
+	if bit == 0 then
+		return
+	end
+	if bit32.band(save.stripes[id] or 0, bit) == 0 then
+		save.stripes[id] = bit32.bor(save.stripes[id] or 0, bit)
+		ctx:Dirty(player, "stripes", id)
+	end
+	if save.up and string.find(save.up.id, "news stripe " .. id .. "_", 1, true) == 1 then
+		hang(player, false)
+	end
+end
+
 -- Something of shared/News is done, wherever she was.
+local KEPT: { [string]: boolean } = { wonder = true, gold = true, fire = true, giant = true, need = true }
 local function proved(player: any, key: string?)
 	local save = player and key and ctx:Section(player)
 	if not save then
@@ -514,7 +539,7 @@ local function proved(player: any, key: string?)
 	end
 	local kind = string.match(key, "^%S+")
 	local value: any = if kind == "fire" then Calendar.day(ctx:Now()) else true -- a fire burns again tomorrow
-	if (kind == "wonder" or kind == "gold" or kind == "fire") and save.knows[key] ~= value then
+	if KEPT[kind] and save.knows[key] ~= value then
 		save.knows[key] = value
 		ctx:Dirty(player, "knows", key)
 	end
@@ -607,6 +632,9 @@ function Caps.Init(context)
 		ctx.Bus:Subscribe(topic, function(player, news)
 			for _, key in { News.proof(topic, news) } do
 				proved(player, key)
+			end
+			if topic == "Tasks.Done" and news then
+				striped(player, news.task)
 			end
 		end)
 	end

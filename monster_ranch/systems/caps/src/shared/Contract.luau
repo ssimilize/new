@@ -8,7 +8,7 @@ return function()
 			"Woke", -- player, { id, n }: done for the first time; n = how many now
 			"Called", -- player, { id, day, x?, z? }: this large thing (content/Opening) calls her from today on
 		},
-		-- woken = { [id] = own day }, last = { [id] = own day }, been = { [id] = true }, up = false | { id, land, x, z, cap?, key? }, sun, day, shown, stood, knows,
+		-- woken = { [id] = own day }, last = { [id] = own day }, been = { [id] = true }, up = false | { id, land, x, z, cap?, key? }, sun, day, shown, stood, knows, stripes,
 		-- calls = { [id] = own day }, call = false | { id, day, x?, z? }, asked, cups
 		State = { profile = true },
 	}

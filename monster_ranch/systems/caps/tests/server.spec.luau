@@ -669,10 +669,26 @@ return function(t)
 				end
 				return false
 			end
-			p, save = back(w, p, 13)
+			p, save = back(w, p, 2)
 			expect(hung()).toBe(false)
 			p = back(w, p, 1)
 			expect(hung()).toBe(true)
+		end)
+
+		it("whoever is far below the land, in a train or a dream, is nowhere", function()
+			local w, p, save = late()
+			save.sun, save.day = 1, 1
+			save.up = { id = "bath", land = "toon", x = 100, z = 100 }
+			w.Caps:Register("bath", function()
+				return { x = 100, z = 100 }
+			end)
+			w.at[p] = { x = 100, y = -400, z = 100 }
+			w.h:Advance(10)
+			expect(w.Caps:Up(p).id).toBe("bath")
+			w.at[p] = { x = 100, y = 0, z = 100 }
+			w.h:Advance(1)
+			local up = w.Caps:Up(p)
+			expect(up == nil or up.id ~= "bath").toBe(true)
 		end)
 
 		it("what has no cap and no land does not call", function()
