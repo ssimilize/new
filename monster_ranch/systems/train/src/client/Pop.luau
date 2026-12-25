@@ -63,8 +63,10 @@ function Pop:_house(i: number, key: string, t: number, see: any)
 			it = self.ctx:Get("Folk"):Thing(row.recipe, self.of.folder, { shadow = true }),
 			from = self.of:Mouth(),
 		}
-		one.trail =
-			Stage.Fx:Trail(one.it.it, { width = 4, life = 0.9, colour = Color3.fromRGB(255, 226, 120) })
+		one.trail = Stage.Fx:Trail(
+			one.it.rows[1].part,
+			{ width = 4, life = 0.9, colour = Color3.fromRGB(255, 226, 120) }
+		)
 		self.homes[key] = one
 		Stage.Sound:Play("launch", { at = one.from, pitch = 1 + i * 0.09 })
 		Stage.Fx:Burst("stars", one.from, { size = 4 })

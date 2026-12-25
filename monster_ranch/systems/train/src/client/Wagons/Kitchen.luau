@@ -133,7 +133,7 @@ function Kitchen:Fact(fact: any, mine: boolean)
 		return
 	end
 	local dish = self.dishes[fact.size]
-	local cf = dish.it.it:GetPivot()
+	local cf = dish.it.at
 	if fact.what == "catch" then
 		self:_keep(fact.n, fact.size, cf)
 		inside:Say("ding", cf.Position, 0.9 + fact.n * 0.12)

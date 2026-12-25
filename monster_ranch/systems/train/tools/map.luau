@@ -62,16 +62,13 @@ for _, kind in
 	}
 do
 	for _, spot in Spots.of(land.id, kind) do
-		table.insert(
-			out.spots,
-			{
-				kind = kind,
-				id = spot.id or spot.name or "",
-				x = spot.x - land.x,
-				z = spot.z - land.z,
-				r = spot.r or 6,
-			}
-		)
+		table.insert(out.spots, {
+			kind = kind,
+			id = spot.id or spot.name or "",
+			x = spot.x - land.x,
+			z = spot.z - land.z,
+			r = spot.r or 6,
+		})
 	end
 end
 for _, place in Tasks.PLACES[land.id] do
