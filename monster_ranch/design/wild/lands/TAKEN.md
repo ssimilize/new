@@ -22,3 +22,4 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | 288 | 30 | 14 | the same; giant sits in the lagoon, x 120 to 288 | warm |
 | toon | -200 | -430 | 60 | kite hill: a post, a line and eight places on the top; haystacks 62 to the south | kites |
 | plush | -70 | 0 | 60 | kite hill on the belly: the same; heaps of cushions 62 to the east | kites |
+| jelly | 0 | 0 | 236 | the ring of water from 140 to 236 round Medusa, from the cake in the north east over north and west to the tub of `care`: Uncle Bob swims there (130 long, 62 wide), and up to five islets of 14 lie beside his way | raft |
