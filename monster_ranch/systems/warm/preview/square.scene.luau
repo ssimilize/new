@@ -1,7 +1,7 @@
 -- She sits on the square: cold, with one light more, rose, gold, and at night.
 -- python tools/shot.py warm/square --size 568x320 --scale 2 --strip 2 --limit 1200
 return function(s)
-	local w = require("./Set")(s, { warm = 0.02, others = 2 })
+	local w = require("../tests/Film")(s, { warm = 0.02, others = 2 })
 	local V = Vector3.new
 	w.Live(1)
 	w.Eye("as the player sees her")

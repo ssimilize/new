@@ -1,7 +1,7 @@
 -- The twelve seconds: from the ground, and as the player sees them who goes with her.
 -- python tools/shot.py warm/rise --size 568x320 --scale 2 --strip 3 --limit 1200
 return function(s)
-	local w = require("./Set")(s, { warm = 0.02, others = 5, hour = 15 })
+	local w = require("../tests/Film")(s, { warm = 0.02, others = 5, hour = 15 })
 	local V = Vector3.new
 	w.Shot("cold", V(5, 3.4, 12), V(0, 3, 0), 40)
 	w.Look(V(20, 26, 170), V(0, 14, 0), 50)
