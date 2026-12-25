@@ -78,8 +78,9 @@ end
 
 function Glitter:Step(eye: Vector3, dark: number, golden: number, open: number?)
 	local way = Lighting:GetSunDirection()
-	local moon = way.Y < 0
-	if moon then
+	-- At night the sun of Roblox stands where the painted moon is (core/client/Stage/Sky).
+	local moon = dark > 0.5
+	if way.Y < 0 then
 		way = Lighting:GetMoonDirection()
 	end
 	local flat = Vector3.new(way.X, 0, way.Z)

@@ -2,7 +2,7 @@
 --!optimize 2
 --[[
 	Drawn: the ground as a hand draws it. The terrain changes its colour from voxel to voxel, 4 studs wide: every road and every flower
-	field has a saw for an edge. So near the eye the same roads, banks and fields lie on it once more, a finger high, cut out along
+	field has a saw for an edge, and the sand of a road runs out over the grass by a voxel or two. So near the eye the same roads, banks and fields lie on it once more, a finger high, cut out along
 	their true line (marching squares over Ground.Draw) and with a line around them: ink in Toon, stitches in Plush, gold in Foil.
 
 		Drawn.SIZE                                studs of a tile
@@ -19,7 +19,7 @@ local noise, abs, max, min, clamp, sqrt = math.noise, math.abs, math.max, math.m
 
 local STUD, CELLS = 4, 32
 local SIZE, W = STUD * CELLS, CELLS + 1
-local LIFT = { 0.08, 0.11, 0.14, 0.17, 0.2, 0.24, 0.28 } -- greens, blooms, prints, banks, roads, patches, their pattern
+local LIFT = { 0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.27, 0.31 } -- layers 0 to 7: the verge of a road, greens, blooms, prints, banks, roads, patches, their pattern
 local INK = 0.02 -- the line lies over what it goes around
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
@@ -165,12 +165,15 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	for _, key in keys do
 		local values, slot = layers[key], slots[key]
 		local layer = key // 100
-		local lift = LIFT[layer]
+		local lift = LIFT[layer + 1]
 		local studs = layer >= 4 -- the value is a distance, not a noise
 		local corners, cuts = {}, {}
 
 		local function paint(at: number, x: number, z: number, value: number): Color3
 			local base: Color3 = Palette.Slots[slot[at]][3]
+			if layer == 0 then
+				return base -- as plain as the ground beside it: nobody sees where it ends
+			end
 			-- never one flat colour: broad strokes, and darker towards the rim
 			local much = 0.05 * noise(x / 13, z / 13, key) + 0.04 * noise(x / 41, z / 41, key + 0.5)
 			local rim = clamp(value / (if studs then 3 else 0.05), 0, 1)
@@ -230,7 +233,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local up = ups[a]:Lerp(ups[b], t)
 			have = { vertex(x, y, z, up, paint(if va > 0 then a else b, x + x0, z + z0, 0)) }
 			local one = LINES[Ground.At(x + x0, z + z0)][layer]
-			if y > 0 and not (covered(a) and covered(b)) then
+			if one and y > 0 and not (covered(a) and covered(b)) then
 				local ax, az = lean(i1, j1)
 				local bx, bz = lean(i2, j2)
 				local gx, gz = ax + (bx - ax) * t, az + (bz - az) * t

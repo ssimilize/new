@@ -4,7 +4,8 @@
 	Drawn: lays the drawn ground (shared/Drawn) around whoever looks, one tile of 128 studs after the other, the nearest first.
 
 	A tile lies only where the real ground has arrived: over an empty place it is a plate in the air, and one sees the sea under it.
-	While she runs they come slowly (Config.PACE), on a weak phone not at all, and they stay for a while: the engine makes each one in one piece.
+	While she runs they come slowly (Config.PACE), on a weak phone only the one under her feet, and they stay for a while: the engine makes
+	each one in one piece.
 
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Count() -> tiles, still wanted      drawn:Destroy()
 ]]
@@ -19,6 +20,7 @@ local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.
 local SIZE = Plan.SIZE
 local RAYS = { 8, SIZE / 2, SIZE - 8 } -- the ground comes in squares of 64
 local ASKS = 3 -- places in one step
+local CLOSE = 30 -- studs from her: this one comes first and fast, whatever else is made
 local LATER = 0.6 -- seconds until a bare place is asked again
 local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
@@ -73,15 +75,16 @@ function Drawn:_there(x: number, z: number): boolean
 	return true
 end
 
-function Drawn:_lay(cx: number, cz: number)
+function Drawn:_lay(cx: number, cz: number, close: boolean)
 	self._busy = true
 	task.spawn(function()
-		local more = Cover.Work(0.001, 0.006)
+		local slice = if close then 0.003 else 0.001
+		local more = Cover.Work(slice, 0.006)
 		local ok, part = pcall(function()
 			local function rest()
 				if not more() then
 					task.wait()
-					more = Cover.Work(0.001, 0.006)
+					more = Cover.Work(slice, 0.006)
 				end
 			end
 			local tile = Plan.tile(cx, cz, rest)
@@ -90,7 +93,7 @@ function Drawn:_lay(cx: number, cz: number)
 		self._busy = false
 		if not ok then
 			warn("[land] a tile of the drawn ground did not come: " .. tostring(part))
-			self._rest = os.clock() + 3 -- no room for a live mesh just now: again a little later
+			self._rest = os.clock() + (if close then 0.3 else 2) -- no room for a live mesh just now: again a little later
 			return
 		end
 		if part then
@@ -158,21 +161,21 @@ function Drawn:Step(eye: Vector3)
 	if #list == 0 or self._busy or now < (self._rest or 0) then
 		return
 	end
+	table.sort(list, function(a, b)
+		return a[1] < b[1]
+	end)
 	if now < (self._runs or 0) and now - self._since > 6 then
-		local pace = Config.PACE[quality]
+		local pace = Config.PACE[quality] or list[1][1] < CLOSE and Config.UNDER
 		if not pace or now - (self._laid or 0) < pace then
 			return
 		end
 	end
-	table.sort(list, function(a, b)
-		return a[1] < b[1]
-	end)
 	for n = 1, min(ASKS, #list) do
 		local cx, cz = list[n][2], list[n][3]
 		if self:_there(cx * SIZE + 2, cz * SIZE + 2) then
 			self._bare[cx * 4096 + cz] = nil
 			self._laid = now
-			self:_lay(cx, cz)
+			self:_lay(cx, cz, list[n][1] < CLOSE)
 			return
 		end
 		self._bare[cx * 4096 + cz] = now + LATER

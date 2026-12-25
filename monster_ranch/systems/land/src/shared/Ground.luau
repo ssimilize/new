@@ -419,13 +419,16 @@ function Ground.Look(x: number, z: number, h: number, slope: number, road: numbe
 	return if look.clover and light(x, z) > INNER then look.clover else look.top
 end
 
+local VERGE = 7.5 -- studs from the edge of a road
+
 -- A patch on the seam: nothing grows on cloth.
 function Ground.Patch(x: number, z: number): boolean
 	local _, _, _, near = where(x, z)
 	return near < Seam.REACH and (Seam.patch(x, z)) > -1
 end
 
--- Keys: 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
+-- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two;
+-- 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
 	z: number,
@@ -443,6 +446,10 @@ function Ground.Draw(
 	local seam = near - Ground.SEAM + 3
 	local steep = max(slope, 0.2)
 	put(500, 0.8 - edge, look.road)
+	local plain = season(look, lx, lz)
+	if edge < 11 then
+		put(10, min(VERGE - edge, seam), if plain == "top" then look.top else look[plain])
+	end
 	if near < Seam.REACH then
 		local inside, cloth, within, pattern = Seam.patch(x, z)
 		if inside > -1e8 then
@@ -455,9 +462,8 @@ function Ground.Draw(
 	local cliff = min((slope - 1.05) * 0.4, (h - look.low) * 0.1)
 	local free = min(-cliff, seam * 0.02, (h - bank(slope)) / steep * 0.04) -- and nothing grows on it
 	put(100 + look.cliff, min(cliff, seam * 0.02), look.cliff)
-	local when = season(look, lx, lz)
-	if when ~= "top" then
-		if when == "summer" then
+	if plain ~= "top" then
+		if plain == "summer" then
 			put(100 + look.top, min(dark(look, x, z, slope), free), look.top)
 		end
 		return

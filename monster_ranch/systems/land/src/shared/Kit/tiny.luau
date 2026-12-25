@@ -37,7 +37,7 @@ return {
 	["toon/tiny_shroom"] = function(make)
 		local Shape = make.Shape
 		local out = Shape.lathe(
-			{ { 0.5, -0.2 }, { 0.42, 0.8 }, { 0.36, 1.7 } },
+			{ { 0.36, 1.7 }, { 0.42, 0.8 }, { 0.5, -0.2 } },
 			{ sides = 8, soft = 180, colour = 0xFFF1D8, open = true }
 		)
 		local cap = Shape.lathe(

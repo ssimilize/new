@@ -235,7 +235,12 @@ function Sky:Step(dt: number, camera: CFrame)
 			Stage.Light:Hours(self._light)
 		end
 		for _, other in Lands.ById[here].neighbours do -- their skies are ready before anybody is there
-			Stage.Sketch(other)
+			if Lands.open(other) then
+				Stage.Ahead(other)
+			end
+		end
+		if not was then
+			Stage.Ahead("Night") -- and the first dusk is sharp too
 		end
 	end
 	-- The weather goes before the next one comes.

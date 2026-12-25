@@ -37,6 +37,7 @@ local Glitter = require(script.Glitter)
 local Grass = require(script.Grass)
 local Hem = require(script.Hem)
 local Hound = require(script.Hound)
+local Litter = require(script.Litter)
 local Lamps = require(script.Lamps)
 local Roof = require(script.Roof)
 local Sky = require(script.Sky)
@@ -52,6 +53,7 @@ local hound: any
 local rounds: { [string]: any } = {} -- grass that lies
 local express: any
 local grass: any
+local litter: any
 local drawn: any
 local sky: any
 local lamps: any
@@ -320,7 +322,8 @@ function Land.Start()
 		hound = Hound.new(ctx)
 		express = Express.new(ctx)
 		grass = Grass.new(ctx)
-		Land._grass = grass -- for specs
+		litter = Litter.new(ctx)
+		Land._grass, Land._litter = grass, litter -- for specs
 		for id, round in rounds do
 			grass:Round(id, round)
 		end
@@ -367,6 +370,9 @@ function Land.Start()
 				hound:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
 				stream:Float(ctx:Now())
 				grass:Step(camera.CFrame.Position, dt, seen())
+				local Mount = ctx:Get("Mount")
+				local at = Mount and Mount.Place and Mount:Place()
+				litter:Step(at and at.Position, if at then Mount:Size() else 3, dt)
 				sky:Step(dt, camera.CFrame)
 			end
 		end, { name = "Stream" })

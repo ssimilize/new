@@ -12,6 +12,7 @@
 	her = what must be seen: whatever stands between the eye and her makes way, to the side it stands on, and comes back behind her. The camera
 	cannot walk round a blade of grass, and nine tenths of a kitten's picture was two of them (24 Dec 2026). And what is nearer to the lens
 	than she is lies down when it is high: the jungle stands around her and behind her, never before the picture.
+	For a kitten a mushroom is a tree: what stands close to her or to the lens is changed for the round one of Kit/near (CLOSE).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,6 +58,21 @@ local TINY: { [string]: { any } } = {
 	moon = { { "moon/rock", 0.05, 0.25 }, { "moon/star", 0.02, 0.5 } },
 }
 local PUT = 0.0008 -- seconds a frame
+-- Kit/near, and studs from the eye or from her at which it takes the place of the simple one, by Prefs.Quality; one in each look.
+local CLOSE = {
+	["toon/tiny_shroom"] = "toon/near_shroom",
+	["toon/tiny_clover"] = "toon/near_clover",
+	["toon/tiny_luck"] = "toon/near_luck",
+	["toon/tuft_bud"] = "toon/near_bud",
+	["toon/tuft_pink"] = "toon/near_pink",
+	["toon/tuft_sun"] = "toon/near_sun",
+	["toon/tuft_lilac"] = "toon/near_lilac",
+	["toon/tuft_clover"] = "toon/near_cushion",
+}
+local ROUND = { 7, 12, 17 }
+local MOST = { 5, 12, 20 } -- so many of them: in a field of blossoms there is one at every step
+local LOOKS = 0.1 -- seconds
+local SLACK = 1.25
 local MOWN = 6 -- studs beside a road and around a mouse hole in which nothing is higher than a kitten sees over
 local OVER = 4 -- so high it may be there
 local HIGH = { tuft_tall = 7.4, blades = 12 } -- how tall a tuft is at scale 1; the others:
@@ -88,6 +104,8 @@ function Grass.new(ctx: any)
 		_old = {},
 		_rounds = {}, -- [id] = { x, z, r }
 		_falls = {}, -- [slot] = true: it is on its way down or up
+		_near = {}, -- [slot] = true: the round one stands there
+		_looked = 0,
 		_time = 0,
 	}, Grass)
 end
@@ -103,6 +121,7 @@ local function clear(self: any)
 	table.clear(self._todo)
 	table.clear(self._bent)
 	table.clear(self._falls)
+	table.clear(self._near)
 	self._count = 0
 end
 
@@ -307,7 +326,8 @@ local function place(self: any, slot: any, step: any)
 	end
 	slot.at, slot.push, slot.down = at, 0, 0
 	slot.lies, slot.up, slot.low = nil, nil, 0
-	self._bent[slot], self._falls[slot] = nil, nil
+	self._bent[slot], self._falls[slot], self._near[slot] = nil, nil, nil
+	slot.plain, slot.scale = name, scale
 	if name then
 		local kind = string.match(name, "/(.+)$")
 		slot.half, slot.tall = (WIDE[kind] or SLIM) * scale, (HIGH[kind] or TUFT) * scale
@@ -448,6 +468,71 @@ function Grass:_part(eye: Vector3, her: Vector3?, dt: number)
 	end
 end
 
+-- The one takes the place of the other as it stands just now: bent, lying, or straight.
+function Grass:_change(slot: any, name: string)
+	local at = slot.thing:GetPivot()
+	self._kit:Drop(slot.thing)
+	slot.thing = self._kit:Put(name, at, { scale = slot.scale, shadow = false })
+	slot.name = name
+	self._near[slot] = if name ~= slot.plain then true else nil
+end
+
+function Grass:_round(eye: Vector3, her: Vector3?)
+	local near, many, step = self._near, self._many, STEPS[self._step]
+	local reach = if self._step == 1 then ROUND[self._ctx.Prefs.Quality()] or ROUND[2] else 0
+	local function far(slot: any): number
+		local p = slot.at.Position
+		local d = (p.X - eye.X) ^ 2 + (p.Z - eye.Z) ^ 2
+		return math.sqrt(if her then min(d, (p.X - her.X) ^ 2 + (p.Z - her.Z) ^ 2) else d)
+	end
+	for slot in near do
+		if far(slot) > reach * SLACK then
+			self:_change(slot, slot.plain)
+			break
+		end
+	end
+	if reach == 0 or many == 0 then
+		return
+	end
+	local count, last, most = 0, nil, 0 -- how many there are, and the farthest of them
+	for slot in near do
+		count += 1
+		local d = far(slot)
+		if d > most then
+			last, most = slot, d
+		end
+	end
+	local best, least = nil, reach
+	local mid = if her then her else eye
+	for gx = floor((min(eye.X, mid.X) - reach) / step.cell), floor((max(eye.X, mid.X) + reach) / step.cell) do
+		for gz = floor((min(eye.Z, mid.Z) - reach) / step.cell), floor((max(eye.Z, mid.Z) + reach) / step.cell) do
+			local slot = self._slots[gx % many * many + gz % many]
+			if
+				slot
+				and slot.thing
+				and slot.gx == gx
+				and slot.gz == gz
+				and not near[slot]
+				and CLOSE[slot.plain]
+			then
+				local d = far(slot)
+				if d < least then
+					best, least = slot, d
+				end
+			end
+		end
+	end
+	if best and count >= (MOST[self._ctx.Prefs.Quality()] or MOST[2]) then
+		if least * SLACK > most then
+			return
+		end
+		self:_change(last, last.plain)
+	end
+	if best and self._kit:Expect(CLOSE[best.plain], 5) then -- until it is baked the simple one stays
+		self:_change(best, CLOSE[best.plain])
+	end
+end
+
 -- The old lawn stays until most of the new one stands, then it goes within a third of a second.
 function Grass:_tidy()
 	local old = self._old
@@ -520,6 +605,10 @@ function Grass:Step(eye: Vector3, dt: number?, her: Vector3?)
 	self._time += dt or 1
 	self:_fall(dt or 1)
 	self:_part(eye, her, dt or 1)
+	if self._time - self._looked >= LOOKS then
+		self._looked = self._time
+		self:_round(eye, her)
+	end
 	self:_tidy()
 end
 

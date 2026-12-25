@@ -42,11 +42,17 @@ local fake = {
 				function thing:PivotTo(to)
 					self.at = to
 				end
+				function thing:GetPivot()
+					return self.at
+				end
 				up[thing] = true
 				return thing
 			end,
 			Drop = function(_, thing)
 				up[thing] = nil
+			end,
+			Expect = function()
+				return true
 			end,
 		},
 	},
@@ -72,8 +78,14 @@ end
 local function meadow(eye, her)
 	table.clear(up)
 	local grass = client("Grass").new(fake)
-	for _ = 1, 40 do
+	for _ = 1, 240 do
 		grass:Step(eye, 1 / 30, her)
+	end
+	if her then -- what lies around the feet of a kitten
+		local litter = client("Litter").new(fake)
+		for _ = 1, 3 do
+			litter:Step(Vector3.new(her.X, Ground.Floor(her.X, her.Z), her.Z), 0, 2)
+		end
 	end
 	return up
 end
