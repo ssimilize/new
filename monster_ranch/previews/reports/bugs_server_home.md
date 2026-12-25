@@ -1,8 +1,8 @@
-# Faults in the server of home, bag and decor (25 December 2026, 01:23 to 01:55 UTC)
+# Faults in the server of home, bag and decor (25 December 2026, 01:23 to 01:50 UTC)
 
 Read by somebody who did not write it. Nothing was mended. "Certain" = red in `core/tests/bug3_home.spec.luau` under the same number
 (`lune run scripts/runtime/worker -- core/tests/bug3_home.spec.luau`: 18 red, 1 green control). "Suspicion" = read, not run.
-Land, Mount, Friends and Story are stand-ins in most cases; 1, 17 and 18 run on the real systems. Lines as of 01:50 UTC. `init` = `systems/home/src/server/init.luau`.
+Land, Mount, Friends and Story are stand-ins in most cases; 1, 17 and 18 run on the real systems. Lines as of 01:46 UTC. `init` = `systems/home/src/server/init.luau`.
 
 | Nr | | Where | Scenario | Wrong result | Smallest cure |
 |---|---|---|---|---|---|
@@ -39,4 +39,5 @@ Land, Mount, Friends and Story are stand-ins in most cases; 1, 17 and 18 run on 
 - Tried and refuted: a gate whose owner leaves while Roblox is asked. Both were asked about each other when the later one came in, so the question does not wait there.
 
 ## Take care when mending 1
-Then the second step really waits for "hollow" from `Friends:Remember` (hills init:430). Whoever looked under a Hill before is safe, the save has noted it all along (`down`).
+Then the second step really waits for "hollow" from `Friends:Remember` (hills init:430). That one says nothing when the monster remembers a
+Hollow already, so a save that is older than the field `down` could wait for ever: set `down` in PlayerAdded when one of hers has the memory.
