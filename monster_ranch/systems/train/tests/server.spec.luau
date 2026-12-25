@@ -18,6 +18,7 @@ return function(t)
 			"draws in the houses, is stopped by eight lights, crossed alone, and gives everything back",
 			function()
 				local w = World.new()
+				w:Off()
 				local p = w:Join(3)
 				local see = w.Train:Come("toon", nil, { "sleep", "jars", "loot" })
 				local count = 0

@@ -45,8 +45,9 @@ local Train = {
 local ctx, Bag, Big, Hills, Land, Mount
 local see: any = nil
 local coming: any = nil -- { at, n } the time is claimed
+local turn: { n: number?, due: number, ask: number } = { n = nil, due = 0, ask = 0 }
 local last = math.huge -- he has to be gone by then: a wonder of the land is told
-local missed = 0 -- the number of the visit he leaves out, because it would have been too late
+local missed = 0 -- the number of the last visit that is settled: he came, or had no room
 local booked = 0 -- so long the Hills keep the time free for him
 local sizes: { [number]: any } = {} -- [user] = { size, was, at }: see bodies()
 local weighed = 0
@@ -128,22 +129,35 @@ local function clock(now: number)
 		coming = nil
 		booked = at + Config.LONG + 60
 		Train:Come(nil, at, nil, nth)
-	elseif not coming and n ~= missed and due - now < 3 * Config.TOLD and Opening.open("train", due) then
-		-- Not into a gong or a wonder; when that would make him very late he does not come this time.
-		-- Until he whistles he makes room for a Hill that is warmed already, and comes after her.
-		local at = Hills:Claim(due, Config.LONG + 60, "train", {
-			told = Config.TOLD,
-			moves = function(later: number)
-				if coming then
-					coming.at = later
-				end
-			end,
-		})
-		if at - due < Config.LATE then
-			coming = { at = at, n = n }
-		else
-			missed = n
-			Hills:Claim(due, 0, "train") -- gives the time back
+	elseif coming then
+		return
+	end
+	-- A turn that had no room yet is still his until the next one is near.
+	if n ~= turn.n and n ~= missed and due - now < Config.BOOKS and Opening.open("train", due) then
+		turn = { n = n, due = due, ask = 0 }
+	end
+	if not turn.n or now < turn.ask then
+		return
+	end
+	-- Not into a gong or a wonder. Only a place that is near: one far off would be in the way of whoever is told long before
+	-- (the giant at dusk); rather he asks again. Until he whistles he makes room for a Hill that is warmed already, and comes after her.
+	local from = math.max(turn.due, now + 2 * Config.TOLD)
+	local at = Hills:Claim(from, Config.LONG + 60, "train", {
+		told = Config.TOLD,
+		moves = function(later: number)
+			if coming then
+				coming.at = later
+			end
+		end,
+	})
+	if at - from < Config.GAP then
+		coming = { at = at, n = turn.n }
+		missed, turn = turn.n, { n = nil, due = 0, ask = 0 }
+	else
+		Hills:Claim(from, 0, "train") -- gives the time back
+		turn.ask = now + Config.AGAIN
+		if now > turn.due + Config.LATE then
+			missed, turn = turn.n, { n = nil, due = 0, ask = 0 } -- this time he does not come
 		end
 	end
 end
@@ -624,6 +638,7 @@ function Train.Init(context)
 		ctx:GetSystem("Land"),
 		ctx:GetSystem("Mount")
 	see, coming, missed, booked = nil, nil, 0, 0
+	turn = { n = nil, due = 0, ask = 0 }
 	table.clear(sizes)
 	table.clear(held)
 	table.clear(natural)

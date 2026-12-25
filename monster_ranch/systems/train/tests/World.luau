@@ -2,6 +2,7 @@
 	World: a server with the train and everything it needs.
 		local w = require("./World")(t).new()        w.h, w.Train, w.Mount, w.Big, w.Land
 		w:Join(lights) -> player                      w:Go(p, x, z)   w:Size(p, size)
+		w:Off()                                       only Come brings him, not his timetable
 		w:Beside(p, part, right)                      beside the train, `part` studs behind the middle of the engine
 		w:Ride(p, most?) -> seconds                   does what the hint says until it pops
 ]]
@@ -32,6 +33,18 @@ return function(t)
 			self[name] = h:System(name)
 		end
 		return self
+	end
+
+	-- He has no timetable: only `Come` brings him.
+	function World:Off()
+		local Hills = self.h:System("Hills")
+		local claim = Hills.Claim
+		function Hills:Claim(from, long, who, how)
+			if who == "train" and long > 0 and how then
+				return from + 1e6
+			end
+			return claim(self, from, long, who, how)
+		end
 	end
 
 	function World:Join(lights)

@@ -16,7 +16,10 @@ local Config = {
 	FIRST = Wonders.FIRST, -- so long after that gong
 	TOLD = 45, -- so long before one hears him whistle far away
 	LONG = 540, -- then he has enough and goes, if nobody is in his way or in his train
-	LATE = 1900, -- so long he lets a wonder, or the first Hill of somebody new (Story), go before him; else he leaves this time out
+	BOOKS = 135, -- so long before his time he asks the Hills for it
+	GAP = 300, -- a place later than that he does not take, but
+	AGAIN = 120, -- asks again after so long
+	LATE = 3000, -- behind his time he stops asking, and leaves this time out
 	OVER = 1500, -- nobody may keep him longer than this
 	BEFORE = 330, -- studs of rail before the village: there he comes out of his painted tunnel
 
