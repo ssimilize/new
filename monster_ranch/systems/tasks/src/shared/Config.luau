@@ -23,6 +23,8 @@
 	          has them in the world. turn = where its front looks
 ]]
 
+local Lands = require(game:GetService("ReplicatedStorage").Content.Lands)
+
 export type Point = {
 	x: number,
 	z: number,
@@ -466,6 +468,20 @@ return {
 			takes = 45,
 			sew = "game",
 		},
+		machine = {
+			module = "Machine",
+			bodies = 2,
+			verb = "fit",
+			icon = "gear",
+			length = "middle",
+			mood = "calm",
+			seconds = 4,
+			well = 60,
+			stars = 450,
+			takes = 165,
+			sew = "game",
+			rest = Lands.DAY, -- it goes on for a whole day, for everybody
+		},
 		plug = {
 			module = "Problem",
 			verb = "fit",
@@ -527,6 +543,7 @@ return {
 			},
 			{ id = "bale_cork", kind = "plug", problem = "steam", x = 300, z = 372 },
 			{ id = "snore_meadow", kind = "organ", x = -330, z = -440, turn = 0.64 },
+			{ id = "still_machine", kind = "machine", x = 240, z = 160, turn = 1.05 },
 			{ id = "snail_scale", kind = "scales", x = -450, z = -210, turn = 1.2 },
 			{ id = "brook_picture", kind = "picture", x = 160, z = 140, turn = -math.pi / 3 },
 			{

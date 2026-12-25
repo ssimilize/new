@@ -39,6 +39,7 @@ local STANDS: { [string]: any } = {
 	parcel = { -15, 3, 0.4 },
 	night = { -17, 2, 0.5 },
 	organ = { 30, 6, -0.6 },
+	machine = { -25, 14, 0.5 },
 }
 
 local Flags = {}

@@ -54,3 +54,4 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | -300 | 260 | 22 | `copy` stands here on some days (`tasks`, `three_drops`) | games |
 | jelly | 260 | -360 | 22 | `seek` stands here on some days (`tasks`, `candy_count`) | games |
 | jelly | -500 | -380 | 22 | `seek` stands here on some days (`tasks`, `candy_count`) | games |
+| toon | 240 | 160 | 30 | the machine that stands still (`tasks`, `still_machine`); its plates to the north east | games |
