@@ -121,7 +121,11 @@ local function headboard(make: any): any
 			local x = -HALF + i * wide
 			for _, turn in { -45, 45 } do
 				more:Add(
-					Shape.box(Vector3.new(24, 3.6, 3), { colour = CREAM, round = 1.2 })
+					Shape.tube(
+						{ { -11, 0, 0 }, { 11, 0, 0 } },
+						1.9,
+						{ sides = 6, smooth = 1, colour = CREAM, soft = 180 }
+					)
 						:Turn(0, 0, turn)
 						:Minor(),
 					x,
@@ -156,31 +160,6 @@ local function headboard(make: any): any
 			-33.5
 		)
 	end
-	-- Stitches lie in the seams, one after the other.
-	local function stitch(x0: number, v0: number, x1: number, v1: number)
-		local y0, y1 = v0 * arch(x0), v1 * arch(x1)
-		local long = math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2)
-		more:Add(
-			Shape.box(Vector3.new(long, 1.7, 1.6), { colour = CREAM })
-				:Turn(0, 0, math.deg(math.atan2(y1 - y0, x1 - x0)))
-				:Minor(),
-			(x0 + x1) / 2,
-			(y0 + y1) / 2,
-			5
-		)
-	end
-	for i = 1, COLUMNS - 1 do
-		local x = -HALF + i * column
-		for k = 0, 11 do
-			stitch(x, (k + 0.25) / 12, x, (k + 0.75) / 12)
-		end
-	end
-	for k = 1, ROWS - 1 do
-		for i = 0, 17 do
-			local wide = 2 * HALF / 18
-			stitch(-HALF + (i + 0.25) * wide, k * row, -HALF + (i + 0.75) * wide, k * row)
-		end
-	end
 	for i = 1, COLUMNS - 1 do
 		for k = 1, ROWS - 1 do
 			local x = -HALF + i * column
@@ -192,7 +171,7 @@ local function headboard(make: any): any
 	for i, point in ARCH do
 		roll[i] = { point[1], point[2] + 4, 2 }
 	end
-	more:Add(Plush.limb(Shape, roll, 15, LILAC, 9))
+	more:Add(Plush.limb(Shape, roll, 15, LILAC, 8))
 	for _, side in { -1, 1 } do
 		more:Add(Plush.pompom(Shape, 38, CREAM, 3, 2), side * HALF, 114, 2)
 	end
