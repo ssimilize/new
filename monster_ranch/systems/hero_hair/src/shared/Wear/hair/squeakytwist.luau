@@ -38,9 +38,7 @@ return {
 		local _, whole = Act.heap(w, { quick = 14, much = 0.45 })
 		local light = Tone.mix(w, OWN, c.hair, 0xFFFFFF, 0.72)
 		-- On her head, `out` above the skin: across = degrees to her right, along = degrees from the brow over the top to the nape.
-		local function on(across: number, along: number, out: number): Vector3
-			local a, b = rad(across), rad(along)
-			local way = V(sin(a), cos(a) * sin(b), -cos(a) * cos(b))
+		local function skin(way: Vector3, out: number): Vector3
 			local low, high = 0.3, 1.8
 			for _ = 1, 16 do
 				local m = (low + high) / 2
@@ -52,6 +50,10 @@ return {
 				end
 			end
 			return way * low
+		end
+		local function on(across: number, along: number, out: number): Vector3
+			local a, b = rad(across), rad(along)
+			return skin(V(sin(a), cos(a) * sin(b), -cos(a) * cos(b)), out)
 		end
 		local function sausage(list: { any }, name: string, bind: any, odd: boolean)
 			local places, r = Foil.links(list)
@@ -93,6 +95,14 @@ return {
 				p = q
 			end
 			sausage(list, "sausage", whole(HEAD + on(across, 130, 0.3)), side == 1)
+		end
+		-- ── Over each ear a short one that hangs: she has no ears under balloons, and before a front of another style, whose
+		-- hairline is higher, one looked at bare skin where the ear had been ──
+		for side = -1, 1, 2 do
+			local a, b =
+				skin(V(0.96 * side, 0.27, -0.05).Unit, 0.09), skin(V(0.9 * side, -0.43, 0.03).Unit, 0.1)
+			local middle = skin(V(side, -0.06, -0.01).Unit, 0.13)
+			sausage({ { a, b, 0.165, middle - (a + b) / 2 } }, "sidelock", whole(HEAD + a), false)
 		end
 		-- ── The fringe: three short ones, side by side over the brow ──
 		for i = -1, 1 do

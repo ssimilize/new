@@ -45,7 +45,7 @@ return {
 	live = Fire,
 	channels = { "hair", "tip" },
 	line = { front = 0.8, side = 0.2, shade = 0.06 },
-	cap = { back = -0.5, lift = 0.02, cell = 0.3, ink = false, ring = 200 },
+	cap = { back = -0.5, lift = 0.05, cell = 0.24, ink = false, ring = 200 },
 	back = function(w, hair)
 		local lick, root = start(w, hair)
 		Blaze.scalp(w, hair, { line = Blaze.BEHIND, colour = root })

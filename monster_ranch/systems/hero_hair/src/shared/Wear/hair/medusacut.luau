@@ -189,7 +189,7 @@ return {
 				path = path,
 				wide = { r * 0.3, r * 0.85, r * 0.75, r * 0.62, r * 0.85, r * 1.55, r * 1.3, 0.01 },
 				rings = if far then 5 else 12,
-				sides = if far then 3 else 6,
+				sides = if far then 3 else 5,
 				strands = false,
 				lines = {},
 				base = blush,
@@ -234,7 +234,7 @@ return {
 					kind = "tail",
 				})
 			end
-			local ROWS = if far then 5 else 26
+			local ROWS = if far then 5 else 21
 			local curve = w.Lock.along(w.Lock.soft(spine, 8), ROWS + 1)
 			local out = V(sin(rad(turn)), 0, -cos(rad(turn)))
 			local across = V(0, 1, 0):Cross(out)
@@ -250,9 +250,9 @@ return {
 					local t = i / ROWS
 					local wide = 0.23 * (0.12 + 0.88 * sin(min(t * 4, 1.57))) * (1 - max(0, t - 0.8) * 4.2)
 					for _, q in ACROSS do
-						-- (Slow waves, about seven rows each: quicker ones came out as torn paper.)
+						-- (Slow waves, more than five rows each: quicker ones came out as torn paper.)
 						local ruffle = 0.1
-							* sin(i * 0.92 + (if q > 0 then 0 else 2.2))
+							* sin(t * 23.9 + (if q > 0 then 0 else 2.2))
 							* q
 							* q
 							* min(1, t * 5)
@@ -270,7 +270,7 @@ return {
 						local tone = if far
 							then c.tip
 							elseif k == 2 then c.tip
-							elseif i % 7 < 4 then pale
+							elseif i % 6 < 3 then pale
 							else dark
 						if face == 1 then
 							shape:Quad(a, b, e, d, tone, 0.6, owner)
