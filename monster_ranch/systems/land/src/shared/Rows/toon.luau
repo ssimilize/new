@@ -230,7 +230,7 @@ free 322,-167 34
 free -317,469 34
 free 80,415 74
 free 0,-72 14
-free -200,-430 24
+free -200,-430 50
 at lost_bone -232,30 up10.8 x0.22 turn40 within260
 at plush/sock -209,-26 up10.5 x0.5 turn70 within260
 at plush/toy_ball -194,-104 up12.2 x3 turn0 within260

@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
@@ -25,7 +26,7 @@ local Spots = require(ReplicatedStorage.Systems.Land.Spots)
 local Roof = require(script.Parent.Roof)
 local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
 
-local floor, noise, max, min = math.floor, math.noise, math.max, math.min
+local floor, noise, max, min, abs = math.floor, math.noise, math.max, math.min, math.abs
 
 -- up to this height of the eye over the ground: cell in studs, cells from side to side by Prefs.Quality, scale
 local STEPS = {
@@ -239,6 +240,17 @@ local function beside(id: string, x: number, z: number): boolean
 	return false
 end
 
+-- Is it one of the places where all of it stays short?
+local function short(id: string, x: number, z: number): boolean
+	for _, one in Config.SHORT[id] or {} do
+		local land = Lands.ById[id]
+		if abs(x - land.x - one[1]) < one[3] and abs(z - land.z - one[2]) < one[4] then
+			return true
+		end
+	end
+	return false
+end
+
 -- What grows in this cell? Recipe and place, or nil.
 local function grown(gx: number, gz: number, step: any): (string?, CFrame?, number?)
 	local n = Rng.seed("tuft", gx, gz, step.cell)
@@ -299,7 +311,11 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 			end
 		end
 	end
+	local low = short(id, x, z)
 	if tiny then
+		if low then
+			return nil
+		end
 		return tiny[1], CFrame.new(x, h, z) * CFrame.Angles(0, a * 6.28, 0), tiny[3] * (0.75 + 0.5 * d)
 	end
 	local name = id .. "/" .. (tone and tone[slot] or "tuft")
@@ -325,7 +341,7 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		elseif d < 0.1 then
 			name = "toon/tuft_bud"
 		elseif d > (if slot == look.patch then 0.75 else 0.92) then
-			name = "toon/tuft_tall"
+			name = if low then name else "toon/tuft_tall"
 		end
 	end
 	if id == "jelly" and not blossoms and a > 0.94 then -- somebody has rolled this one in sugar
@@ -338,8 +354,9 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 	if (id == "jelly" or id == "plush") and not blossoms then
 		scale *= if id == "plush" then 0.56 else 0.72 -- a gumdrop and a knot of wool fill what a blade of grass only crosses
 	end
-	if mown then
-		scale = math.min(scale, OVER / (HIGH[string.match(name, "/(.+)$")] or TUFT))
+	if mown or low then
+		scale =
+			math.min(scale, (if low then Config.LOW else OVER) / (HIGH[string.match(name, "/(.+)$")] or TUFT))
 	end
 	-- The knots of the quilt lie in rows, which wind slowly over the hills; everything else looks where it likes.
 	local turn = if id == "plush" and not blossoms

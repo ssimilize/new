@@ -26,6 +26,13 @@ return {
 	CLOUD = { 105, 150 }, -- studs a second, up and back, for whoever comes down on the cloud over a folded land
 	EDGE = 40, -- studs past the outer edge of the map where she is thrown back too
 	EBB = 4, -- squares of 128 studs whose water is written at most in a tenth of a second (server/Ebb)
+	-- Where somebody else's eye stands low over the grass: nothing higher than LOW studs grows there, for no size, and nothing small lies in
+	-- it. { x, z from the middle of the land, studs to each side in x, in z }
+	LOW = 2.2,
+	SHORT = {
+		toon = { { -200, -440, 62, 25 } }, -- the kite hills (kites)
+		plush = { { -80, 0, 25, 62 } },
+	},
 	-- The cloth of the land that opens next (shared/Hem): stars for a stitch, so many a real day, from this step of her home on, studs from
 	-- its pictures; at most so many at once; seconds until the shelf has them, and until one looks what the others have sewn.
 	HEM = {
