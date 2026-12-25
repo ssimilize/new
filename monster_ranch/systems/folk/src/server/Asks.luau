@@ -6,7 +6,7 @@
 		local asks = Asks.new(ctx, { Mount, Ring, Home, Hud, deal = fn(player) -> busy })
 		asks:May(from, to) -> ok, why         ok = false: not now, and she is told nothing more (a "nobody" in the settings stays her own business)
 		asks:Ask(from, to, kind, seconds, more?)       "swap" | "ring" | "ride"; after May
-		asks:Of(to) -> { from, kind, till } | nil       asks:Said(from, to, yes)       asks:Wave(to)       asks:Take(from)
+		asks:Of(to) -> { from, kind, till } | nil       asks:Said(from, to, yes)       asks:Wave(to)       asks:Take(from)       asks:Welcome(a, b): they have shaken hands, no quiet between them
 		asks:Step(now)        asks:Gone(player)        asks:Part(user, user): one has hidden the other
 
 	Save (profile.Folk.asks)        "all" | "friends" | "none": who may ask me
@@ -91,6 +91,12 @@ end
 -- What was put before her without a question counts as one.
 function Asks:Hush(from: Any, to: Any)
 	self:_hush(from, to, self._ctx:Exact() + Config.QUIET)
+end
+
+-- The two have done something together: both may ask each other again at once.
+function Asks:Welcome(a: Any, b: Any)
+	self:_hush(a, b, nil)
+	self:_hush(b, a, nil)
 end
 
 function Asks:_hush(from: Any, to: Any, till: number?)

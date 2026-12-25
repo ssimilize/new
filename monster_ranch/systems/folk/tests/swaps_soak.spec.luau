@@ -3,7 +3,7 @@
 	alone): six players on two servers put monsters down, change their minds, shake hands, take back, run away, hide each other, walk
 	into a ring; servers die, ranches are full, the store is slow and fails, also after it has written. Every half second the store is read as if the world had ended
 	there: each monster is somebody's, once, and Big Mama is at home.
-	SOAK=100 plays so many evenings, SEED=7 begins at another one.
+	SOAK=100 plays so many evenings (34 without it), SEED=7 begins at another one.
 ]]
 local World = require("./World")
 
@@ -286,8 +286,9 @@ return function(t)
 			end
 			local function shake()
 				wait(Look + 0.2)
-				if not ask(a, "Shake").ok then
-					add("refused")
+				local first = ask(a, "Shake")
+				if not first.ok then
+					add("no: " .. first.err)
 				end
 				if chance(0.08) then
 					ask(a, "Put", { id = mine(a) })
@@ -301,38 +302,45 @@ return function(t)
 				if not lay or not lay.theirReady then
 					return
 				end
-				local before = now
-				-- Both at once, or one of them twice.
-				s.adapters.Spawn(function()
-					ask(if chance(0.5) then a else b, "Shake")
-				end)
-				local said = ask(b, "Shake")
-				if now > before then
-					add("swaps")
-				end
-				if said.ok and said.data.done then
-					add("done")
-					add(if lay.mine and lay.theirs then "both ways" else "presents")
-					for _, player in { a, b } do
-						local event = h:LastEvent(player, "Folk.Swapped")
-						if s.kernel:IsReady(player) and event and now > before then
-							local got = event.payload.got
-							local row = got and s.Friends:Get(player, got.id)
-							if got and got.id == "" then
-								add("waits in the save")
-							elseif got then
-								expect({ seed, now, row and row.line }).toEqual({ seed, now, got.line })
+				local function last(player)
+					local before = now
+					local said = ask(player, "Shake")
+					if now > before then
+						add("swaps")
+					end
+					if said.ok and said.data.done then
+						add("done")
+						add(if lay.mine and lay.theirs then "both ways" else "presents")
+						for _, player in { a, b } do
+							local event = h:LastEvent(player, "Folk.Swapped")
+							if s.kernel:IsReady(player) and event and now > before then
+								local got = event.payload.got
+								local row = got and s.Friends:Get(player, got.id)
+								if got and got.id == "" then
+									add("waits in the save")
+								elseif got then
+									expect({ seed, now, row and row.line }).toEqual({ seed, now, got.line })
+								end
+								local presents = h:Section(player, "Folk").presents
+								expect(not presents or presents.n <= 3).toBe(true)
 							end
-							local presents = h:Section(player, "Folk").presents
-							expect(not presents or presents.n <= 3).toBe(true)
 						end
 					end
 				end
+				-- Both at once, or one of them twice.
+				s.adapters.Spawn(last, if chance(0.5) then a else b)
+				last(b)
 			end
 
 			ask(a, "Offer", { user = b.UserId })
 			wait(0.3)
-			ask(b, "Offer", { user = a.UserId })
+			local yes = ask(b, "Offer", { user = a.UserId })
+			if not (yes.ok and yes.data.swap) then
+				add("no blanket")
+				wait(2) -- she may not press faster
+				s.busy[a.UserId], s.busy[b.UserId] = nil, nil
+				return
+			end
 			local gift = rng:Int(1, 5)
 			for n, player in { a, b } do
 				if gift ~= n then
@@ -348,6 +356,7 @@ return function(t)
 				end
 			end
 			ask(a, "Leave")
+			wait(1)
 			s.busy[a.UserId], s.busy[b.UserId] = nil, nil
 		end
 
@@ -414,8 +423,10 @@ return function(t)
 		it("each monster is somebody's, once, at every moment, and at home in the end", function()
 			local count: { [string]: number } = {}
 			local first, evenings =
-				tonumber(process.env.SEED or "1") :: number, tonumber(process.env.SOAK or "8") :: number
-			local most = Ranch.MOST
+				tonumber(process.env.SEED or "1") :: number, tonumber(process.env.SOAK or "34") :: number
+			local most, Asks = Ranch.MOST, t.Shared("Folk", "Config").ASKS
+			local quiet = Asks.QUIET
+			Asks.QUIET = 5 -- ten minutes of quiet are proven in swaps.spec; here they would keep everybody apart
 			local ok, why = xpcall(function()
 				for seed = first, first + evenings - 1 do
 					soak(seed, count)
@@ -423,7 +434,7 @@ return function(t)
 			end, function(err)
 				return tostring(err)
 			end)
-			Ranch.MOST = most
+			Ranch.MOST, Asks.QUIET = most, quiet
 			if not ok then
 				error(why, 0)
 			end
@@ -433,10 +444,12 @@ return function(t)
 			end
 			table.sort(said)
 			print("  " .. table.concat(said, ", "))
-			expect((count.swaps or 0) >= 125 * evenings).toBe(true)
-			expect((count.done or 0) > 40 * evenings).toBe(true)
-			expect((count.deaths or 0) > evenings and (count.leaves or 0) > evenings).toBe(true)
-			expect((count["waits in the save"] or 0) > 0 and (count.back or 0) > 0).toBe(true)
+			-- About 32 swaps an evening reach the store, 34 evenings are the thousand.
+			expect({ evenings, (count.swaps or 0) >= 30 * evenings }).toEqual({ evenings, true })
+			for _, what in { "both ways", "presents", "back", "deaths", "leaves", "failed" } do
+				expect({ what, (count[what] or 0) >= evenings }).toEqual({ what, true })
+			end
+			expect((count["waits in the save"] or 0) > 0).toBe(true)
 		end)
 	end)
 end

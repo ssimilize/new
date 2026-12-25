@@ -21,7 +21,8 @@ local Lanterns = {}
 Lanterns.__index = Lanterns
 
 local LINE = 26 -- points of a row on the board: a face one can know
-local HEAD = 46 -- points for the rule over the names, as long as the others are awaited
+local HEAD, SHOWS = 82, 36 -- points for the rule over the names, as long as the others are awaited; so many of them for its picture
+local BODIES = { 17, 23, 29, 35 } -- points: from the kitten to the hill
 local HANGS, SIGN = 3.3, 1.05 -- the picture of the rule on a post: how high, how large
 local WICK = 5.6 -- studs from the foot of a lantern to its flame
 local BOWLS = { [3] = -5, [8] = 5 }
@@ -93,21 +94,43 @@ local function order(row: Any): { Any }
 	return list
 end
 
--- The rule of the week in one line, with its picture.
+-- The rule of the week: acted out by the silhouettes of whom she rides, for whoever does not read, and in one line.
 function Lanterns:_rule(order: number): Any
 	local UI, turn = self._ctx.UI, Turns.List[self._turn]
-	return UI.Row({
+	local Hud = self._ctx:Get("Hud")
+	local lead = Hud and Hud.Lead and Hud:Lead()
+	local shows = {}
+	for index, what in turn.shows do
+		local size = tonumber(string.sub(what, 1, 1))
+		shows[index] = if not size
+			then UI.Icon(what, { Size = if what == "arrowRight" then 16 else 26, LayoutOrder = index })
+			elseif Hud and Hud.Kit then Hud.Kit.Outline({
+				Line = lead and lead.line or "staticat",
+				Form = size,
+				Size = BODIES[size],
+				State = if string.sub(what, 2) == "-" then "no" else "now",
+				LayoutOrder = index,
+			})
+			else UI.Icon("paw", { Size = BODIES[size], LayoutOrder = index })
+	end
+	return UI.Column({
 		LayoutOrder = order,
-		Gap = 6,
+		Gap = 2,
 		Size = UDim2.fromOffset(188, HEAD - 4),
 		Children = {
-			UI.Icon(turn.icon, { Size = 28, LayoutOrder = 1 }),
+			UI.Row({
+				Name = "Rule",
+				LayoutOrder = 1,
+				Gap = 5,
+				Align = "center",
+				Size = UDim2.fromOffset(188, SHOWS),
+				Children = shows,
+			}),
 			UI.Text({
 				LayoutOrder = 2,
 				Text = turn.says,
 				Style = "body",
-				Size = UDim2.fromOffset(152, HEAD - 6),
-				Align = "left",
+				Size = UDim2.fromOffset(188, HEAD - SHOWS - 6),
 				Wrap = true,
 				On = "dark",
 			}),
@@ -140,7 +163,7 @@ function Lanterns:Turn(n: number?, near: boolean)
 			return self._ctx.UI.Bubble({
 				At = self.Middle + Vector3.new(0, 7, 0),
 				Up = 1,
-				Size = Vector2.new(212, HEAD + 18),
+				Size = Vector2.new(212, HEAD + 14),
 				Children = { self:_rule(1) },
 			})
 		end)

@@ -148,6 +148,25 @@ return function(t)
 				end
 				expect(count(seen)).toBe(built)
 				expect(#Turns.List).toBe(12)
+				-- What the row over the square says without words is true.
+				for n, law in Laws.ByCup do
+					local shows = Turns.List[n].shows
+					for index, what in shows do
+						local one, other = tonumber(shows[index - 1]), tonumber(shows[index + 1])
+						if what == "arrowRight" and one and other then
+							expect({ n, one, other, t.Shared("Ring", "Rules").beats(law, one - 1, other - 1) }).toEqual({
+								n,
+								one,
+								other,
+								1,
+							})
+						end
+						if string.sub(what, 2) == "-" and shows[index + 1] == "cross" then -- this body is not there at all
+							local bit = 2 ^ ((tonumber(string.sub(what, 1, 1)) :: number) - 1)
+							expect(bit32.band(law.bodies or 15, bit)).toBe(0)
+						end
+					end
+				end
 				-- Twenty years of Saturdays: never without a rule, never the same one twice in a row, whatever ring has built by then.
 				local all = table.clone(Laws.ByCup)
 				for n = 0, 12 do

@@ -286,9 +286,9 @@ function Swaps:_gifts(player: Any): number
 	return if row and row.day == Calendar.day(self._ctx:Now()) then row.n else 0
 end
 
-function Swaps:_note(player: Any, friend: Any, gave: any, got: any)
+function Swaps:_note(player: Any, friend: Any, gave: any, got: any, back: boolean)
 	local list = self._ctx:Section(player).swaps
-	if gave and not got then
+	if gave and not got and not back then -- a present that goes home is none
 		self._ctx:Section(player).presents =
 			{ day = Calendar.day(self._ctx:Now()), n = self:_gifts(player) + 1 }
 		self._ctx:Dirty(player, "presents")
@@ -376,7 +376,7 @@ function Swaps:_carry(deal: Any): any
 					end
 				end
 			end
-			self:_note(player, friend, gave[side], gave[friend])
+			self:_note(player, friend, gave[side], gave[friend], deal.back ~= nil)
 			if deal.back then
 				ctx:Section(player).swaps[1].back = true -- once back is enough
 			end
@@ -385,6 +385,7 @@ function Swaps:_carry(deal: Any): any
 			ctx:RequestSave(player)
 		end
 	end
+	self._asks:Welcome(a, b)
 	self:_end(deal)
 	return { done = true }
 end

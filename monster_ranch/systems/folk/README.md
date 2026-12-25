@@ -22,7 +22,8 @@ People with teams of monsters, and what friends do for each other. Contract: `sr
 - **Cups** (`server/Cups`): eight lanterns on the square of each land. Small Cup 3 lights, Great Cup 8. Everybody rings everybody once,
   folk fill up to four, everybody goes home with a sash for something she has really done.
 - **The rule of the week** (`shared/Turns`, played by `ring`: `Laws.ByCup`): every Saturday another one, the same on every server; one that ring has
-  not built is passed over and never shown. Its picture hangs on the lanterns and on the chest of the champions (`pin` in Looks), and a cup keeps the
+  not built is passed over and never shown. The board over the square acts it out in a row of silhouettes (`shows` in Turns; a spec holds its arrows against
+  `Laws.wins`) with one line under it. Its picture hangs on the lanterns and on the chest of the champions (`pin` in Looks), and a cup keeps the
   rule it was opened with. The first real ring won under it sews its patch on her belt (`cup.belt`, `global.Folk.belts`, `client/World/Belt`): at
   most twelve, and with all of them the belt is a size larger. Topic and event `Patch`.
 - **One light too few** (NUMBERS 22.8, `Fire:Reach`): who rides by a fire and lacks exactly one light for the hill sees the first of them get up, stretch its neck

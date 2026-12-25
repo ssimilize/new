@@ -239,6 +239,7 @@ return function(t)
 			end
 			expect(signs).toBe(8)
 			expect(c:HasText(Turns.List[law].says)).toBe(true)
+			expect(c.playerGui:FindFirstChild("Rule", true) ~= nil).toBe(true)
 			c:Click(soon(c, "cup_3"))
 			c:Advance(1)
 			c:Advance(0.5) -- the news came with the last frame

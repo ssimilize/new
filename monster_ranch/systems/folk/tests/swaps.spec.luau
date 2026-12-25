@@ -621,6 +621,8 @@ return function(t)
 			end
 			expect(lines.cometkit).toBe(true)
 			w.h:Advance(2)
+			expect((w.h:System("Folk"):MayAsk(a, b))).toBe(true) -- both have shaken hands: no quiet after it
+			expect(w.h:Section(a, "Folk").presents).toBeNil() -- what goes home is no present
 			w.h:Reject(a, "Folk.Return", { n = 1 })
 			w.h:Advance(2)
 			w.h:Reject(a, "Folk.Return", { n = 2 })
