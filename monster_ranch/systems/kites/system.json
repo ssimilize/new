@@ -1,0 +1,14 @@
+{
+	"id": "kites",
+	"name": "Kites",
+	"purpose": "On a windy hilltop the hero holds the rope and her monster is the kite: its size is how it flies, and what flies past hangs on as its tail",
+	"lane": "kites",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": ["big", "bag", "land", "mount"],
+	"api": ["Server Kites:Blow(hill, seconds?, why?)", "Server Kites:Hold(player, hill?)", "Client Kites:Mine()", "shared/Flight: the flight as pure rules"],
+	"events": ["Topics Flown, Nosed"],
+	"extension_points": ["a hill is a row in shared/Config HILLS", "a thing that flies past is a row in shared/Config THINGS and a recipe"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 0.6, "instances": 150, "note": "client: one hill, eight kites, what flies past mine" }
+}
