@@ -439,12 +439,26 @@ return function(bot, t)
 					local before, till = #done, bot:Now() + 300
 					bot:Be(1)
 					bot:Walk(lawn.x, lawn.z, 20)
+					local inside = bot:Wait(90, function()
+						return Plays:In(bot.player) == here
+					end)
+					local shown, me = Plays:Row(here), bot:At()
 					bot:Need(
-						bot:Wait(90, function()
-							return Plays:In(bot.player) == here
-						end),
+						inside,
 						"plays",
-						"she stands on the lawn for 90 s, and no round takes her in"
+						string.format(
+							"she stands on the lawn for 90 s, and no round takes her in: %s %s until %s, she is %d, %.0f studs from its middle at %.1f over its grass, busy with %s, behind %s",
+							tostring(shown.game),
+							tostring(shown.phase),
+							if type(shown.till) == "number"
+								then string.format("%.0f s", shown.till - bot:Unix())
+								else tostring(shown.till),
+							bot:Size(),
+							bot:Far(lawn.x, lawn.z),
+							(me.y or lawn.y) - lawn.y,
+							tostring(bot:Sys("Mount"):Busy(bot.player)),
+							tostring(bot:Sys("Mount"):Behind(bot.player))
+						)
 					)
 					local turn = 0
 					while #done == before and bot:Now() < till do
