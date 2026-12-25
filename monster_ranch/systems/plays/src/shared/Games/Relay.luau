@@ -28,7 +28,7 @@ local Relay: any = {
 	FAST = 1.6,
 	SLOW = 0.9,
 	SHOW = 3.4,
-	PACE = { 17, 27, 22, 20 },
+	PACE = { 20, 27, 22, 20 },
 	KINDS = {
 		{ size = 0, half = 1.7, high = 3, name = "thistle" },
 		{ size = 1, half = 1.2, high = 1.6, wide = true, jump = true, name = "hurdle" },

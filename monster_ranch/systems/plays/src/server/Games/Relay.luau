@@ -142,7 +142,10 @@ function Play:_over(team: number, from: Any, to: Any, now: number)
 	one.lap += 1
 	one.run, one.next = to.key, self:_who(team, one.lap + 1)
 	one.hit, one.back, one.since = {}, false, now
-	self.race[team].far = 0
+	-- He may already be past the flag: from there he runs on, that stretch has been run by the one behind him.
+	local at = lawn.at
+	local on = Relay.ahead(Relay.gate(team), math.atan2(to.x - at.x, to.z - at.z) - at.turn)
+	self.race[team].far = if from ~= to and on < 1.6 then math.max(on, 0) else 0
 	lawn:Size(to, Relay.KINDS[one.lap].size)
 	if runs then -- in full flight
 		lawn:Points(from.key, 1)

@@ -70,7 +70,10 @@ return function(t)
 						for team = 1, 2 do
 							local one = state.teams[team]
 							if last[team] ~= one.lap and one.lap > 1 then
-								table.insert(laps, now - (last["t" .. team] or now))
+								local took = now - (last["t" .. team] or now)
+								table.insert(laps, took)
+								-- on the first lap she has to get to her flag as well
+								expect(took < if one.lap == 2 then 30 else 20).toBe(true)
 								perfect += if w.Plays:_lawn("toon").play.race[team].perfect then 1 else 0
 							end
 							if last[team] ~= one.lap then
@@ -97,7 +100,6 @@ return function(t)
 					)
 				)
 				expect(#long).toBe(3)
-				expect(laps[#laps] < 24).toBe(true)
 				expect(perfect > 2).toBe(true)
 				expect(w.Bag:Count(p, "star") > had).toBe(true)
 			end
