@@ -35,7 +35,6 @@ local Chain = {
 }
 
 local ctx, Home, Mount, Bag
-local places: { [string]: any } = {}
 local revs: { [number]: number } = {} -- [user id] = how often her pieces have changed
 local free: { [string]: number } = {} -- [site] = when the next one may begin
 
@@ -47,11 +46,21 @@ local function show(user: number, best: any)
 	ctx:DirtyGlobal("best", id)
 end
 
+-- Whose ranch that is, and where it is just now: on the back of the giant it may stand in another land than its place.
+local function ranch(site: string): (any, CFrame?)
+	for _, player in ctx:Players() do
+		local place = Home:Site(player)
+		if place and place.id == site then
+			return player, (Home:Frame(player))
+		end
+	end
+	return nil, nil
+end
+
 function Chain:Tickle(player: any, site: string, slot: string): any
-	local place = places[site]
-	local owner = place and Home:Owner(place.x, place.z)
+	local owner, place = ranch(site)
 	local pieces = owner and Home:Pieces(owner)
-	if not pieces or not pieces[slot] or not Mount:Near(player, place.x, place.z, NEAR) then
+	if not pieces or not pieces[slot] or not place or not Mount:Near(player, place.X, place.Z, NEAR) then
 		ctx:Fail("It is too far away.")
 	end
 	local now = ctx:Exact()
@@ -71,7 +80,7 @@ function Chain:Tickle(player: any, site: string, slot: string): any
 	}
 	for _, other in ctx:Players() do
 		local at = Mount:Where(other)
-		if other == player or at and (at.x - place.x) ^ 2 + (at.z - place.z) ^ 2 < SEEN * SEEN then
+		if other == player or at and (at.x - place.X) ^ 2 + (at.z - place.Z) ^ 2 < SEEN * SEEN then
 			ctx.Net:Fire(other, "Chain", told)
 		end
 	end
@@ -109,9 +118,6 @@ function Chain.Init(context)
 	ctx = context
 	Home, Mount, Bag = ctx:GetSystem("Home"), ctx:GetSystem("Mount"), ctx:GetSystem("Bag")
 	ctx:Global().best = {}
-	for _, site in Lands.SITES do
-		places[site.id] = site
-	end
 	ctx.Bus:Subscribe("Home.Changed", function(_, news)
 		revs[news.owner] = news.rev
 	end)
