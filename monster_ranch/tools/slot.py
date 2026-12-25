@@ -75,6 +75,25 @@ def polite():
         k.SetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(((1 << os.cpu_count()) - 1) & ~0b101))
 
 
+OWNER = "Monster Ranch to play"  # the place the owner opens (build/studio/<OWNER>.rbxl): while its window is open nothing new starts here
+
+
+def owner_plays():
+    """Is the owner's own game open in Studio? Read from the titles of the windows (3 ms)."""
+    user, found = ctypes.windll.user32, []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+    def look(window, _):
+        title = ctypes.create_unicode_buffer(200)
+        user.GetWindowTextW(ctypes.c_void_p(window), title, 200)
+        if OWNER in title.value and "Roblox Studio" in title.value:
+            found.append(title.value)
+        return True
+
+    user.EnumWindows(look, None)
+    return bool(found)
+
+
 def _lock(name):
     f = open(os.path.join(HOME, name), "a+")
     try:
@@ -175,6 +194,8 @@ def _starts(place, first):
         elif not first:
             return False
         if not fits(place.needs, place.name, *memory(), _notes(place.name), first):
+            return False
+        if not first and owner_plays():
             return False
         place.tell(0, 0)
         return True
