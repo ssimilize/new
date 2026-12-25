@@ -27,16 +27,29 @@ end
 
 return function(ctx: any, build: any, o: any)
 	local UI = ctx.UI
-	-- The arrow of "turn", the other way round.
-	UI.Icons.undo = UI.Icons.undo
+	-- To turn it: two arrows run after each other (a single round one looks like a flame, as small as that). And back again.
+	UI.Icons.home_turn = UI.Icons.home_turn
+		or {
+			"sky",
+			{
+				{
+					"union",
+					{ { "arc", 0, 0, 30, 185, 300, 9 }, { "poly", { 38, -13, 25, -42, 6, -10 }, 3 } },
+				},
+				{ "union", { { "arc", 0, 0, 30, 5, 120, 9 }, { "poly", { -38, 13, -24, 42, -5, 10 }, 3 } } },
+			},
+		}
+	UI.Icons.home_undo = UI.Icons.home_undo
 		or {
 			"gold",
 			{
 				{
 					"union",
 					{
-						{ "arc", 0, 5, 28, -70, 200, 11 },
-						{ "poly", { -12, -30, 16, -42, 3, -3 }, 4 },
+						{ "line", { -14, -16, 10, -16 }, 10 },
+						{ "arc", 10, 6, 22, 270, 450, 10 },
+						{ "line", { 10, 28, -18, 28 }, 10 },
+						{ "poly", { -42, -16, -12, -40, -12, 8 }, 4 },
 					},
 				},
 			},
@@ -303,7 +316,7 @@ return function(ctx: any, build: any, o: any)
 					shelf(),
 					round({
 						Name = "HomeBack",
-						Icon = "undo",
+						Icon = "home_undo",
 						Position = UDim2.fromOffset(WIDE - 114, 14),
 						Visible = build.Past,
 						Do = function()
@@ -348,7 +361,7 @@ return function(ctx: any, build: any, o: any)
 					}),
 					round({
 						Name = "HomeTurn",
-						Icon = "turn",
+						Icon = "home_turn",
 						Position = UDim2.fromOffset(WIDE - 114, 14),
 						Do = function()
 							build:Turn()
