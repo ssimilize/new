@@ -50,7 +50,7 @@ local LIST: { Row } = {
 	{ id = "kites", day = 31, built = false },
 	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
 	{ id = "fluff", day = 42, land = true, built = false },
-	{ id = "shops", day = 49, need = { step = 5 }, built = true }, -- 49 and 56 (were 77): between two lands nothing large was left
+	{ id = "shops", day = 49, need = { step = 5 }, built = false }, -- 49 and 56 (were 77): between two lands nothing large was left
 	{ id = "plans", day = 56, built = false }, -- of the whole server
 	{ id = "clay", day = 63, land = true, built = false },
 	{ id = "foil", day = 84, land = true, built = false },
