@@ -20,21 +20,24 @@ return function(t)
 	end
 
 	describe("Opening", function()
-		it("keeps the order of the days, every one a Saturday", function()
-			local last = 0
-			for _, row in Opening.List do
-				expect(row.day >= last).toBe(true)
-				expect(row.day % 7).toBe(0)
-				last = row.day
-			end
-			local lands = {}
-			for _, row in Opening.List do
-				if row.land then
-					table.insert(lands, row.id)
+		it(
+			"keeps the order of the days: the loud things on a Saturday, the small ones on the Tuesday after it",
+			function()
+				local last = 0
+				for _, row in Opening.List do
+					expect(row.day >= last).toBe(true)
+					expect(row.day % 7 == 0 or (row.day % 7 == 3 and not row.land)).toBe(true)
+					last = row.day
 				end
+				local lands = {}
+				for _, row in Opening.List do
+					if row.land then
+						table.insert(lands, row.id)
+					end
+				end
+				expect(table.concat(lands, " ")).toBe(table.concat(Lands.NEXT, " "))
 			end
-			expect(table.concat(lands, " ")).toBe(table.concat(Lands.NEXT, " "))
-		end)
+		)
 
 		it("opens what is built as long as there is no date", function()
 			expect(Opening.open("dreams", 0)).toBe(true)
@@ -67,7 +70,7 @@ return function(t)
 				local list = Opening.next(1000, 2)
 				expect(list[1].id).toBe("painted")
 				expect(list[1].at).toBe(1000 + 86400)
-				expect(list[2].id).toBe("small_cup")
+				expect(list[2].id).toBe("warm")
 			end)
 		end)
 

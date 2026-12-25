@@ -38,15 +38,21 @@ local APART = 7 -- own days between two new lands
 
 local LIST: { Row } = {
 	-- D164 (25 Dec 2026): the first six Saturdays get the loud things, because after three full patches nothing large was left for days 8 to 23.
+	-- D167 (design/wild/MORE.md): between them the other new ones, so that every week has two; whoever builds one sets built = true
+	{ id = "care", day = 3, built = false }, -- a giant that needs a bath, a thorn out, breakfast
 	{ id = "dusk", day = 7, built = true }, -- giants at dusk
+	{ id = "raft", day = 10, built = false }, -- the hill that swims
 	{ id = "night", day = 14, need = { step = 3 }, guest = true, built = true },
+	{ id = "train", day = 17, built = false }, -- the suction train
 	{ id = "painted", day = 21, land = true, built = false },
+	{ id = "warm", day = 24, built = false }, -- all for one
 	{ id = "small_cup", day = 28, own = 8, need = { winners = 3 }, built = true }, -- friends of hers who have won a fight
+	{ id = "kites", day = 31, built = false },
 	{ id = "dreams", day = 35, own = 15, guest = true, built = true },
 	{ id = "fluff", day = 42, land = true, built = false },
+	{ id = "shops", day = 49, need = { step = 5 }, built = true }, -- 49 and 56 (were 77): between two lands nothing large was left
+	{ id = "plans", day = 56, built = false }, -- of the whole server
 	{ id = "clay", day = 63, land = true, built = false },
-	{ id = "shops", day = 77, need = { step = 5 }, built = true },
-	{ id = "plans", day = 77, built = false }, -- of the whole server
 	{ id = "foil", day = 84, land = true, built = false },
 	{ id = "film", day = 105, land = true, built = false },
 	{ id = "great_cup", day = 112, need = { small_cups = 3 }, built = true }, -- its week begins; the final is on day 119
