@@ -333,12 +333,22 @@ local function offers(at: Vector3)
 	quiet()
 	if found then
 		local place, deed = found, kind
+		local worker = crew.rows[place]
 		local where = crew.yard:Frame(spot).Position
 		offer = {
 			key = key,
 			place = place,
 			stop = Hud:Offer(if deed == "off" then "work.off" else "work.show", {
 				icon = if deed == "show" then Places.of[place].icon else "paw",
+				-- whoever stands there looks out of the button
+				picture = if deed == "show" or not worker
+					then nil
+					else {
+						line = worker.line,
+						form = math.clamp((worker.size or 0) + 1, 1, 4),
+						coat = worker.coat or nil,
+						stuff = worker.stuff,
+					},
 				x = where.X,
 				y = where.Y + 9,
 				z = where.Z,

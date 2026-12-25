@@ -390,6 +390,7 @@ return function(t)
 				local slot = Home:Add(p, "made_party", 0, 20)
 				h:System("Big"):SetSize(p, Rules.key(p.UserId, slot), 2)
 				save.places.mill, save.cake = { id = "m2", size = 0, since = 1, work = 0 }, "fresh"
+				h.kernel.State:Dirty(p, { "profile", "Work", "cake" })
 				local cake = Home:Pieces(p)[slot]
 				h:Advance(21)
 				stand(cake.x, cake.z + 30)
