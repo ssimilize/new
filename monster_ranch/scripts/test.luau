@@ -2,7 +2,7 @@
 --[[
 	Spec runner. From the game root:
 		lune run scripts/test                      every spec of the game that ships (content/Release.luau)
-		lune run scripts/test -- --all             the ones of the other game in this tree as well
+		lune run scripts/test -- --all             the ones of the other game in this tree as well (its systems, core/tests/sky)
 		lune run scripts/test -- seesaw pets core  these systems; core = packages/ and core/
 		lune run scripts/test -- --jobs 3          how many processes at once (default half the cores; two beside the queue)
 		lune run scripts/test -- Laws flight/judge single spec files by name; their path does as well
@@ -113,9 +113,19 @@ local function fail(file: string, name: string, message: string)
 end
 
 local files: { string } = {}
+-- What core has only for the old game, the tower of worlds, lies in core/tests/sky: by its name, or with --all.
+local function findCore()
+	local found: { string } = {}
+	findSpecs("packages", found)
+	findSpecs("core", found)
+	for _, file in found do
+		if all or Release.Set == "sky" or not string.find(file, "core/tests/sky/", 1, true) then
+			table.insert(files, file)
+		end
+	end
+end
 if #ids == 0 then
-	findSpecs("packages", files)
-	findSpecs("core", files)
+	findCore()
 	for _, system in fs.readDir("systems") do
 		local name = string.gsub("_" .. system, "_(%w)", string.upper)
 		local other = false -- of the game that is switched off
@@ -138,8 +148,7 @@ for _, id in ids do
 	if fs.isFile(given) then -- its whole path: exactly this one
 		table.insert(files, given)
 	elseif id == "core" then
-		findSpecs("packages", files)
-		findSpecs("core", files)
+		findCore()
 	elseif fs.isDir("systems/" .. id) then
 		findSpecs("systems/" .. id, files)
 	else -- one file by its name: Laws for core/tests/Laws.spec.luau, flight/judge for one of a system

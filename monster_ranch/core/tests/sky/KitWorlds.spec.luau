@@ -13,8 +13,13 @@ return function(t)
 		end
 		local h = t.TestKernel.new({ systems = { "things" } })
 		local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, clients = packs })
-		local server = require("./lib/ServerKit")(c, h)
-		c:Advance(40, 1 / 30) -- a server that has been there for a while
+		local server = require("../lib/ServerKit")(c, h, math.huge)
+		for _ = 1, 24 do -- a server that has been there for a while
+			c:Advance(5, 1 / 30)
+			if server.Kit.Folder:GetAttribute("Done") then
+				break
+			end
+		end
 		assert(server.Kit.Folder:GetAttribute("Done"), "the server's kit is not done")
 		c:Boot()
 		c.network.lag = 0.25

@@ -95,13 +95,18 @@ return function(t)
 			-- With the server's kit, as in the game: what the client bakes itself costs it time in every frame.
 			local h = t.TestKernel.new({ systems = { "things" } })
 			local c = t.ClientHarness.new(h, h:Join(), { noBoot = true, set = "sky" })
-			local server = require("./lib/ServerKit")(c, h)
+			local server = require("../lib/ServerKit")(c, h, math.huge)
 			c:Boot()
 			local Stack, Kit = c.kernel.Core.World.Stack, c.kernel.Core.World.Kit
 			local meter = t.Quiet.Meter() -- its clock runs at the speed of the quiet PC; a look after every frame
 			Stack._clock = meter.Clock
 			Stack:Show(0)
-			c:Advance(30, 1 / 30) -- both sides: the server answers only when its time goes on as well
+			for _ = 1, 30 do -- both sides: the server answers only when its time goes on as well
+				c:Advance(5, 1 / 30)
+				if server.Kit.Folder:GetAttribute("Done") then
+					break
+				end
+			end
 			expect(server.Given > 300).toBe(true)
 			expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
 			local most, bodies, worst = 0, 0, 0

@@ -179,6 +179,9 @@ function Bake:_piece(piece: Any): BasePart
 	if piece.blink then
 		part:SetAttribute("Blink", piece.blink)
 	end
+	if piece.dusk then -- the heart of deep jelly: how strong it shines at night (core/client/World/Kit, Lit)
+		part:SetAttribute("Dusk", piece.dusk)
+	end
 	if piece.tile then
 		part:SetAttribute("Tile", piece.tile) -- the client lays the picture on (core/client/World/Skins)
 		part:SetAttribute("Span", piece.span) -- how many studs one picture covers
@@ -250,6 +253,9 @@ function Bake.memory(limit: number): Any
 	})
 	return {
 		Budget = budget,
+		Megabytes = function(): number
+			return Bake.megabytes(triangles)
+		end,
 		Add = function(count: number)
 			triangles += count
 			budget:SampleNow()

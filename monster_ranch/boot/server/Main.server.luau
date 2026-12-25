@@ -53,7 +53,7 @@ if Release.Set == "wild" then
 end
 kernel.Scheduler.Spread = true
 kernel:Start()
-require(Core.Kit).Start() -- bakes the things of all worlds, a little per frame
+require(Core.Kit).Start(if Release.Set == "wild" then nil else math.huge) -- bakes the things of the lands, a little per frame
 
 -- Studio only: the QA bridge (ServerStorage.QABridge) for staged checks, see core/server/QABridge.
 if kernel.Adapters.IsStudio then

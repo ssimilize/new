@@ -111,53 +111,79 @@ return function(t)
 	end)
 
 	describe("The server's kit", function()
-		it("bakes everything, what is asked for first, and sends a client only that", function()
-			local server
-			local awake -- the dream of the day: always the first row, whatever day this runs on
+		it(
+			"bakes what is asked for first, then a beginning, and sends a client only what it asked for",
+			function()
+				local server
+				local c, World = client(function(c, h)
+					server = serverKit(c, h)
+				end, { "things" })
+				local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
+				local rock = World.Kit:Put("moon/fx_rock", C(9, 10, 0))
+				c:Advance(0.5, 1 / 30)
+				expect(count(rock, "MeshPart") > 0).toBe(true) -- the last world of all, and it did not have to wait
+				c:Advance(30, 1 / 30)
+				-- Unasked it bakes a beginning, not all there is: that is more than the engine allows a server.
+				local megabytes = server.Kit.Memory:Report().sample.tags.Kit
+				expect(megabytes > 60 and megabytes < 75).toBe(true)
+				expect(#server.Kit.Folder:GetChildren() < #World.Kit:Names()).toBe(true)
+				expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
+				expect(server.Kit.Folder:FindFirstChild("toon/decor_gong")).toBe(nil)
+				World.Kit:Put("toon/decor_gong", C(20, 10, 0))
+				c:Advance(1, 1 / 30)
+				expect(server.Kit.Folder:FindFirstChild("toon/decor_gong") ~= nil).toBe(true)
+				expect(server.Kit.Memory:Report().breaches).toBe(0)
+				expect(c.world.liveMeshes).toBe(0)
+				expect(c:Problems()).toEqual({})
+				-- Nothing of it lies where every client would get it.
+				expect(c.world.game:GetService("ReplicatedStorage"):FindFirstChild("Kit") == nil).toBe(true)
+				expect(server.Kit.Folder.Parent == nil).toBe(true)
+				expect(count(tree, "MeshPart")).toBe(1)
+				-- The client uses them as they are and bakes nothing. It has what it placed, what belongs to home, and no more.
+				expect(World.Kit:Put("toon/fx_tree", C(0, 10, 0)).ClassName).toBe("MeshPart")
+				local box = c.playerGui:FindFirstChild("Kit")
+				expect(box:FindFirstChild("moon/fx_rock") ~= nil).toBe(true)
+				expect(box:FindFirstChild("moon/fx_tree") == nil).toBe(true)
+				expect(World.Kit.Memory:Report().sample.tags.Kit > 5).toBe(true)
+				expect(World.Kit.Memory:Report().breaches).toBe(0)
+			end
+		)
+
+		it("lets go what nobody has any more, and bakes it again for the next who asks", function()
+			local server, module
 			local c, World = client(function(c, h)
-				local Dreams = c:require(c.world.game:GetService("ReplicatedStorage").Content.Dreams)
-				awake = Dreams.All[1]
-				Dreams.List, Dreams.On = { awake }, true
 				server = serverKit(c, h)
+				module = h.kernel._systems.Things.module.Kit
 			end, { "things" })
-			local tree = World.Kit:Put("toon/fx_tree", C(0, 10, 0))
-			local rock = World.Kit:Put("moon/fx_rock", C(9, 10, 0))
-			c:Advance(0.5, 1 / 30)
-			expect(count(rock, "MeshPart") > 0).toBe(true) -- the last world of all, and it did not have to wait
-			c:Advance(30, 1 / 30)
-			local made = server.Kit.Folder:GetChildren()
-			local asleep = 0 -- dreams that nobody wears today (content/Dreams)
-			for _, dream in t.Content("Dreams").All do
-				if dream.id ~= awake.id then
-					asleep += #World.Kit:Names(dream.id)
+			local function megabytes(): number
+				return server.Kit.Memory:Report().sample.tags.Kit
+			end
+			local folder, names = server.Kit.Folder, World.Kit:Names()
+			c:Advance(12, 1 / 30)
+			-- Somebody walks through all the lands from the far end; what his client has no room for it gives back.
+			local most, asked = 0, {}
+			for i = #names, 1, -1 do
+				if #asked == 900 then
+					break
+				end
+				if not folder:FindFirstChild(names[i]) then
+					table.insert(asked, names[i])
+					module.Give(nil, { names[i] })
+					c:Advance(1 / 30, 1 / 30)
+					most = math.max(most, megabytes())
 				end
 			end
-			local waiting = 0 -- decor and toys nobody has put up
-			for _, entry in
-				t.Package("Craft.Recipes").collect(t.Loader.game:GetService("ReplicatedStorage").Systems)
-			do
-				waiting += if entry.system == "Decor" or entry.system == "Toys" then 1 else 0
+			c:Advance(10, 1 / 30)
+			local gone = nil
+			for _, name in asked do
+				gone = gone or if folder:FindFirstChild(name) then nil else name
 			end
-			expect(#made).toBe(#World.Kit:Names() - asleep - waiting)
-			expect(server.Kit.Folder:GetAttribute("Done")).toBe(true)
-			expect(server.Kit.Folder:FindFirstChild("toon/decor_gong")).toBe(nil)
-			World.Kit:Put("toon/decor_gong", C(20, 10, 0))
+			expect({ most > 115 and most < 125, most }).toEqual({ true, most })
+			expect(gone ~= nil).toBe(true)
+			module.Give(nil, { gone })
 			c:Advance(1, 1 / 30)
-			expect(server.Kit.Folder:FindFirstChild("toon/decor_gong") ~= nil).toBe(true)
-			expect(server.Kit.Memory:Report().breaches).toBe(0)
+			expect(folder:FindFirstChild(gone) ~= nil).toBe(true)
 			expect(c.world.liveMeshes).toBe(0)
-			expect(c:Problems()).toEqual({})
-			-- Nothing of it lies where every client would get it.
-			expect(c.world.game:GetService("ReplicatedStorage"):FindFirstChild("Kit") == nil).toBe(true)
-			expect(server.Kit.Folder.Parent == nil).toBe(true)
-			expect(count(tree, "MeshPart")).toBe(1)
-			-- The client uses them as they are and bakes nothing. It has what it placed, what belongs to home, and no more.
-			expect(World.Kit:Put("toon/fx_tree", C(0, 10, 0)).ClassName).toBe("MeshPart")
-			local box = c.playerGui:FindFirstChild("Kit")
-			expect(box:FindFirstChild("moon/fx_rock") ~= nil).toBe(true)
-			expect(box:FindFirstChild("moon/fx_tree") == nil).toBe(true)
-			expect(World.Kit.Memory:Report().sample.tags.Kit > 5).toBe(true)
-			expect(World.Kit.Memory:Report().breaches).toBe(0)
 		end)
 
 		it("works in bites: one long recipe never holds a frame", function()

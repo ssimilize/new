@@ -76,7 +76,7 @@ return function(t)
 		h:Call(p, "Pets.Team", { jump = { "budling", "staticat", "inklet" }, fly = {} })
 		h:Advance(1)
 		local c = t.ClientHarness.new(h, p, { noBoot = true, clients = CLIENTS })
-		local server = require("./lib/ServerKit")(c, h)
+		local server = require("../lib/ServerKit")(c, h, math.huge)
 		for _ = 1, 60 do -- a server that has been there for a while
 			c:Advance(1, FRAME)
 			if server.Kit.Folder:GetAttribute("Done") then

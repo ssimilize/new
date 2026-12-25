@@ -1,15 +1,20 @@
 --[[
-	Kit: bakes the recipes of all systems when the server starts, and keeps them. A client gets only what it asks for
-	(system things): a copy in its own PlayerGui, which no other client receives. What somebody waits for is baked first,
-	then Toon Meadows and the ranch, then upward. Of the dreams (content/Dreams) only today's: another one, met in the
+	Kit: bakes the recipes of all systems, and keeps what is in use. A client gets only what it asks for
+	(system things): a copy in its own PlayerGui, which no other client receives. What somebody waits for is baked first.
+	Unasked it bakes AHEAD megabytes, Toon Meadows and the ranch and then upward; everything else when the first of them asks.
+	Above KEEP it lets go what no client has any more, the longest unused first (all there is would be 150 MB in December 2026,
+	and the engine ends at 200). Of the dreams (content/Dreams) only today's: another one, met in the
 	Deep Sky or after midnight, a client bakes for itself. What players put up one by one (ASKED: decor, toys) is baked when
 	the first of them asks for it: there is far more of it than ever stands on one server.
 
-		Kit.Start() -> { Line, Memory, Folder } or nil      nil where there is no engine (specs in Lune)
+		Kit.Start(ahead?) -> { Line, Memory, Folder, Lands() } or nil   nil where there is no engine (specs in Lune); ahead: megabytes baked
+		                                                    unasked (AHEAD). The old game takes them all: one flies through every
+		                                                    land there faster than anything is baked, so it also keeps them all
 		Kit.Give(player, names, near) -> { name }, done     puts them there; the answer: those that will never come,
 		                                                    and whether everything is baked. near: they stand before her
 		                                                    eyes already, so they pass all that is only wished ahead
 		Kit.Take(player, names)                             away with those again
+		Kit.Gone(player)                                    she has left (it hears that by itself)
 
 	Folder: one MeshPart or Model per recipe, named like it, not in the world and not in the DataModel: nothing of it is
 	sent. Its attribute Done says that everything is baked that does not wait for a question. The box in PlayerGui is a ScreenGui, because that is what
@@ -24,7 +29,8 @@ local Kit = {}
 
 local SLICE, SOON = 0.004, 0.01 -- seconds of work a frame; and while somebody looks at a thing that is not there
 local AT_ONCE = 5
-local MEGABYTES = 150 -- all worlds, all decor; the engine ends at 200 for a server
+local MEGABYTES = 150 -- the engine ends at 200 for a server
+local AHEAD, KEEP = 64, 120 -- of those: baked unasked; and above that whatever nobody has goes again
 local ASKED: { [string]: boolean } = { Decor = true, Toys = true } -- systems whose things wait for a first question
 local HOPELESS = 4 -- so many failures in a row, and nothing at all worked: baking is not allowed here
 
@@ -33,6 +39,8 @@ local coming: { [string]: any } = {} -- [name] = its recipe, not baked yet
 local wishes: { [string]: { any } } = {} -- [name] = players who wait for it
 local oven: any = nil -- the line that bakes; it stands still when there is nothing to do
 local left = 0 -- how many of `coming` bake without being asked
+local has: { [string]: { [any]: boolean } } = {} -- [name] = players who have it
+local idle: { any } = {} -- templates nobody has (any more), the longest unused first
 local first: { any } = {} -- recipes that somebody waits for, in the order they were asked for
 local seen: { any } = {} -- and those of them that stand in somebody's picture
 
@@ -54,8 +62,30 @@ end
 
 local function send(player: any, template: any)
 	local mine = player.Parent and box(player)
-	if mine and not mine:FindFirstChild(template.Name) then
-		template:Clone().Parent = mine
+	if mine then
+		local at = table.find(idle, template)
+		if at then
+			table.remove(idle, at)
+		end
+		local list = has[template.Name] or {}
+		has[template.Name] = list
+		list[player] = true
+		if not mine:FindFirstChild(template.Name) then
+			template:Clone().Parent = mine
+		end
+	end
+end
+
+local function back(player: any, name: string)
+	local list, template = has[name], ready[name]
+	if list and list[player] then
+		list[player] = nil
+		if not next(list) then
+			has[name] = nil
+			if template then
+				table.insert(idle, template)
+			end
+		end
 	end
 end
 
@@ -101,10 +131,30 @@ function Kit.Take(player: any, names: { string })
 		if thing then
 			thing:Destroy()
 		end
+		back(player, name)
 	end
 end
 
-function Kit.Start(): any
+-- She has left, and her box with her.
+function Kit.Gone(player: any)
+	local names = {}
+	for name, list in has do
+		if list[player] then
+			table.insert(names, name)
+		end
+	end
+	for _, name in names do
+		back(player, name)
+	end
+	for _, list in wishes do
+		local at = table.find(list, player)
+		if at then
+			table.remove(list, at)
+		end
+	end
+end
+
+function Kit.Start(ahead: number?): any
 	if not pcall(function()
 		return game:GetService("AssetService")
 	end) then
@@ -141,7 +191,49 @@ function Kit.Start(): any
 	local memory = Bake.memory(MEGABYTES)
 	local at, open, made, failed = 0, 0, 0, 0
 	local looked = 0 -- of the open ones, how many somebody looks at
-	local hopeless = false
+	local hopeless, unasked, keep = false, ahead or AHEAD, if ahead then math.huge else KEEP
+	local entries: { [any]: any } = {} -- [template] = its recipe
+	-- Which lands hold the memory, the heaviest first: "toon 41, plush 30".
+	local function lands(): string
+		local sums, order = {}, {}
+		for template, entry in entries do
+			if not sums[entry.world] then
+				sums[entry.world] = 0
+				table.insert(order, entry.world)
+			end
+			sums[entry.world] += Bake.megabytes(template:GetAttribute("Triangles"))
+		end
+		table.sort(order, function(a, b)
+			return sums[a] > sums[b]
+		end)
+		for i, world in order do
+			order[i] = string.format("%s %.0f", world, sums[world])
+		end
+		return table.concat(order, ", ", 1, math.min(#order, 6))
+	end
+	local told = false
+	-- Room for the next one: what nobody has goes, until as much is there as may stay.
+	local function tidy()
+		while #idle > 0 and memory.Megabytes() > keep do
+			local template = table.remove(idle, 1)
+			local entry = entries[template]
+			entries[template], ready[entry.name] = nil, nil
+			entry.started, entry.near = nil, nil
+			coming[entry.name] = entry
+			memory.Add(-template:GetAttribute("Triangles"))
+			template:Destroy()
+		end
+		if not told and memory.Megabytes() > MEGABYTES then
+			told = true
+			warn(
+				string.format(
+					"[Kit] %.0f MB and all of it in somebody's hands: %s",
+					memory.Megabytes(),
+					lands()
+				)
+			)
+		end
+	end
 	local function finish()
 		if open == 0 and left == 0 then
 			folder:SetAttribute("Done", true)
@@ -156,7 +248,12 @@ function Kit.Start(): any
 			local entry
 			repeat
 				entry = table.remove(seen, 1) or table.remove(first, 1)
-				if not entry then
+				if not entry and at < #list then
+					if memory.Megabytes() > unasked then
+						at, left = #list, 0 -- enough for a beginning; the rest waits for a question like decor
+						finish()
+						break
+					end
 					at += 1
 					entry = list[at]
 				end
@@ -171,7 +268,7 @@ function Kit.Start(): any
 		done = function(entry, template, problem)
 			open -= 1
 			looked -= if entry.near then 1 else 0
-			left -= if ASKED[entry.system] then 0 else 1
+			left = math.max(0, left - if ASKED[entry.system] then 0 else 1)
 			coming[entry.name] = nil
 			local waiting = wishes[entry.name]
 			wishes[entry.name] = nil
@@ -180,9 +277,12 @@ function Kit.Start(): any
 				memory.Add(template:GetAttribute("Triangles"))
 				template.Parent = folder
 				ready[entry.name] = template
+				entries[template] = entry
+				table.insert(idle, template)
 				for _, player in waiting or {} do
 					send(player, template)
 				end
+				tidy()
 			else
 				failed += 1
 				warn(string.format("[Kit] %s was not baked: %s", entry.name, tostring(problem)))
@@ -199,7 +299,8 @@ function Kit.Start(): any
 	finish()
 	oven = line
 	line:Go()
-	return { Line = line, Memory = memory.Budget, Folder = folder }
+	game:GetService("Players").PlayerRemoving:Connect(Kit.Gone)
+	return { Line = line, Memory = memory.Budget, Folder = folder, Lands = lands }
 end
 
 return Kit
