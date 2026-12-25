@@ -175,8 +175,9 @@ def fits(mine, name, free, left, notes, first=False):
     if free - grow - mine < (KEEP / 2 if first else KEEP) or left - grow - mine < (LEFT / 2 if mine < SMALL else LEFT):
         return False
     back = sum(now for _, _, _, now, _ in running if now < STAYS)  # comes back when they end
-    # the first who waits for memory; one who would not fit into an empty PC, or beside Studio, holds up nobody
-    ahead = next((n for n in sorted(notes) if n[4] and n[0] < name and free + back - n[1] >= KEEP), None)
+    # the first who waits for memory; one who would not fit into an empty PC, or beside Studio, holds up nobody. Studio itself holds up nobody
+    # either: it opens under --quiet, at an hour the lead gives (25 Dec 2026: a film that waited stopped eight others for a quarter of an hour)
+    ahead = next((n for n in sorted(notes) if n[4] and n[0] < name and n[1] < STAYS and free + back - n[1] >= KEEP), None)
     if first or not ahead:
         return True
     old = sum(now for other, _, _, now, _ in running if other < ahead[0] and now < STAYS)
