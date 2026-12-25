@@ -512,4 +512,4 @@ return Far.Recipes({
 	["sheep/lamb"] = lamb,
 	["sheep/plank"] = plank,
 	["sheep/log"] = log,
-}, {}, { ["sheep/cream"] = 0.003, ["sheep/rose"] = 0.003, ["sheep/sky"] = 0.003 })
+}, { { "sheep/lamb", 0.025 } }, { ["sheep/cream"] = 0.003, ["sheep/rose"] = 0.003, ["sheep/sky"] = 0.003 })

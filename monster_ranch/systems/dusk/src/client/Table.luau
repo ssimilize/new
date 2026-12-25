@@ -41,6 +41,8 @@ local function wishes(row: any): { string }
 end
 Table.Wishes = wishes
 
+-- The light copy of a thing (Packages.Far): what lies under another one, or runs behind it.
+local LIGHT = "_far"
 local NEEDS = { wobble = { "seat" }, race = { "run" }, hug = { "rug" }, cherry = { "box", "lost" } }
 
 function Table.Names(row: any): { string }
@@ -54,9 +56,15 @@ function Table.Names(row: any): { string }
 		local draws = drawer(id)
 		for _, name in if draws then draws.Names() elseif id == "tower" then own.tower[1] else {} do
 			add(name)
+			if id == "tower" then
+				add(name .. LIGHT)
+			end
 		end
 		for _, what in NEEDS[id] or {} do
 			add(own[what][1])
+			if what == "run" then
+				add(own.run[1] .. LIGHT)
+			end
 		end
 	end
 	return names
@@ -87,6 +95,7 @@ function Table.new(ctx: any, ground: (number, number) -> number, row: any): any
 		ground = ground,
 		own = row.things,
 		things = {},
+		at = {}, -- [thing] = where I have put it
 		up = 0,
 		who = function()
 			return people(ctx)
@@ -104,6 +113,7 @@ function Table:_clear()
 		self.ctx.World.Kit:Drop(one)
 	end
 	table.clear(self.things)
+	table.clear(self.at)
 	if self.drawn then
 		self.drawn:Destroy()
 		self.drawn = nil
@@ -126,11 +136,13 @@ function Table:_put(see: any)
 	elseif see.wish == "wobble" then
 		put(own.seat, Wishes.SEATS)
 	elseif see.wish == "race" then
-		put(own.run, 3)
+		put(own.run, 1)
+		put({ own.run[1] .. LIGHT, own.run[2] }, 2)
 	elseif see.wish == "tower" then
 		for i = 1, see.plates do
 			for k = 1, layers(see, i, own.tower[2]) do
-				put({ own.tower[1][(i + k) % #own.tower[1] + 1], 1 }, 1)
+				local name = own.tower[1][(i + k) % #own.tower[1] + 1]
+				put({ if k == 1 then name else name .. LIGHT, 1 }, 1)
 			end
 		end
 	elseif see.wish == "hug" then
@@ -186,7 +198,11 @@ function Table:Step(dt: number, now: number, see: any)
 	local s = 1.70158
 	local up = 1 + (s + 1) * (self.up - 1) ^ 3 + s * (self.up - 1) ^ 2 -- a little too high, and back
 	local function put(thing: any, x: number, z: number, high: number, turn: CFrame?)
-		thing:PivotTo(CFrame.new(x, self.ground(x, z) + high - (1 - up) * 24, z) * (turn or CFrame.identity))
+		local to = CFrame.new(x, self.ground(x, z) + high - (1 - up) * 24, z) * (turn or CFrame.identity)
+		if self.at[thing] ~= to then -- most of a tower lies still under the ground
+			self.at[thing] = to
+			thing:PivotTo(to)
+		end
 	end
 	local list, own = self.things, self.own
 	if self.drawn then
@@ -260,6 +276,7 @@ function Table:Step(dt: number, now: number, see: any)
 			)
 			if t >= 1 then
 				self.found = nil
+				self.at[cherry] = nil
 				cherry:PivotTo(CFrame.new(0, -4000, 0))
 			end
 		end

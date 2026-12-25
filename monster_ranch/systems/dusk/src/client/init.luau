@@ -23,6 +23,7 @@ local was = 0
 local squash, speed = 1, 0 -- a spring: all of them are soft
 local flown = -1 -- the last beat of his joy that has thrown me
 local high = 0
+local turn = 0 -- frames
 
 function Dusk:Now(): any
 	return ctx.Store:Get("global.Dusk.now") or nil
@@ -210,7 +211,12 @@ local function step(dt: number)
 			else 0,
 	}
 	board:Pose(how, see, now)
-	figure:Pose(CFrame.lookAt(base, base - face), how)
+	-- Seen over the hills he need not move in every frame.
+	local far = (workspace.CurrentCamera.CFrame.Position - base).Magnitude
+	turn += 1
+	if turn % (if far > 1800 then 3 elseif far > 900 then 2 else 1) == 0 then
+		figure:Pose(CFrame.lookAt(base, base - face), how)
+	end
 	board:Step(
 		dt,
 		now,

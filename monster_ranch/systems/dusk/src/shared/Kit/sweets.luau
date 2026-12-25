@@ -235,7 +235,7 @@ return Far.Recipes({
 	["dusk/doughnut"] = { landmark = true, make = doughnut },
 	["dusk/cupcake"] = cupcake,
 	["dusk/star"] = star,
-}, {}, {
+}, { { "dusk/wafer", 0.025 }, { "dusk/star", 0.025 } }, {
 	["dusk/doughnut"] = 0.003,
 	["dusk/cookie"] = 0.003,
 })

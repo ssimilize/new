@@ -377,7 +377,12 @@ return Far.Recipes({
 	["dusk/block_teal"] = { landmark = true, make = block(Wood.TEAL, 1) },
 	["dusk/block_blue"] = { landmark = true, make = block(Wood.BLUE, 2) },
 	["dusk/cushion"] = { landmark = true, make = cushion },
-}, {}, {
+}, {
+	{ "dusk/mouse", 0.025 },
+	{ "dusk/block_red", 0.025 },
+	{ "dusk/block_teal", 0.025 },
+	{ "dusk/block_blue", 0.025 },
+}, {
 	["dusk/drum"] = 0.003,
 	["dusk/cushion"] = 0.003,
 })

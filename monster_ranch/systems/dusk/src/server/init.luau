@@ -37,6 +37,7 @@ local visit: any = nil
 local last = 0
 local met: string? = nil -- who has been here last
 local come: { at: number, n: number }? = nil
+local away = -1 -- the evening on which he stays away
 local places: { [any]: { number } } = {}
 
 function Dusk:Now(): any
@@ -126,11 +127,14 @@ local function step()
 			local at = come.at
 			come = nil
 			Dusk:Come(nil, at)
-		elseif not come and due - now < 2 * Config.TOLD and Opening.open("dusk", due) then
+		elseif not come and n ~= away and due - now < 2 * Config.TOLD and Opening.open("dusk", due) then
 			-- Not into a gong or a wonder; when he would come in the middle of the night he stays away this time.
-			local at = Hills:Claim(due, Config.LONG)
+			local at = Hills:Claim(due, Config.LONG, "dusk")
 			if at - due < 600 then
 				come = { at = at, n = n }
+			else
+				away = n
+				Hills:Claim(due, 0, "dusk") -- gives the time back
 			end
 		end
 		return
@@ -153,6 +157,7 @@ local function step()
 	end
 	if visit.over then
 		visit = nil
+		Hills:Claim(now, 0, "dusk") -- he has gone home early: the rest of his time is free again
 		tell()
 	elseif #facts > 0 or visit.moved or math.abs(visit.see.share - share) > 0 or visit.see.spot ~= spot then
 		tell()
@@ -163,7 +168,7 @@ function Dusk.Init(context)
 	ctx = context
 	Bag, Big, Hills, Mount =
 		ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Hills"), ctx:GetSystem("Mount")
-	visit, come, met, places = nil, nil, nil, {}
+	visit, come, met, away, places = nil, nil, nil, -1, {}
 	ctx:Global().now = false
 	-- The wafers of his tower are ground: whoever stands on one is lifted.
 	Land = ctx:GetSystem("Land")
