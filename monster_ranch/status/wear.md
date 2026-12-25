@@ -1,19 +1,17 @@
 # Lane wear: running note
 
-State on 2026-12-24, 23:05Z. A session that takes this lane over reads this first, then `design/wild/lanes/wear.md`.
+State on 2026-12-25, 01:05Z. A session that takes this lane over reads this first, then `design/wild/lanes/wear.md`.
 
 1. All nine lands have their outfit, seven pieces each: Toon `stillwet`, Jelly `wobble`, Plush `readyornot`, Clay `byhand`, Foil `dontletgo`, Painted `nearlydone`, Film `taketwo`, Fluff `tumbledry`, Moon `fallsup`.
-2. Judged by an outsider, once: Toon, Jelly, Plush, all "mend"; mended since, the second judging is open. The other six are seen only by their maker, none in Studio.
-3. Beside them: thirteen pieces of the great weathers (scarves of storm, comet, ember, frost, coral; cape of rain, crown of all weathers and so on) and One More, the scarf that grows with the longest row (waits for one call by lane hero or folk).
-4. What the champions of the first release wear, one piece each: hats `onepeg`, `ontheminute`, `neverfell` (Toon), `othersock` (Plush), `deephere` (Jelly); `neck/comehereyou`, `hand/notafraid` (Plush); `cape/slowrunner`, `hand/oneintheair` (Jelly). Studio and folk know them. The 18 champions of the other lands: not begun.
-5. The eight anime sets have own heads and are mended after their judges. Seen again on the 24th and good: pilotzero, pawcorps, ribbonvow, grandvoyage. Not yet: moonpatrol, setpoint, nightschool, the walk of ribbonvow, the wave of pilotzero.
-6. Effects (aura, entrance, awakening): Toon, Plush, Jelly, Clay seen and measured, but for the entrance of Clay (red). Foil, Painted, Film, Fluff, Moon are written, not seen, not measured: "built" in the table of `systems/hero_fx/README.md`.
-7. Paint: `Shape:Add` leaves painted rules behind (craters, glints, eyes). `lune run systems/hero_wear/tools/lost` names every place; `Small.move` and `Small.join` take the paint along. All places are mended, two pieces named by the tool (berryberet, tapedfingers) copy it by hand.
-8. Specs: `check` (light) is green for every changed piece. The long ones (hero_wear/held, hero_hair/mix, hero/pieces_2 to 8) wait in line `wear` and have not run since the changes.
-9. Open: riding pictures in all four sitting poses for the lands but Toon, Plush, Jelly; one picture of all nine; heads told apart at 60 pixels.
+2. Outside judges: Toon PASS, Jelly PASS (what they still wished for is done: cape in three layers, skirt with round lobes; pictures wait). Plush mended since its second judge (tail), third one open. Clay and Painted mended once, second judge open. Foil, Film, Fluff, Moon: seen only by their maker.
+3. All 27 champions have a piece of their own (`design/hero/champions.md`); lanes studio and folk have the ids. Seen in the game picture and good: all but Deep Breath, Only Joking, From the Top, No Hurry, One, Two, Four (in line `wear`, look_champs8).
+4. Beside them: thirteen pieces of the great weathers, and One More, the scarf that grows with the longest row (waits for one call by lane hero or folk).
+5. The eight anime sets have own heads and are mended after their judges. Seen again and good: pilotzero, pawcorps, ribbonvow, grandvoyage. Not yet: moonpatrol, setpoint, nightschool; the low flames of limitbreaker (look_lb).
+6. Effects (aura, entrance, awakening): Toon, Plush, Jelly, Clay seen and measured, but for the entrance of Clay (red). Foil and Fluff: their drawings seen, good; not yet the films. Painted, Film, Moon are written, not seen, not measured: "built" in the table of `systems/hero_fx/README.md`.
+7. Words: the language review of the 25th is in for all four systems, Words spec 4 of 4. New own names asked of studio and hero (Limit Breaker, King of Shadows, Lost in Yellow, Splinter, Lick of the Titans, STARSTORM). `python build/tailor/untold.py` names a piece without Spanish or Portuguese.
+8. Specs: `check` (light) is green for every changed piece, hero_wear/held 24 of 24. In line `wear`: hero/pieces_2 to 8, hero_hair/mix_1 to 4 and acts, the effects' own ones.
+9. Open: riding pictures in all four sitting poses for the lands but Toon, Plush, Jelly; one picture of all nine; heads told apart at 60 pixels (far_all is ordered); entrances and awakenings beside a hill.
 10. Tools: `python tools/line.py wear --show`; quick look `zz_look` (README of hero_wear, step 5); painted sheets only after 26 December, 16:58 UTC.
 
-To start again after a stop: `python tools/line.py wear` in the background (one worker, the list is kept in `build/line/wear.json`). Two helpers mend and measure the
-effects: one Moon, Film and Painted, the other the end of Clay, Foil and Fluff; what they have not said is seen stands in `BUILT` of `systems/hero_fx/tools/table.py`.
-Next runs for the effects: byhand entrance_1, aura_1; readyornot awakening_3, entrance_3, aura_3; board, then measure, for dontletgo and tumbledry; fallsup_all, taketwo_all, nearlydone_all.
-Not looked at since they were mended: othersock, slowrunner, comehereyou, the washing of Fluff, the moon with its craters, the paint of (7), the rim of the hats.
+To start again after a stop: `python tools/line.py wear` in the background (one worker, the list is kept in `build/line/wear.json`); `python build/tailor/first.py "<words>"` moves runs to its front.
+Order: judge Plush, Clay, Painted, then Foil, Film, Fluff, Moon (fresh `see.sh <set> sheet back poses flight` first; brief `build/tailor/JUDGE_LAND.md`), then the films of the effects land by land.
