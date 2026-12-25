@@ -6,7 +6,7 @@
 	  invite:Destroy()
 
 	A letter: waits until its pieces are here, flies up in a bow, hangs before her eye, opens, shows what is in it, and flies ahead to where that is.
-	A light: a spark runs from her to where it is, there it rises over the horizon, or over the crest of the hill between, and it goes when she has looked at it for LOOKS seconds.
+	A light: a spark runs from her to where it is, there it rises into the sky (before a hill, if one stands in between), and it goes when she has looked at it for LOOKS seconds.
 	Both are drawn near the eye and as much smaller, like the caps (Rules.CLOSE), so nothing hides them from somebody who is a hill.
 ]]
 
@@ -21,10 +21,13 @@ local COMES, OPENS, STAYS, GOES = 2.2, 0.7, 4.6, 1.5 -- a letter, seconds
 local RUNS, RISES, LOOKS, SINKS = 1.5, 1.4, 4.5, 1.1 -- a light
 local WAITS = 45 -- seconds a light stands there at most when she never looks
 local NEAR = 15 -- studs from the eye to a letter
-local LETTER, LIGHT = 0.3, 0.3 -- so much of the height of the screen it fills
+local MUCH = 0.52 -- so much of the height of the screen it fills: it is there to be seen from afar
+local ASIDE = 0.45 -- a letter: so far to the side where it is, for each stud away
+local EDGE = 0.03 -- that much stays free at the upper edge of the screen
 local V3, UP = Vector3.new, Vector3.yAxis
-local STEEP = 0.25 -- studs up for each stud there: over a steeper hill it would leave her screen, so it stays in front of it
+local LOW = -0.45 -- when she looks down more steeply than that it does not follow her eye
 local STRIDE, AGAIN = 16, 0.3 -- studs and seconds between two looks at the hills
+local MOON, BEHIND = 4.4, 2.4 -- how wide the moon behind it is, and how far behind, in the same measure as WIDE
 local WIDE = 4 -- a row of shared/Calls is about so wide
 
 local Invite = {}
@@ -95,6 +98,10 @@ function Invite:_make()
 			})
 		end
 	end
+	-- A pale moon behind it, in its colour: she looks a little down, half of it hangs before the meadow, and there it would not be read.
+	self.moon = part("Moon", self.folder)
+	self.moon.Shape, self.moon.Material = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
+	self.moon.Color = hex(self.row.colour):Lerp(Color3.new(1, 1, 1), 0.72)
 	self.glow = part("Glow", self.folder)
 	local Fx = self.ctx.Stage.Fx
 	self.trail = Fx:Trail(self.glow, { width = 0.5, life = 0.8, colour = hex(self.row.colour) })
@@ -134,6 +141,10 @@ local MOVES: { [string]: (number, number) -> CFrame } = {
 
 -- All of it at a frame whose front is +z; `much` = studs for one unit of its row.
 function Invite:_show(frame: CFrame, much: number, squash: Vector3?)
+	local round = math.max(0.05, MOON * much)
+	self.moon.Transparency = if much > 0.001 then 0.12 else 1
+	self.moon.Size = V3(0.03 * round, round, round)
+	self.moon.CFrame = frame * CFrame.new(0, 0, -BEHIND * much) * CFrame.Angles(0, math.pi / 2, 0)
 	for n, one in self.things do
 		local main = self.things[one.of or n]
 		if not main.wide or main.rows ~= main.thing.rows then -- its real form is here now
@@ -172,14 +183,23 @@ local function flat(v: Vector3): Vector3
 	return if one.Magnitude > 0.01 then one.Unit else -Vector3.zAxis
 end
 
+-- Against the sky, as high as her screen allows: studs up for each stud away, to its middle, and half of its height.
+local function high(eye: CFrame, lens: number): (number, number)
+	local look = eye.LookVector
+	local half = math.tan(math.rad(lens) / 2) * MUCH
+	local pitch = math.clamp(look.Y / math.max(0.1, math.sqrt(look.X ^ 2 + look.Z ^ 2)), LOW, 0.35)
+	return math.tan(math.atan(pitch) + math.rad(lens) / 2) - half * 1.1 - EDGE, half
+end
+
 -- Before her eye, a little aside to where it is.
 function Invite:_letter(eye: CFrame, lens: number): boolean
 	local Stage, t = self.ctx.Stage, self.since
-	local much = 2 * NEAR * math.tan(math.rad(lens) / 2) * LETTER / WIDE
-	local ahead = eye.LookVector
+	local up, half = high(eye, lens)
+	local much = 2 * NEAR * half / WIDE
+	local ahead = flat(eye.LookVector)
 	local there = flat(self.goal - eye.Position)
 	local side = if eye.RightVector:Dot(there) >= 0 then 1 else -1
-	local spot = eye.Position + ahead * NEAR + eye.UpVector * much * 1.7 + eye.RightVector * side * much * 3.2
+	local spot = eye.Position + (ahead + flat(eye.RightVector) * side * ASIDE + UP * up) * NEAR
 	self.spot = if self.spot then self.spot:Lerp(spot, self.ease) else spot
 	spot = self.spot
 	local face = CFrame.lookAlong(spot, -flat(eye.Position - spot)) -- its back to where she looks, its front (+z) to her
@@ -243,57 +263,55 @@ function Invite:_letter(eye: CFrame, lens: number): boolean
 	return true
 end
 
--- What the hills between leave free: how far away it may stand, and how steeply she looks up to the highest crest before that.
-function Invite:_free(eye: Vector3, there: Vector3, far: number): (number, number)
-	local crest = 0
+-- How far away it may stand so that no hill hides its lower edge, which is so many studs up for each stud away.
+function Invite:_free(eye: Vector3, there: Vector3, far: number, edge: number): number
 	for d = STRIDE, far, STRIDE do
-		local slope = (self.height(eye.X + there.X * d, eye.Z + there.Z * d) - eye.Y) / d
-		if slope > STEEP then
-			return math.max(d - STRIDE, STRIDE), crest
+		if self.height(eye.X + there.X * d, eye.Z + there.Z * d) - eye.Y > edge * d then
+			return math.max(d - STRIDE, STRIDE)
 		end
-		crest = math.max(crest, slope)
 	end
-	return far, crest
+	return far
 end
 
 function Invite:_light(eye: CFrame, lens: number, dt: number): boolean
 	local Stage, t = self.ctx.Stage, self.since
 	local way = self.goal - eye.Position
 	local there = flat(way)
+	local up, half = high(eye, lens)
 	local far = math.clamp((way * V3(1, 0, 1)).Magnitude, 70, Rules.CLOSE)
 	if self.time >= (self.asks or 0) then
 		self.asks = self.time + AGAIN
-		self.free, self.crest = self:_free(eye.Position, there, far)
-		self.drawn, self.up = self.drawn or self.free, self.up or self.crest
+		self.free = self:_free(eye.Position, there, far, up - half * 0.8)
+		self.drawn, self.up = self.drawn or self.free, self.up or up
 	end
 	self.drawn += (self.free - self.drawn) * self.ease
-	self.up += (self.crest - self.up) * self.ease
+	self.up += (up - self.up) * self.ease
 	far = self.drawn
-	local much = 2 * far * math.tan(math.rad(lens) / 2) * LIGHT / WIDE
-	local high = eye.Position + there * far + UP * (far * math.max(0.08, self.up + 0.03) + much * 1.9)
-	local low = high - UP * much * 5.5
-	local face = CFrame.lookAlong(high, there)
+	local much = 2 * far * half / WIDE
+	local top = eye.Position + (there + UP * self.up) * far
+	local low = top - UP * much * 5.5
+	local face = CFrame.lookAlong(top, there)
 	if self.phase == "comes" then
 		-- The spark begins where she looks, so that her eye goes along.
 		local share = Ease.inOutSine(math.min(1, t / RUNS))
 		local from = eye.Position + eye.LookVector * 16
-		local at = from:Lerp(high, share * share)
+		local at = from:Lerp(top, share * share)
 		self.glow.CFrame = CFrame.new(at + UP * math.sin(share * math.pi) * far * 0.06)
 		if t >= RUNS then
 			self:_quiet()
 			self:_to("rises")
-			Stage.Fx:Burst(self.row.fx, high, { size = much, colour = hex(self.row.colour) })
+			Stage.Fx:Burst(self.row.fx, top, { size = much, colour = hex(self.row.colour) })
 			Stage.Sound:Play(self.row.opens, { at = eye.Position + there * 30, volume = 0.8 })
 		end
 	elseif self.phase == "rises" then
 		local share = Ease.outBack(math.min(1, t / RISES))
-		self:_show(CFrame.new(low:Lerp(high, share)) * face.Rotation, much)
+		self:_show(CFrame.new(low:Lerp(top, share)) * face.Rotation, much)
 		if t >= RISES + 1 then
 			self.phase = "stays" -- `since` goes on: her head is still turning
 		end
 	elseif self.phase == "stays" then
 		self:_show(face, much)
-		if eye.LookVector:Dot((high - eye.Position).Unit) > 0.8 then
+		if eye.LookVector:Dot((top - eye.Position).Unit) > 0.8 then
 			self.looked += dt
 		end
 		if self.looked >= LOOKS or t >= WAITS then
@@ -301,7 +319,7 @@ function Invite:_light(eye: CFrame, lens: number, dt: number): boolean
 		end
 	else
 		local share = math.min(1, t / SINKS)
-		self:_show(CFrame.new(high:Lerp(low, share * share)) * face.Rotation, much)
+		self:_show(CFrame.new(top:Lerp(low, share * share)) * face.Rotation, much)
 		return share < 1
 	end
 	return true

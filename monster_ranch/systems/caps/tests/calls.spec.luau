@@ -113,24 +113,17 @@ return function(t)
 			expect(workspace:FindFirstChild("Invite") ~= nil).toBe(true)
 			c:Advance(30, 1 / 5)
 			expect(workspace:FindFirstChild("Invite")).toBe(nil)
-			-- No hill hides it: over the crest of a soft one, in front of a steep one.
+			-- No hill hides it: far away over a soft one, in front of a steep one.
 			local Invite = c:require(c.systems.Caps.Invite)
 			local eye, ahead = c.globals.Vector3.new(0, 10, 0), c.globals.Vector3.new(0, 0, 1)
-			local function free(height)
-				return Invite._free({ height = height }, eye, ahead, 320)
+			local function free(tall: number): number
+				return Invite._free({
+					height = function(_, z)
+						return if z > 100 then tall else 0
+					end,
+				}, eye, ahead, 320, 0.1)
 			end
-			local far, crest = free(function()
-				return 0
-			end)
-			expect(far == 320 and crest == 0).toBe(true)
-			far, crest = free(function(_, z)
-				return if z > 150 and z < 250 then 42 else 0
-			end)
-			expect(far == 320 and crest > 0.19 and crest < 0.22).toBe(true)
-			far = free(function(_, z)
-				return if z > 100 then 80 else 0
-			end)
-			expect(far).toBe(96)
+			expect({ free(0), free(20), free(80) }).toEqual({ 320, 320, 96 })
 		end)
 	end)
 end
