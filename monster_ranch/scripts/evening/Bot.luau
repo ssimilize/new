@@ -514,10 +514,21 @@ function Bot:Light(shown: any?): any
 		self.date, self.company, self.had = date, {}, Hearts(save.sewn)
 	end
 	local land = self.Lands.at(at.x, at.z)
+	local able, Friends = {}, self:Sys("Friends")
+	for _, id in Friends:List(me) do
+		table.insert(able, { line = Friends:Get(me, id).line, holds = Friends:Holds(me, id) })
+	end
+	local body, left = self.t
+		.Shared("Story", "Pull")
+		.borrowed(self:Client("session.Big.loans"), Big:Free(me), self:Size(), self:Unix())
 	return {
 		seen = save.seen,
+		minutes = if type(save.began) == "number" then (self:Unix() - save.began) / 60 else math.huge,
 		hearts = Story:Hearts(me, "toon"),
 		step = Story:Land(me, "toon").step,
+		did = Story:Land(me, "toon").done,
+		pants = Big:Size("s_pants", me),
+		wind = self.t.Shared("Story", "Pull").blows(able),
 		print = save.prints.toon,
 		at = at,
 		open = open,
@@ -528,13 +539,13 @@ function Bot:Light(shown: any?): any
 		hill = awake and awake.x and awake,
 		cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
 		caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
-		body = self.t
-			.Shared("Story", "Pull")
-			.borrowed(self:Client("session.Big.loans"), Big:Free(me), self:Size(), self:Unix()),
+		body = body,
+		left = left,
 		hands = self:Client("session.Story.hands"),
 		sewn = save.sewn,
 		need = Story:Needed(me, land),
 		friends = Hills and self.h:Section(me, "Hills").friends,
+		heard = self:Client("global.Hills.waits") or {},
 		shown = shown,
 		came = {},
 		company = self.company,

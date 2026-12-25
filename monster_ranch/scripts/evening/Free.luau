@@ -32,6 +32,7 @@ return function(bot, t, hands)
 	local before: string? = nil
 	local called: { [string]: number } = {}
 	local Pull, LEAD = t.Shared("Story", "Pull"), t.Shared("Story", "Config").LEAD
+	local Lead = t.Shared("Story", "Lead")
 	local forgets, knows = LEAD.forget, nil
 
 	local function save(system: string): any
@@ -275,7 +276,17 @@ return function(bot, t, hands)
 			add("the washing", "washpants", C.WASHING.x, C.WASHING.z, function()
 				bot:Be(1)
 				bot:Walk(C.WASHING.x, C.WASHING.z, 14)
-				bot:Ask("Story.Do", { id = "pants" })
+				local down = bot:Try("Story.Do", { id = "pants" })
+				if not down then
+					local held = {}
+					for _, loan in bot:Client("session.Big.loans") or {} do
+						table.insert(held, `{loan.n} of {loan.key or loan.sky}`)
+					end
+					bot:Stuck(
+						"story",
+						"the pants do not come down, in her hand are " .. table.concat(held, ", ")
+					)
+				end
 				bot:Wait(2)
 				-- As a hill to the mill, and all of it in there, before her lights fly home.
 				bot:Walk(C.MILL.x, C.MILL.z, C.TOON.POUR * 0.8)
@@ -302,8 +313,12 @@ return function(bot, t, hands)
 					"story",
 					"nobody comes out of the leg"
 				)
-				bot:Fight()
-				bot:Wait(8) -- it sits in her hands, and then it comes along
+				if bot:Fight() then
+					bot:Hold()
+					bot:Wait(20, function() -- it sat in her hands, and now it comes along
+						return bot:Sys("Story"):Land(bot.player, "toon").step >= 6
+					end)
+				end
 			end, "fight", 60)
 		end
 
@@ -460,7 +475,10 @@ return function(bot, t, hands)
 		end
 	end
 
+	local led: any = nil
+
 	return function(seconds: number, calls: (() -> boolean)?): { any }
+		led = led or bot.follows and require("./Led").new(bot, t, called) or nil
 		local till, notes = bot:Now() + seconds, {}
 		while bot:Now() < till and not (calls and calls()) do
 			local list = {}
@@ -474,20 +492,12 @@ return function(bot, t, hands)
 			local call = bot:Light(called)
 			if bot:Now() > forgets then -- as the light itself does (story client, lead)
 				forgets = bot:Now() + LEAD.forget
-				for id in called do
-					if string.sub(id, 1, 4) ~= "new " then
-						called[id] = 0
-					end
-				end
+				Lead.forget(called, false)
 			end
 			local n = Pull.known(call)
 			if n ~= knows then
 				knows = n
-				for id in called do
-					if string.sub(id, 1, 4) == "new " then
-						called[id] = nil
-					end
-				end
+				Lead.forget(called, true)
 			end
 			local dull = call.quiet >= DULL
 			local light = dull and Pull.where(call) or nil
@@ -501,7 +511,7 @@ return function(bot, t, hands)
 					bot.company[call.whom] = true
 				end
 				local to = bot.Lands.at(call.x, call.z)
-				if not bot.stays and to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
+				if not bot.stays and not led and to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
 					table.insert(list, {
 						kind = "over the border",
 						id = "over " .. to,
@@ -511,6 +521,7 @@ return function(bot, t, hands)
 					})
 				end
 			end
+			local goal: any = nil
 			if bot.stays then
 				local kinds, n = {}, 0
 				for _, idea in list do
@@ -534,6 +545,26 @@ return function(bot, t, hands)
 				end
 				if idea.kind ~= before and worth < least and not (tired and other and idea.verb == tired) then
 					best, least = idea, worth
+				end
+			end
+			if led then
+				best, goal = led:Next(list)
+				if goal and not best then -- she goes there, and stands before it
+					local far = bot:Far(goal.x, goal.z)
+					local fine = pcall(bot.Walk, bot, goal.x, goal.z, 20)
+					bot:Doing("looks round")
+					if fine and far > 40 then
+						led:_step() -- and what does she see from here?
+					elseif fine then
+						led:Empty(goal)
+					else
+						led:Ended(goal, "no way there")
+					end
+					bot:Wait(LOOKS)
+					continue
+				elseif not goal then
+					bot:Wait(LOOKS)
+					continue
 				end
 			end
 			if dull then
@@ -566,6 +597,12 @@ return function(bot, t, hands)
 				bot:Doing(best.kind)
 				best.run()
 			end)
+			if led then
+				led:Ended(
+					goal,
+					if fine then nil elseif type(problem) == "table" then problem.why else tostring(problem)
+				)
+			end
 			local note: any = { kind = best.kind, id = best.id, at = began, took = bot:Now() - began }
 			if not fine then
 				tried[best.id] = true -- not today

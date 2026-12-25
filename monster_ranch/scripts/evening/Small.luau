@@ -52,6 +52,7 @@ function Small.play(first: any, t: any, options: any): string
 			second[step.id] = step
 			table.insert(steps, step)
 		end
+		bot.follows = options.follow == true
 		local me, did = bot.player, {}
 		local Story, Big, Bag = bot:Sys("Story"), bot:Sys("Big"), bot:Sys("Bag")
 		local function hearts(): number
@@ -102,6 +103,20 @@ function Small.play(first: any, t: any, options: any): string
 					end
 				end,
 			})
+		end
+		if options.follow then -- she knows no page: only what the film and the hand show her, then the light
+			bot.steps = {}
+			local own = {}
+			for _, step in steps do
+				if #own > 0 and own[#own].id == "touch" then
+					if t.Shared("Story", "Config").ById[step.id] then
+						bot.steps[step.id] = step
+					end
+				else
+					table.insert(own, step)
+				end
+			end
+			steps = if day == 1 then own else {}
 		end
 		if options.stay then
 			local land = bot.Lands.ById[options.stay]
@@ -195,6 +210,9 @@ function Small.play(first: any, t: any, options: any): string
 		local quiet, fresh, had2, dull = {}, {}, {}, ""
 		if bot.vain then
 			dull = "\n\nTried in vain: " .. table.concat(bot.vain, "; ", 1, math.min(14, #bot.vain)) .. "."
+		end
+		if bot.led then
+			dull ..= require("./Led").report(bot.led)
 		end
 		if #order > 0 then
 			dull ..= "\n\nThe light, when nothing had been new for a minute, and in brackets what she did: " .. table.concat(

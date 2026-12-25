@@ -13,6 +13,8 @@
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
 		lune run scripts/evening -- --minutes 15 --days 10     a small player, so long each day (evening/Small): when does she call a Hill
+		lune run scripts/evening -- --minutes 52 --days 2 --follow     she only ever follows the light on her shoulder (evening/Led): every goal has
+		                                              to end with something she sees
 		lune run scripts/evening -- --pay             stars per minute of each kind of play, over all whole runs so far (evening/Pay)
 		lune run scripts/evening -- --day 2           the second evening, 16 hours after the first one ended (evening/Day2); --away 504
 		lune run scripts/evening -- --release 14      this day of the release (content/Opening); 0 when nothing is said, the day it opens
@@ -56,7 +58,7 @@ while process.args[index] do
 	assert(name, "unknown argument " .. process.args[index])
 	if name == "pay" then
 		options.pay = "previews/reports/pay"
-	elseif name == "brief" or name == "phone" or name == "clumsy" then
+	elseif name == "brief" or name == "phone" or name == "clumsy" or name == "follow" then
 		options[name] = true
 	else
 		index += 1
