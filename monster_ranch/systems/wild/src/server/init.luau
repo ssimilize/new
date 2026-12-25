@@ -234,7 +234,7 @@ function Wild:Remove(key: string, why: string)
 	for _, p in byUser do
 		if p.knows[m.id] then
 			p.knows[m.id] = nil
-			ctx.Net:Fire(p.player, "Gone", { ids = { m.id } })
+			ctx.Net:Fire(p.player, "Gone", { ids = { m.id }, joined = why == "joined" or nil })
 		end
 	end
 	Big:Forget(key)

@@ -17,6 +17,8 @@
 	  Wild:Soon(x, z, seconds?)         she will be there in a moment (a film, a flight): the bodies of the herds round this place are
 	                                    made first, the nearest before all others. Ends by itself when she is there, or after 90 s
 	  Wild:Meets() -> key | nil, whole  whom she is about to meet (Nearing); whole = its bodies of all four sizes are here
+	  Wild:Wear(critter, stuff) -> off(shake?)      the piece that says "wild" on a critter of your own (Mark): the other one in a ring,
+	                                    whoever sits on her lap. off() = away, off(true) = it has become a friend and shakes it off
 	  Wild:Stats() -> { all, bodies, shapes, leaves, aloft, pictures, scarves, ms }      leaves = so many still sleep under
 	                                    a leaf, without a body; aloft = so many hang, float or look out of a pocket (Perch)
 	Cues
@@ -37,6 +39,7 @@ local Blanket = require(script.Blanket)
 local Body = require(script.Body)
 local Bowl = require(script.Bowl)
 local Far = require(script.Far)
+local Mark = require(script.Mark)
 local Nearing = require(script.Nearing)
 local Perch = require(script.Perch)
 local Track = require(script.Track)
@@ -49,6 +52,7 @@ local Land: any
 local far: any
 local blanket: any
 local tuft: any
+local marks: any
 local perch: any
 local nearing: any
 local meets: any -- the row she is about to meet
@@ -161,6 +165,10 @@ function Wild:Soon(x: number, z: number, seconds: number?)
 	soon = { x = x, z = z, till = ctx:Now() + (seconds or 90) }
 end
 
+function Wild:Wear(critter: any, stuff: string?): (boolean?) -> ()
+	return marks:Put(critter, stuff)
+end
+
 function Wild:Meets(): (string?, boolean)
 	return meets and meets.key, whole
 end
@@ -171,11 +179,14 @@ function Wild:Stats(): any
 		shapes += if row.shape then 1 else 0
 	end
 	local up = perch:Stats()
+	local worn, flying = marks:Count()
 	return {
 		all = #list,
 		bodies = bodies,
 		shapes = shapes,
 		leaves = tuft:Count(),
+		marks = worn, -- so many wear the piece that says they are wild; flying = so many have just been shaken off
+		flying = flying,
 		aloft = up.aloft,
 		pictures = up.pictures,
 		scarves = up.scarves,
@@ -185,9 +196,9 @@ end
 
 -- ─── Who is there ────────────────────────────────────────────────────────────────────
 
-local function drop(row)
+local function drop(row, joined: boolean?)
 	if row.body then
-		row.body:Destroy()
+		row.body:Destroy(joined)
 		row.body = nil
 		bodies -= 1
 	end
@@ -371,7 +382,7 @@ local function embody()
 	if row and not row.body and rows[row.id] == row then
 		made = now
 		bodies += 1
-		row.body = Body.new(ctx, row)
+		row.body = Body.new(ctx, row, marks)
 		row.calm = false
 	end
 end
@@ -676,6 +687,7 @@ local function step(dt: number)
 			row.calm = calm(row, moved)
 		end
 	end
+	marks:Step(dt)
 	tuft:Step(now)
 	perch:Step(list, now)
 	far:Flush()
@@ -695,7 +707,7 @@ function Wild.Init(context)
 	Bowl.start(ctx)
 	table.clear(veils)
 	blanket = Blanket.start(ctx)
-	tuft, soon = Tuft.new(ctx), nil
+	tuft, soon, marks = Tuft.new(ctx), nil, Mark.new(ctx)
 	nearing, meets, whole = Nearing.new(), nil, false
 	perch = Perch.new(ctx, Land)
 	for _, land in Lands.List do
@@ -710,7 +722,7 @@ function Wild.Init(context)
 	ctx.Net:On("Gone", function(gone)
 		for _, id in gone.ids do
 			if rows[id] then
-				drop(rows[id])
+				drop(rows[id], gone.joined)
 			end
 		end
 	end)

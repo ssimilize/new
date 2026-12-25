@@ -14,6 +14,7 @@
 	    nudge    somebody smaller has leant on it for a second: head round, there is a face; it sleeps or chews on afterwards     houses, hills
 	    creep    walks up behind you, hides its face when you turn round           Boolet
 	    bow      chest down, rump up: play with me                   after all kind ones; that is how a fight begins
+	    stay     nothing to ask, or no answer: it keeps her company        whoever came by itself (sniff, creep, come), one at a time
 	    follow   it was asked for (hiccups, lost babies ...): stays behind you
 
 	  A player says the most by being still: whoever stands or walks is come to, whoever gallops is raced or made way for.
@@ -29,6 +30,7 @@ local Notice = {}
 
 local MOST = 3 -- of one herd
 local CALM, GALLOP = 9, 26 -- studs a second, of the player's own size (see pace)
+local STAYS, LOOKED, LONGEST = 40, 3, 90 -- who came to her by itself stays at least so long and until she has looked at it so long; never longer
 local NUDGE, AGAIN = 0.9, 14 -- seconds somebody leans on a large one until it looks round; so long it then lets it be
 local AS = { 0.4, 1, 0.75, 0.8 } -- what is quick for a horse is quicker for a kitten
 
@@ -152,7 +154,7 @@ local function meet(life, h, m, p, now: number): boolean
 	if gap == 0 and m.size >= 2 then
 		begin(m, "lean", p, now, 16)
 	elseif habit.scene == "creep" and calm then
-		begin(m, "creep", p, now, 18)
+		begin(m, "creep", p, now, 90)
 	elseif gap < 0 then
 		begin(m, "bend", p, now, 9)
 	elseif calm and rng:Next() < 0.35 + 0.5 * habit.bold then
@@ -224,6 +226,29 @@ local function ask(life, m, p, now: number): boolean
 	return true
 end
 
+-- Whoever came to her by itself does not turn round at once when there is nothing to ask, or no answer: a player saw a golden one as
+-- tall as a horse come, look at her and be gone after nine seconds, and never knew what it wanted (Studio, 25 Dec 2026). One at a time.
+local function stay(m, p, now: number): boolean
+	local other = p.company
+	local with = other and other ~= m and other.notice
+	if with and with.kind == "stay" and with.p.user == p.user or now > (m.came or -1e9) + LONGEST then
+		return false
+	end
+	p.company = m
+	begin(m, "stay", p, now, LONGEST)
+	return true
+end
+
+local function greet(life, m, p, now: number): boolean
+	m.came = now
+	return ask(life, m, p, now) or stay(m, p, now)
+end
+
+-- Does the player look at it?
+local function seen(m, p, far: number): boolean
+	return (-sin(p.r) * (m.x - p.x) - cos(p.r) * (m.z - p.z)) / max(0.1, far) > 0.25
+end
+
 local steps: { [string]: (any, any, any, any, number, number) -> boolean } = {}
 
 function steps.look(_life, m, n, p, now, dt)
@@ -244,7 +269,7 @@ function steps.sniff(life, m, n, p, now, dt)
 			Life.Say(m, "boop")
 			return far < touch * 3 or bore(m, p, now, 25)
 		end
-		return ask(life, m, p, now)
+		return greet(life, m, p, now)
 	elseif pace(p) > GALLOP or far > touch * 9 or now > n.till then
 		return bore(m, p, now, 20)
 	elseif far < touch * 1.15 then
@@ -385,28 +410,60 @@ function steps.nudge(life, m, n, p, now, dt)
 	return true
 end
 
+-- It wants to be found: whoever looks at it for LOOKED seconds has caught it, and so has whoever comes close, seen or not. Then it laughs.
 function steps.creep(life, m, n, p, now, dt)
 	local far = away(m, p)
-	if now > n.till or far > 90 then
+	if far > 90 or now > n.till then
 		return bore(m, p, now, 20)
 	end
-	-- Does the player look this way?
-	local dx, dz = m.x - p.x, m.z - p.z
-	local seen = (-sin(p.r) * dx - cos(p.r) * dz) / max(0.1, far) > 0.25
+	local looks = seen(m, p, far)
 	local touch = 0.6 * (m.studs + p.studs)
-	if seen then
+	if looks and far < 4 * touch + 20 then
+		n.looked = (n.looked or 0) + dt
+	end
+	if n.met or far <= touch * 1.2 or (n.looked or 0) >= LOOKED then
+		n.met = n.met or now
+		m.v = 0
+		Life.Turn(m, Life.To(m.x, m.z, p.x, p.z), dt)
+		Life.Say(m, "cheer") -- boo!
+		if now > n.met + 2 then
+			return greet(life, m, p, now)
+		end
+	elseif looks then
 		m.v = 0
 		Life.Say(m, "shy")
-	elseif far > touch * 1.2 then
+	else
 		m.tx, m.tz, m.speed = p.x, p.z, Life.Walks(m) * 1.6
 		life:Move(m, dt, life.CREEPS)
+	end
+	return true
+end
+
+-- Company: it stands beside her and looks at her; when she comes close it is glad, and asks her once more.
+function steps.stay(life, m, n, p, now, dt)
+	local far = away(m, p)
+	local touch = 0.6 * (m.studs + p.studs)
+	if seen(m, p, far) then
+		n.looked = (n.looked or 0) + dt
+	end
+	local since = now - m.came
+	if far > 60 + 2 * m.studs or since > LONGEST or since > STAYS and (n.looked or 0) >= LOOKED then
+		return bore(m, p, now, 45)
+	end
+	m.v = 0
+	Life.Turn(m, Life.To(m.x, m.z, p.x, p.z), dt)
+	if far > touch * 1.6 then
+		n.apart, n.near = true, nil
+	elseif not n.near then
+		n.near = now
+	end
+	if n.near and now < n.near + 3 then
+		Life.Say(m, if n.apart then "happy" else "giggle")
+	elseif n.near and n.apart and not n.again then
+		n.again = true
+		ask(life, m, p, now)
 	else
-		m.v = 0
-		Life.Say(m, "cheer") -- boo!
-		n.boo = n.boo or now
-		if now > n.boo + 2 then
-			return ask(life, m, p, now)
-		end
+		Life.Say(m, if (now - n.at) % 7 < 2.5 then "wave" else "look")
 	end
 	return true
 end
@@ -420,7 +477,7 @@ function steps.come(life, m, n, p, now, dt)
 		life:Move(m, dt, life.RUNS)
 		return true
 	end
-	p.asked = now + 22
+	p.asked, m.came = now + 22, now
 	begin(m, "bow", p, now, 20)
 	return true
 end
@@ -432,7 +489,7 @@ function steps.bow(_life, m, n, p, now, dt)
 	if now > n.till or far > 60 + 2 * m.studs then
 		Life.Say(m, "sit")
 		n.over = n.over or now
-		return now < n.over + 1.5 or bore(m, p, now, 40)
+		return now < n.over + 1.5 or far <= 60 + 2 * m.studs and stay(m, p, now) or bore(m, p, now, 40)
 	end
 	Life.Say(m, "bow")
 	return true

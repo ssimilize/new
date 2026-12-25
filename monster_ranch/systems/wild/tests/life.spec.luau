@@ -269,6 +269,40 @@ return function(t)
 			expect(bows(1, 3)).toBe(true)
 		end)
 
+		it(
+			"keeps her company who came to her by itself: forty seconds and seen for three, glad when she comes close",
+			function()
+				for _, line in { "inklet", "boolet" } do
+					local w = world(3)
+					local herd = w.herd(line, { 0, 1, 0, 0 }, { from = 0, till = 24 })
+					local m = herd.list[1]
+					m.x, m.z = 0, -60
+					local p = w.player(1, 0, 0)
+					p.pool = 0 -- too new for a horse to ask: that one used to be gone at once
+					w.live(1)
+					t.Server("Wild", "Notice")
+						.Begin(m, if line == "inklet" then "sniff" else "creep", p, w.now, 90)
+					local met, gone, glad, near
+					w.live(150, function()
+						local n = m.notice
+						if n and n.kind == "stay" and not met then
+							met = w.now
+							p.x, p.z = m.x + 40, m.z -- she steps back ...
+						elseif met and not near and w.now > met + 6 then
+							near, p.x, p.z = w.now, m.x + 5, m.z -- ... and comes again
+							p.r = math.pi / 2 -- it stands before her
+						end
+						glad = glad or near and name(m) == "happy"
+						if met and not gone and not (n and n.p == p) then
+							gone = w.now
+						end
+					end)
+					expect({ line, met ~= nil, glad == true, gone ~= nil }).toEqual({ line, true, true, true })
+					expect(gone - met > 38 and gone - met < 92).toBe(true)
+				end
+			end
+		)
+
 		it("does not hear a kitten behind its back, but sees one before its face", function()
 			for _, before in { false, true } do
 				local w = world(3)

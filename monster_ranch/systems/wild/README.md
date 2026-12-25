@@ -117,6 +117,18 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
 - `Wild:Meets()` says who it is and whether all four are here. `tests/client_near.spec.luau` measures the seconds (`NEARING=1` compares), with
   estimated costs of a body, not costs measured in Studio.
 
+## One piece says "wild" (client/Mark)
+- Everybody nobody owns has one thing stuck in the fur of the head, by what it is made of: a leaf (`wild/mark_leaf`, Toon and all lands
+  without a piece of their own), a loose thread (Plush), a bubble (Jelly). One mesh, as wide as the head; nobody's friend ever has one.
+- A guest that still has cloud on its head has only that.
+- A critter that another system makes for a wild one (the other one in a ring, whoever sits on her lap) gets it with `Wild:Wear(critter, stuff)`;
+  `off(true)` in the moment it becomes a friend: it shakes, and the piece flies off.
+
+## Who comes by itself stays (server/Notice, `stay`)
+- Whoever came to her (sniffs at her, creeps up behind her, runs to her in her first great weather) keeps her company at least 40 seconds and
+  until she has looked at it for three, 90 at the most; one at a time. When she comes close it is glad, and asks her once more.
+  It leaves when she is far off. Before, it was gone at once when there was nothing to ask (seen in Studio: nine seconds).
+
 ## Somebody leans on it (server/Notice, `nudge`)
 - A house or a hill that somebody smaller has stood right up against for a second turns its head, then itself, and bends down until one sees the
   face, also asleep and from behind; then it sleeps on. For kittens and horses the rule of the boo stays (nobody hears a kitten behind it).

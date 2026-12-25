@@ -11,7 +11,7 @@ return function(T, _Content)
 		},
 		Events = {
 			"Herd", -- buffer, 8 bytes a monster: shared/Herd.luau
-			"Gone", -- { ids = { id } }: never to come back
+			"Gone", -- { ids = { id }, joined = true | nil }: never to come back; joined: it is somebody's friend now
 			"Woke", -- { line, x, z }: this family comes out from under its blanket, for you
 		},
 		Topics = {

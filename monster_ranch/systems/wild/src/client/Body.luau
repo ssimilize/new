@@ -1,13 +1,13 @@
 --[[
 	Body: a wild monster near enough to be a critter. It knows how to do each act of shared/Herd.
 
-		Body.new(ctx, row) -> body           unseen until its mesh is there: `body.shown`
+		Body.new(ctx, row, marks) -> body    unseen until its mesh is there: `body.shown`; marks: client/Mark, says that it is wild
 		body:Step(now, x, y, z, r, act, speed, turn, slope, aloft?)
 		body:Size(size)                      it is another size now: it swells or shrinks, and gets the body of that size as soon as there is one
 		body:Coat(id | nil)                  the look of a weather, or its own again
 		body:Hide(on)                        out of the world, but kept ready
 		body:Take() / body:Back()            another system moves the critter now (a fight, somebody's hands), or not any more
-		body:Destroy()
+		body:Destroy(joined?)                joined: it is somebody's friend now, its mark flies off
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -66,7 +66,7 @@ local function cloud(ctx)
 	}
 end
 
-local function critter(ctx, row, size: number): any
+local function critter(ctx, row, size: number, marks: any): any
 	if row.cloud then
 		cloud(ctx)
 	end
@@ -84,14 +84,26 @@ local function critter(ctx, row, size: number): any
 	one.wildHome, one.wildWaits = one.model.Parent, true
 	one.home = LIMBO
 	one.model.Parent = LIMBO
+	if not row.cloud then
+		one.wildMark = marks:Put(one, row.stuff) -- a guest with cloud on its head says it already
+	end
 	return one
 end
 
-function Body.new(ctx, row): any
+-- Gives its mark back first: the Kit keeps it for the next one.
+local function gone(one)
+	if one.wildMark then
+		one.wildMark()
+	end
+	one:Destroy()
+end
+
+function Body.new(ctx, row, marks): any
 	local self = setmetatable({
 		ctx = ctx,
 		row = row,
-		critter = critter(ctx, row, row.studs),
+		marks = marks,
+		critter = critter(ctx, row, row.studs, marks),
 		shown = false,
 		act = 0,
 		again = 0,
@@ -110,11 +122,11 @@ function Body:Size()
 	self.critter:Resize(self.row.studs, SWELL)
 	self.critter:Squash(-0.2)
 	if self.next then
-		self.next:Destroy()
+		gone(self.next)
 		self.next = nil
 	end
 	if self.critter.form ~= self.row.size + 1 then
-		self.next = critter(self.ctx, self.row, self.row.studs)
+		self.next = critter(self.ctx, self.row, self.row.studs, self.marks)
 	end
 end
 
@@ -233,7 +245,7 @@ function Body:Step(
 			self.next.height = one.height
 			self.next:Resize(self.row.studs, SWELL)
 			self.next:Squash(-0.25)
-			one:Destroy()
+			gone(one)
 			one = self.next
 			self.critter, self.next, self.handle, self.act = one, nil, nil, 0
 			self.shown = true
@@ -268,11 +280,14 @@ function Body:Step(
 	end
 end
 
-function Body:Destroy()
+function Body:Destroy(joined: boolean?)
 	self.gone = true
-	self.critter:Destroy()
+	if joined and self.critter.wildMark and self.shown then
+		self.marks:Free(self.critter)
+	end
+	gone(self.critter)
 	if self.next then
-		self.next:Destroy()
+		gone(self.next)
 	end
 end
 

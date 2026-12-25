@@ -80,6 +80,70 @@ return function(t)
 			expect(problems(c)).toEqual({})
 		end)
 
+		it(
+			"puts one piece on the head of everybody who is wild, and it flies off whoever becomes a friend",
+			function()
+				local h, _, Wild, c = world()
+				go(c, 4)
+				local mine = c.kernel:Get("Wild")
+				local stats = mine:Stats()
+				expect(stats.marks > 0).toBe(true)
+				expect(stats.marks <= stats.bodies).toBe(true)
+				local function piece(critter)
+					for _, one in critter.model:GetDescendants() do
+						if string.find(one.Name, "mark_") then
+							return one
+						end
+					end
+					return nil
+				end
+				local key, body
+				for _, row in Wild:Near(335, 330, 120) do
+					local one = mine:Body(row.key)
+					if one and piece(one) then
+						key, body = row.key, one
+						break
+					end
+				end
+				expect(body ~= nil).toBe(true)
+				-- Won: the body goes, the piece flies and is gone a moment later.
+				Wild:Remove(key, "joined")
+				go(c, 0.4)
+				expect(mine:Body(key)).toBe(nil)
+				expect(mine:Stats().flying).toBe(1)
+				go(c, 2)
+				expect(mine:Stats().flying).toBe(0)
+				-- On somebody else's critter: it grows with her, and she shakes it off.
+				local pet = c.kernel.Core.Critters.New({
+					line = "staticat",
+					form = 2,
+					stuff = "plush",
+					size = 8,
+					own = true,
+				})
+				pet:Place(t.Roblox.CFrame.new(335, 40, 330))
+				go(c, 2)
+				local before = mine:Stats().marks
+				local off = mine:Wear(pet, "plush")
+				go(c, 0.5)
+				expect(piece(pet) ~= nil).toBe(true)
+				expect(mine:Stats().marks >= before).toBe(true)
+				pet:Resize(16, 0)
+				go(c, 0.5)
+				expect(piece(pet) ~= nil).toBe(true)
+				off(true)
+				off(true)
+				go(c, 0.5)
+				expect(piece(pet)).toBe(nil)
+				expect(mine:Stats().flying).toBe(1)
+				go(c, 2)
+				expect(mine:Stats().flying).toBe(0)
+				off()
+				pet:Destroy()
+				expect(h ~= nil and problems(c)).toEqual({})
+			end
+		)
+
 		it("moves without a jump, also when packets are lost or late", function()
 			local h, _, Wild, c = world()
 			go(c, 3)

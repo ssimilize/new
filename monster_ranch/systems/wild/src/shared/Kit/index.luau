@@ -1,6 +1,7 @@
 --[[
 	Wild, recipes: somebody under a blanket (NUMBERS.md 21.4). The form is shared/Lump.
 
+	  wild/mark_leaf, mark_thread, mark_bubble    what says that it is wild, in the fur of its head
 	  wild/blanket    cloud wool over a body, a cord tied round it
 	  wild/foot       one of the feet that look out: nearly white, it takes the colour of its family. The sole is +z, the heel stands on the origin
 	  wild/knot       a knot of the cord, front +z
@@ -62,6 +63,97 @@ return {
 			{ x + 0.05, y + 0.36, z - 0.11 },
 		}, 0.034, { sides = 6, smooth = 2, soft = 180, colour = 0xC8D6A8 }))
 		return { make.Craft.piece(whole, "SmoothPlastic") }
+	end,
+
+	-- The mark of whoever is wild (client/Mark): 1 = as wide as its head, 0,0,0 = where it is stuck into the fur, y up, one mesh each.
+	["wild/mark_leaf"] = function(make)
+		local Shape = make.Shape
+		local function blade(more: number, thick: number, colour: number)
+			return Shape.sheet(1, 1, {
+				cells = { 8, 12 },
+				soft = 180,
+				thick = thick,
+				colour = colour,
+				at = function(u, v)
+					local t = v * (1 + more * 0.6) - more * 0.3
+					local wide = 0.23 * math.sin(math.pi * math.clamp(v, 0.02, 0.985) ^ 0.8) ^ 0.8
+						+ more * 0.22
+					local side = u * 2 - 1
+					-- It leans back a little, its rims stand up, its tip curls forward.
+					local z = 0.2 * t - 0.3 * t * t + 0.07 * side * side - thick * 0.5
+					return side * wide, 0.13 + 0.66 * t, z
+				end,
+			})
+		end
+		-- The dark one is larger and thinner: a line around the leaf from both sides.
+		local whole = blade(0.14, 0.03, 0x24402A)
+		whole:Add(blade(0, 0.075, 0x62D94E), 0, 0, 0)
+		local rib = {}
+		for i = 0, 5 do
+			local t = i / 5 * 0.86
+			rib[i + 1] = { 0, 0.13 + 0.66 * t, 0.2 * t - 0.3 * t * t }
+		end
+		whole:Add(Shape.tube(rib, 0.05, { sides = 6, smooth = 1, soft = 180, colour = 0xC9F29B }), 0, 0, 0)
+		whole:Add(
+			Shape.tube(
+				{ { 0, -0.1, 0 }, { 0.01, 0.04, 0.02 }, { 0, 0.18, 0.02 } },
+				0.045,
+				{ sides = 6, smooth = 2, soft = 180, colour = 0x7A4A2E }
+			),
+			0,
+			0,
+			0
+		)
+		return { make.Craft.piece(whole, "SmoothPlastic") }
+	end,
+
+	["wild/mark_thread"] = function(make)
+		local Shape = make.Shape
+		-- One stitch that has come loose: out of the fur, once around itself, and its end stands off frayed.
+		local way = { { 0, -0.12, 0 }, { -0.02, 0.1, 0 } }
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi * 1.15 - 0.5 * math.pi
+			table.insert(way, { 0.04 + 0.2 * math.cos(a) + 0.1, 0.4 + 0.22 * math.sin(a), 0.012 * i - 0.05 })
+		end
+		table.insert(way, { 0.42, 0.62, 0.1 })
+		table.insert(way, { 0.56, 0.74, 0.08 })
+		local whole = Shape.tube(way, 0.05, { sides = 7, smooth = 2, soft = 180, colour = 0xF2503C })
+		for side = -1, 1 do
+			whole:Add(
+				Shape.tube(
+					{ { 0.55, 0.73, 0.08 }, { 0.64 + 0.03 * side, 0.8 - 0.07 * side, 0.08 + 0.05 * side } },
+					0.022,
+					{ sides = 5, soft = 180, colour = 0xFF9A82 }
+				),
+				0,
+				0,
+				0
+			)
+		end
+		return { make.Craft.piece(whole, "Fabric", { tile = false }) }
+	end,
+
+	["wild/mark_bubble"] = function(make)
+		local Shape = make.Shape
+		local whole = Shape.ball(Vector3.new(0.56, 0.56, 0.56), 3):Paint(0x9FF3FF):Soft(180):Move(0, 0.3, 0)
+		local small = Shape.ball(Vector3.new(0.24, 0.24, 0.24), 2):Paint(0xC9B8FF):Soft(180)
+		whole:Add(small, 0.29, 0.55, 0.02)
+		-- Two lights on it, front and back: a bubble is known by them.
+		for side = -1, 1, 2 do
+			whole:Add(
+				Shape.ball(Vector3.new(0.15, 0.2, 0.08), 2):Paint(0xFFFFFF):Soft(180),
+				-0.12,
+				0.42,
+				side * 0.225
+			)
+		end
+		return {
+			make.Craft.piece(
+				whole,
+				"SmoothPlastic",
+				{ transparency = 0.22, reflectance = 0.1, tile = false }
+			),
+		}
 	end,
 
 	-- Two holes in it, and somebody looks out of them. A piece of its own, for the leaf takes the colour of its land and white has to stay white.
