@@ -49,6 +49,7 @@ function Bar.new(ctx, show, does)
 		heart = Live.Value(false), -- the power would bring a heart in this very beat
 		pull = Live.Value(REST), -- how far the ribbon is pulled down
 		bench = {}, -- [n] = Live { index, line, stars, may }
+		withs = {}, -- [n] = Live: the power it adds to a duet right now, also when it sits
 		live = {
 			line = Live.Value("staticat"),
 			size = Live.Value(0),
@@ -61,6 +62,7 @@ function Bar.new(ctx, show, does)
 	}, Bar) :: any
 	for n = 1, 2 do
 		self.bench[n] = Live.Value(nil :: any)
+		self.withs[n] = Live.Value(nil :: string?)
 	end
 	for size = 0, 3 do
 		self.live.states[size + 1] = Live.Value("no")
@@ -173,6 +175,21 @@ function Bar:_seats(Kit): any
 									else "no"
 							end,
 						}),
+						-- What it would add to a duet, on its shoulder.
+						function()
+							local power = self.withs[n]()
+							local Powers = self.ctx:Get("Powers")
+							local icon = power and Powers and Powers.ICONS and Powers.ICONS[power]
+							return icon
+									and Kit.Icon(icon, {
+										Name = "With",
+										Size = 24,
+										AnchorPoint = Vector2.new(0.5, 0.5),
+										Position = UDim2.new(1, -7, 0, 7),
+										ZIndex = 6,
+									})
+								or nil
+						end,
 						function()
 							local text = letter(n)
 							return text
@@ -240,6 +257,7 @@ function Bar:Refresh()
 	for index, monster in side.team do
 		if index ~= now and n < 2 then
 			n += 1
+			self.withs[n](if side.with == index and show:CanPower() then monster.power or nil else nil)
 			local out = monster.stars >= (law and law.need or Rules.STARS)
 			self.bench[n]({
 				index = index,

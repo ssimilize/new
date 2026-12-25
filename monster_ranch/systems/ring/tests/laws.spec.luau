@@ -390,9 +390,9 @@ return function(t)
 		end)
 
 		it("in a ring: the lights, the bodies and the stuff of its week", function()
-			local function cup(law: number)
+			local function cup(law: number, own: any?)
 				local m = Meadow.new({ weather = "thunder" })
-				local p = m:Join(nil, 1)
+				local p = m:Join(own, 1)
 				m.Ring:Start({ p }, {
 					key = "f_cup",
 					line = "budling",
@@ -411,6 +411,10 @@ return function(t)
 			expect({ row.law, mine.may }).toEqual({ "horseless", 13 })
 			local said = m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = 1 })
 			expect(said.ok).toBe(false)
+			m, p, row, mine = cup(3)
+			expect({ row.law, mine.with }).toEqual({ "duets", 0 }) -- alone
+			m, p, row, mine = cup(3, { { line = "staticat" }, { line = "budling" } })
+			expect(mine.with).toBe(2) -- whose power would sound along
 			m, p, row, mine = cup(11)
 			expect({ mine.most, mine.team[1].lights, row.foe.team[1].lights }).toEqual({ 3, 8, 8 })
 			m, p, row, mine = cup(12)

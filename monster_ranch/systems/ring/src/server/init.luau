@@ -179,6 +179,8 @@ local function show(fight: any)
 			mine.can = if asked then set(tricks) else 0
 			mine.stay = if asked then Rules.stay(member.side, stood, member.body) else 0
 			mine.answered = member.go ~= nil
+			-- A cup of duets: whose power would sound along.
+			mine.with = if member.side.duet and stood > 0 then Rules.partner(member.side, stood) else nil
 			-- What everybody sees of the wild one is enough to know it: with her power, and only with it, the body it loves pops it now.
 			mine.brings = false
 			if person.love and asked and not member.go and foe.turn == bout.beat and bout.go then
