@@ -52,7 +52,7 @@ return function(t)
 		-- To an hour of the day.
 		local function hour(want)
 			local now = h:System("Land"):Hour()
-			h:Advance(((want - now) % 24) * 60)
+			h:Advance(((want - now) % 24) * Lands.DAY / 24)
 		end
 		return h, Wild, at, hour
 	end
@@ -129,7 +129,7 @@ return function(t)
 			local n = Config.GUESTS.n
 			expect(select(2, guests())).toBe(18 * (n[1] + n[2] + n[3] + n[4]))
 			h.adapters.setTime(h.adapters.Clock.Unix() + 86400)
-			h:Advance(65)
+			h:Advance(75) -- the new day is seen within a minute, a sleeping herd is looked at every fifth second
 			expect(check()).toBe(day + 1)
 		end)
 
@@ -420,20 +420,24 @@ return function(t)
 				end
 				expect(acts()).toEqual({ lamp = 4 })
 				hour(21)
-				local fell = 0
-				for _ = 1, 40 do
+				-- They fall one after the other into the clearing of their herd, where one sees them best (Glade), and stay together there.
+				local fell, down = 0, 0
+				for _ = 1, 60 do
 					live(h, 0.5)
 					fell = math.max(fell, acts().comet or 0)
+					local n = 0
+					for _, row in Wild:Near(0, -205, 80) do
+						n += if row.line == "cometkit"
+								and row.act ~= "comet"
+								and row.act ~= "lamp"
+							then 1
+							else 0
+					end
+					down = math.max(down, n)
 				end
 				expect(fell > 0).toBe(true)
-				live(h, 10)
 				expect(acts().lamp).toBe(nil)
-				for _, row in Wild:Near(0, -205, 60) do
-					if row.line == "cometkit" then
-						fell += 100
-					end
-				end
-				expect(fell > 300).toBe(true)
+				expect(down >= 3).toBe(true)
 			end
 		)
 
@@ -524,10 +528,19 @@ return function(t)
 				return n
 			end
 			hour(12)
-			expect(count("mochibun", "tuck", -120, 150) >= 7).toBe(true) -- day: the little ones sleep in it
-			expect(count("mochibun", "pocket", -100, -170) >= 2).toBe(true)
+			-- Noon: both herds sleep, whoever finds room in a pocket sleeps in it.
+			expect(count("mochibun", "tuck", -120, 150) >= 7).toBe(true)
+			expect(count("mochibun", "tuck", -100, -170) >= 3).toBe(true)
+			expect(count("mochibun", "pocket", -100, -170)).toBe(0)
 			hour(16)
 			expect(count("drizzlet", "float", -60, 400) >= 5).toBe(true)
+			-- In the evening the horses are up and look out of them.
+			hour(20)
+			local out = 0
+			for _ = 1, 12 do
+				out = math.max(out, count("mochibun", "pocket", -100, -170))
+			end
+			expect(out >= 2).toBe(true)
 		end)
 
 		it("sends somebody new running to her in her first great weather", function()

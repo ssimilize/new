@@ -849,6 +849,7 @@ function Life:_plan(h, now: number, hour: number)
 		self:_stage(h)
 		h.woke = now
 		h.sceneAt = now + 25
+		h.tripAt = math.max(h.tripAt, now + 60 + rng:Next() * 60) -- that time has run on in their sleep: first they do what is theirs
 		for _, m in h.list do
 			self:Alone(m)
 			halt(m)
