@@ -32,5 +32,8 @@ down, or both, so each of them can be played alone.
 `python tools/line.py chords + test chords --limit 900`, one way: `+ test chords/note`. Pictures: `+ shot chords/all --size 568x320 --scale 2 --strip 4 --limit 3000` for all six,
 `chords/<yawn|braggart|eared|twin|note|exchange>` for one. `tests/Set` is the world of the pictures; its camera keeps out of trees and hills.
 
+Where a way stands (`server/Sites`): flat, off the roads and at least 13 studs beside the rails, nothing wide overhead; in a land that is all
+waves (Jelly) a little steeper, on the rails never. `tests/sites` looks at 60 of them: 56 lie as they should, none on the rails.
+
 ## Not built
 The ones who own twins do not see them glow while both are online. The braggart takes one player at a time.
