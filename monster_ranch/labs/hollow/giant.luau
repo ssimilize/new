@@ -251,6 +251,11 @@ local function pose(name: string)
 				to = { 0, 40, 40 },
 				fov = 52,
 			}
+			elseif id == "thump" or id == "leap" then {
+				eye = { 230, 90, 300 },
+				to = { 0, 66, 50 },
+				fov = 52,
+			}
 			elseif id == "shade" then { eye = { 230, 120, -120 }, to = { -10, 40, 130 }, fov = 52 }
 			elseif id == "cradle" then { eye = { -40, 70, 380 }, to = { 20, 50, 60 }, fov = 46 }
 			else { eye = { 170, 95, 300 }, to = { 0, high * 0.38, 40 }, fov = 46 }

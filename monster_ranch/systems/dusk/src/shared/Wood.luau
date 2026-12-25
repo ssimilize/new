@@ -34,6 +34,23 @@ function Wood.lit(shape: Any, options: Any?): Any
 	return shape:Calm(o.calm or 0.6)
 end
 
+-- Warm light from the upper front left as everywhere, but what is pale gets lilac in the shade, not grey: for whoever only knows the evening.
+function Wood.dusk(shape: any, deep: number?): any
+	local Colour, much = shape.Colour, deep or 0.42
+	shape:Paint(function(_, _, _, nx, ny, nz, old)
+		local light = nx * -0.42 + ny * 0.62 + nz * 0.58
+		local r, g, b = Colour.split(old)
+		local shade = if math.min(r, g, b) > 150
+			then 0xB48CDC
+			elseif r > 200 and g > 170 then 0xE0763A
+			elseif r > 200 then 0xB02C68
+			else 0x2B1F86
+		local dark = math.clamp(0.42 - light * 0.75, 0, 1) * much
+		return Colour.mix(Colour.mix(old, shade, dark), 0xFFF6DA, math.clamp(light - 0.7, 0, 1) * 0.6)
+	end)
+	return shape:Calm(0.65)
+end
+
 function Wood.key(Shape: Any, size: number, colour: any?): Any
 	local tint = colour or Wood.YELLOW
 	local out = Shape.lathe(

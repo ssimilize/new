@@ -4,6 +4,7 @@
 		local Evening = require("./Evening")(t)
 		Evening.play(giant, count, { leaves = n? }) -> { h, players, granted = { id }, thanked = { [player] = times }, seconds }
 			leaves: this many of them go home in the middle of the second wish
+			watch(h, players) -> (seconds) -> ()     somebody looks on (tests/Screen): what lets the time pass instead
 ]]
 local SYSTEMS =
 	{ "big", "bag", "land", "friends", "mount", "wild", "hold", "story", "home", "nests", "hills", "dusk" }
@@ -36,12 +37,16 @@ return function(t: any): any
 			return key[id] or true_(Big, id, player)
 		end
 		local thanked, granted, wished = {}, {}, {}
+		local pass = how and how.watch and how.watch(h, players)
+			or function(seconds: number)
+				h:Advance(seconds)
+			end
 		h.kernel.Bus:Subscribe("Dusk.Gone", function(player: any)
 			thanked[player] = (thanked[player] or 0) + 1
 		end)
 		local see = Dusk:Come("toon", nil, giant)
 		local folk = Bots.new(see, count, 12)
-		h:Advance(Config.COMES)
+		pass(Config.COMES)
 		local seconds, left, step = 0, how and how.leaves or 0, -1
 		while Dusk:Now() and seconds < Config.LONG do
 			see = Dusk:Now()
@@ -67,7 +72,7 @@ return function(t: any): any
 				size[p] = me.size
 				Mount:Put(p, me.x, Land:Floor(me.x, me.z) + me.up, me.z, "test")
 			end
-			h:Advance(0.25)
+			pass(0.25)
 			seconds += 0.25
 		end
 		return {

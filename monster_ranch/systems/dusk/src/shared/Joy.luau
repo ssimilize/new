@@ -53,6 +53,19 @@ end
 -- The arms of the kraken, from his front to his left, in the order in which the wave runs round. 3 and 6 are those that wave.
 Joy.ARMS = { 2.66, 1.98, 1.26, 0.6, -0.6, -1.26, -1.98, -2.66 }
 
+-- The five sheep: each has a place of its own to hop on, and comes down there on every fifth beat, one after the other.
+-- share = how far she has got away from the others, 0 to 1; hop = 0 to 1 and back to 0 between two of her beats.
+local PLACES = { { 0.95, 84 }, { -2.1, 92 }, { -0.75, 96 }, { 2.3, 86 }, { 0.1, 112 } }
+function Joy.flock(see: any, i: number, beats: number): (number, number, number, number)
+	local all = (see.till - see.since) / Config.ById.sheep.joy
+	local share = math.clamp((beats - i * 0.3) / 3, 0, 1)
+		* math.clamp((all - beats - (5 - i) * 0.4) / 4, 0, 1)
+	share = share * share * (3 - 2 * share)
+	local a, far = PLACES[i][1], PLACES[i][2]
+	local x, z = spot(see, math.cos(a) * far * share, math.sin(a) * far * share)
+	return x, z, share, ((beats - i) % 5) / 5
+end
+
 local WAYS: { [string]: (any, number) -> any } = {
 	king = function(see)
 		return { x = see.x, z = see.z, reach = 150, up = 74 }
@@ -66,6 +79,11 @@ local WAYS: { [string]: (any, number) -> any } = {
 		local a = Joy.ARMS[(n - 1) % #Joy.ARMS + 1]
 		local x, z = spot(see, math.cos(a) * 122, math.sin(a) * 122)
 		return { x = x, z = z, reach = 66, up = 62 }
+	end,
+	sheep = function(see, n)
+		local i = (n - 1) % 5 + 1
+		local x, z = Joy.flock(see, i, n)
+		return { x = x, z = z, reach = 58, up = 60 }
 	end,
 	kitten = function(see, n)
 		local x, z = spot(see, 74, if n % 2 == 1 then 46 else -46)

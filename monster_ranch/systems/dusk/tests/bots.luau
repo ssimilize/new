@@ -102,6 +102,26 @@ return function(Wishes: any): any
 				ball.z + 9 * math.sin(a),
 				if t < 0.1 and t > -1 then (if me.pool >= 3 then 2 else 1) else 0
 		end,
+		-- Everybody who can be as large as the print stands on it.
+		leap = function(me, see, _, n)
+			local play = see.play
+			if play and COST[play.size] <= me.pool then
+				return play.x + n % 3 - 1, play.z + n % 2, play.size
+			end
+			local x, z = near(see, 150, 20 * n)
+			return x, z, 1
+		end,
+		-- Jumps on the pad, again and again.
+		thump = function(me, see, now, n, count)
+			local x, z = Wishes.ById.thump.spot(see)
+			local a = n / count * 6.28
+			local far = if count == 1 then 0 else 14
+			local up = math.max(0, math.sin((now + n * 0.4) * 3))
+			return x + far * math.cos(a),
+				z + far * math.sin(a),
+				if me.pool >= 3 then 2 else 1,
+				if up > 0.2 then 14 * up else 0
+		end,
 	}
 	Bots.Ways = WAYS
 

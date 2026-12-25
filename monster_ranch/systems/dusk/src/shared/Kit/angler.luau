@@ -44,22 +44,7 @@ local JAW = Skin.field({
 	{ -7, -5, 11.4, 3.2, 7, -5, 11.4, 3.2 },
 }, 1.3)
 
--- Warm light from the upper front left as everywhere, but what is pale gets lilac in the shade, not grey: he comes out of violet water.
-local function lit(shape: any, deep: number?): any
-	local Colour, much = shape.Colour, deep or 0.42
-	shape:Paint(function(_, _, _, nx, ny, nz, old)
-		local light = nx * -0.42 + ny * 0.62 + nz * 0.58
-		local r, g, b = Colour.split(old)
-		local shade = if math.min(r, g, b) > 150
-			then 0xB48CDC
-			elseif r > 200 and g > 170 then 0xE0763A
-			elseif r > 200 then 0xB02C68
-			else 0x2B1F86
-		local dark = math.clamp(0.42 - light * 0.75, 0, 1) * much
-		return Colour.mix(Colour.mix(old, shade, dark), 0xFFF6DA, math.clamp(light - 0.7, 0, 1) * 0.6)
-	end)
-	return shape:Calm(0.65)
-end
+local lit = Wood.dusk
 
 -- Indigo on the back, lilac on the face, cream below; and large round spots on the back.
 local function coat(Shape: any, x: number, y: number, z: number): number
