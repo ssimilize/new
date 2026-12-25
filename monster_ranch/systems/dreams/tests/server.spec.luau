@@ -16,9 +16,7 @@ return function(t)
 	local function world(team)
 		team = team or TEAM
 		local where, taken, notes =
-			{},
-			{},
-			{
+			{}, {}, {
 				memories = {},
 				offers = {},
 				trust = {},
