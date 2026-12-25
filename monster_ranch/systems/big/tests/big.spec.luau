@@ -821,6 +821,36 @@ return function(t)
 		end)
 	end)
 
+	it(
+		"what the sky lends comes out of it, and goes up into it again; what she has when she comes is simply there",
+		function()
+			local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+			local Big = h:System("Big")
+			local p = h:Join()
+			Big:Shine(p, 2, "comet")
+			local c = t.ClientHarness.new(h, p)
+			c:Advance(1)
+			local mine, flights = c.kernel:Get("Big"), {}
+			local lights = mine:Lights()
+			local fly = lights.Fly
+			lights.Fly = function(self, how)
+				table.insert(flights, { how.count, if how.to == p.UserId then "to her" else "away" })
+				return fly(self, how)
+			end
+			c:Advance(1)
+			expect(flights).toEqual({})
+			Big:Shine(p, 0, "comet")
+			c:Advance(1)
+			expect(flights).toEqual({ { 2, "away" } })
+			Big:Shine(p, 2, "comet")
+			Big:Shine(p, 1, "nose") -- mount shows that one itself, between the two noses
+			c:Advance(1.5)
+			expect(flights).toEqual({ { 2, "away" }, { 2, "to her" } })
+			expect(lights.hands[p.UserId].coming).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
 	it("the ladder shows a wish at once and takes a refused one back", function()
 		local h = world()
 		local p = h:Join()

@@ -41,6 +41,8 @@ local Lights = require(script.Lights)
 local Rim = require(script.Rim)
 local Touch = require(script.Touch)
 
+local V3, max, clamp = Vector3.new, math.max, math.clamp
+
 local SOON = 5 -- seconds before a loan ends in which the thing trembles
 
 local Big = { Name = "Big" }
@@ -478,6 +480,54 @@ local function fly(key: string, size: number?, was: number?)
 	end
 end
 
+-- What the sky lends (a comet, the train, a kite) comes down out of it with a tail and goes up into it again. A player had three lights, then
+-- two, then four, and never saw who gave or took them (first long play, 25 December 2026). The others who lend show it themselves.
+local SKY = { comet = true, train = true, kite = true }
+local above: { [string]: number }? = nil -- nil: she has just come, what she has she has
+local function heaven(loans: { any })
+	local was, now = above, {}
+	above = now
+	for _, loan in loans do
+		if loan.sky and loan.key and loan.n > 0 and SKY[string.match(loan.key, "^%a+")] then
+			now[loan.key] = loan.n
+		end
+	end
+	local Mount = ctx:Get("Mount")
+	local seen = was and Mount and Mount.Seen and Mount:Seen(ctx.Player.UserId)
+	if not was or not seen then
+		return
+	end
+	local more, less = 0, 0
+	for key, n in now do
+		more += max(n - (was[key] or 0), 0)
+		less += max((was[key] or 0) - n, 0)
+	end
+	for key, n in was do
+		less += if now[key] then 0 else n
+	end
+	local me, Sound = ctx.Player.UserId, ctx.Stage.Sound
+	local eye = workspace.CurrentCamera.CFrame
+	-- before her and up, where the picture ends: so she sees them come
+	local up = seen.at + eye.LookVector * V3(1, 0, 1) * (30 + seen.tall) + V3(0, 70 + seen.tall * 2, 0)
+	if more > 0 then
+		local arrived = 0
+		lights:Fly({
+			from = up,
+			to = me,
+			count = more,
+			tall = seen.tall,
+			each = function(count: number)
+				arrived += count
+				Sound:Play("light", { count = clamp(arrived, 1, 12) })
+			end,
+		})
+	end
+	if less > 0 then
+		Sound:Play("light.fly", { count = less })
+		lights:Fly({ from = me, to = up, count = less, tall = seen.tall })
+	end
+end
+
 function Big.Init(context)
 	ctx = context
 	glow = Glow.new(ctx)
@@ -529,6 +579,7 @@ function Big.Init(context)
 	end)
 	ctx.Store:Watch("session.Big.loans", function(loans)
 		local now = os.clock()
+		heaven(loans or {})
 		for _, loan in loans or {} do
 			if loan.key then
 				mineOnce[loan.key] = now + 100
