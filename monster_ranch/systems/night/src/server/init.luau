@@ -431,6 +431,7 @@ local function begin(player: any, site: any, night: number, short: boolean): any
 		told = {},
 		paid = {},
 		laughs = {},
+		had = {}, -- [user id] = { wave, stars }: what the wave she is in is worth to her
 		next = 0,
 		parcels = 0,
 	}
@@ -563,13 +564,22 @@ local function saved(player: any, row: any): boolean
 	return new
 end
 
+-- What this wave is worth to her. From the first question on it is one of the waves of her day: a parcel out of it counts like its end.
+local function worth(at: any, player: any): number
+	local had = at.had[player.UserId]
+	if not had or had.wave ~= at.row.wave then
+		had = { wave = at.row.wave, stars = Pay.wave(ctx:Section(player).pay, day(), true) }
+		at.had[player.UserId] = had
+		ctx:Dirty(player, "pay")
+	end
+	return had.stars
+end
+
 -- A wave is past: whoever has moved a light in it is paid.
 local function paid(at: any, news: any)
 	for player in at.riders do
 		if news.moved[player.UserId] then
-			local save = ctx:Section(player)
-			local stars = Pay.wave(save.pay, day(), true)
-			ctx:Dirty(player, "pay")
+			local stars = worth(at, player)
 			stars = if at.short then stars // 2 else stars
 			if stars > 0 then
 				Bag:Add(player, "star", "all", stars, "night")
@@ -650,9 +660,7 @@ local function matters(at: any, news: any)
 		end
 	elseif news.what == "parcel" then
 		local player = news.user and ctx:PlayerByUserId(news.user)
-		local rider = player and at.riders[player]
-		local moved = rider and (rider.moved or at.play.moved[player.UserId]) == true
-		if rider and Pay.parcel(ctx:Section(player).pay, day(), moved) then
+		if player and at.riders[player] and worth(at, player) > 0 then
 			Bag:Add(player, "stuff", stuffOf(row), Config.PARCEL, "night")
 		end
 	elseif news.what == "over" then

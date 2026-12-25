@@ -117,6 +117,21 @@ function Bed:Sync(open: any)
 	self._open = open
 end
 
+-- Friends, and whoever is invited at the dreamer's home: the server says the same.
+function Bed:_welcome(row: any): boolean
+	local store = self._ctx.Store
+	local friends = store:Get("session.Home.friends") or {}
+	if (row.asked or {})["u" .. self._ctx.Player.UserId] then
+		return true
+	end
+	for _, user in row.users do
+		if friends["u" .. user] then
+			return true
+		end
+	end
+	return false
+end
+
 function Bed:Step(dt: number, dreaming: boolean)
 	local ctx = self._ctx
 	self._t += dt
@@ -136,7 +151,7 @@ function Bed:Step(dt: number, dreaming: boolean)
 			one.part.Size = V3(wide, WIDE * (1 - breath * 0.04), wide)
 			one.part.Position = one.at + V3(0, WIDE + breath * 0.6, 0)
 		end
-		local room = near and row and #row.users < ROOM
+		local room = near and row and #row.users < ROOM and self:_welcome(row)
 		if room and not one.stop and Hud then
 			one.stop = Hud:Offer("dream_" .. id, {
 				icon = "bubble",

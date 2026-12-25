@@ -117,6 +117,9 @@ back when a room is done, so rooms do not hang together; calls do not come back,
 
 ## Decided here
 
+- Only friends come into a dream, and whoever is invited at the dreamer's home; through a shut home gate nobody (24 December, the lead's cheat list). The bubble offers itself only to them (`asked` on the row).
+- The last door belongs to the dreamer while she is there: a guest cannot end the dream before the wish. At the guard it is enough that one of those who stand there wins.
+- A floor counts for whoever has walked it, as far as the middle of a room. What a wish gives (the monster and the present) comes only after such a floor, and once a real day from each sleeper, for the dreamer as for her guests (`woken` in the save). The dream of the week counts only the floors one has walked oneself.
 - A door opens to exactly its own size. There is always the kitten's door, so nobody ever stands before four shut ones.
 - Things of a dream are bodies of the new kind `d` (`d_<slot>_<floor>_<n>`), owned by dreams. They forget everything when the floor goes.
 - Friends open rooms for each other: what one has solved is open for all. When somebody leaves, the server solves what is left again with those who are still there; a room they cannot

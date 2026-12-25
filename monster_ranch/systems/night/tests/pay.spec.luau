@@ -19,17 +19,5 @@ return function(t)
 			expect(Pay.wave(save, 7, false)).toBe(0)
 			expect((Pay.left(save, 7))).toBe(15)
 		end)
-		it(
-			"gives nothing out of a parcel to whoever has only watched, or was paid for all waves of the day",
-			function()
-				local save = { day = 0, waves = 0 }
-				expect(Pay.parcel(save, 7, false)).toBe(false)
-				expect(Pay.parcel(save, 7, true)).toBe(true)
-				for _ = 1, 30 do
-					Pay.wave(save, 7, true)
-				end
-				expect(Pay.parcel(save, 7, true)).toBe(false)
-			end
-		)
 	end)
 end

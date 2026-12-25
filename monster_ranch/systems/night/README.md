@@ -76,7 +76,7 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 - **The picture rises while she stands still** and is hers again when she walks or looks around: back and up the more the larger the largest
   thing is, so that gong and piano stay in it on a phone.
 - One thing of each way stays asleep when the table is set, so each way has four things and not three. A stranger may wake only what sleeps, and until night 5 nothing did: she could do nothing and was paid nothing (`labs/night/guest`).
-- What a parcel brings goes only to whoever has moved a light in this night (`Pay.parcel`): a wave she only watches costs none of the paid ones, so from night 40 on it would never have ended.
+- A parcel is part of what its wave pays (24 December, the lead's cheat list): whoever takes one has had that wave, also when the night is stopped before it is over. So parcels end with the thirty paid waves of a day. A wave one only watches, or that the table wins alone, still costs nothing.
 - A guest is whoever rides in through a gate that is open for her: `Home:Open` is asked at every step and at every touch. When it says no she is out
   in the same moment; walked out through an open gate (80 studs, `Config.PUT` 72) she can touch nothing and is out after 3 s. Her light goes with her.
 - A thing that is a kitten by nature sleeps without a light, so the first size a pull gives it is 0; everything else gets 1.

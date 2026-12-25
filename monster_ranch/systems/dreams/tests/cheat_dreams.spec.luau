@@ -1,24 +1,8 @@
--- Cheats that work today: into a dream whose wish has come true and out again, as often as one likes, each time with a new friend; and a
--- stranger who ends the dream of somebody else before her wish.
+-- Two cheats that worked until 24 December (previews/reports/cheats_2.md): into a dream whose wish has come true and out again, each time
+-- with a new friend; and somebody who ends the dream of somebody else before her wish. Both are friends of the host here: strangers do not
+-- get in at all.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local process = require("@lune/process")
-
-	-- CHEATS=1 runs a known hole as a plain case, which fails with what is wrong today. Without it the case passes as long as the hole is
-	-- there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/cheats_2.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.CHEATS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this hole is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
 
 	-- The real dreams, hands, friends, ledger, bag and mount. A host lies down on the grass, a guest stands beside her bubble.
 	local function world()
@@ -29,6 +13,7 @@ return function(t)
 		local w =
 			{ h = h, Mount = Mount, Friends = Friends, Bag = h:System("Bag"), Dreams = h:System("Dreams") }
 		w.host, w.guest = h:Join(), h:Join()
+		h.adapters.friends[w.guest.UserId] = { [w.host.UserId] = true }
 		h:Advance(1)
 		for _, one in { w.host, w.guest } do -- the film of the first evening is over, and it is her own day 40
 			if Mount:Busy(one) then
@@ -47,7 +32,7 @@ return function(t)
 	end
 
 	describe("Dreams and a cheat", function()
-		known("whoever only looks in takes no friend home", "expected true to be false", function()
+		it("whoever only looks in takes no friend home", function()
 			local w = world()
 			local h, guest = w.h, w.guest
 			-- The host has played her dream to its wish and stands on the last floor. She only has to stay.
@@ -55,8 +40,8 @@ return function(t)
 			local before, stars, times = #w.Friends:List(guest), w.Bag:Count(guest, "star", "all"), 10
 			local began = h.adapters.Clock.Unix()
 			for _ = 1, times do
-				h:Invoke(guest, "Dreams.Enter", { dream = w.id })
-				h:Invoke(guest, "Dreams.Wake")
+				h:Call(guest, "Dreams.Enter", { dream = w.id })
+				h:Call(guest, "Dreams.Wake")
 				h:Invoke(guest, "Hold.Give", { back = false })
 				h:Advance(1)
 			end
@@ -82,10 +67,11 @@ return function(t)
 					tostring(w.Dreams:Of(w.host) ~= nil)
 				)
 			)
-			expect(more > 1).toBe(false)
+			expect(more).toBe(0)
+			expect(paid).toBe(0)
 		end)
 
-		known("a stranger does not end her dream before her wish", "expected true to be false", function()
+		it("a guest does not end her dream before her wish", function()
 			local w = world()
 			local h, row = w.h, w.row
 			local Config, Make = t.Shared("Dreams", "Config"), t.Shared("Dreams", "Make")

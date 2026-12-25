@@ -5,16 +5,21 @@
 	Save      depth = deepest floor, seen = { [place] = true }, paid = { day, floors = { [f<n>] = true } }: a floor NUMBER pays once a real day
 	          week = { id = Calendar.week, depth } | nil: how deep she got in the dream of the week (shared/Weekly)
 	          sewed = real day on which a dream last sewed a quarter of a heart
+	          woken = { day, by = { [<owner>_<monster>] = true } }: whose wish has already brought her its presents on this real day
 	Session   came = the real day she first came: content/Opening says when her own friends dream. In somebody else's dream she may come before
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, week = false | n, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
 	              sleepers = { { id, user, line, stuff, coat, size, calls, past = { { kind, land, size } } } }, power = false | { id, till },
 	              done = { boolean }, gate = { boolean }, guard = 1.., grown = { 0..3: what the garden made of a toy }, found, wished,
-	              bed = { x, y, z } | false: where the heap lies and the bubble stands } } }
+	              bed = { x, y, z } | false: where the heap lies and the bubble stands,
+	              asked = { [u<id>] = true }: who may come in although they are no friends: whoever is invited at the dreamer's home } }
 
 	API
 	  Dreams:Of(player) -> the row of open she is in, or nil
-	Cheats    a door from afar, of another size, before the rooms are done or within 20 s: refused. Standing about: stars only for done rooms.
+	Cheats    a door from afar, of another size, before the rooms are done or within 20 s: refused. Standing about: stars only for done rooms,
+	          and only for whoever has come as far as the middle of a room on that floor. In and out of a dream whose wish came true: its
+	          presents only after a floor one has walked, and once a real day from each sleeper. Strangers do not get in, and the last
+	          door is the dreamer's own while she is there. The dream of the week counts the floors one has walked oneself.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -192,7 +197,7 @@ local function lay(row: any, floor: number, door: number | false)
 	end
 	local made = Make.floor(row, floor, door or nil)
 	at.made, at.since, at.acts, at.turn, at.late = made, {}, 0, 0, 0
-	at.stage, at.last = 1, {}
+	at.stage, at.last, at.walked = 1, {}, {}
 	at.past, at.recalled = Past.of(row, made), false
 	row.done, row.gate, row.guard, row.grown = {}, {}, 1, {}
 	for index in made.rooms do
@@ -208,6 +213,31 @@ local function lay(row: any, floor: number, door: number | false)
 			Friends:Remember(player, "deep")
 		end
 	end)
+end
+
+-- Whose dream it is: the sleepers are hers.
+local function host(row: any): any
+	local user = row.sleepers[1].user
+	return if table.find(row.users, user) then ctx:PlayerByUserId(user) else nil
+end
+
+-- Has the wish of this sleeper still something for her today? A monster and a present, once a real day, whichever dream it is and
+-- however often she comes in.
+local function treat(player: any, row: any, floors: number): boolean
+	if not row.wished or floors == 0 then
+		return false
+	end
+	local save, today, one = ctx:Section(player), Calendar.day(ctx:Now()), row.sleepers[1]
+	local key = if row.week then one.id else one.user .. "_" .. one.id
+	if not save.woken or save.woken.day ~= today then
+		save.woken = { day = today, by = {} }
+	end
+	if save.woken.by[key] then
+		return false
+	end
+	save.woken.by[key] = true
+	ctx:Dirty(player, "woken")
+	return true
 end
 
 local close: (any) -> ()
@@ -230,6 +260,9 @@ local function wake(player: any, gone: boolean?)
 	local save = ctx:Section(player)
 	local floors = at.floors[player.UserId] or 0
 	local deep = if floors > 0 then row.floor - (if at.over then 0 else 1) else 0
+	if row.week then
+		deep = math.min(deep, floors) -- it begins at 1 for everybody: whoever came later has walked fewer
+	end
 	local depth = save.depth or 0
 	if row.week then
 		depth = if save.week and save.week.id == row.week then save.week.depth else 0
@@ -250,7 +283,8 @@ local function wake(player: any, gone: boolean?)
 		end
 	end
 	local gift: string | false = false
-	if row.wished and floors > 0 then
+	local treated = treat(player, row, floors)
+	if treated then
 		gift = Wishes.ById[row.wish].gift
 		if Bag:Add(player, "dream", gift, 1, "dream") < 1 then
 			gift = false
@@ -261,7 +295,7 @@ local function wake(player: any, gone: boolean?)
 	end
 	ctx.Bus:Publish("Woke", player, { dream = row.id, floors = floors, wish = row.wished })
 	Mount:Give(player, "dream")
-	if gone and row.wished and at.guest then
+	if gone and treated then
 		Friends:Join(player, at.guest) -- she is off before it could lie at her feet: it goes along with her
 	end
 	if not gone then
@@ -279,7 +313,7 @@ local function wake(player: any, gone: boolean?)
 			record = record,
 		})
 		-- Who was woken kindly lies at her feet (content/Ways, dreamer).
-		if row.wished and at.guest then
+		if treated then
 			Hold:Offer(player, at.guest)
 		end
 	end
@@ -482,6 +516,9 @@ local function pay(row: any, at: any)
 	local spent = ctx:Exact() - row.began
 	local stars = math.floor(Config.STARS * math.min(1, spent / (Config.FLOOR * 0.6)) + 0.5)
 	each(row, function(player)
+		if not at.walked[player.UserId] then
+			return -- she stood where she was put
+		end
 		local save, today, got = ctx:Section(player), Calendar.day(ctx:Now()), 0
 		if save.paid.day ~= today then
 			save.paid = { day = today, floors = {} }
@@ -514,6 +551,22 @@ local function look(row: any)
 	local at, now = live[row.id], ctx:Exact()
 	local made, list = at.made, bodies(row)
 	local power = row.power and row.power.id or nil
+	-- Who has walked on this floor: as far as the middle of any room.
+	for _, body in list do
+		if body.rider and not at.walked[body.user] then
+			for _, room in made.rooms do
+				local right, ahead = Make.inside(room, body.x, body.z)
+				if
+					math.abs(right) <= Config.ROOM.wide
+					and ahead >= Config.ROOM.long / 2
+					and ahead <= Config.ROOM.long + 60
+				then
+					at.walked[body.user] = true
+					break
+				end
+			end
+		end
+	end
 	-- The ceiling leans on the plate for half of each turn.
 	local pressed = table.find(made.troubles, "slam") ~= nil
 		and (now - row.began) % Troubles.ById.slam.every > 3
@@ -568,8 +621,12 @@ local function look(row: any)
 		elseif room.id == "guard" and not row.gate[index] then
 			local best
 			for _, body in here do
-				if body.rider and math.abs(body.ahead - Judge.AT.guard.ahead) < Judge.AT.guard.reach then
-					best = body
+				if
+					body.rider
+					and math.abs(body.ahead - Judge.AT.guard.ahead) < Judge.AT.guard.reach
+					and (not best or Judge.guard(room, row.guard, best.size) ~= "won")
+				then
+					best = body -- somebody who would win stands for all
 				end
 			end
 			if not best or at.guardSize ~= best.size then
@@ -868,6 +925,7 @@ local function begin(player: any, args: any): any
 		found = 0,
 		wished = false,
 		bed = bed and { x = bed.x, y = bed.y, z = bed.z } or false,
+		asked = {},
 		kit = if week then Weekly.kit() else kitOf(player),
 	}
 	if dream then
@@ -882,6 +940,12 @@ local function begin(player: any, args: any): any
 		copied = 0,
 		guest = { line = first.line, stuff = first.stuff, size = 0, way = "dreamer", hearts = 1 },
 	}
+	local Home = ctx:GetSystem("Home")
+	for _, other in if Home then ctx:Players() else {} do
+		if other ~= player and Home:May(other, player) then
+			row.asked["u" .. other.UserId] = true
+		end
+	end
 	open()[id] = row
 	if not enter(row, player) then
 		open()[id], live[id] = nil, nil
@@ -889,6 +953,24 @@ local function begin(player: any, args: any): any
 	end
 	lay(row, row.first, false)
 	return { dream = id }
+end
+
+-- Her dream is as private as her home: friends, and whoever she has invited there. When she has woken, a friend of whoever is left.
+local function welcome(player: any, row: any): boolean
+	local Home, her = ctx:GetSystem("Home"), host(row)
+	if Home and her then
+		if not Home:Open(player, her) then
+			return false -- her gate is shut, or one of the two hides from the other
+		elseif Home:May(player, her) then
+			return true
+		end
+	end
+	for _, user in if her then { her.UserId } else table.clone(row.users) do
+		if ctx.Services.Players.IsFriendsWith(player, user) then
+			return true
+		end
+	end
+	return false
 end
 
 local function reach(player: any, args: any): any
@@ -912,6 +994,10 @@ local function reach(player: any, args: any): any
 	then
 		ctx:Fail("This door is for another size.")
 	end
+	if row.floor >= last(row) and player.UserId ~= row.sleepers[1].user and host(row) then
+		ctx:Fail("The last door is for whoever dreams this.")
+	end
+	at.walked[player.UserId] = true
 	pay(row, at)
 	if row.floor >= last(row) then
 		wakeAll(row)
@@ -1040,7 +1126,16 @@ function Dreams.Init(context)
 		if row.bed and not Mount:Near(player, row.bed.x, row.bed.z, Config.ENTER) then
 			ctx:Fail("Too far away.")
 		end
-		if not enter(row, player) then
+		if not welcome(player, row) then
+			ctx:Fail("Only friends come into this dream.")
+		end
+		-- Asking took a moment.
+		if
+			open()[args.dream] ~= row
+			or #row.users >= Config.USERS
+			or inside[player]
+			or not enter(row, player)
+		then
 			ctx:Fail("Not just now.")
 		end
 		dirty(row, "users")

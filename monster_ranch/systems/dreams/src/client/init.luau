@@ -80,7 +80,7 @@ local function close()
 	end
 	local Mount = ctx:Get("Mount")
 	if Mount and Mount.World then
-		Mount:World(nil)
+		Mount:World(nil, "dream")
 	end
 	-- Light and music of the land come back by themselves as soon as the eye is over it (land/Sky); the ears are given back here.
 	ctx.Stage.Listen({ body = if Mount then Mount:Size() else 0 })
@@ -146,7 +146,7 @@ local function open(row: any)
 	now.world = world
 	local Mount = ctx:Get("Mount")
 	if Mount and Mount.World then
-		Mount:World(world)
+		Mount:World(world, "dream") -- over the floor of a house or a cave she may lie in, which stays hers for the way back
 	end
 	now.trouble = Trouble.new(ctx, made, floor)
 	now.wish = Wish.new(ctx, floor, row.found)
