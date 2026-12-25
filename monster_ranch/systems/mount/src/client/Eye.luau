@@ -62,6 +62,8 @@ function Eye.new(ctx: any, height: any, look: any, see: any): any
 		focus = nil :: Vector3?,
 		chase = {}, -- Sight.follow
 		seeks = false, -- she has just become smaller: is there air where the eye wants to be?
+		aside = nil :: number?, -- so far beside the middle she is to stand (Mount:Aside), and how far she does
+		beside = 0,
 		over = 0, -- degrees higher, so that it passes over her own wings on its way to the hero on her head
 		arch = 0, -- how high that way has to be in its middle,
 		arc = 0, -- and how high it is
@@ -450,11 +452,16 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	self.see(see)
 	from = focus:Lerp(from, max(self.share, 0.05))
 	local fov = rig.fov + rig.rush * self.fast
-	return self.ctx.Stage.Camera.look(
-		from,
-		focus + Vector3.new(0, tall * 0.08 * (1 - self.near), 0),
-		self.yaw
-	),
+	-- Somebody has something to show in the middle: the two stand beside it. Eye and focus go the same way, nothing turns.
+	self.beside += ((self.aside or 0) - self.beside) * (1 - exp(-dt * 12))
+	local to = focus
+	if abs(self.beside) > 0.002 then
+		local off = -self.beside * math.tan(rad(fov / 2)) * (from - focus).Magnitude
+		local right = Vector3.new(cos(self.yaw), 0, -sin(self.yaw)) * off
+		from += right
+		to += right
+	end
+	return self.ctx.Stage.Camera.look(from, to + Vector3.new(0, tall * 0.08 * (1 - self.near), 0), self.yaw),
 		fov,
 		focus
 end

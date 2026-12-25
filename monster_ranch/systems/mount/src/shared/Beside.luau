@@ -223,7 +223,11 @@ function Beside.step(pal: any, her: any, dt: number, world: any): { any }
 		if pal.size < 3 and pal.rests > 0.4 then
 			local want = atan2(pal.x - her.x, pal.z - her.z)
 			-- halfway between her and where she looks; the hand that strokes it gets a cheek
-			local aside = if love then (if Motion.wrap(pal.yaw - want) < 0 then -0.5 else 0.5) else nil
+			local aside = if not love
+				then nil
+				elseif pal.nose then 0
+				elseif Motion.wrap(pal.yaw - want) < 0 then -0.5
+				else 0.5
 			local turn = Motion.wrap((aside or Motion.wrap(her.yaw - want) * 0.35) + want - pal.yaw)
 			pal.yaw = Motion.wrap(pal.yaw + clamp(turn, -2.4 * dt, 2.4 * dt))
 		end

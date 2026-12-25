@@ -273,7 +273,11 @@ function Body:_idles(pal: any)
 		self.rest = critter:Do("sit")
 	elseif pal.mood == "asks" then
 		self.rest = nil
-		critter:Do("shove")
+		if pal.size >= 2 then
+			critter:Own("nose") -- a shove of a house goes over her head: it comes down to her with its nose
+		else
+			critter:Do("shove")
+		end
 	end
 	critter:LookAt(if pal.mood == "goes" or not self.walker
 		then nil

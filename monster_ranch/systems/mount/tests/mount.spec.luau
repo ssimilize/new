@@ -592,6 +592,20 @@ return function(t)
 			end
 			expect(math.abs(mine:Eye().yaw - yaw) < 0.02).toBe(true) -- the picture never turns by itself
 			expect(type(mine:Body().looking)).toBe("function")
+			-- The wheel of feelings opens: the two stand beside its middle, as far as it says, and nothing turns.
+			local lens = c.world.workspace.CurrentCamera
+			local function aside(): number -- in halves of the picture's height
+				local at = lens.CFrame:PointToObjectSpace(mine:Eye().focus)
+				return at.X / (-at.Z * math.tan(math.rad(lens.FieldOfView) / 2))
+			end
+			expect(math.abs(aside()) < 0.05).toBe(true)
+			mine:Aside(-0.8)
+			c:Advance(1)
+			expect(math.abs(aside() + 0.8) < 0.08).toBe(true)
+			expect(math.abs(mine:Eye().yaw - yaw) < 0.02).toBe(true)
+			mine:Aside(nil)
+			c:Advance(1)
+			expect(math.abs(aside()) < 0.05).toBe(true)
 			mine:Eye():Look(0.5, 0)
 			c:Advance(2.5)
 			expect(eye() > 80).toBe(true)

@@ -70,6 +70,11 @@ return function(t)
 					if size < 3 then
 						local want = math.atan2(pal.x - her.x, pal.z - her.z)
 						expect(math.abs(Motion.wrap(pal.yaw - want)) < 0.7).toBe(true)
+						expect(math.abs(Motion.wrap(pal.yaw - want)) > 0.3).toBe(true) -- a cheek for her hand
+						pal.nose = true -- nose to nose it looks straight at her
+						run(pal, her, 2, 0, 0, meadow())
+						want = math.atan2(pal.x - her.x, pal.z - her.z)
+						expect(math.abs(Motion.wrap(pal.yaw - want)) < 0.05).toBe(true)
 					end
 					pal.cuddle = nil
 					run(pal, her, 5, 0, 0, meadow())

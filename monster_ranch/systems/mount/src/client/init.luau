@@ -50,7 +50,10 @@
 	  Mount:Foot(on) -> boolean            down from my monster, on my own feet (true), or up again (false): it is called when it is not
 	                                       near, and picks me up. false = not now (somebody has me, a friend carries me, a dream)
 	  Mount:Afoot(user?) -> boolean        is she on her own feet? Mount:Place is the hero then, Body and Size stay the monster's
-	  Mount:Cuddle(on, user?) -> boolean   on foot: it comes until her hand is in its fur, and both turn to each other. Ends when she
+	  Mount:Aside(share | nil)             so far beside the middle of the picture the two stand, in halves of its height, negative = left;
+	                                       softly, without turning. nil: in the middle again
+	  Mount:Cuddle(on, user?) -> boolean   on foot: it comes until her hand is in its fur, and both turn to each other: its cheek for her
+	                                       hand (true), or its nose straight to hers ("nose"). Ends when she
 	                                       walks; false: not now
 	  Mount:Carries(user) -> boolean       a friend's house or hill, near enough to climb up behind him: Mount:Climb(user)
 	                                       He is asked first, once (Folk, kind "ride"), but for friends on Roblox; his yes is
@@ -1043,7 +1046,7 @@ end
 
 -- She strokes it (hero, Fond): it comes until her hand is in its fur, both turn to each other, and it stays as long as she does.
 -- user: somebody else, whom one sees doing it.
-function Mount:Cuddle(on: boolean, user: number?): boolean
+function Mount:Cuddle(on: boolean | string, user: number?): boolean
 	local who = user or ctx.Player.UserId
 	local body = bodies[who]
 	local pal = body and body.pal
@@ -1056,8 +1059,13 @@ function Mount:Cuddle(on: boolean, user: number?): boolean
 	if pal.gone or pal.called or who == ctx.Player.UserId and (Mount:Busy() or elsewhere or me.air) then
 		return false
 	end
-	pal.cuddle = pal.cuddle or math.huge
+	pal.cuddle, pal.nose = pal.cuddle or math.huge, on == "nose"
 	return true
+end
+function Mount:Aside(share: number?): ()
+	if eye then
+		eye.aside = share and math.clamp(share, -1.6, 1.6)
+	end
 end
 
 -- How far her middle is from its fur, as the hero measures it.
