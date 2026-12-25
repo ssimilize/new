@@ -712,6 +712,42 @@ return function(t)
 			expect(up == nil or up.id ~= "bath").toBe(true)
 		end)
 
+		it(
+			"a mouse hole does not put off the cap that ends a long quiet, and none flies while she is down there",
+			function()
+				local function quiet(way: any): number
+					local w = boot()
+					local p = w.Join(1)
+					w.h:Advance(2)
+					w.Come(p)
+					w.Done(p, "Friends.Page", { line = "budling", stuff = "ink" })
+					local n, seconds = #w.rose, 0
+					while #w.rose == n and seconds < 1200 do
+						w.at[p] = if way(seconds)
+							then { x = -600, y = -400, z = -600 }
+							else { x = -600, y = 0, z = -600 }
+						w.h:Advance(1)
+						seconds += 1
+						if #w.rose > n then
+							expect(w.at[p].y).toBe(0)
+						end
+					end
+					return seconds
+				end
+				local plain = quiet(function()
+					return false
+				end)
+				local holes = quiet(function(s)
+					return s % 60 >= 50 -- ten seconds in every minute
+				end)
+				expect(plain <= 305).toBe(true)
+				expect(holes > plain and holes <= plain * 1.2 + 15).toBe(true)
+				expect(quiet(function()
+					return true
+				end)).toBe(1200)
+			end
+		)
+
 		it("what has no cap and no land does not call", function()
 			local rows, opened = {}, {}
 			for _, row in Firsts.List do

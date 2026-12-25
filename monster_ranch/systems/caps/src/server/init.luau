@@ -448,12 +448,18 @@ local function invite(player: any, save: any, at: any, now: number): boolean
 	return room
 end
 
+-- From down there she sees no cap and is near none: her quiet stands still, second by second (look), and goes on up here. It does not begin
+-- again: seven seconds in every mouse hole put off the cap that ends a long quiet for as long as she likes mouse holes.
+local function still(player: any, now: number)
+	fresh[player] = math.min(now, (fresh[player] or now) + 1)
+end
+
 -- She stands in one of the later lands: whether it had called her or not, now she knows it.
 local function visits(player: any, save: any, at: any, now: number)
 	local land = Lands.at(at.x, at.z)
 	local row, world = Opening.ById[land], Lands.ById[land]
 	if math.max(math.abs(at.x - world.x), math.abs(at.z - world.z)) > SIDE then
-		fresh[player] = now -- in a dream, far outside of the map: the nearest land is no visit, and no cap is seen from there
+		still(player, now) -- in a dream, far outside of the map: the nearest land is no visit, and no cap is seen from there
 		return
 	elseif not row or not Lands.open(land) then
 		return -- one foot over the edge of a land that is still folded
@@ -525,7 +531,7 @@ local function look()
 		if not save or not at then
 			continue
 		elseif at.y < DEEP then
-			fresh[player] = now -- she sees no cap from there, and is near none
+			still(player, now)
 			continue
 		end
 		local up = save.up
