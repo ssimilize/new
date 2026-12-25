@@ -1,17 +1,22 @@
 # Lane start: the first evening of the open world
 
-**The bot, 24 Dec 2026, 21:05: first evening 23 of 23 steps (seeds 1 and 3), second evening 22 of 22 (seed 1) and 21 of 22 (seed 3).** Tables: `previews/reports/evening.md`, `evening_day2.md`.
+**The bot, 24 Dec 2026, 21:18: first evening 23 of 23 steps (seeds 1 and 3), second evening 22 of 22 (seed 1) and 21 of 22 (seed 3).** Tables: `previews/reports/evening.md`, `evening_day2.md`.
 Commands: `lune run scripts/evening [-- --day 2 | --players 2 | --pair 10 | --minutes 52 --days 7 | --evening 6 | --try <task> | --phone | --release 14]`.
 
 - Red with seed 3: the wish `roof` at the fence wants two things side by side, and the bot has no hand that moves a thing of the home beside another. The game is not at fault there.
 - Longest stretch without anything new, 52 minutes an evening, alone, seed 1 (new kind of thing / new page, sleeper, champion, Hill or wonder counts too): one 3:05 / 2:57, two 12:16 / 12:07,
   three 8:16 / 8:16, four 13:01 / 11:52, five 23:25 / 23:25, six 42:00 / 22:46, seven 17:52 / 12:54. **DAY7 wants under 6:00: only evening one holds it.** Measured before the mend of the pond
-  below, and an upper bound: the bot has no hands for about ten things under a cap (duet, hiccups, row, stowaway, shadow, onYourBack, yawn and others). Proposal about earlier caps: with the lead.
+  below, and an upper bound: the bot has no hands for about ten things under a cap (duet, hiccups, row, stowaway, shadow, onYourBack, yawn and others): after five evenings 36 of 63 first
+  times are done, and nearly all that is left are those. Since then the next cap flies early and the endless row hangs (caps, e2f317c8): **the week has to be measured again.**
 - Small player, 15 minutes a day: first Hill called on day 7, 6 and 3 (seeds 1, 2, 3). The limit was day 15.
 - The light on her shoulder: shows cords that everybody here can pull together (5d0994e2); a thing never done is shown three times and then rests until something was new (6d7f500c); a
   footprint that is still filling no longer calls (e3fe3532, it did so up to 15 times an evening). Specs green; none of the three seen on a screen.
 - Frame of `story`, headless with ten beds: at the washing (-150, 60) 2.11 to 0.87 ms, at the bridge (0, -60) 1.30 to 1.01 ms (19efbcec). Not measured in Studio.
 - Camera: Eye and Pour go through `Mount:Take` (9dd8ae4a), Minute does not need it.
+- The pour (all her light into the first friend) opens only when the one from the bridge has just come along (561b1f8c, f889c639); before, it began in scenes and specs of others. Specs of
+  the server and of the thumb green, the bot has it at 1:18.
+- The row at home could not be touched any more once the giant had carried the ranch away: mended in `chain` (448bff40), with a server spec. Not seen in a picture.
+- Minute one, the lap: his hand no longer lies over her eye, lights keep off the grass (c3ffefbf); washing scene: the eye stands on the road. New pictures of both wait in the line.
 - Pictures: `story/first` seen, very good, except 'a kitten': the circling light stands before the small face. In the line: lap, lake, washing, stays_bay, pour, kitten.
 - The bot on the glass: 7 of 8 steps from touch to problems, before the mend of its lights; it has not run again since. Three slides (big thing t_toon_268, sheep_bridge, snail) had no reason then.
 - Not begun: 45 minutes in Plush and in Jelly from a save of day three, evening thirty, both faces for two seconds at the first friend. Clay's story is designed and waits.
