@@ -150,6 +150,11 @@ The way out of a fight hangs upper LEFT: at 568x320 it lay over the power button
   there only while it is out of sight, on a free seat: never on the stick, the jump button, a face or the prompt. No fourth mark.
 - A size whose lights are not there never shines. When the next body wants exactly one more, the dark hole shows what would fill it
   (`shared/Fits`: egg, book, lamp of the giant, sash). Pictures: `python labs/hud/dry.py dark --size 568x320`.
+- `Hud:Grow(size | nil)`: the story would like her larger. A finger taps that silhouette once, six seconds, when it helps (she has
+  the light, nothing else holds her or the screen), then not for five minutes, never at home, never after she has grown three times
+  (`profile.Hud.grown`). The rules: `shared/Grow`.
+- At home (90 studs) with nothing going on, the ladder folds to the body she is after eight quiet seconds. A change, a tap (the first
+  one only opens it), a size key, a wish, a heart or a finger on a size opens it (`Kit.Fold`, `Kit.Stir`).
 
 ## Friends on Roblox find each other
 
