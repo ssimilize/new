@@ -131,10 +131,10 @@ function Live.side(): number
 end
 
 --[[
-	How light it is around her: the colour of the shade, and the sun, as Stage/Measure writes them: a day has 0.75 to 1, the
-	night on the ranch 0.6, the one of the Deep Sky 0.55. The exposure is not in it: it dims the whole picture, and her with it.
+	How light it is around her: the colour of the shade, and the sun, as Stage/Measure writes them: a day has 0.7 to 0.9
+	(Toon Meadows at noon 0.77), the night on the ranch 0.6, the one of the Deep Sky 0.55. Whoever turns the sun of Measure has to look here. The exposure is not in it: it dims the whole picture, and her with it.
 ]]
-local DARK, LIGHT = 0.57, 0.85
+local DARK, LIGHT = 0.57, 0.75
 local last, asked = Live.DAY, -1
 
 function Live.strength(): number
