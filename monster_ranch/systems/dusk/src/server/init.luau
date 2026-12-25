@@ -83,11 +83,11 @@ end
 
 local function thank(player: any)
 	local share = Visit.share(visit, player.UserId)
-	if share <= 0 or visit.paid and visit.paid[player] then
+	if share <= 0 or visit.paid and visit.paid[player.UserId] then
 		return
 	end
 	visit.paid = visit.paid or {}
-	visit.paid[player] = true
+	visit.paid[player.UserId] = true -- by user: whoever comes back in the middle is somebody new, but has been thanked
 	local see, save = visit.see, ctx:Section(player)
 	local met = (save.met[see.giant] or 0) + 1
 	save.met[see.giant] = met
