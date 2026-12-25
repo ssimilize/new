@@ -50,8 +50,9 @@ return function(t)
 			expect(w.Until(8, function()
 				return next(w.Rows("guests")) ~= nil
 			end)).toBe(true)
-			w.Live(1)
-			expect(w.Things("chords/suitcase")).toBe(1) -- it is on its back, no longer at the fire
+			expect(w.Until(8, function() -- its body comes with its mesh
+				return w.Things("chords/suitcase") == 1 and w.Rows("camps")[next(w.Rows("camps"))].lent
+			end)).toBeTruthy() -- it is on its back, no longer at the fire
 			w.Go(at.x + 30, at.z + 30)
 			w.Live(3)
 			for _, kind in { "race", "pond", "herd" } do

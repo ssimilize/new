@@ -22,6 +22,16 @@ function Eared:_clouds(): any
 	return Clouds and Clouds.Ear and Clouds or nil
 end
 
+-- One sits in the puddle for her already: no second cloud grows ears meanwhile.
+function Eared:_sits(player: any): boolean
+	for _, run in self.runs do
+		if table.find(run.people, player) then
+			return true
+		end
+	end
+	return false
+end
+
 function Eared:Look(now: number)
 	local env, Clouds = self.env, self:_clouds()
 	if not Clouds then
@@ -29,7 +39,13 @@ function Eared:Look(now: number)
 	end
 	for _, player in env.ctx:Players() do
 		local here = env.Mount:Where(player)
-		if here and here.land and env.Wants(player, WAY) and Clouds:Ear(here.land) then
+		if
+			here
+			and here.land
+			and env.Wants(player, WAY)
+			and not self:_sits(player)
+			and Clouds:Ear(here.land)
+		then
 			self.lands[here.land] = now + 30
 		end
 	end

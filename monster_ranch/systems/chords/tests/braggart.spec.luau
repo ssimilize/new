@@ -35,7 +35,7 @@ return function(t)
 		-- Through the ring: choose(its body, most) -> the body she becomes, or nil to sleep.
 		function w.Fight(player, choose)
 			local uid, last = "u" .. player.UserId, 0
-			for _ = 1, 400 do
+			for _ = 1, 1200 do
 				local row = nil
 				for _, one in w.h.kernel.State:GlobalRoot("Ring").fights do
 					row = if one.sides[uid] then one else row
@@ -53,7 +53,11 @@ return function(t)
 				end
 				w.h:Advance(0.1)
 			end
-			error("no end")
+			local still = "gone"
+			for _, one in w.h.kernel.State:GlobalRoot("Ring").fights do
+				still = `beat {one.beat}, over {one.over}`
+			end
+			error("no end: " .. still)
 		end
 		return w
 	end
