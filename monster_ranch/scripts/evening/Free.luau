@@ -538,7 +538,7 @@ return function(bot, t, hands)
 			local dull = call.quiet >= DULL
 			local light = dull and Pull.where(call) or nil
 			call = if light and light.what then light else nil -- something new; else what the light shows then
-			local key = light and Pull.key(light)
+			local key = light and (Pull.key(light) or light.id)
 			if key then
 				called[key] = (called[key] or 0) + 1
 			end

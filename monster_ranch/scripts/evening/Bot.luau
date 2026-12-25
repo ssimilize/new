@@ -521,6 +521,16 @@ function Bot:Light(shown: any?): any
 	if date ~= self.date then -- the light counts anew every day (Pull: company, got)
 		self.date, self.company, self.had = date, {}, Hearts(save.sewn)
 	end
+	-- A cap calls so often and no more, until another one flies up (as story client/Guide does it).
+	local Caps, cap = self.h:System("Caps"), nil
+	if Caps then
+		cap = Caps:Up(me) or nil
+		if cap and shown and cap.id ~= self.capped then
+			self.capped, shown.cap = cap.id, 0
+		elseif cap and shown and (shown.cap or 0) >= self.t.Shared("Story", "Config").LEAD.most then
+			cap = nil
+		end
+	end
 	local land = self.Lands.at(at.x, at.z)
 	local able, Friends = {}, self:Sys("Friends")
 	for _, id in Friends:List(me) do
@@ -546,7 +556,7 @@ function Bot:Light(shown: any?): any
 		site = Home and self:Site(),
 		hill = awake and awake.x and awake,
 		up = awake and awake.key,
-		cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
+		cap = cap,
 		caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
 		body = body,
 		left = left,
