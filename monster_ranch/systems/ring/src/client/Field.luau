@@ -7,6 +7,7 @@
 		field:Lay(size)              for bodies up to this size: only ever larger
 		field:Duck()                 it has crashed             field:Cheer(much?)      1 = a star, 2 = it is won
 		field:Look(at)               there it happens, a place in the picture
+		field:Sign(way)              it is over: somebody holds up an arrow. -1 = mine has won, 1 = the other one, 0 = it cannot decide
 		field:Rim(lens, dt)          every frame: a few flowers and blades close before the lens, their tips over the lower edge of the
 		                             picture, wherever the lens goes; never as high as a face
 		field:Step(dt) -> busy       field:Back()  it rises again      field:Destroy()
@@ -121,6 +122,7 @@ function Field.names(land: string): { string }
 			table.insert(names, guest.name)
 			table.insert(names, guest.hole)
 		end
+		table.insert(names, "toon/ring_sign")
 	end
 	return names
 end
@@ -292,6 +294,53 @@ function Field:Rim(lens: any, dt: number)
 	end
 end
 
+-- Whoever sits between the two holds it: so it is never behind one of them.
+local HOLDS, SIGN = 2, 1.5
+local TURNS = 2.2 -- seconds: to one side, to the other
+
+function Field:Sign(way: number)
+	local one = self.guests[HOLDS]
+	if not one or self.sign then
+		return
+	end
+	local g = one.guest
+	g.cheer = 9 -- it hops as long as it holds it
+	self.sign = {
+		way = way,
+		t = 0,
+		yaw = 0,
+		thing = self.kit:Put(
+			"toon/ring_sign",
+			CFrame.new(self.stand:World(g.at) - V(0, 4 * g.tall, 0)),
+			{ scale = g.tall * SIGN, parent = self.folder, shadow = false }
+		),
+	}
+end
+
+function Field:_sign(dt: number)
+	local sign, one = self.sign, self.guests[HOLDS]
+	if not sign or not one then
+		return
+	end
+	local g = one.guest
+	sign.t += dt
+	local want = if sign.way == 0
+		then (if sign.t % TURNS < TURNS / 2 then 0 else pi)
+		elseif sign.way < 0 then pi
+		else 0
+	sign.yaw += (want - sign.yaw) * (1 - math.exp(-dt * 9))
+	local up = clamp(sign.t / 0.35, 0, 1)
+	local down = if self.back then 3 else (1 - up * (1 + 0.9 * (1 - up))) * 3
+	local hop = 0.1 * math.abs(sin(sign.t * 9))
+	sign.thing:PivotTo(
+		CFrame.new(self.stand:World(g.at) + V(0, g.tall * (0.35 + hop - down), 0))
+			* self.stand.base.Rotation
+			* CFrame.Angles(0, 0, 0.07 * sin(sign.t * 4.5))
+			* CFrame.new(0, 0, 0.35 * g.tall)
+			* CFrame.Angles(0, sign.yaw, 0)
+	)
+end
+
 function Field:Look(at: Vector3)
 	self.where = at
 end
@@ -349,6 +398,7 @@ function Field:Step(dt: number): boolean
 			self:_guest(one, dt)
 		end
 	end
+	self:_sign(dt)
 	return self.back and busy
 end
 
@@ -372,6 +422,10 @@ end
 function Field:_clear()
 	for _, one in self.things do
 		self.kit:Drop(one.thing)
+	end
+	if self.sign then
+		self.kit:Drop(self.sign.thing)
+		self.sign = nil
 	end
 	table.clear(self.things)
 	table.clear(self.guests)

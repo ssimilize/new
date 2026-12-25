@@ -721,7 +721,10 @@ function Bout:_judge(answers, gone)
 		for _, side in result.sides do
 			film = film or side.shows == "film"
 		end
-		local long = Config.OVER + (if film then Config.FILM else 0) + (more or 0)
+		local long = Config.OVER
+			+ (if film then Config.FILM else 0)
+			+ (if result.shaken > 0 then Config.SHRINK else 0)
+			+ (more or 0)
 
 		self.hooks.after(math.max(0, self.ends - self.hooks.now()) + long, function()
 			self.hooks.over(self, self.won)
@@ -762,7 +765,16 @@ function Bout:Remove(uid: string)
 	if self.phase == "over" then
 		return
 	elseif uid == self.foeUser or next(self.rules.sides) == nil then
-		self:Stop()
+		if self.kind == "friend" and next(self.members) then -- whoever is left sees who has gone, and that it is over
+			self.phase, self.away, self.gone = "over", true, uid
+			self.token += 1
+			self.hooks.changed(self)
+			self.hooks.after(Config.TROT, function()
+				self.hooks.over(self, nil)
+			end)
+		else
+			self:Stop()
+		end
 		return
 	end
 	local standing = 0

@@ -124,6 +124,7 @@ local function show(fight: any)
 	row.beat, row.at, row.ends = bout.beat, bout.at, bout.ends
 	row.patient = bout.patient -- with a second player nobody waits any more
 	row.hush, row.away = bout.lull and bout.hush or false, bout.away == true
+	row.gone = bout.gone or false
 	row.owner, row.help = bout.rules.owner or false, fight.help == true
 
 	row.over = if bout.phase ~= "over"
@@ -132,6 +133,13 @@ local function show(fight: any)
 		elseif bout.won == nil then "left"
 		elseif bout.won then "won"
 		else "lost"
+	-- Nobody has won it: with one press it may begin once more. Not the one of the story, and none that belongs to an errand.
+	local it = bout.phase == "over"
+		and not bout.won
+		and fight.held
+		and not fight.first
+		and Wild:Get(fight.foe.key)
+	row.again = it and not it.way or false
 	local foe = row.foe
 	local side = bout.foe
 	local at = side.team[math.max(1, side.act)]

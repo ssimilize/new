@@ -5,6 +5,7 @@
 
 		Doors.new(ctx, Config) -> doors
 				doors:Fights(fights, uid)      the rows of the world
+				doors:Again(key, size, now)    lost, and it still stands there: once more, at once or for AGAIN seconds with one press
 
 ]]
 
@@ -118,6 +119,42 @@ function Doors:_bow()
 			self:_go("Challenge", { key = row.key })
 		end,
 	} or nil)
+end
+
+local AGAIN = 25
+
+function Doors:Again(key: string, size: number, now: boolean?)
+	if now then
+		self:_go("Challenge", { key = key })
+		return
+	end
+	local Wild = self.ctx:Get("Wild")
+	if not Wild then
+		return
+	end
+	local studs = BigRows.SIZES[size + 1].studs
+	self:_set("ring_again", {
+		icon = "ring",
+		x = 0,
+		z = 0,
+		at = function()
+			local at = Wild:At(key)
+			return at and at.Position
+		end,
+		up = studs * 1.1 + 1,
+		reach = self.Config.REACH + studs / 2,
+		order = 39,
+		fn = function()
+			self:_set("ring_again", nil)
+			self:_go("Challenge", { key = key })
+		end,
+	})
+	local mine = self.open.ring_again
+	task.delay(AGAIN, function()
+		if mine and self.open.ring_again == mine then
+			self:_set("ring_again", nil)
+		end
+	end)
 end
 
 -- May I walk in? Roblox takes a moment to say who is a friend; then the doors are looked at again.

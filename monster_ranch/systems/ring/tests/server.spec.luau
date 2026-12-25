@@ -115,7 +115,7 @@ return function(t)
 			expect(known()).toEqual({ foil = true })
 			local last = m.h:LastEvent(p, "Ring.Beat").payload
 			expect(last.learnt).toEqual({ ["u" .. p.UserId] = true })
-			m.h:Advance(4)
+			m.h:Advance(Config.OVER + 2.5)
 			expect(m.h:Client(p).profile.Ring.tricks.foil).toBe(true)
 			-- Losing teaches as much.
 			challenge(m, p, m:Wild({ size = 1, stuff = "jelly" }))
@@ -127,17 +127,17 @@ return function(t)
 				m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Wrong(p) })
 				m:Next(p)
 			end
-			m.h:Advance(4)
+			m.h:Advance(Config.OVER + 2.5)
 			expect(m.log[#m.log].detail.won).toBe(false)
 			expect(known()).toEqual({ foil = true, jelly = true })
 			-- The second time it is no news; an old hill has no habit of its own; whoever runs away has seen nothing.
 			challenge(m, p, m:Wild({ size = 1, stuff = "foil" }))
 			win(m, p)
 			expect(m.h:LastEvent(p, "Ring.Beat").payload.learnt).toBeNil()
-			m.h:Advance(4)
+			m.h:Advance(Config.OVER + 2.5)
 			local id = challenge(m, p, m:Wild({ size = 1, stuff = "moon" }))
 			m.h:Call(p, "Ring.Flee", { fight = id })
-			m.h:Advance(4)
+			m.h:Advance(Config.OVER + 2.5)
 			challenge(m, p, m:Wild({ size = 3, stuff = "clay" }))
 			expect(m:Row(p).foe.trick).toBe(false)
 			expect(known()).toEqual({ foil = true, jelly = true })
@@ -260,7 +260,7 @@ return function(t)
 					end
 					m.h:Advance(0.6)
 				end
-				m.h:Advance(4)
+				m.h:Advance(Config.OVER + 2.5)
 				for _, one in m.log do
 					if one.topic == "Over" and one.player == p then
 						expect(one.detail.won).toBe(true)
@@ -688,7 +688,7 @@ return function(t)
 				end
 				m.h:Advance(0.4)
 			end
-			m.h:Advance(3)
+			m.h:Advance(Config.OVER + 1.5)
 			expect(m:Row(p)).toBeNil()
 			local last = m.log[#m.log].detail
 			expect(last.won).toBe(false)

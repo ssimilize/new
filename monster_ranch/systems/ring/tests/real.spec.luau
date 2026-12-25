@@ -152,7 +152,7 @@ return function(t)
 	it("won with real hands behind it: it sits down, is held, and comes along", function()
 		local w = world(1)
 		win(w)
-		w.h:Advance(4)
+		w.h:Advance(6)
 		local held = w.h:Client(w.p).session.Hold.now
 		expect(held.line).toBe("gravitoad")
 		expect(w.Mount:Busy(w.p)).toBe("hold")

@@ -384,7 +384,7 @@ return function(t)
 		end
 	)
 
-	it("says nothing, and the other one waves its paw, lies down and yawns, and trots off", function()
+	it("says nothing, and the other one waves its paw, yawns, sits down, and trots off", function()
 		local m, _, c, ring = phone(2, 1)
 		local show = ring:Show()
 		local did, seen = {}, {}
@@ -393,7 +393,7 @@ return function(t)
 			table.insert(did, { name, show:_quiet() })
 			return real(self, name, ...)
 		end
-		expect(until_(c, 60, function()
+		expect(until_(c, 110, function()
 			if show:_quiet() > Config.WAVE then
 				seen.hint = show:Hint() or seen.hint
 				seen.near = math.max(seen.near or 0, show.it.near or 0)
@@ -408,7 +408,7 @@ return function(t)
 		end
 		expect(math.abs(first.wave - Config.WAVE) < 0.2).toBe(true)
 		expect(math.abs(first.yawn - Config.YAWN) < 0.2).toBe(true)
-		expect(first.lie > first.yawn).toBe(true)
+		expect(math.abs(first.sit - Config.SITS) < 0.2).toBe(true)
 		expect(seen.hint).toBe(0) -- what tickles a house breathes meanwhile
 		expect(seen.near > 0.1).toBe(true)
 		expect(seen.trots).toBe(true)

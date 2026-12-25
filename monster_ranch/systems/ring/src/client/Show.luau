@@ -38,7 +38,9 @@ local Laws = require(ReplicatedStorage.Systems.Ring.Laws)
 local Hug = require(script.Parent.Hug)
 local Lens = require(script.Parent.Lens)
 local Magic = require(script.Parent.Magic)
+local Mark = require(script.Parent.Mark)
 local Nose = require(script.Parent.Nose)
+local Podium = require(script.Parent.Podium)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Ribbon = require(script.Parent.Ribbon)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -109,11 +111,15 @@ function Show.new(ctx, uid: string, row)
 		rng = Rng.new(row.beat + 11),
 		Changed = nil :: any,
 	}, Show) :: any
-	self.it = Fighter.new(
-		ctx,
-		stand,
-		{ line = row.foe.line, stuff = row.foe.stuff, coat = row.foe.coat, folder = folder }
-	)
+	self.it = Fighter.new(ctx, stand, {
+		line = row.foe.line,
+		stuff = row.foe.stuff,
+		coat = row.foe.coat,
+		folder = folder,
+		ribbon = if row.kind == "wild"
+			then nil
+			else Mark.ribbon(ctx, row.foe.user, string.match(row.foe.key or "", "^f_(.+)$")),
+	})
 	self.ribbon = Ribbon.new(ctx, stand)
 	self.spot = Spot.new(stand, folder)
 	self.lens = Lens.new(ctx, stand)
@@ -233,6 +239,7 @@ function Show:_enter(uid: string, side, seat: number?)
 		own = uid == self.uid,
 		patch = if uid == self.uid then "own" else "friend",
 		folder = self.folder,
+		ribbon = Mark.ribbon(self.ctx, side.user),
 	})
 	local person = {
 		uid = uid,
@@ -975,11 +982,15 @@ end
 local LULL = {
 	{ Config.WAVE, "wave", "squeak" },
 	{ Config.WAVE + 4, "wave", "squeak" },
-	{ Config.WAVE + 8, "wave", "giggle" },
 	{ Config.YAWN, "yawn", "yawn" },
-	{ Config.YAWN + 2, "lie" },
-	{ Config.YAWN + 10, "yawn", "yawn" },
-	{ Config.YAWN + 12, "lie" },
+	{ Config.YAWN + 8, "wave", "giggle" },
+	{ Config.SITS, "sit" },
+	{ Config.SITS + 12, "yawn", "yawn" },
+	{ Config.SITS + 14, "sit" },
+	{ Config.SITS + 27, "wave", "squeak" },
+	{ Config.SITS + 29, "sit" },
+	{ Config.SITS + 42, "yawn", "yawn" },
+	{ Config.SITS + 44, "lie" },
 }
 
 function Show:_lull()
@@ -1035,6 +1046,7 @@ end
 -- It has better things to do: up, a grin into the lens, and off to its side; mine waves after it. Nobody has lost anything.
 function Show:_trot()
 	self.phase, self.over, self.trots = "over", "both", 0
+	self:_verdict(if self.row.gone then "gone" else "bored")
 	self.lulls, self.asks = nil, nil
 	self.glass:End()
 	self.it.body:Stop()
@@ -1359,6 +1371,16 @@ function Show:_purse()
 	end
 end
 
+-- how: Verdict. One of them stands high, somebody holds up an arrow, and whoever has the glass writes it on a label.
+function Show:_verdict(how: string, winner: any?)
+	self.how = how
+	local way = if how == "won" then -1 elseif how == "both" then 0 else 1
+	self.podium = Podium.new(self.ctx, self.stand, self.folder, winner, way)
+	if self.Verdict then
+		self.Verdict(how)
+	end
+end
+
 function Show:_finish(event)
 	self.phase, self.over = "over", event.over
 	self.glass:End()
@@ -1381,6 +1403,7 @@ function Show:_finish(event)
 			)
 		end
 		self.ctx.Stage.Band:RingOver("won")
+		self:_verdict("both")
 		self:_tell()
 		return
 	end
@@ -1399,6 +1422,7 @@ function Show:_finish(event)
 		self.hug = Hug.new(self.stand, lover.fighter, self.it, not self.ctx.Prefs.Motion())
 		self.ctx.Stage.Moment("ring.win", self.stand:World(self.it.at), {})
 		self.ctx.Stage.Band:RingOver("won")
+		self:_verdict("won")
 		self:_tell()
 		return
 	end
@@ -1416,6 +1440,7 @@ function Show:_finish(event)
 	end
 	self.ctx.Stage.Moment(if won then "ring.win" else "ring.lose", self.stand:World(self.it.at), {})
 	self.ctx.Stage.Band:RingOver(if won then "won" else "lost")
+	self:_verdict(if won then "won" else "lost", up)
 	self:_tell()
 end
 
@@ -1694,6 +1719,9 @@ function Show:Step(dt: number, now: number): any
 
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
 	self:_dances()
+	if self.podium then
+		self.podium:Step(dt)
+	end
 	for _, person in self.people do
 		person.fighter.lens = self.lens.at
 		person.fighter:Step(dt, eye)
@@ -1760,6 +1788,9 @@ function Show:Destroy(seconds: number?)
 	self.spot:Destroy()
 	self.magic:Clear()
 	self.glass:Clear()
+	if self.podium then
+		self.podium:Destroy()
+	end
 
 	for _, person in self.people do
 		person.fighter:Destroy()

@@ -1,7 +1,7 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Meadow = require("./Meadow")(t)
-	local Mirror = t.Shared("Ring", "Mirror")
+	local Config, Mirror = t.Shared("Ring", "Config"), t.Shared("Ring", "Mirror")
 
 	local TEAM = {
 		{ line = "staticat", stuff = "ink", start = 0 },
@@ -183,7 +183,7 @@ return function(t)
 				m.h:Call(b, "Ring.Answer", { fight = row.id, beat = row.beat, size = y })
 				m.h:Advance(row.ends - m.h.kernel.Clock.Unix() + 0.1)
 			end
-			m.h:Advance(3)
+			m.h:Advance(Config.OVER + 1.5)
 			expect(m:Row(a)).toBeNil()
 			local told = {}
 			for _, entry in m.log do
@@ -224,7 +224,7 @@ return function(t)
 					end
 					m.h:Advance(0.4)
 				end
-				m.h:Advance(4)
+				m.h:Advance(Config.OVER + 1.5)
 				local list = {}
 				for _, entry in m.log do
 					if entry.topic == "Over" then

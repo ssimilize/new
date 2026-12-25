@@ -3,6 +3,67 @@
 ]]
 
 return {
+	-- Whoever has won stands on it: a drum, 1 wide, its foot at the origin (client/Podium).
+	["toon/ring_podium"] = function(make)
+		local Shape = make.Shape
+		local drum = Shape.lathe({
+			{ 0, 0.26 },
+			{ 0.44, 0.26, true },
+			{ 0.47, 0.24 },
+			{ 0.47, 0.205, true },
+			{ 0.43, 0.2, true },
+			{ 0.46, 0.05, true },
+			{ 0.5, 0.045 },
+			{ 0.5, 0, true },
+			{ 0, 0 },
+		}, { sides = 20, colour = 0xFFF4DC })
+		drum:Paint(0x7FD6C6, function(_, y)
+			return y > 0.255
+		end)
+		local step = math.pi / 10
+		drum:Paint(0xFF8FB8, function(x, y, z)
+			return y > 0.05 and y < 0.2 and (math.atan2(z, x) + math.pi) // step % 2 == 0
+		end)
+		return make.Craft.toon(drum, { unit = 1, line = 0.012, strokes = 0, shine = false, seed = 5 })
+	end,
+
+	-- The arrow somebody small holds up at the end: 1 wide, points to +x, the foot of its stick at the origin (client/Field).
+	["toon/ring_sign"] = function(make)
+		local Shape = make.Shape
+		local arrow = Shape.slab({
+			{ 0.56, 0 },
+			{ 0.14, 0.34 },
+			{ 0.14, 0.17 },
+			{ -0.5, 0.19 },
+			{ -0.46, -0.18 },
+			{ 0.14, -0.17 },
+			{ 0.14, -0.34 },
+		}, 0.09, { colour = 0xFFF4DC })
+		local points = {}
+		for index = 0, 9 do
+			local a, far = index / 10 * 2 * math.pi, if index % 2 == 0 then 0.15 else 0.075
+			points[index + 1] = { -math.sin(a) * far, math.cos(a) * far }
+		end
+		for side = -1, 1, 2 do
+			arrow:Add(
+				Shape.slab(Shape.Outline.smooth(points, 1), 0.03, { puff = 0.2, colour = 0xFF5C93 }),
+				-0.12,
+				0,
+				side * 0.05
+			)
+		end
+		local sign = Shape.new()
+		sign:Add(arrow, 0, 0.98, 0)
+		sign:Add(
+			Shape.tube(
+				{ { 0, 0, 0 }, { 0.01, 0.45, 0 }, { 0, 0.84, 0 } },
+				0.035,
+				{ sides = 7, smooth = 1, colour = 0xB97A4B }
+			)
+		)
+		return make.Craft.toon(sign, { unit = 1.2, line = 0.022, strokes = 0, shine = false, seed = 3 })
+	end,
+
 	["toon/ring_star"] = function(make)
 		local Shape = make.Shape
 		local points = {}

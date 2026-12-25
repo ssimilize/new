@@ -2,7 +2,7 @@
 return function(t)
 	local it, expect = t.it, t.expect
 	local Meadow = require("./Meadow")(t)
-	local Config, Places = t.Shared("Ring", "Config"), t.Shared("Ring", "Places")
+	local Places = t.Shared("Ring", "Places")
 	local FRAME = 1 / 60
 
 	-- An inklet as large as a horse loves the house, and a house is what makes it smaller.
@@ -71,7 +71,7 @@ return function(t)
 				end
 			end
 			local long = show.now - began
-			expect(long > Config.HUG + 1 and long < Config.HUG + 2).toBe(true)
+			expect(long > 3.4 and long < 4.5).toBe(true)
 			expect(upside).toBe(true)
 			expect(low > -0.05).toBe(true)
 			expect(wide < 0.8).toBe(true)

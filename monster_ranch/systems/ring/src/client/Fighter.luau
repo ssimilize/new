@@ -25,6 +25,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Mark = require(script.Parent.Mark)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 local Track = require(script.Parent.Track)
 
@@ -58,6 +59,7 @@ function Fighter.new(ctx, stand, options)
 		own = options.own,
 		patch = options.patch or if options.own then "own" else "foe",
 		folder = options.folder,
+		ribbon = options.ribbon,
 		size = 0,
 		home = Vector3.zero,
 		turn = 0,
@@ -146,7 +148,21 @@ function Fighter:Wear(row)
 	if before then
 		before:Destroy()
 	end
+	self:_badge()
 	self:Want(self.want or self.size)
+end
+
+-- Who is who: a ribbon round the neck, or what the meadow has left in the fur of a wild one (Mark).
+function Fighter:_badge()
+	if self.unbadge then
+		self.unbadge()
+		self.unbadge = nil
+	end
+	if self.ribbon then
+		self.body:Dress({ scarf = self.ribbon })
+	else
+		self.unbadge = Mark.wild(self.ctx, self.body, self.stuff)
+	end
 end
 
 function Fighter:Want(size: number)
@@ -543,6 +559,9 @@ end
 function Fighter:Destroy()
 	self.keeps = nil
 	self:_keep()
+	if self.unbadge then
+		self.unbadge()
+	end
 	self.body:Destroy()
 	self.plate:Destroy()
 	for _, one in self.stars do

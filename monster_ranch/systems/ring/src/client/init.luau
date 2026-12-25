@@ -28,6 +28,7 @@ local Doors = require(script.Doors)
 local Mirror = require(ReplicatedStorage.Systems.Ring.Mirror)
 local Pour = require(script.Pour)
 local Show = require(script.Show)
+local Verdict = require(script.Verdict)
 
 local Ring = {
 	Name = "Ring",
@@ -44,6 +45,7 @@ local whole: any = nil -- the row as the server has it; the show sees it from my
 local early: { any } = {} -- clashes that came before the row
 local pulled = -9 -- when B has pulled at the ribbon: the second time leaves
 local doors: any = nil -- the prompts
+local asks = false -- she has pressed "Again" while the last picture stood there
 local pour: any = nil -- my lights for the monster of a friend, once mine has sat down
 local backs: { () -> () } = {} -- what this fight has lent
 
@@ -107,19 +109,29 @@ local function shove()
 	end
 end
 
--- The very first fight waits without end: after a while a finger of light taps the right silhouette.
-local pointing: number?, unpoint = nil, nil :: (() -> ())?
-local function point(size: number?)
+-- A fight that waits for her: after a while a finger of light taps the right silhouette, twice, and then leaves her alone. Asked in every
+-- frame, for a body may fall asleep under it: it never points at what she cannot take in this moment.
+local pointing: number?, pointed, unpoint = nil, 0, nil :: (() -> ())?
+local function point(size: number?, dt: number?)
 	if size ~= pointing then
-		pointing = size
+		pointing, pointed = size, 0
 		if unpoint then
 			unpoint()
 			unpoint = nil
 		end
-		local Hud = ctx:Get("Hud")
-		if size and Hud and Hud.Finger then
-			unpoint = Hud:Finger("tap", size, Config.POINT)
-		end
+	end
+	local Hud = ctx:Get("Hud")
+	if not size or not dt or not (Hud and Hud.Finger) then
+		return
+	end
+	pointed += dt
+	local turn = Config.POINT + Config.POINTS
+	local up = pointed < 2 * turn and pointed % turn >= Config.POINT
+	if up and not unpoint then
+		unpoint = Hud:Finger("tap", size)
+	elseif not up and unpoint then
+		unpoint()
+		unpoint = nil
 	end
 end
 
@@ -269,7 +281,6 @@ local function begin(row)
 	})
 	show.Changed = function()
 		bar:Refresh()
-		point(show:Wants())
 		ctx.Cue:Publish("Changed")
 	end
 	local most = show:Side().most
@@ -284,6 +295,17 @@ local function begin(row)
 		most = now
 	end
 	love(show:Side().love, Hud)
+	asks = false
+	show.Verdict = function(how)
+		local mine = show
+		table.insert(
+			backs,
+			Verdict.show(ctx, Verdict.says(how, Verdict.name(mine.row), mine.row), function()
+				asks = true
+				ctx.Stage.Sound:Play("ring.pick", { body = 0 })
+			end)
+		)
+	end
 	show.Learnt = function()
 		strip(true)
 	end
@@ -421,6 +443,9 @@ local function finish()
 	end
 	old:Destroy(0.35)
 	leaving = old.stand
+	if old.row.again and old.how then
+		doors:Again(old.row.foe.key, old.row.foe.body, asks)
+	end
 	ctx.Cue:Publish("Ended", if old.over and old.over ~= "both" then old.over == "us" else nil)
 end
 
@@ -428,8 +453,14 @@ local function watch(fights)
 	local mine = nil
 	for _, row in fights or {} do
 		if row.sides[uid] then
-			mine = Mirror.row(row, uid)
-			whole = row
+			if show and row.gone and row.id == show.row.id then
+				-- Of whoever has left there is nothing in the row any more: they are seen as they stood there.
+				mine = table.clone(show.row)
+				mine.away, mine.gone, mine.over, mine.again = true, row.gone, "left", false
+			else
+				mine = Mirror.row(row, uid)
+				whole = row
+			end
 		end
 	end
 	if show and (not mine or mine.id ~= show.row.id) then
@@ -518,6 +549,7 @@ function Ring.Start()
 			hide()
 			stay(show)
 			show:Step(dt * ctx.Stage.Time(), ctx:Now())
+			point(show:Wants(), dt)
 			pour:Step(dt)
 		elseif leaving and not leaving:Step(dt) then
 			leaving:Destroy()

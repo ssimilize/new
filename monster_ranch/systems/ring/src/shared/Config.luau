@@ -25,7 +25,8 @@ local Config = {
 
 	HIC = 2.2, -- in the very first fight the beat waits without end, and so often it hiccups meanwhile
 	SWELL = 6, -- seconds of waiting there until the right silhouette breathes
-	POINT = 12, -- ... and until a finger of light taps it
+	POINT = 12, -- ... and until a finger of light taps it,
+	POINTS = 7, -- for so long, twice; then it leaves her alone
 	-- A tie: they stand nose to nose, a ring closes round them, and whoever taps nearest to its touch pushes the other one over.
 	NOSE = 0.15, -- seconds they stand there before the ring begins to close
 	RING = 0.6, -- seconds until it touches them
@@ -37,11 +38,12 @@ local Config = {
 	LEAST = 0.8, -- seconds between its change and the closing, however short the beat is
 	SHOW = 1.7, -- somebody becomes smaller or sits down: the next beat waits for it
 	REST = 2, -- one of a team sits down and the next one hops in
-	OVER = 2.6, -- after the last clash: that is played for up to 1.35 s, then one bows and the other one dances, then the fight is gone
+	OVER = 3.5, -- after the last clash: that is played for up to 1.35 s, then one clear picture of who has won, then the fight is gone
+	SHRINK = 0.9, -- ... and so much later when it has lost a body in it: that is seen first
 	FILM = 0.8, -- ... and so much later when the film has run back
 	TELL = 1, -- ... or when she sees for the first time what this stuff does (NUMBERS.md 20.9)
 
-	HUG = 2.1, -- ... or when it has lost all of it in the body it loves: they roll over each other through the grass
+	HUG = 1.2, -- ... or when it has lost all of it in the body it loves: they roll over each other through the grass, and that takes longer
 
 	MOST = 4, -- players against one
 	HELP = 60, -- seconds of a fight against a wild one: from then on everybody may walk in
@@ -52,9 +54,10 @@ local Config = {
 	-- One silent beat against anybody else, or a silent first one of somebody new, and the fight waits for her (Bout:_open). So many
 	-- seconds after her last tap it ...
 	WAVE = 8, -- waves its paw before her nose, and the right silhouette breathes
-	YAWN = 20, -- lies down and yawns
-	GONE = 40, -- trots off with a grin: nothing is won and nothing lost
-	TROT = 2.6, -- so long one sees it go
+	YAWN = 15, -- yawns
+	SITS = 30, -- sits down, and yawns now and then
+	GONE = 90, -- trots off with a grin, and a label says why: nothing is won and nothing lost
+	TROT = 3.2, -- so long one sees it go
 	TWICE = 2.5, -- seconds in which B has to be pressed again to leave
 	LONGEST = 30, -- beats: the same
 	SLOWEST = 1, -- seconds by which other systems may make a beat longer (Ring:Slow)
