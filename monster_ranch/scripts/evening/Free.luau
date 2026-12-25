@@ -218,7 +218,7 @@ return function(bot, t, hands)
 			known[Friends:Get(bot.player, id).line] = true
 		end
 		for _, row in bot:Wild(at, 500) do
-			if not known[row.line] and not row.only and row.size <= 2 then
+			if not known[row.line] and not row.only and not row.way and row.size <= 2 then
 				add("a wild one", row.line, row.x, row.z, function()
 					hands.meet(row)
 				end)
@@ -229,7 +229,7 @@ return function(bot, t, hands)
 		local book = save("Friends").book or {}
 		for _, row in bot:Wild(at, 500) do
 			local page = row.line .. "_" .. tostring(row.stuff)
-			if known[row.line] and not book[page] and not row.only and row.size <= 2 then
+			if known[row.line] and not book[page] and not row.only and not row.way and row.size <= 2 then
 				add("a new coat", row.line .. "_" .. row.stuff, row.x, row.z, function()
 					hands.meet(row)
 				end, "fight")

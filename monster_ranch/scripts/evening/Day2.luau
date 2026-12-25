@@ -295,7 +295,13 @@ return function(bot, t)
 				local at = bot:At()
 				for _, row in bot:Sys("Wild"):Near(at.x, at.z, 900) do
 					local far = bot:Far(row.x, row.z)
-					if Friends:Has(player(), row.line) and row.size <= 2 and not row.only and far < least then
+					if
+						Friends:Has(player(), row.line)
+						and row.size <= 2
+						and not row.only
+						and not row.way
+						and far < least
+					then
 						best, least = row, far
 					end
 				end

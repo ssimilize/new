@@ -330,7 +330,7 @@ return function(bot, t)
 			for _, row in Wild:Near(at.x, at.z, 900) do
 				local left = need[Lines.ById[row.line].rarity] - Friends:Trust(bot.player, row.line, 0)
 				local far = bot:Far(row.x, row.z) + left * 400
-				if far < least and not row.only and not not_[row.key] and row.size <= 2 then
+				if far < least and not row.only and not row.way and not not_[row.key] and row.size <= 2 then
 					best, least = row, far
 				end
 			end
