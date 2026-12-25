@@ -186,40 +186,57 @@ return function(t)
 			expect(stars() - had).toBe(Config.EARLY)
 		end)
 
-		it("every pop it loved is a heart, and three are the most one meeting gives", function()
-			for _, case in
-				{
-					-- a legend needs eight: how many it loved, hearts when it sits down, after holding, after giving back
-					{ 0, 0, 1, 2 },
-					{ 1, 1, 2, 3 },
-					{ 2, 2, 3, 3 },
-					{ 3, 2, 3, 3 },
-				}
-			do
+		it(
+			"a loved pop is worth what its Big given back is: one heart, not both; who does more is given a treat",
+			function()
+				for _, case in
+					{
+						-- a legend needs eight: how many it loved, hearts when it sits down, after holding, after giving back
+						{ 0, 0, 1, 2 },
+						{ 1, 1, 2, 2 },
+						{ 2, 1, 2, 2 },
+						{ 3, 1, 2, 2 },
+					}
+				do
+					local w = world()
+					local p = w.h:Join()
+					win(
+						w,
+						{ p },
+						"w_1",
+						{ line = "floelet", size = 2 },
+						true,
+						{ hearts = case[1], loved = case[1] >= 2 }
+					)
+					local row = now(w, p)
+					expect(row.eager).toBe(case[1] >= 2)
+					expect(row.hearts).toBe(case[2])
+					w.h:Advance(3)
+					expect(w.h:Call(p, "Hold.Done", { share = 80 }).hearts).toBe(math.min(row.need, case[3]))
+					w.h:Advance(1.1)
+					local food = Config.favourite("floelet")
+					expect(w.Bag:Count(p, "treat", food)).toBe(0)
+					expect(w.h:Call(p, "Hold.Give", { back = true }).hearts).toBe(math.min(row.need, case[4]))
+					expect(w.Bag:Count(p, "treat", food)).toBe(if case[1] > 0 then 1 else 0) -- one, however often
+				end
+				-- Read well, she may keep the Big and loses no heart.
+				do
+					local w = world()
+					local p = w.h:Join()
+					win(w, { p }, "w_1", { line = "floelet", size = 2 }, true, { hearts = 1, loved = false })
+					w.h:Advance(3)
+					w.h:Call(p, "Hold.Done", { share = 80 })
+					w.h:Advance(1.1)
+					expect(w.h:Call(p, "Hold.Give", { back = false }).hearts).toBe(2)
+					expect(w.Bag:Count(p, "treat", Config.favourite("floelet"))).toBe(0)
+				end
+				-- not today: it knows her already
 				local w = world()
 				local p = w.h:Join()
-				win(
-					w,
-					{ p },
-					"w_1",
-					{ line = "floelet", size = 2 },
-					true,
-					{ hearts = case[1], loved = case[1] >= 2 }
-				)
-				local row = now(w, p)
-				expect(row.eager).toBe(case[1] >= 2)
-				expect(row.hearts).toBe(case[2])
-				w.h:Advance(3)
-				expect(w.h:Call(p, "Hold.Done", { share = 80 }).hearts).toBe(math.min(row.need, case[3]))
-				w.h:Advance(1.1)
-				expect(w.h:Call(p, "Hold.Give", { back = true }).hearts).toBe(math.min(row.need, case[4]))
+				win(w, { p }, "w_1", { line = "floelet", size = 2 }, false, { hearts = 2, loved = true })
+				expect(now(w, p).hearts).toBe(0)
 			end
-			-- not today: it knows her already
-			local w = world()
-			local p = w.h:Join()
-			win(w, { p }, "w_1", { line = "floelet", size = 2 }, false, { hearts = 2, loved = true })
-			expect(now(w, p).hearts).toBe(0)
-		end)
+		)
 
 		it("the first friend of all is only stroked: nothing to choose, and it stays", function()
 			local w = world()

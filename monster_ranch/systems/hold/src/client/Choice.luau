@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Live = require(ReplicatedStorage.Packages.Live)
+local Config = require(ReplicatedStorage.Systems.Hold.Config)
 
 local Choice = {}
 Choice.__index = Choice
@@ -251,13 +252,7 @@ function Choice:_pictures(Kit): any
 				Position = UDim2.fromScale(0.5, 0.5),
 				ZIndex = 2,
 			}),
-			Kit.Icon("heart", {
-				Size = 30,
-				On = "main",
-				AnchorPoint = MIDDLE,
-				Position = UDim2.fromScale(0.84, 0.16),
-				ZIndex = 4,
-			}),
+			self:_badge(Kit),
 		})
 	end
 	return Make("Frame", {
@@ -266,6 +261,21 @@ function Choice:_pictures(Kit): any
 		Size = UDim2.fromOffset(wide - 28, size),
 		Children = children,
 	})
+end
+
+-- What giving it back brings: its heart, or, when it has given that for a loved pop already, one of its favourite treats.
+function Choice:_badge(Kit): any
+	local now = self.now
+	local place = { AnchorPoint = MIDDLE, Position = UDim2.fromScale(0.84, 0.16), ZIndex = 4 }
+	if now.gift then
+		return nil -- it brings one already
+	elseif now.pleased and now.first then
+		local food = self:_food(Config.favourite(now.line))
+		food.Name, food.Size, food.Position, food.ZIndex = "Gift", UDim2.fromOffset(40, 40), place.Position, 4
+		return food
+	end
+	place.Size, place.On = 30, "main"
+	return Kit.Icon("heart", place)
 end
 
 -- The thing itself in a small window.

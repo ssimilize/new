@@ -2,7 +2,6 @@
 return {
 	es = {
 		["Four against one is enough."] = "Cuatro contra uno ya basta.",
-		["Go nearer."] = "Acércate más.",
 		["It cannot become that now."] = "Ahora no puede ser eso.",
 		["It has been seen."] = "Ya lo vieron.",
 		["It has gone."] = "Ya se fue.",
@@ -19,7 +18,6 @@ return {
 	},
 	pt = {
 		["Four against one is enough."] = "Quatro contra um já basta.",
-		["Go nearer."] = "Chegue mais perto.",
 		["It cannot become that now."] = "Agora ele não pode virar isso.",
 		["It has been seen."] = "Já foi visto.",
 		["It has gone."] = "Foi embora.",

@@ -160,7 +160,8 @@ local function lend(to: string)
 end
 
 -- One of my silhouettes wears a small heart: that is how this one would love to be beaten. When it pops in that body the heart
--- flies into its chest; once it is a kitten there is nothing left to win with it.
+-- flies into its chest. One heart a fight: every heart that flies counts (D165). Read well a second time it only dances: it will leave
+-- a treat behind when she holds it.
 local function love(size: any, Hud: any)
 	local mine = show
 	if not (Hud and Hud.Heart) or not size or mine.max == 0 then
@@ -170,14 +171,19 @@ local function love(size: any, Hud: any)
 	table.insert(backs, function()
 		Hud:Heart(nil)
 	end)
+	local flown = false
 	mine.Loves = function(hearts: number?)
-		local last = mine.max == 0
 		if not hearts then
-			if last then
+			if mine.max == 0 then -- a kitten: there is nothing left to win with it
 				Hud:Heart(nil)
 			end
 			return
+		elseif flown then
+			ctx.Stage.Sound:Voice(mine.row.foe.line, "happy", { body = mine.its, at = mine:Chest() })
+			mine.it:Act("dance", 1.2)
+			return
 		end
+		flown = true
 		Hud:Love(function(): Vector2?
 			local camera = Workspace.CurrentCamera
 			local at = camera and show == mine and camera:WorldToScreenPoint(mine:Chest())
@@ -186,12 +192,10 @@ local function love(size: any, Hud: any)
 			if show ~= mine then
 				return
 			end
-			if last then
-				Hud:Heart(nil)
-			end
+			Hud:Heart(nil)
 			local it, stage = mine.it, ctx.Stage
 			stage.Fx:Burst("hearts", mine:Chest(), { size = math.max(0.5, it.tall / 8) })
-			stage.Sound:Play("heart", { pitch = 1 + 0.12 * (hearts - 1) })
+			stage.Sound:Play("heart")
 			stage.Sound:Voice(mine.row.foe.line, "happy", { body = mine.its, at = mine:Chest() })
 			it:Act("shy", 0.8)
 		end)

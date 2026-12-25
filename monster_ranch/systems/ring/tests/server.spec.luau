@@ -1093,6 +1093,34 @@ return function(t)
 			expect(m.held[key]).toBeNil()
 		end)
 
+		it(
+			"who may ask: nobody. Then no friend walks in either, unless she holds up the paw; and nobody reads a given name",
+			function()
+				local asks = "none"
+				local m = Meadow.new({
+					folk = {
+						Asking = function()
+							return asks
+						end,
+					},
+				})
+				local p, q = m:Join(nil, 3), m:Join(nil, 3)
+				local id = challenge(m, p, m:Wild({ size = 3 }))
+				m:Seen(p)
+				m.h:Reject(q, "Ring.Join", { fight = id })
+				for _, monster in m:Row(q).sides["u" .. p.UserId].team do
+					expect(monster.name).toBeNil()
+				end
+				m.h:Call(p, "Ring.Help", {})
+				m.h:Advance(1.5)
+				m.h:Call(q, "Ring.Join", { fight = id })
+				expect(m:Row(q).sides["u" .. q.UserId] ~= nil).toBe(true)
+				asks = "all"
+				local r = m:Join(nil, 3)
+				m.h:Call(r, "Ring.Join", { fight = id })
+			end
+		)
+
 		it("nobody else walks into it, and its lights wait as long as she does", function()
 			local m = Meadow.new({ strangers = true })
 			local p, q = m:Join(nil, 1), m:Join(nil, 3)

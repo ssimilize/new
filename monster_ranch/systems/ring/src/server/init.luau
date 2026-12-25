@@ -43,7 +43,6 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Loves = require(ReplicatedStorage.Content.Loves)
-local Memories = require(ReplicatedStorage.Content.Memories)
 local Bout = require(script.Bout)
 local Brains = require(ReplicatedStorage.Systems.Ring.Brains)
 local Config = require(ReplicatedStorage.Systems.Ring.Config)
@@ -209,20 +208,14 @@ local function team(player: any, one: boolean): { any }
 	for index, id in Friends:Team(player) do
 		local monster = Friends:Get(player, id)
 		if monster and (index == 1 or not one) and #list < 3 then
-			local memories = 0
-			for _ in monster.memories or {} do
-				memories += 1
-			end
 			table.insert(list, {
 				id = id,
 				key = Friends:Key(player, id),
 				line = monster.line,
 				stuff = monster.stuff,
 				coat = monster.coat or false,
-				name = monster.name or "",
 				power = Lines.ById[monster.line] and Lines.ById[monster.line].trick,
 
-				uses = if memories >= #Memories.List then 2 else 1,
 				stars = 0,
 			})
 		end
@@ -960,7 +953,6 @@ function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, stri
 		stuff = lead.stuff,
 		coat = lead.coat,
 		size = BigRules.sizeOf(cup),
-		name = b.DisplayName,
 		user = b.UserId,
 		cup = cup,
 	}, given.side, at, { hidden = true, user = uid, law = lawOf(at, turned) })
@@ -1014,7 +1006,13 @@ local function welcome(fight: any, player: any): boolean
 	if not owner or Hud and Hud:Hidden(player, owner.player) then
 		return false
 	end
-	return fight.help or ctx.Services.Players.IsFriendsWith(player, owner.player.UserId)
+	local Folk = ctx:GetSystem("Folk")
+	if fight.help then
+		return true
+	elseif Folk and Folk:Asking(owner.player) == "none" then -- nobody means nobody (PEOPLE.md 2); the paw held up is a word of its own
+		return false
+	end
+	return ctx.Services.Players.IsFriendsWith(player, owner.player.UserId)
 end
 
 function Ring:Enter(player: any, id: string): (boolean, string?)
@@ -1035,7 +1033,7 @@ function Ring:Enter(player: any, id: string): (boolean, string?)
 	elseif inThere >= Config.MOST then
 		return false, "Four against one is enough."
 	elseif not Mount:Near(player, fight.x, fight.z, Config.REACH * 2) then
-		return false, "Go nearer."
+		return false, "Go a little closer."
 	end
 	local ok, why = enter(fight, player, true)
 	if ok then
@@ -1065,7 +1063,7 @@ function Ring.Init(context)
 		elseif
 			not Mount:Near(player, row.x, row.z, Config.REACH + BigRules.SIZES[row.size + 1].studs / 2)
 		then
-			ctx:Fail("Go nearer.")
+			ctx:Fail("Go a little closer.")
 		end
 		local id, why = Ring:Start({ player }, {
 			key = args.key,
@@ -1155,7 +1153,7 @@ function Ring.Init(context)
 		end
 		local at = Mount:Where(friend)
 		if not at or not Mount:Near(player, at.x, at.z, Config.REACH * 2) then
-			ctx:Fail("Go nearer.")
+			ctx:Fail("Go a little closer.")
 		end
 		-- How a question looks, how often it may come and whom nobody may ask, that is folk's (NUMBERS.md 21.17).
 		local Folk = ctx:GetSystem("Folk")

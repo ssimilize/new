@@ -5,7 +5,9 @@
 	Session   now = false | { key = false | key, line, stuff, coat, size, game, at, lights, done, first, hearts, need, seed }
 	                 lights = how many of its lights fly around her now      first = this one still gives hearts today
 	                 done = the touch game is over                          hearts, need = what its family thinks of her
-	                 left = so many hearts this meeting can still give      eager = every pop of it was the one it loves: it
+	                 left = so many hearts this meeting can still give      pleased = its second heart is given (a loved pop, or its
+	                 Big given back: one of the two)     gift = it will drop one of its favourite treats as it leaves
+	                 eager = every pop of it was the one it loves: it
 	                 jumps into her hands by itself, half content already   own = the first friend of all: it is only stroked,
 	                 one light hops back into it, and it stays
 	Save      beaten = { day, [line] = n }: real defeats of today       comfort = the week in which she was comforted last
@@ -15,7 +17,7 @@
 	API
 	  Hold:Offer(player, row) -> boolean
 	      row = { key?, line, stuff, coat?, size, way, hearts?, lights?, first?, loves?, eager?, own? }
-	      loves = pops in the body it loves (Ring.Over), a heart each
+	      loves = pops in the body it loves (Ring.Over): the first is a heart, a second one a treat
 	      hearts = true: full trust for the other 29 ways; it comes along whatever happens, even if she leaves in the middle
 	  Hold:Now(player) -> now | nil
 ]]
@@ -52,12 +54,22 @@ function Hold:Now(player: any): any
 	return mine and mine.now or nil
 end
 
--- What one meeting is worth: winning, the pops it loved, its Big given back, a treat; three hearts at most (NUMBERS.md 15).
+-- What one meeting is worth (D165): a heart for the holding, one more for a loved pop OR its Big given back, one for its favourite
+-- treat. Who has read it well may keep the Big and loses nothing; who does both, or has read it well twice, is given a treat.
 local function trust(player: any, now: any, n: number)
 	local more = math.min(n, now.left)
 	if now.first and more > 0 then
 		now.left -= more
 		now.hearts = Friends:Trust(player, now.line, more)
+	end
+end
+
+local function please(player: any, now: any)
+	if now.pleased then
+		now.gift = now.first
+	else
+		now.pleased = true
+		trust(player, now, 1)
 	end
 end
 
@@ -98,9 +110,13 @@ function Hold:Offer(player: any, row: any): boolean
 		left = Config.HEARTS,
 		eager = row.eager == true,
 		own = row.own == true,
+		pleased = false,
+		gift = false,
 		seed = ctx.Rng:Int(1, 1e6),
 	}
-	trust(player, now, math.min(row.loves or 0, Config.HEARTS - 1)) -- one is for the holding
+	for _ = 1, math.min(row.loves or 0, 2) do
+		please(player, now)
+	end
 	local mine = { row = row, now = now, stands = key }
 	hands[player] = mine
 	ctx:Session(player).now = now
@@ -118,6 +134,9 @@ function Hold._over(player: any, back: boolean): string | false
 	local mine = hands[player]
 	local row, now = mine.row, mine.now
 	hands[player] = nil
+	if now.gift and now.done then
+		Bag:Add(player, "treat", Config.favourite(now.line), 1, "hold")
+	end
 	local joined = nil
 	local trusts = now.done and now.hearts >= now.need and (back or now.lights == 0)
 	if row.hearts or trusts then
@@ -259,7 +278,7 @@ function Hold.Init(context)
 			if not now.done or now.lights == 0 then
 				ctx:Fail("There is nothing to give back yet.")
 			end
-			trust(player, now, 1)
+			please(player, now)
 			give(player, now)
 		elseif not now.done and now.first and not now.own then
 			Bag:Add(player, "star", "all", Config.EARLY, "hold") -- she has let it go early: no hard feelings (HANDS.md 4)

@@ -239,8 +239,8 @@ Depends on big, wild, friends, mount, bag. Hears `Ring.Over`. Must not give a fr
 Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food, id? } 1
 Events   Comfort { key | false, line, hearts, need }       it has beaten her three times today (`real`, no draw): one heart, once a week, never the last one
 Topics   Held { line, key, right }      Given { key, lights }
-S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, eager, own }
-                 left = hearts this meeting can still give, 3 at most: holding 1, each pop it loved 1 (2 at most), its Big given back 1, a treat 1; eager = it loved
+S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, pleased, gift, eager, own }
+                 left = hearts this meeting can still give, 3 at most (D165): holding 1, a loved pop OR its Big given back 1 (pleased = given), its favourite treat 1; gift = both, or two loved pops: it drops a favourite treat as it leaves; eager = it loved
                  every pop: it jumps into the hands by itself, half content; own = the first friend of all: only stroked, one light hops back into it, it stays
 Client   Now() -> row | nil      Go(): the ribbon      Treat(food, id) -> ok, { love } (the bowl)      Cues Taken(row) Over(joined)        waits until the fight has been seen to its end
 Server   Offer(player, { key, line, stuff, coat, size, way, hearts?, loves?, eager?, own? }) -> boolean        hearts: full trust for the other 29 ways
