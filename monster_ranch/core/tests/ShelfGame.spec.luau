@@ -132,5 +132,40 @@ return function(t)
 				end
 			end
 		)
+
+		it("bakes on the server out of files that have left the tree", function()
+			local h = t.TestKernel.new({ systems = {} })
+			local c = t.ClientHarness.new(h, h:Join(), { clients = {}, ground = false, noBoot = true })
+			local shared = c.world.game:GetService("ReplicatedStorage")
+			local index = require("../../scripts/lib/shelves")(Loader)
+			local Shelves = Loader.chunk(Loader.root .. "/core/server/Shelves.luau", c:_env(nil))()
+			local server = Shelves.new(index, { [""] = shared, ["~"] = c.core.Parent })
+			c:require(shared.Packages.Shelf).Take = function(key)
+				return server:Take(key)
+			end
+			local Recipes = c:require(shared.Packages.Craft.Recipes)
+			Recipes.Index = require("../../scripts/lib/kits")(Loader)
+			local list, problems = Recipes.collect(shared.Systems)
+			expect(problems).toEqual({})
+			local wrong, seen, count = {}, {}, 0
+			for _, entry in list do
+				local kit = shared.Systems[entry.system]:FindFirstChild("Kit")
+				local first = entry.system
+				for file, names in Recipes.Index[entry.system] do -- one thing of each file
+					first = if names[entry.name] ~= nil then entry.system .. "." .. file else first
+				end
+				if kit and index["Systems." .. string.gsub(first, "%.", ".Kit.")] and not seen[first] then
+					seen[first] = true
+					count += 1
+					local ok, problem = pcall(Recipes.compute, entry)
+					if not ok then
+						table.insert(wrong, entry.name .. ": " .. tostring(problem))
+					end
+				end
+			end
+			expect(wrong).toEqual({})
+			expect(count > 30).toBe(true)
+			expect(c.world.warnings).toEqual({})
+		end)
 	end)
 end

@@ -16,7 +16,7 @@ The goal was 4 MB; what stands in the way is at the end.
 ## By group
 
 "Read at the start" = modules the client of the open world required while it started (headless, logged by `require`, without the index of recipes,
-so all kits count as read). An evening was not logged: the PC did not have the hours; instead `core/tests/ShelfGame.spec` starts the whole client with
+so all kits count as read). An evening was not logged: the one long run was cut off after the start. Instead `core/tests/ShelfGame.spec` starts the whole client with
 everything on its shelves and fails when something is asked for in the first seconds. By hand the same was run for eight seconds.
 Sizes in the table are estimates from another packer (zlib x 0.725), good to about 5 %.
 
