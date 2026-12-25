@@ -31,8 +31,11 @@
 	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
 	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
 	  Hills:Round(land) -> unix                   scenes: its friend Hill gets up now for its walk at sunset
-	  Hills:Claim(from, long, who?) -> at         dusk, a train ...: the first time from then on that is free; gongs and wonders keep out of it.
+	  Hills:Claim(from, long, who?, how?) -> at   dusk, a train ...: the first time from then on that is free; gongs and wonders keep out of it.
 	                                              One booking a name: asking again moves it, long = 0 gives it back
+	                                              how = { first = true }: before everybody who has not called yet; they move behind her
+	                                              how = { moves = fn(at), told = seconds }: it may be moved like that until so long before
+	                                              its time, and is told the new one; without `moves` a booking stays where it is
 	  Hills:Keep(key, till) -> boolean            until then no gong, chord or walk takes this one: another of its land wakes, a chord waits.
 	                                              till = 0 frees it; false = it is up, on its way or its Hollow is open
 	  Hills:Come(player, x, z) -> boolean         the next gong wakes the one nearest to this gate, and as a house and a horse it runs to the gate
@@ -857,8 +860,8 @@ function Hills:Come(_player: any, x: number, z: number): boolean
 	return true
 end
 
-function Hills:Claim(from: number, long: number, who: string?): number
-	return marvel:Claim(from, long, who)
+function Hills:Claim(from: number, long: number, who: string?, how: any?): number
+	return marvel:Claim(from, long, who, how)
 end
 
 function Hills.Init(context)
@@ -876,6 +879,18 @@ function Hills.Init(context)
 		Story = Story,
 		busy = function()
 			return if event then event.ends + 4 else nil -- woke + Config.MOST, or later when it has waited for somebody
+		end,
+		-- The same, also when it has only called: the stone trembles, or one turns over already.
+		calls = function()
+			local now, next = ctx:Exact(), ctx:Global().next
+			if event then
+				return event.ends + 4
+			elseif turning and turning.at - now < Config.WARN + 5 then
+				return math.max(turning.at, now) + LONG
+			elseif next - now < Config.WARN + 5 then
+				return math.max(next, now) + LONG
+			end
+			return nil
 		end,
 		-- What was in the way has moved or is new: from its own time on. One that comes back does not come without its warning.
 		quiet = function()

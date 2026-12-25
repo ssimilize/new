@@ -1,0 +1,37 @@
+{
+  "title": "Hills",
+  "summary": "Every 20 minutes one of the old ones wakes, for the whole server.",
+  "generated_at": "2026-12-24 23:27",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-cords.jpg",
+      "caption": "The cord of each of the three lands where it hangs, over the true land and the true beds: from the edge, from below, while she pulls, and pulled. (24 Dec 23:27, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-pillars.jpg",
+      "caption": "The light over a woken Hill in the colour of the weather that comes after it: her first gong, Uncle Floe's, Burble's, Aunt Pancake's. (24 Dec 21:08, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-land_plush_2.jpg",
+      "caption": "One of Plush Hills where it lies (InLand.luau). python tools/shot.py hills/land_plush_2 --strip 2 --size 568x320 (24 Dec 19:56, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-hollow.jpg",
+      "caption": "The nine Hollows: each as one comes in, and with everything in it awake. python tools/shot.py hills/hollow --strip 2 --size 960x540 (24 Dec 15:21, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-pairs.jpg",
+      "caption": "All nine, asleep and on their feet (Pairs.luau). python tools/shot.py hills/pairs --strip 5 --size 480x360 (24 Dec 14:21, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/hills/hills-posy.jpg",
+      "caption": "Posy asleep in her beds, awake, itching, and her tulips. python tools/shot.py hills/posy --strip 2 --size 960x540 (24 Dec 13:41, older than the code)"
+    }
+  ]
+}

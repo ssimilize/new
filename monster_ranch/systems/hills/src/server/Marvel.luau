@@ -1,11 +1,16 @@
 --[[
 	Marvel: says when the wonder of a land begins (content/Wonders) and remembers who has seen it.
 
-		local marvel = Marvel.new(ctx, { quiet = fn(from, till), busy = fn() -> unix | nil, Mount, Story })
+		local marvel = Marvel.new(ctx, { quiet = fn(from, till), busy = fn() -> unix | nil, calls = fn() -> unix | nil, Mount, Story })
+		                                 busy: until when a Hill is up; calls: the same, also when it has only called yet (the stone trembles)
 		marvel:Step(now)                 once a second
 		marvel:Free(from, long) -> at    the first moment from then on at which a Hill may wake without falling into it
-		marvel:Claim(from, long, who?) -> at       something else that is great (dusk, a train) takes that time: no gong and no wonder falls into
-		                                 it. One booking for each name: asking again moves it, long = 0 gives it back
+		marvel:Claim(from, long, who?, how?) -> at       something else that is great (dusk, a train) takes that time: no gong and no wonder falls
+		                                 into it. One booking for each name: asking again moves it, long = 0 gives it back
+		    how.first = true             she comes before everybody who has not called yet: only what is awake or has called goes before her, all else moves
+		                                 behind her in its order. Asked again it is never later, and earlier when somebody has gone home early
+		    how.moves = fn(at)           this booking may be moved behind such a one, and is told its new time; without it nobody moves it
+		    how.told = seconds           so long before its time it calls: from then on it is not moved any more
 		marvel:Near(land, till) -> boolean         a wonder of that land goes, or is decided and begins before then
 		marvel:Pull(player, land) -> at, sure      her hand is on the cord of the land: when all hands there light the ten threads its next wonder
 		                                 is theirs. sure = it is told already; else at is the first moment at which the land could
@@ -43,6 +48,7 @@ local Pay = require(ReplicatedStorage.Systems.Hills.Pay)
 
 local GAP = Clock.rows[1].long + 2 * Clock.QUIET - 0.1 -- a gong with its quiet fits in between
 local BACK = 20 -- seconds between a walk at sunset and the wonder of that land
+local BREATH = 20 -- seconds between the end of what was before her and whoever comes first; behind her it is as quiet as always
 local LOOKS = 5 -- seconds between two looks at who is here and could light what
 
 local Marvel = {}
@@ -255,17 +261,88 @@ function Marvel:_place(kind: string, from: number, long: number, who: string?): 
 	end
 end
 
-function Marvel:Claim(from: number, long: number, who: string?): number
+-- What is awake or has called keeps its time: a wonder that is told, a Hill, a booking that nobody may move or that has been heard already.
+function Marvel:_fixed(one: any): boolean
+	return one.moves == nil or self.ctx:Exact() >= one.at - (one.told or 0) - 2
+end
+
+-- Hers is the first free time between those; whatever lies there and has not called moves behind her, one after the other.
+function Marvel:_first(from: number, long: number, name: string): number
+	local stays, goes = {}, {}
+	for id, one in self.claims do
+		if self:_fixed(one) then
+			table.insert(stays, one)
+		else
+			table.insert(goes, { at = one.at, long = one.till - one.at, id = id, one = one })
+		end
+	end
+	for id in self.claims do
+		if not self:_fixed(self.claims[id]) then
+			self.claims[id] = nil
+		end
+	end
+	for _, one in self.line do
+		table.insert(goes, { at = one.at, long = one.till - one.at, one = one })
+	end
+	table.clear(self.line)
+	local told = self.ctx:Global().wonder
+	if told then
+		table.insert(stays, told)
+	end
+	local at = math.max(from, (self.shelf.calls and self.shelf.calls() or self.shelf.busy() or 0) + BREATH)
+	local moved = true
+	while moved do
+		moved = false
+		for _, one in stays do
+			if at + long + Clock.QUIET > one.at and at < one.till + BREATH then
+				at, moved = one.till + BREATH, true
+			end
+		end
+	end
+	self.claims[name] = { at = at, till = at + long }
+	table.sort(goes, function(a, b)
+		return a.at < b.at
+	end)
+	for _, go in goes do
+		local one = go.one
+		one.at = self:_place(if go.id then "claim" else "wonder", go.at, go.long)
+		one.till = one.at + go.long
+		if go.id then
+			self.claims[go.id] = one
+		else
+			table.insert(self.line, one)
+			self.over.till = math.max(self.over.till, one.till)
+			self.over.land[one.land] = one.till
+		end
+	end
+	table.sort(self.line, function(a, b)
+		return a.at < b.at
+	end)
+	for _, go in goes do
+		if go.id and go.one.at ~= go.at then
+			go.one.moves(go.one.at)
+		end
+	end
+	return at
+end
+
+function Marvel:Claim(from: number, long: number, who: string?, how: any?): number
 	local now, name = self.ctx:Exact(), who or "somebody"
+	local mine = self.claims[name]
+	if how and how.first and mine and mine.at >= now then
+		from = math.min(from, mine.at) -- she may ask every few seconds: that alone makes it no later
+	end
 	for id, one in self.claims do
 		if now > one.till + Clock.QUIET or id == name then
 			self.claims[id] = nil
 		end
 	end
 	local at = from
-	if long > 0 then
+	if long > 0 and how and how.first then
+		at = self:_first(from, long, name)
+	elseif long > 0 then
 		at = self:_place("claim", math.max(from, (self.shelf.busy() or 0) + Clock.QUIET), long, name)
-		self.claims[name] = { at = at, till = at + long }
+		self.claims[name] = { at = at, till = at + long, moves = how and how.moves, told = how and how.told }
 	end
 	self.shelf.quiet()
 	return at

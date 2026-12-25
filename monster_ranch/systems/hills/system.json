@@ -23,7 +23,7 @@
 		"Hills:Friend(player, land) -> boolean",
 		"Hills:Next() -> { land, hill, at }",
 		"Hills:Want(player, land, hill, within) -> at",
-		"Hills:Claim(from, long) -> at"
+		"Hills:Claim(from, long, who?, how?) -> at"
 	],
 	"events": [
 		"Topics Woke, Up, Popped, Over, Wonder, WonderSeen",
