@@ -1,4 +1,4 @@
-# Lane games (tasks, burrow, work, dew, made, made_more): 24 Dec 2026, 23:59 local
+# Lane games (tasks, burrow, work, dew, made, made_more): 25 Dec 2026, 00:35 local; handed over (100M limit)
 
 1. **The lead played the mouse hole in Studio: all green below, all black after the red X.** Cause found and mended in 56a3af43 (the camera's guard asked the meadow for the ground; she came out with the eye in the mound); `client_hole_eye.spec`, every system started, has not run yet. No new activity has been played in Studio, so none is done.
 2. How it is built, a row for every kind: `systems/tasks/README.md`; contract: `design/wild/CONTRACTS.md`, tasks. New Toon shapes lie in `systems/burrow` (54,300 of 60,000 triangles; Tasks itself is full).
@@ -9,4 +9,5 @@
 7. Two strict readers: eight faults on the server (aaedf5d8), eight on the phone and a burst the turnip asked for that does not exist (7e17499b) mended. `names.spec` (green) checks that every sound, burst and picture exists. The phone mends have not run yet.
 8. First big run: 76 good, 10 red (seek, duel, alone, shelf); causes mended but for two of alone, whose next run prints why. Nightcap rows of organ and picture are in (lead).
 9. The line has 43 runs, two or three an hour, in the order of the lead: hole, then each new kind, then their films. `python tools/line.py games --show`, results in `build/line/games`.
-10. Next: read the runs, judge the films, then Studio; `core/tests/bug2_work` moves to `systems/work/tests` once it is green.
+10. **First: the lantern at the gate, found dead by the first player** (previews/reports/studio_night_1.md, t 500, 1900, 2730, 2770): two E prompts at once, nothing by day, a view from above with no word and nothing to do. Not begun; the lead was asked to give it away if night_2 needs it. File systems/work/src/client/Evening.luau.
+11. Then: `Caps:Coming(id, x, z)` before a place ends or moves; read the runs; judge the films; Studio; `core/tests/bug2_work` moves to `systems/work/tests` once it is green.
