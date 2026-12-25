@@ -120,8 +120,12 @@ return function(t)
 					end
 					error(
 						string.format(
-							"%s is not drawn: wanted %s, hidden %s, open %s, drawn are %s, she is at %s",
+							"%s is not drawn: server %s, phone %s, same yard %s, faults %s, wanted %s, hidden %s, open %s, drawn are %s, she is at %s",
 							slot,
+							tostring(Home:Pieces(p)[slot] ~= nil),
+							tostring((c:Store("profile.Home.pieces") or {})[slot] ~= nil),
+							tostring(home:_parts().mine == yard),
+							table.concat(c:Problems(), " / "),
 							tostring(spot ~= nil),
 							tostring(spot and yard:_hidden(spot)),
 							tostring(yard.open),

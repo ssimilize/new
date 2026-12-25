@@ -1,23 +1,6 @@
 -- An old suitcase after an update took one thing out of the game.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local process = require("@lune/process")
-
-	-- SAVE_FAULTS=1 runs a known fault as a plain case, which fails with what is wrong today. Without it the case passes as long as the
-	-- fault is there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/saves.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.SAVE_FAULTS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this fault is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
 
 	local function boot(list: { any })
 		local at = {}
@@ -93,15 +76,31 @@ return function(t)
 			expect(count(h, p, LAST.recipe)).toBe(1)
 		end)
 
-		known(
-			"keeps what lies behind a thing that is not in the game any more",
-			"expected 0 to be 1",
-			function()
-				local h, p = boot({ HOUSE, GONE, LAST })
-				h:Invoke(p, "Home.Place", { recipe = HOUSE.recipe, x = 10, z = 8, turn = 0, case = "c1" })
-				expect(count(h, p, HOUSE.recipe)).toBe(1)
-				expect(count(h, p, LAST.recipe)).toBe(1) -- neither at the ranch nor in the case
+		it("keeps what lies behind a thing that is not in the game any more", function()
+			local h, p = boot({ HOUSE, GONE, LAST })
+			h:Call(p, "Home.Place", { recipe = HOUSE.recipe, x = 10, z = 8, turn = 0, case = "c1" })
+			expect(count(h, p, HOUSE.recipe)).toBe(1)
+			expect(count(h, p, LAST.recipe)).toBe(1)
+			expect(count(h, p, GONE.recipe)).toBe(0)
+		end)
+
+		it("opens although the thing on top is not in the game any more", function()
+			local h, p = boot({
+				GONE,
+				HOUSE,
+				{ recipe = LAST.recipe, x = 0, z = 0, turn = 0, on = 2, at = "top" },
+			})
+			expect(h:Section(p, "Home").cases.c1[1].recipe).toBe(HOUSE.recipe)
+			h:Call(p, "Home.Place", { recipe = HOUSE.recipe, x = 10, z = 8, turn = 0, case = "c1" })
+			local house, sheep
+			for slot, piece in h:Section(p, "Home").pieces do
+				if piece.recipe == HOUSE.recipe then
+					house = slot
+				elseif piece.recipe == LAST.recipe then
+					sheep = piece
+				end
 			end
-		)
+			expect(house ~= nil and sheep.on == house).toBe(true) -- it still stands on the roof
+		end)
 	end)
 end

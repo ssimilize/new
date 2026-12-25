@@ -23,6 +23,10 @@ Inside.__index = Inside
 
 local LOOK = 0.1 -- seconds between two looks at the doors
 local WAIT = 0.6 -- after coming out; and that very door opens again only for who has stepped away from it
+local ROOM = { "roof", "trim", "floor", "comfort", "wall", "coat" } -- what every room is made of
+local AHEAD = 30 -- studs from a house: its room is asked for
+local FADE = 0.3 -- seconds until the shell is gone from around the room
+local PATIENT = 1.2 -- seconds before the door until it opens as it is
 local TILT = math.rad(-38)
 local UP = 0.3 -- the floor lies over the grass
 local LAMP = Vector3.new(-4.4, 13.2, -5) -- in a room of twenty studs: aside, so that no window is behind it
@@ -122,10 +126,11 @@ function Inside:_near(): { any }
 	return list
 end
 
-local function veil(piece: any, on: boolean)
+-- much: how far it has faded, 1 = all of it
+local function veil(piece: any, on: boolean, much: number?)
 	for _, part in piece.order do
 		for _, one in part.list or {} do
-			one.part.LocalTransparencyModifier = if on then 1 else 0
+			one.part.LocalTransparencyModifier = if on then much or 1 else 0
 			one.part.CastShadow = not on
 		end
 	end
@@ -144,6 +149,33 @@ function Inside:_hooks(): { CFrame }
 			* CFrame.new(0, room[2] * 0.85, room[1] * 0.483)
 	end
 	return list
+end
+
+-- The room is behind the front before the front goes: what it is made of is asked for as soon as she comes near, and whoever knocks
+-- waits for it, at most so long.
+function Inside:_ready(recipe: string): boolean
+	local shape, names = Rooms.shape(recipe), {}
+	for index, name in ROOM do
+		names[index] = "toon/home_" .. name .. "_" .. shape
+	end
+	return self.ctx.World.Kit:Expect(names, 20)
+end
+
+function Inside:_ahead(me: Vector3)
+	local yard = self.yard
+	local best, near = nil, AHEAD
+	for slot, piece in yard.pieces do
+		local spot = yard.want[slot]
+		if spot.size >= 1 and Stack.hollow(spot.recipe) then
+			local far = (piece.At.Position - me).Magnitude - piece.Size * piece.Scale
+			if far < near then
+				best, near = spot.recipe, far
+			end
+		end
+	end
+	if best then
+		self:_ready(best)
+	end
 end
 
 function Inside:_open(slot: string, piece: any)
@@ -213,7 +245,8 @@ function Inside:_open(slot: string, piece: any)
 	self.lamp = lamp
 	self:_furnish({})
 	self:_cut(math.huge)
-	veil(piece, true)
+	self.fade = 0
+	veil(piece, true, 0)
 	self.veiled = self:_near()
 	local Land = ctx:Get("Land")
 	if Land and Land.Roof then -- no grass through the floor, no rain in the room
@@ -702,10 +735,11 @@ function Inside:Step(dt: number)
 			self:_leave() -- it was put away, or grew, or shrank with me in it: out one pops
 			return
 		end
-		veil(self.piece, true) -- its meshes may have arrived only now
+		self.fade = math.min(1, self.fade + dt / FADE)
+		veil(self.piece, true, self.fade) -- its meshes may have arrived only now
 		for _, one in self.veiled do
 			if not one.gone then
-				veil(one, true)
+				veil(one, true, self.fade)
 			end
 		end
 		self:_cut(dt)
@@ -757,13 +791,27 @@ function Inside:Step(dt: number)
 	self.look = LOOK
 	local me = yard.me()
 	if me and not yard.player.ride then
+		self:_ahead(me)
 		local slot, piece = self:_door(me, self.past or me)
 		self.past = me
+		local knock = self.knock
+		if not slot and knock and not knock.piece.gone then -- she stands and waits before the door
+			slot, piece = self:_door(me, me - knock.piece.At.LookVector)
+		end
 		if slot ~= self.left then
 			self.left = nil
 		end
-		if slot and slot ~= self.left then
-			self:_enter(slot, piece)
+		if not slot or slot == self.left then
+			self.knock = nil
+		else
+			if not knock or knock.piece ~= piece then
+				knock = { piece = piece, till = yard.clock + PATIENT }
+				self.knock = knock
+			end
+			if self:_ready(yard.want[slot].recipe) or yard.clock > knock.till then
+				self.knock = nil
+				self:_enter(slot, piece)
+			end
 		end
 	end
 end

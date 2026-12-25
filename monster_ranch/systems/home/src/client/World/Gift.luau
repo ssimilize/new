@@ -60,6 +60,18 @@ function Gift:_drop()
 	self.spot = nil
 end
 
+-- Where its button hangs: low over the ribbon, on the side away from her. Nobody unwraps it from inside a house.
+function Gift:_beside(): Vector3?
+	local yard, camera = self.yard, workspace.CurrentCamera
+	if not self.spot or yard.room.here then
+		return nil
+	end
+	local at, me = self:_frame().Position, yard.me()
+	local right = if camera then camera.CFrame.RightVector * V(1, 0, 1) else V(1, 0, 0)
+	local side = if me and right:Dot(at - me) < 0 then -1 else 1
+	return at + V(0, 2.4, 0) + right * side * 2.6
+end
+
 function Gift:_sync()
 	local spot = self.ctx.Store:Get("profile.Home.bricks")
 	if type(spot) ~= "table" or type(spot.x) ~= "number" then
@@ -79,7 +91,7 @@ function Gift:_sync()
 		self.stop = Hud:Offer("home.bricks", {
 			icon = "gift",
 			at = function()
-				return self.spot and self:_frame().Position + V(0, 5, 0)
+				return self:_beside()
 			end,
 			x = self:_frame().X,
 			z = self:_frame().Z,

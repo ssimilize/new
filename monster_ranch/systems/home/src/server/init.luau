@@ -620,6 +620,38 @@ function Home:Add(player: any, recipe: string, x: number, z: number, turn: numbe
 	return slot
 end
 
+-- A suitcase is called by what lies on top. When an update took that out of the game, the next one that is still in it takes its place.
+local function mend(save: any): boolean
+	local changed = false
+	for name, list in save.cases do
+		if Things.get(list[1].recipe) then
+			continue
+		end
+		local order, index = {}, {}
+		for _, known in { true, false } do
+			for at, one in list do
+				if (Things.get(one.recipe) ~= nil) == known then
+					table.insert(order, one)
+					index[at] = #order
+				end
+			end
+		end
+		if not Things.get(order[1].recipe) then
+			continue -- nothing of it is in the game just now: it waits
+		end
+		for at, one in order do
+			local on = one.on and index[one.on]
+			if not on or on >= at then
+				one.on, one.at, one.n = nil, nil, nil
+			else
+				one.on = on
+			end
+		end
+		save.cases[name], changed = order, true
+	end
+	return changed
+end
+
 local function unpack(player: any, owner: any, args: any): any
 	local save = ctx:Section(owner)
 	local list = save.cases[args.case]
@@ -636,14 +668,22 @@ local function unpack(player: any, owner: any, args: any): any
 	ctx:Dirty(owner, "cases")
 	local slots, wanted = {}, {}
 	for index, one in list do
-		slots[index] = put(
-			owner,
-			one.recipe,
-			if index == 1
-				then args
-				else { x = one.x, z = one.z, turn = one.turn, on = slots[one.on], at = one.at, n = one.n },
-			one.by
-		)
+		local where: any = if index == 1
+			then args
+			else { x = one.x, z = one.z, turn = one.turn, on = slots[one.on], at = one.at, n = one.n }
+		local thing = Things.get(one.recipe) :: any
+		if not thing then
+			continue -- an update took it out of the game: the others come out all the same
+		elseif index > 1 and not where.on then -- what carried it is gone: beside the house, or into the bag
+			local x, z = Rules.near(save.pieces, save.step, one.recipe, args.x, args.z, thing.natural)
+			if not x or not z then
+				local kind, id = Things.bag(one.recipe)
+				Bag:Add(owner, kind, id, 1, "home")
+				continue
+			end
+			where = { x = x, z = z, turn = one.turn }
+		end
+		slots[index] = put(owner, one.recipe, where, one.by)
 		local slot = slots[index]
 		if one.size and one.size ~= save.pieces[slot].size then
 			wanted[Rules.key(owner.UserId, slot)] = one.size
@@ -2059,6 +2099,9 @@ end
 function Home.PlayerAdded(player, info)
 	local save, session = ctx:Section(player), ctx:Session(player)
 	owners[player.UserId], wakes[player] = player, { left = 2, away = info.awaySeconds }
+	if mend(save) then
+		ctx:Dirty(player, "cases")
+	end
 	session.site = claim(player)
 	if session.site then
 		ctx:Global().sites[session.site] = {
