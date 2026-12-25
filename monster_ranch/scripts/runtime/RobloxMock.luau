@@ -1975,7 +1975,8 @@ local tweenInfoRegistry = setmetatable({}, { __mode = "k" })
 
 -- Random: the same seed gives the same numbers, though not the engine's.
 local function newRandom(seed: number?)
-	local state = (math.floor(seed or os.clock() * 1e6) * 2654435 + 12345) % 2147483647
+	-- without a seed: from math.random, which the worker seeds by the name of the spec file, so that a file plays the same every time
+	local state = (math.floor(seed or math.random(1, 2147483646)) * 2654435 + 12345) % 2147483647
 	local random = {}
 	local function next(): number
 		state = (state * 48271 + 11) % 2147483647
