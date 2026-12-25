@@ -254,7 +254,7 @@ return function(t)
 			for _, part in c.world.workspace.StageFx:GetChildren() do
 				blocks += if part.Name == "Debris" then 1 else 0
 			end
-			expect(#folder:GetDescendants() < 160).toBe(true) -- a flower that is not baked yet stands there in rough pieces
+			expect(#folder:GetDescendants() < 200).toBe(true) -- a flower that is not baked yet stands there in rough pieces
 			return ring:Show() == nil
 		end)).toBe(true)
 		expect(ducked and cheered).toBe(true)

@@ -5,6 +5,8 @@
 	  hold_cup_l, hold_cup_r   palm up, fingers forward and a little up. Origin: the middle of the palm's top
 	  hold_touch_l, hold_touch_r   two fingers stretched, the others curled in. Origin: their tips; they bend towards -z, where
                                it is touched. Only they lie on it, the rest of the hand is beside it
+	  hold_show_l, hold_show_r   the hand that shows her how: a mitten of chalk, no ink, no sleeve, not hers. Same origin. It is solid:
+	                           a hand made see-through shows its ink and its insides, a claw of black glass (bus6_meet_2)
 ]]
 
 local WHITE, CUFF, SEAM = 0xFFFAF0, 0xFF6F91, 0xE7D9C8
@@ -89,7 +91,35 @@ local function touch(side: number)
 	end
 end
 
+local CHALK, SHADE = Color3.fromRGB(255, 255, 255), Color3.fromRGB(196, 186, 222)
+
+local function show(side: number)
+	return function(make: any): any
+		local Shape = make.Shape
+		local hand = Shape.ball(Vector3.new(1.16, 1.2, 0.5), 3, 2.3):Move(side * 0.14, -1.72, 0.2)
+		hand:Add(
+			Shape.ball(Vector3.new(0.98, 1.62, 0.46), 3, 2.5):Move(0, -0.8, 0):Turn(-9, 0, 0),
+			side * 0.05,
+			-0.14,
+			0.06
+		)
+		hand:Add(Shape.tube({
+			{ side * -0.2, -1.95, 0.18 },
+			{ side * -0.62, -1.6, 0.12 },
+			{ side * -0.72, -1.18, 0.02 },
+		}, 0.23, { sides = 8, smooth = 2, cap = "round", colour = CHALK }))
+		-- White from the front, lilac where it turns away: that is its only edge.
+		hand:Paint(function(_, y, _, _, _, nz)
+			local away = (1 - math.abs(nz)) ^ 1.6
+			return CHALK:Lerp(SHADE, math.clamp(away * 0.8 + math.clamp(-1.7 - y, 0, 0.6) * 0.5, 0, 1))
+		end)
+		return { make.Craft.piece(hand, "SmoothPlastic") }
+	end
+end
+
 return {
+	["toon/hold_show_l"] = show(-1),
+	["toon/hold_show_r"] = show(1),
 	["toon/hold_cup_l"] = cup(-1),
 	["toon/hold_cup_r"] = cup(1),
 	["toon/hold_touch_l"] = touch(-1),

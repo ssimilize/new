@@ -35,6 +35,7 @@ local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 local SKIN = 0.18 -- seconds the old outline hangs in the air
+local NEAREST = 0.8 -- of the way from the lens to it: nearer than that none of its lights comes
 local TOES = { 0.1, 0.06, 0.032, 0.013 } -- how high it dances, of its height: a kitten hops, a hill only sways
 local TOP = 0.93 -- of the half picture: so high reaches a head at most while it grows
 local PATCH = {
@@ -512,12 +513,12 @@ function Fighter:Step(dt: number, eye: Vector3)
 	for i, light in self.lights do
 		local a = -self.t * 1.3 + i / self.lightCount * 2 * pi
 		local r = tall * 0.62 + away * 0.02
-		light:Put(
-			stand:World(
-				pose.at + V(cos(a) * r, tall * 0.42 + 0.06 * tall * sin(self.t * 2.6 + i * 2), sin(a) * r)
-			),
-			away * 0.02
-		)
+		local spot = pose.at
+			+ V(cos(a) * r, tall * 0.42 + 0.06 * tall * sin(self.t * 2.6 + i * 2), sin(a) * r)
+		-- One that comes round in front keeps away from the lens, on the same line of sight: else it is a sun as large as a head.
+		local way = spot - eye
+		local far = math.max(way.Magnitude, away * NEAREST)
+		light:Put(stand:World(eye + way.Unit * far), math.min(far, away) * 0.02)
 	end
 	for i = #self.skins, 1, -1 do
 		local skin = self.skins[i]

@@ -35,7 +35,7 @@ local SEAT = V(0, 3.42, -4.6) -- where its feet are
 local TALL = 2
 local SIT = 0.55 -- seconds until it sits
 local HALF = TALL * 0.5
-local TEACH = 2.6 -- seconds without a finger until a hand shows it
+local TEACH = 2 -- seconds without a finger until a hand shows it
 local HIC, STAY = 0.3, 2.9 -- the first friend: when the hiccup comes, how long the good end takes
 local PATIENCE, LONGEST = 1.5, 3 -- so many seconds it waits for hands that are still being made, and for its body. Then it plays as it is
 
@@ -48,8 +48,12 @@ local EYES = 0.3 -- studs from the middle of its face to the middle of an eye
 local OUT = 0.16 -- ... and from there to its outer end
 
 -- Her hands by what they do; each is there twice, _l and _r. Real ones (hero) are written in here and nowhere else.
-local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch" }
-local THINGS = { HANDS.cup .. "_l", HANDS.cup .. "_r", HANDS.stroke .. "_l", HANDS.stroke .. "_r" }
+local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch", show = "toon/hold_show" }
+local THINGS = {}
+for _, name in HANDS do
+	table.insert(THINGS, name .. "_l")
+	table.insert(THINGS, name .. "_r")
+end
 -- A hand that has not come yet: one white shape, so that she sees at once where she strokes. How large, and where from its fingertips.
 local MITTENS = {
 	cup = { size = V(1.15, 0.42, 1.5), at = C(0, -0.2, 0.2) },
@@ -109,12 +113,13 @@ function Lap.new(ctx, now, at)
 	end)
 	local Kit = ctx.World.Kit
 	Lap.Soon(ctx)
-	self.hands = {} -- [side] = { cup, stroke, at = where its fingertips are, out = how much it strokes instead of carrying }
+	self.hands = {} -- [side] = { cup, stroke, show = the mitten that shows her how, at = where its fingertips are, out = how much it strokes instead of carrying }
 	for _, side in { -1, 1 } do
 		local name = if side < 0 then "l" else "r"
 		self.hands[side] = {
 			cup = Kit:Put(HANDS.cup .. "_" .. name, AWAY, { shadow = false }),
 			stroke = Kit:Put(HANDS.stroke .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
+			show = Kit:Put(HANDS.show .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
 			at = V(side * 1.7, 2.4, -3.4),
 			out = 0,
 			bend = 0, -- how firmly its fingertips lie on it
@@ -125,6 +130,7 @@ function Lap.new(ctx, now, at)
 		for _, hand in self.hands do
 			self:_mitten(hand.cup, MITTENS.cup)
 			self:_mitten(hand.stroke, MITTENS.stroke)
+			self:_mitten(hand.show, MITTENS.stroke)
 		end
 	end
 
@@ -418,16 +424,17 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 		for _, hand in self.hands do
 			hand.cup:PivotTo(AWAY)
 			hand.stroke:PivotTo(AWAY)
+			hand.show:PivotTo(AWAY)
 		end
 		return
 	end
 	-- One hand strokes: under the finger, or by itself when she waits too long.
-	local at, alpha, up = nil, 0, false
+	local at, shows, up = nil, false, false
 	if self.phase == "play" and not CARRIED[s.game] then
 		if self.finger then
 			at = self.finger
 		elseif self.idle > TEACH then
-			at, alpha = Touch.auto(s), 0.45
+			at, shows = Touch.auto(s), true
 			up = not at.down
 		end
 	end
@@ -447,12 +454,20 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 			end
 		end
 		local was = hand.at
-		hand.at += (place - hand.at) * (1 - exp(-dt * (if alpha > 0 then 12 else 40)))
+		hand.at += (place - hand.at) * (1 - exp(-dt * (if shows then 12 else 40)))
 		-- The fingers bend round the place where they lie, more when they move; it gives way there.
 		local pace = if dt > 0 then min(1, (hand.at - was).Magnitude / dt / 5) else 0
 		local firm = if strokes and not up then 0.6 + 0.4 * pace else 0
 		hand.bend += (firm - hand.bend) * (1 - exp(-dt * 14))
-		hand.stroke:PivotTo(
+		if strokes then
+			hand.shows = shows -- it leaves as what it came
+		end
+		local seen, other = hand.stroke, hand.show
+		if hand.shows then
+			seen, other = other, seen
+		end
+		other:PivotTo(AWAY)
+		seen:PivotTo(
 			if hand.out > 0.04
 				then self.base * C(hand.at) * A(0, 0, rad(side * FROM)) * A(
 					rad(
@@ -468,14 +483,6 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 				* C(side * (0.52 + spread + hand.out * 1.3), low - hand.out * 2, 0.1 + hand.out * 0.6) -- the one that strokes has left: no fingertips at the edge
 				* A(rad(8), rad(side * 24), rad(side * 10))
 		)
-		if hand.alpha ~= alpha then
-			hand.alpha = alpha
-			for _, piece in { hand.stroke, table.unpack(hand.stroke:GetDescendants()) } do
-				if piece:IsA("BasePart") then
-					piece.LocalTransparencyModifier = alpha
-				end
-			end
-		end
 	end
 end
 
@@ -745,6 +752,7 @@ function Lap:Destroy(seconds: number?)
 	for _, hand in self.hands do
 		self.ctx.World.Kit:Drop(hand.cup)
 		self.ctx.World.Kit:Drop(hand.stroke)
+		self.ctx.World.Kit:Drop(hand.show)
 	end
 	for _, light in self.lights do
 		out(light)

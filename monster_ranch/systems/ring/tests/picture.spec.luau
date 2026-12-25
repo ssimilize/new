@@ -423,4 +423,64 @@ return function(t)
 			expect(said[3].round).toBeNil()
 		end)
 	end)
+
+	it("flowers close before the lens keep to the lower edge, wherever it goes, and leave with it", function()
+		local c, scripts = client()
+		c.world:Run(function()
+			local Field = c:require(scripts.Field)
+			for _, land in { "toon", "jelly", "plush" } do
+				local there = {}
+				local kit = {
+					Expect = nothing,
+					Drop = function(_, thing)
+						there[thing] = nil
+					end,
+					Put = function(_, _, at, o)
+						local thing = { at = at, scale = o.scale }
+						thing.PivotTo = function(self, to)
+							self.at = to
+						end
+						there[thing] = true
+						return thing
+					end,
+				}
+				local eye
+				local field = Field.new({ World = { Kit = kit } }, {
+					base = CF.identity,
+					World = function(_, p)
+						return p
+					end,
+					Eye = function(_, y, z, pitch)
+						return CF.new(0, y, z) * CF.Angles(math.rad(pitch), 0, 0)
+					end,
+					Aspect = function()
+						return 2.16
+					end,
+				}, land, nil)
+				for mine = 0, 3 do
+					for its = 0, 3 do
+						local lens = Places.lens(mine, its)
+						eye = CF.new(0, lens.y, lens.z) * CF.Angles(math.rad(lens.pitch), 0, 0)
+						for _ = 1, 45 do
+							field:Rim(lens, FRAME)
+							field:Step(FRAME)
+						end
+						local count = 0
+						for thing in there do
+							local p = eye:PointToObjectSpace(thing.at.Position)
+							local half = -p.Z * Places.WEDGE
+							local top = (p.Y + thing.scale * (if land == "toon" then 3.6 else 3)) / half
+							expect(p.Y < -half).toBe(true) -- its foot is never seen
+							expect(top > -1 and top < -0.6).toBe(true)
+							count += 1
+						end
+						expect(count).toBe(6)
+					end
+				end
+				field:Back()
+				field:Rim(Places.lens(0, 0), FRAME)
+				expect(next(there)).toBeNil()
+			end
+		end)
+	end)
 end

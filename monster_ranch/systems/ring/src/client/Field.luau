@@ -7,6 +7,8 @@
 		field:Lay(size)              for bodies up to this size: only ever larger
 		field:Duck()                 it has crashed             field:Cheer(much?)      1 = a star, 2 = it is won
 		field:Look(at)               there it happens, a place in the picture
+		field:Rim(lens, dt)          every frame: a few flowers and blades close before the lens, their tips over the lower edge of the
+		                             picture, wherever the lens goes; never as high as a face
 		field:Step(dt) -> busy       field:Back()  it rises again      field:Destroy()
 ]]
 
@@ -27,7 +29,20 @@ local WEDGE = 2 * Places.WEDGE
 -- beside the other one. Never where the ladder is.
 local SEATS = { { -0.29, 1.36 }, { -0.07, 1.5 }, { -0.8, 1.42 }, { 0.39, 1.42 } }
 
--- guests: { name, feet, top } in the measures of the recipe; hole = it comes out of the ground
+-- Close before the lens, at the lower edge: { across the picture -1 to 1, how high over the edge (1 = the picture), which one }. The
+-- feet of mine stand at 0.13, and from 0.3 on the ladder begins.
+local RIM = {
+	{ -0.98, 0.15, 1 },
+	{ -0.83, 0.09, 2 },
+	{ -0.34, 0.07, 3 },
+	{ -0.06, 0.1, 4 },
+	{ 0.14, 0.06, 5 },
+	{ 0.99, 0.13, 1 },
+}
+local CLOSE, STUB = 2.4, 0.12 -- studs before the lens; so much of a tuft is under the edge, of the picture
+local RISE = 0.5 -- seconds
+
+-- rim = what stands close before the lens: { name, how high at scale 1 }. guests: { name, feet, top } in the measures of the recipe; hole = it comes out of the ground
 local LANDS = {
 	toon = {
 		lay = "toon/ring_lay",
@@ -37,6 +52,13 @@ local LANDS = {
 			"toon/tuft_sun",
 			"toon/tuft_lilac",
 			"toon/tuft_bud",
+		},
+		rim = {
+			{ "toon/tuft", 3.4 },
+			{ "toon/tuft_sun", 3.4 },
+			{ "toon/tuft_bud", 3.4 },
+			{ "toon/tuft_pink", 3.4 },
+			{ "toon/tuft", 3.4 },
 		},
 		guests = {
 			{ name = "toon/mole", feet = 0, top = 7.9, hole = "toon/molehill" },
@@ -48,6 +70,13 @@ local LANDS = {
 	jelly = {
 		lay = "jelly/ring_lay",
 		flowers = { "jelly/tuft_pink", "jelly/tuft", "jelly/tuft_lilac" },
+		rim = {
+			{ "jelly/tuft", 2.7 },
+			{ "jelly/tuft_pink", 2.7 },
+			{ "jelly/tuft", 2.7 },
+			{ "jelly/tuft_lilac", 2.7 },
+			{ "jelly/tuft", 2.7 },
+		},
 		guests = {
 			{ name = "jelly/ant", feet = 0, top = 1.4 },
 			{ name = "jelly/duck", feet = -8.4, top = 26.2 },
@@ -58,6 +87,13 @@ local LANDS = {
 	plush = {
 		lay = "plush/ring_lay",
 		flowers = { "plush/tuft", "plush/tuft_blue", "plush/tuft_lilac" },
+		rim = {
+			{ "plush/tuft", 2.7 },
+			{ "plush/tuft_blue", 2.7 },
+			{ "plush/tuft", 2.7 },
+			{ "plush/tuft_lilac", 2.7 },
+			{ "plush/tuft", 2.7 },
+		},
 		guests = {
 			{ name = "plush/mouse", feet = 0, top = 12.6 },
 			{ name = "plush/duck", feet = 0, top = 12.3 },
@@ -76,6 +112,11 @@ function Field.names(land: string): { string }
 	if row then
 		table.insert(names, 1, row.lay)
 		table.insert(names, row.edge)
+		for _, what in row.rim do
+			if not table.find(names, what[1]) then
+				table.insert(names, what[1])
+			end
+		end
 		for _, guest in row.guests do
 			table.insert(names, guest.name)
 			table.insert(names, guest.hole)
@@ -94,6 +135,8 @@ function Field.new(ctx, stand, land: string, folder: Instance): any
 		size = -1,
 		things = {}, -- { thing, full, scale, at, frame, wait, t, kind }
 		guests = {},
+		rim = {}, -- { thing, row, up }
+		wind = 0, -- 1 = it has just crashed: they bend
 		t = 0,
 		back = false,
 	}, Field) :: any
@@ -215,11 +258,46 @@ function Field:Lay(size: number)
 	end
 end
 
+function Field:Rim(lens: any, dt: number)
+	local row = self.row
+	if not row then
+		return
+	end
+	local eye, aspect = self.stand:Eye(lens.y, lens.z, lens.pitch), self.stand:Aspect()
+	if self.back then
+		return
+	elseif #self.rim == 0 then
+		for i, seat in RIM do
+			local what = row.rim[seat[3]]
+			local scale = (seat[2] + STUB) * CLOSE * WEDGE / what[2]
+			local under = eye * CFrame.new(0, -3 * CLOSE, -CLOSE)
+			local thing =
+				self.kit:Put(what[1], under, { scale = scale, parent = self.folder, shadow = false })
+			self.rim[i] = { thing = thing, seat = seat, up = 0 }
+		end
+	end
+	self.wind *= math.exp(-3.2 * dt)
+	for i, one in self.rim do
+		if self.t > WAVE + 0.06 * i then
+			one.up = min(1, one.up + dt / RISE)
+		end
+		local up = one.up * (1 + 0.9 * (1 - one.up)) -- a little too far, and back
+		local seat = one.seat
+		local x = seat[1] * CLOSE * Places.WEDGE * max(Places.PHONE, aspect)
+		local y = -CLOSE * Places.WEDGE - (STUB + seat[2] * (1 - up)) * CLOSE * WEDGE
+		local lean = 0.05 * sin(self.t * 1.7 + i * 2) + 0.4 * self.wind * sin(self.t * 21 + i)
+		one.thing:PivotTo(
+			eye * CFrame.new(x, y, -CLOSE) * CFrame.Angles(0, 0, lean) * CFrame.Angles(0, i * 2.4, 0)
+		)
+	end
+end
+
 function Field:Look(at: Vector3)
 	self.where = at
 end
 
 function Field:Duck()
+	self.wind = 1
 	for _, one in self.guests do
 		one.guest.duck, one.guest.cheer = 0.62 + 0.12 * sin(one.guest.seed * 9), 0
 	end
@@ -276,6 +354,19 @@ end
 
 function Field:Back()
 	self.back = true
+	self:_bare() -- the lens flies home, and they hung before it
+end
+
+function Field:_bare()
+	for _, one in self.rim do
+		self.kit:Drop(one.thing)
+	end
+	table.clear(self.rim)
+end
+
+function Field:Destroy()
+	self:_clear()
+	self:_bare()
 end
 
 function Field:_clear()
@@ -285,7 +376,5 @@ function Field:_clear()
 	table.clear(self.things)
 	table.clear(self.guests)
 end
-
-Field.Destroy = Field._clear
 
 return Field

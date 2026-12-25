@@ -1567,6 +1567,7 @@ function Show:Step(dt: number, now: number): any
 		self.lens:About(small:Brow(), small.tall * 0.4)
 	end
 	self.stand:Step(dt)
+	self.stand.field:Rim(self.lens.at, dt)
 
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
 	self:_dances()

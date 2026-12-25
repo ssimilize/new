@@ -163,6 +163,12 @@ function Stand:Frame(frame: CFrame): CFrame
 	return CFrame.new(at) * self.base.Rotation * frame.Rotation
 end
 
+function Stand:Aspect(): number
+	local camera = workspace.CurrentCamera
+	local view = camera and camera.ViewportSize
+	return if view and view.Y > 0 then view.X / view.Y else Places.PHONE
+end
+
 function Stand:Eye(y: number, z: number, pitch: number): CFrame
 	local at = self:World(Vector3.new(0, y, z))
 	return CFrame.new(at) * self.base.Rotation * CFrame.Angles(rad(pitch), 0, 0)
