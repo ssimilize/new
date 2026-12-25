@@ -136,6 +136,51 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it(
+			"never fills the picture from within: the lens stays out of him, or all of him is glass",
+			function()
+				local w = boot({ seen = { eye = true } })
+				local Rest = t.Shared("Home", "Rest")
+				local Mount = w.h:System("Mount")
+				local him, black, looks = w.him(), {}, 0
+				-- At the gate and one step to the left of it, along his cheek, his paws and his back, looking all four ways.
+				for _, spot in
+					{
+						{ 0, 50 },
+						{ -8, 50 },
+						{ -14, 62 },
+						{ -20, 96 },
+						{ -52, 150 },
+						{ -50, 30 },
+						{ -46, -20 },
+						{ 0, -56 },
+						{ 52, 0 },
+					}
+				do
+					for turn = 0, 3 do
+						local at = (w.frame * CFrame.new(spot[1], 0, spot[2])).Position
+						Mount:Put(w.p, at.X, w.h:System("Land"):Height(at.X, at.Z), at.Z, "test")
+						w.c:Advance(0.3, FRAME)
+						w.c.kernel:Get("Mount"):Eye():Look(turn * math.pi / 2, 0)
+						w.c:Advance(1.2, FRAME)
+						looks += 1
+						local eye =
+							w.frame:PointToObjectSpace(w.c.world.workspace.CurrentCamera.CFrame.Position)
+						if
+							him.walls
+							and Rest.within(him.walls, eye.X, eye.Y, eye.Z)
+							and next(him.glass) == nil
+						then
+							table.insert(black, string.format("%d %d turn %d", spot[1], spot[2], turn))
+						end
+					end
+				end
+				expect(looks).toBe(36)
+				expect(him.walls ~= nil).toBe(true)
+				expect(black).toEqual({})
+			end
+		)
+
 		it("sleeps on whatever one does until his eyes have had their evening", function()
 			local w = boot({ seen = {} })
 			local him = w.him()

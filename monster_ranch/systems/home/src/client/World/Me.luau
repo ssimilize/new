@@ -56,6 +56,9 @@ local function off(self: any, cut: boolean, lost: boolean?)
 	end
 	self.ride = nil
 	ride.stop()
+	if ride.sits then
+		ride.sits:Stop()
+	end
 	local Mount = mount(self)
 	self.stage.pose(nil)
 	if ride.held and not lost then
@@ -108,6 +111,10 @@ function Me:Ride(fn: (number, number) -> CFrame, seconds: number, options: any?)
 	end
 	self.ride = ride
 	self.stage.pose(o.act or "sit")
+	local critter = Mount:Body()
+	if critter and critter.Do and ride.pose == "sit" then
+		ride.sits = critter:Do("sit") -- a monster that stands there has its legs through the seat
+	end
 	-- Getting off is part of the way: the last moment goes from the seat to where she gets off.
 	local long = seconds + (if ride.out then HOP else 0)
 	ride.stop = piece:Run(long, function(_, t)

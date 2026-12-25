@@ -96,7 +96,7 @@ function Box:_open()
 	self.tray = Hud:Put("tray", function()
 		local cards = {}
 		for index, id in list do
-			cards[index] = UI.Card({
+			cards[index] = (if Hud.Kit then Hud.Kit.Card else UI.Card)({
 				Name = "Post_" .. id,
 				Size = UDim2.fromOffset(66, 66),
 				LayoutOrder = index,
