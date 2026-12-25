@@ -96,3 +96,15 @@ Specs: `lune run labs/dreams/quick night/waves night/light night/yard night/acts
 
 ## Not done
 Powers as posts, presents of the machine (toys, hats, beads), the endless bell, the doll's house, music that grows with the crowd.
+
+## The evening before
+
+From the day before the bell rings, and for whoever starts later until her first night is won, somebody's hat hangs on the bell of a yard with step 3 (`shared/Eve`).
+At dusk, when she is at home with free hands, he comes for it, alone and a day too early (`client/World/Early`): he hops for the hat, sucks at the
+workplace nearest to the bell, steps on the mushroom she was given (or what else plays, or it is the bell itself) and laughs until he rolls down the hill.
+Then many small feet run far below, and stop. It is on her screen alone, once a night: nothing is taken, nothing is paid, the server knows nothing of it.
+
+## Who may ask at a bell
+
+Whoever hides somebody, wants no questions (`Folk:MayAsk`) or has said no three times to her today is not knocked at; the call to friends leaves the
+hidden out. An owner who says yes from far away is told "Come home first.", and that is no no.

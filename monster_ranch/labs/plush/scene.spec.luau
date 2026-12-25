@@ -90,7 +90,7 @@ return function(t)
 		say("zip 3.6")
 		let()
 		size(1)
-		put(-128, Config.ById.zip.z)
+		put(-137, Config.ById.zip.z)
 		walk(0, 0, 2)
 		say("in?")
 		size(1)
@@ -105,6 +105,28 @@ return function(t)
 		for i = 1, 10 do
 			walk(0, 0, 1.5)
 			say("wash " .. i)
+		end
+		walk(0, 0, 6)
+		put(Config.HUG.x, Config.HUG.z)
+		for i = 1, 6 do
+			walk(0, 0, 1.5)
+			say("hug " .. i)
+		end
+		put(Config.LIFT.x + 4, Config.LIFT.z)
+		grab("mobile")
+		walk(0, 1, 1.4)
+		say("mobile")
+		let()
+		put(Config.LIFT.x + 4, Config.LIFT.z)
+		for i = 1, 6 do
+			walk(0, 0, 1.5)
+			say("lift " .. i)
+		end
+		put(Config.ById.whisker.x, Config.ById.whisker.z)
+		grab("whisker")
+		for i = 1, 10 do
+			walk(1, 0, 0.4)
+			say("whisker " .. i .. " " .. tostring(h:Client(p).global.Plush.seek))
 		end
 	end)
 end

@@ -2,7 +2,7 @@
 	Head: one Muchling as one sees him: hat, hose, sack, and what he does. He walks to where the server says he is; between two words of it
 	he goes on as he went.
 
-		local head = Head.new(ctx, Folk, parent, kind, options)       options = { size, trick, ground = fn(x, z) -> y }
+		local head = Head.new(ctx, Folk, parent, kind, options)       options = { size, trick, bare = without his hat, ground = fn(x, z) -> y }
 		head:Goal(x, z, state)      in the world; state = a row of shared/Crowd
 		head:Do(what, seconds)      laugh wait polish suck stare cheer sulk
 		head:Roll(to)               the joke has got him: head over heels to that spot, then he is gone
@@ -40,7 +40,7 @@ function Head.new(ctx: any, Folk: any, parent: Instance, kind: string, options: 
 		head = thing(body .. "_head"),
 		arms = { thing(body .. "_arm"), thing(body .. "_arm") },
 		feet = { thing(body .. "_foot"), thing(body .. "_foot") },
-		hat = thing("night/hat_" .. kind),
+		hat = if options.bare then nil else thing("night/hat_" .. kind),
 		vac = thing("night/vac"),
 		hose = thing("night/hose"),
 		sack = nil,
@@ -207,12 +207,14 @@ function Head:Step(dt: number): boolean
 	self.head:At(neck, s)
 	-- His hat has a life of its own.
 	self.lift += ((if act == "laugh" then 0.5 else 0) - self.lift) * (1 - exp(-dt * 10))
-	self.hat:At(
-		neck
-			* CF(0, (TOP + self.lift * abs(sin(t * 13))) * s, 0)
-			* A(0, if self.kind == "vroom" then t * (4 + go) else 0, rad(sin(t * 3.1) * 5)),
-		s * 1.25
-	)
+	if self.hat then
+		self.hat:At(
+			neck
+				* CF(0, (TOP + self.lift * abs(sin(t * 13))) * s, 0)
+				* A(0, if self.kind == "vroom" then t * (4 + go) else 0, rad(sin(t * 3.1) * 5)),
+			s * 1.25
+		)
+	end
 	for side = 1, 2 do
 		local sign = if side == 1 then -1 else 1
 		local swing = if act == nil

@@ -83,6 +83,50 @@ return function(t)
 			expect(#w.c:Problems()).toBe(0)
 		end)
 
+		it(
+			"the evening before: his hat hangs there, he comes for it at dusk, her own thing is his joke, and he is gone",
+			function()
+				local w = boot()
+				local x, z = Field.bell(w.h:System("Home"):Pieces(w.p))
+				local Land, hour = w.c.kernel:Get("Land"), 14
+				Land.Hour = function()
+					return hour
+				end
+				w.stand(w.p, x + 24, z + 24)
+				local function named(name)
+					local list = {}
+					for _, thing in w.c.world.workspace:GetDescendants() do
+						if thing.Name == name then
+							table.insert(list, thing)
+						end
+					end
+					return list
+				end
+				w.c:Advance(5)
+				expect(#named("night/hat_nib")).toBe(1)
+				expect(#named("NightEarly")).toBe(0) -- by day nobody comes
+				local stars = w.h:Client(w.p).profile.Night
+				hour = 20.5
+				w.c:Advance(5)
+				local folder = named("NightEarly")[1]
+				assert(folder, "nobody comes")
+				w.c:Advance(4)
+				expect(#folder:GetChildren() > 0).toBe(true)
+				for _ = 1, 70 do
+					w.c:Advance(1, 1 / 20)
+					if not folder.Parent then
+						break
+					end
+				end
+				expect(folder.Parent).toBe(nil)
+				w.c:Advance(10)
+				expect(#named("NightEarly")).toBe(0) -- once a night
+				expect(#named("night/hat_nib")).toBe(1) -- it still hangs there
+				expect(w.h:Client(w.p).profile.Night.count).toBe(stars.count)
+				expect(#w.c:Problems()).toBe(0)
+			end
+		)
+
 		it("rings, shows the ways and the table, and a finger pours light into a thing", function()
 			local w = boot()
 			w.ring()

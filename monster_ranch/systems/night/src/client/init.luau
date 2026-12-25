@@ -20,9 +20,11 @@ local Shared = ReplicatedStorage.Systems.Night
 local Config = require(Shared.Config)
 local Crowd = require(Shared.Crowd)
 local Field = require(Shared.Field)
+local Eve = require(Shared.Eve)
 local Glass = require(script.Glass)
 local Pull = require(script.Pull)
 local Bell = require(script.World.Bell)
+local Early = require(script.World.Early)
 local Show = require(script.World.Show)
 
 local Night = { Name = "Night", Dependencies = { "Big", "Home", "Hud", "Mount", "Folk" } }
@@ -32,12 +34,16 @@ local LOOK = 0.4 -- seconds between two looks around
 local REST = 0.7 -- seconds she stands still, and the picture rises
 local BUMP = 0.35 -- seconds between two bumps
 local SEES = 220 -- studs from which on the bell of my own ranch hangs there by day
+local CALM = 3 -- seconds at home before somebody comes a day too early
 local AGAIN = 2 -- seconds until a ranch that did not answer is asked again
 
 local ctx: any
 local show: any = nil
 local pull: any
 local bell: any -- the one that hangs there by day
+local early: any = nil -- who comes a day too early
+local came = false -- he has been there this night: once is enough
+local calm = 0 -- so long she has been at home with free hands
 local asking, look, still, bump, rise = 0, 0, 0, 0, nil :: any
 local last: Vector3? = nil
 local glass: { () -> () }? = nil
@@ -221,6 +227,27 @@ local function visit(at: Vector3)
 	end
 end
 
+-- The evening before: at dusk, when she is at home and has her hands free, somebody comes for his hat, a day too early. `far` = from the middle
+-- of her ranch.
+local function visitor(at: Vector3?, far: number, yard: any)
+	local late = Eve.comes(ctx:Get("Land"):Hour())
+	came = came and late
+	if early and far > SEES then
+		early:Destroy()
+		early = nil
+	end
+	local free = late
+		and far < Config.IN
+		and not show
+		and not ctx:Get("Mount"):Busy()
+		and not ctx:Get("Home"):Placing()
+	calm = if free then calm + LOOK else 0
+	if at and not came and not early and calm >= CALM then
+		came = true
+		early = Early.new(ctx, HomeRules.frame(yard.site), yard.want, bell)
+	end
+end
+
 local function bells(at: Vector3?)
 	local Home, Hud = ctx:Get("Home"), ctx:Get("Hud")
 	local site = Home:Mine()
@@ -232,7 +259,9 @@ local function bells(at: Vector3?)
 		then (at - V(site.x, at.Y, site.z)).Magnitude
 		else math.huge
 	local own = { step = ctx.Store:Get("profile.Home.step") or 1 }
-	if far > SEES or not Opening.open("night", ctx:Now(), own) then
+	local rings = Opening.open("night", ctx:Now(), own)
+	local eve = yard ~= nil and Eve.on(ctx:Now(), own.step, ctx.Store:Get("profile.Night.best") or 0)
+	if far > SEES or not (rings or eve) then
 		far = math.huge
 		bell:Set(false)
 	else
@@ -244,8 +273,10 @@ local function bells(at: Vector3?)
 			select(2, frame:ToOrientation()),
 			(ctx.Store:Get("profile.Night.count") or 0) == 0
 		)
+		bell:Hat(eve)
 	end
-	local near = far < 90 and not Home:Placing()
+	visitor(at, if eve then far else math.huge, yard)
+	local near = far < 90 and rings and not Home:Placing()
 	if not near then
 		for _, row in BELLS do
 			if offers[row.id] then
@@ -503,6 +534,10 @@ local function step(dt: number)
 		bells(at)
 	end
 	bell:Step(dt)
+	if early and (show or not early:Step(dt, at, ctx:Get("Mount"):Size())) then
+		early:Destroy()
+		early = nil
+	end
 	local mine = Night:Mine()
 	if show then
 		local row = open()["u" .. show.user]
@@ -535,7 +570,7 @@ end
 
 function Night.Init(context)
 	ctx = context
-	pulled = false
+	pulled, came, calm = false, false, 0
 	bell = Bell.new(ctx)
 	pull = Pull.new(ctx, {
 		Show = function()
@@ -547,6 +582,10 @@ function Night.Init(context)
 	})
 	ctx.Bin:Add(function()
 		pull:Destroy()
+		if early then
+			early:Destroy()
+			early = nil
+		end
 		bell:Destroy()
 		put(false)
 		if hint then
