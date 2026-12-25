@@ -43,7 +43,7 @@ ridge -650,-650 650,-650 44 20 50; ridge -650,-650 -650,650 44 20 40; ridge 650,
 | **candy** | 520, 170 | 86 | 14 `cane`, 18 `lolly`, 6 `cherry` | Forest of lamps. At night kittens of light hang asleep in the hooks |
 | **tubs** | 195, -545 | 52 | `nest` x 6 (the bath of this stuff), 3 `tub`, in each a `gummy_glad` x 0.2, `duck` x 0.2 | Steam and singing. Walk in, wobble out: you are jelly for two minutes |
 | **pudding** | 215, 490 | 54 | `pudding`; far from him, handle up in the ground at 262, 440, one last `spoon` x 0.5 | He trembles, and the ground with him. Push the spoon over (a house does it) and he is `pudding_glad` |
-| **shallows** | -190, 95 | 70 | 9 `medusa` with `arms`, by day asleep at y -2, at night at y 12 to 60; `octo` in the middle, x 0.4 | Lamps that rise. He juggles them |
+| **shallows** | -235, 117 | 110 | 9 `medusa` with `arms`, by day asleep at y -2, at night at y 12 to 60; `octo` in the middle, x 0.4 | Lamps that rise. He juggles them |
 | **foot** | -500, 175 | 46 | the footprint (section 7), 5 `cherry` x 0.8 stand around it like reeds | A pond with toes |
 
 ```roads

@@ -98,23 +98,23 @@ on duck 5,6,1 x0.14 turn60
 at pudding 215,490 hill x1 turn200 breathe0.03 far
 at spoon 262,440 hill x0.5 y-14 turn-60
 
-at medusa -190,142 up-2 horse x1.5 bob0.8
+at medusa -167,199 up-2 horse x1.5 bob0.8
 on arms 0,0,0
-at medusa -228,128 up-2 horse x1.1 turn50 bob0.8
+at medusa -196,196 up-2 horse x1.1 turn50 bob0.8
 on arms 0,0,0
-at medusa -243,97 up-2 horse x1.3 turn100 bob0.8
+at medusa -196,165 up-2 horse x1.3 turn100 bob0.8
 on arms 0,0,0
-at medusa -225,60 up-2 horse x1 turn140 bob0.8
+at medusa -227,159 up-2 horse x1 turn140 bob0.8
 on arms 0,0,0
-at medusa -188,44 up-2 horse x1.4 turn190 bob0.8
+at medusa -263,86 up-2 horse x1.4 turn190 bob0.8
 on arms 0,0,0
-at medusa -154,62 up-2 horse x1.1 turn230 bob0.8
+at medusa -249,58 up-2 horse x1.1 turn230 bob0.8
 on arms 0,0,0
-at medusa -137,98 up-2 horse x1.2 turn270 bob0.8
+at medusa -274,39 up-2 horse x1.2 turn270 bob0.8
 on arms 0,0,0
-at medusa -152,132 up-2 horse x0.9 turn320 bob0.8
+at medusa -260,14 up-2 horse x0.9 turn320 bob0.8
 on arms 0,0,0
-at octo -190,95 up1 house x0.4 turn110 bob1 breathe0.03
+at octo -235,117 up1 house x0.4 turn110 bob1 breathe0.03
 
 ring cherry 5 -500,175 52 horse x0.75-0.85 from150 to390 sway2
 ring bear_glad 8 -392,540 36 house x0.5 in breathe0.04

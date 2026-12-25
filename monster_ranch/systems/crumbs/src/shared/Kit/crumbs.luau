@@ -32,7 +32,7 @@ return {
 			soft = 180,
 			colour = 0xF9749F,
 			at = function(u, v) -- a ball whose skin goes up and down: seven turns of the thread
-				local a, b = u * TAU, (v - 0.5) * math.pi
+				local a, b = -u * TAU, (v - 0.5) * math.pi
 				local r = 0.46 + (if math.floor(v * 12 + 0.5) % 2 == 0 then 0.035 else -0.03)
 				return cos(a) * cos(b) * r, sin(b) * r, -sin(a) * cos(b) * r
 			end,

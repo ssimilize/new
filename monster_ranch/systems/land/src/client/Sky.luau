@@ -287,7 +287,9 @@ function Sky:Step(dt: number, camera: CFrame)
 	if self._coat == "thunder" and self._share == 1 and self._time > self._next and not inside then
 		-- Far away, and round: nobody is frightened.
 		self._next = self._time + 11 + 7 * math.abs(math.sin(self._time * 5))
-		Stage.Light:Push("lightning", { exposure = 0.4 }, 0.02):Release(0.6)
+		if self._ctx.Prefs.Motion() then
+			Stage.Light:Push("lightning", { exposure = 0.4 }, 0.02):Release(0.6)
+		end
 		Stage.Sound:Play("thunder", { volume = 0.35, pitch = 0.8 })
 	end
 end
