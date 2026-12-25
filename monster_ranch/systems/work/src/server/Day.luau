@@ -17,6 +17,7 @@
 		day:Count(player, away?)       counts until now with who was at it; what is finished is put where it belongs
 		day:Again(player)              somebody came, left, moved or grew: counts, then looks again who works and how quickly
 		day:Show(player, place, id)    from now on it is she            day:Rest(player, place)
+		day:Team(player)               who walks with her has changed: whoever stays goes on at its place, as large as it was there
 		day:Tonight(player, place, size) -> ok, why     whoever works there, from the lantern, also when it walks with her now
 		day:Round(player, place) -> "done" | "hour" | false       a round was played with her
 		day:Take(player) -> { { id, uses } }          all small ones that find a free peg
@@ -58,6 +59,7 @@ function Day.new(ctx: any, systems: any): any
 		Big = systems.Big,
 		Land = systems.Land, -- may be missing
 		now = {}, -- [player] = { [place] = speed } since `at`
+		along = {}, -- [player] = { [friend] = true }: who walked with her until now
 	}, Day)
 end
 
@@ -183,6 +185,31 @@ function Day:_rise(player: any, place: string)
 		end
 	end
 	Tables.resize(save, place, self.Big:Size(key)) -- nobody works as a hill without the lights of one
+end
+
+function Day:_walks(player: any)
+	local along = {}
+	for _, id in self.Friends:Team(player) do
+		along[id] = true
+	end
+	self.along[player] = along
+end
+
+function Day:Team(player: any)
+	local was = self.along[player] or {}
+	self:_walks(player)
+	if not self.now[player] or self.busy then
+		return
+	end
+	self:Count(player)
+	self.busy = true
+	for place, row in self.ctx:Section(player).places do
+		if was[row.id] and not row.on then
+			self:_rise(player, place)
+		end
+	end
+	self.busy = false
+	self:Again(player)
 end
 
 function Day:_great(player: any): boolean
@@ -341,12 +368,13 @@ function Day:Come(player: any)
 		and { works = works, short = (save.mornings or 0) >= MORNINGS }
 	self.busy = false
 	self.now[player] = {}
+	self:_walks(player)
 	self:Stands(player) -- a great one that found no light any more has let her go
 end
 
 function Day:Go(player: any)
 	self:Count(player)
-	self.now[player] = nil
+	self.now[player], self.along[player] = nil, nil
 	-- Who walks with her goes to work as soon as she is away: as large as the home has light for.
 	local save, team, free =
 		self.ctx:Section(player), self.Friends:Team(player), self.Big:Free(player, "home")
@@ -487,6 +515,8 @@ function Day:Sized(player: any, place: string, size: number)
 	local row = self.ctx:Section(player).places[place]
 	if self.busy or not row or row.on or table.find(self.Friends:Team(player), row.id) then
 		return
+	elseif (self.along[player] or {})[row.id] then
+		return -- it is just being sent home and gives her its lights back: Team lets it grow with those of the home
 	end
 	self:Count(player)
 	Tables.resize(self.ctx:Section(player), place, size)

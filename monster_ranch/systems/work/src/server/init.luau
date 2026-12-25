@@ -425,7 +425,7 @@ function Work.Init(context)
 		return {}
 	end)
 	ctx.Bus:Subscribe("Friends.Team", function(player)
-		day:Again(player)
+		day:Team(player)
 	end)
 	ctx.Bus:Subscribe("Home.Stepped", function(player)
 		day:Again(player)

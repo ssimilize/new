@@ -123,6 +123,7 @@ return function(t)
 					if #w.team > 1 then
 						table.remove(w.team, table.find(w.team, id))
 						w.size[key(id)] = 0
+						day:Team(p)
 						return true
 					end
 					return false
@@ -228,6 +229,9 @@ return function(t)
 			w.away(3)
 			expect(w.morning).toEqual({ works = { { place = "oven", size = 3 } }, short = false })
 			w.save.mornings = 3
+			w.away(3) -- she was gone again before she had seen it
+			expect(w.morning).toEqual({ works = { { place = "oven", size = 3 } }, short = true })
+			w.save.woke = nil -- what Work.Seen does
 			w.away(3)
 			expect(w.morning).toBe(false) -- the cake is no news any more
 		end)
@@ -241,6 +245,37 @@ return function(t)
 			expect(w.save.places.mill.size).toBe(3)
 			expect(w.save.places.mill.work < work / 20).toBe(true)
 		end)
+
+		it(
+			"whoever has been along goes on as large as it was there, or as large as there is light for",
+			function()
+				local w = world(8)
+				w.show("mill", "m2", 2)
+				local function along(size: number)
+					w.team = { "m1", "m2" }
+					w.day:Team(w.p)
+					w.day.Big:SetSize(w.p, "m_7_2", size)
+				end
+				local function home()
+					w.team = { "m1" }
+					w.day.Big:SetSize(w.p, "m_7_2", 0) -- it gives her back the lights of her hand
+					w.day:Team(w.p)
+				end
+				along(0)
+				home()
+				expect({ w.size.m_7_2, w.save.places.mill.size, w.crews.u7.mill.size }).toEqual({ 2, 2, 2 })
+				along(1)
+				home()
+				expect({ w.size.m_7_2, w.save.places.mill.size }).toEqual({ 2, 2 })
+				along(0)
+				w.lights = 1 -- meanwhile somebody else has them
+				home()
+				expect({ w.size.m_7_2, w.save.places.mill.size }).toEqual({ 1, 1 })
+				-- and at its place it can still be made another size
+				w.day.Big:SetSize(w.p, "m_7_2", 0)
+				expect(w.save.places.mill.size).toBe(0)
+			end
+		)
 
 		it("nobody works larger than there is light for", function()
 			local w = world(3)
