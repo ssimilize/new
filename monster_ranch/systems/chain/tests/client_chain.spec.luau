@@ -69,6 +69,7 @@ return function(t)
 			h:Call(p, "Chain.Tickle", { site = site, slot = slots[1] })
 			expect(ran.links).toBe(4)
 			expect(ran.hill).toBe(true)
+			expect(t.Shared("Caps", "Rules").proves(t.Content("Firsts").ById.row, ran)).toBe(true) -- the first time of it counts
 			expect(ran.owner).toBe(p.UserId)
 			expect(Bag:Count(p, "star", "all")).toBe(stars + 15)
 			expect(h:Section(p, "Chain").best.slot).toBe(slots[1])

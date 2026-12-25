@@ -12,7 +12,7 @@ return function(T, _Content)
 			"Chain",
 		},
 		Topics = {
-			"Ran", -- player who touched it, { owner, by, kinds = { recipe }, links, hill, laugh, seconds }
+			"Ran", -- player who touched it, { owner, by, kinds = { recipe }, links, hill, laugh = boolean, seconds }
 		},
 		Cues = {
 			"Laugh", -- { user, seconds }: the one below laughs

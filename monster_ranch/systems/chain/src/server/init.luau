@@ -106,7 +106,7 @@ function Chain:Tickle(player: any, site: string, slot: string): any
 			kinds = sum.kinds,
 			links = sum.links,
 			hill = sum.hill,
-			laugh = sum.laugh,
+			laugh = sum.laugh > 0, -- yes or no: the first time of it asks for true (content/Firsts), the seconds are for the phones
 			seconds = sum.seconds,
 		})
 	end
