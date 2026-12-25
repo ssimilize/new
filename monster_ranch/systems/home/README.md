@@ -99,6 +99,15 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
     down makes them duck into the ground, and they come back when it is gone. The mown stripes are paint in the ground (land, asked #2621).
 38. **What stands before the lens goes aside**: the gate fades while the lens is under it (`Place:_veil`); a visitor stops beside her, never between her and the
     lens (`Folk` `beside`).
+39. **What pays once a day** is written into the save (`gave`): the two scenes of the night and the light at the gate pay once, also after ten minutes away
+    and on another server (spec `cheat_home`).
+40. **Far ranches doze** (`Yard:_dozes`, spec `far`): from 310 studs on two steps a second with all the time in them, unless something there grows, plays or is
+    carried. Toys of the others as large as hills are drawn to 1,400 studs, houses to 4,000. On a weak phone (quality 1) what only stands takes turns, a third
+    in each frame.
+41. **A Hill she knows** (helped or beaten) has told its family's young about her: when she comes by, one looks up and murmurs, the next answers
+    (`Folk:_murmur`, at most two, once a minute).
+42. **The room before the front**: its meshes are asked for from 30 studs on, the front fades in 0.3 s and only when they are here (at most 1.2 s at the door).
+43. **A suitcase from an older game** gives back everything the game still knows, also when the thing it stood on is gone (spec `save_home`).
 
 ## Decided here
 
