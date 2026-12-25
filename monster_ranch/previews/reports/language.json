@@ -1,0 +1,1082 @@
+[
+ {
+  "file": "content/Words.luau",
+  "en": "Fluff Peaks",
+  "lang": "es",
+  "old": "Picos de Pelusa",
+  "new": "Cimas de Pelusa",
+  "why": "\"pico\" is a rude word in Chile"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Pulls a cart",
+  "lang": "es",
+  "old": "Jala una carreta",
+  "new": "Tira de una carreta",
+  "why": "\"jalar\" means to eat in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Pulls an island to the shore",
+  "lang": "es",
+  "old": "Jala una isla a la orilla",
+  "new": "Tira de una isla hasta la orilla",
+  "why": "\"jalar\" means to eat in Spain"
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "Ride the one who will pull it.",
+  "lang": "es",
+  "old": "Monta al que lo va a jalar.",
+  "new": "Monta al que va a tirar.",
+  "why": "\"jalar\" means to eat in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Slows a beetle",
+  "lang": "pt",
+  "old": "Atrasa um besouro",
+  "new": "Freia um besouro",
+  "why": "\"atrasa\" makes the beetle late, not slow"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Slows what crosses the way",
+  "lang": "pt",
+  "old": "Atrasa o que cruza o caminho",
+  "new": "Freia o que cruza o caminho",
+  "why": "\"atrasa\" makes it late, not slow"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Roasted corn",
+  "lang": "es",
+  "old": "Elote asado",
+  "new": "Maíz asado",
+  "why": "\"elote\" is only known in Mexico"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Yarn spaghetti",
+  "lang": "es",
+  "old": "Espaguetis de estambre",
+  "new": "Espaguetis de lana",
+  "why": "\"estambre\" for wool is only Mexican"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Tray of buns",
+  "lang": "es",
+  "old": "Charola de panes",
+  "new": "Bandeja de panes",
+  "why": "\"charola\" is only Mexican"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Paint pop",
+  "lang": "es",
+  "old": "Paleta de pintura",
+  "new": "Caramelo de pintura",
+  "why": "reads as a painter's palette"
+ },
+ {
+  "file": "systems/hero_wings/src/shared/Text.luau",
+  "en": "Flutter Pop",
+  "lang": "es",
+  "old": "Paleta voladora",
+  "new": "Caramelo volador",
+  "why": "reads as a flying palette or trowel"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Snow cone",
+  "lang": "es",
+  "old": "Raspado",
+  "new": "Granizado",
+  "why": "\"raspado\" is unknown in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Beanstalk",
+  "lang": "es",
+  "old": "Mata gigante",
+  "new": "Planta gigante",
+  "why": "also reads \"kills a giant\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Who lives on top of the beanstalk",
+  "lang": "es",
+  "old": "Quién vive arriba de la mata gigante",
+  "new": "Quién vive arriba de la planta gigante",
+  "why": "same name as the thing: Planta gigante"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Somebody small wants to be found",
+  "lang": "es",
+  "old": "Alguien chiquito quiere que lo hallen",
+  "new": "Alguien chiquito quiere que lo encuentren",
+  "why": "\"hallar\" is a book word for children"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Find the one you did not build",
+  "lang": "es",
+  "old": "Halla la que no construiste",
+  "new": "Encuentra la que no construiste",
+  "why": "\"halla\" is a book word, sounds like \"haya\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Find the fake one",
+  "lang": "es",
+  "old": "Halla al impostor",
+  "new": "Encuentra al impostor",
+  "why": "\"halla\" is a book word, sounds like \"haya\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Look after it until you find its mom",
+  "lang": "es",
+  "old": "Cuídalo hasta hallar a su mamá",
+  "new": "Cuídalo hasta encontrar a su mamá",
+  "why": "\"hallar\" is a book word for children"
+ },
+ {
+  "file": "systems/hero_wings/src/shared/Text.luau",
+  "en": "Finders Keepers",
+  "lang": "es",
+  "old": "Lo hallé, es mío",
+  "new": "Lo encontré, es mío",
+  "why": "\"hallé\" is a book word for children"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "The rock that flips paper boats",
+  "lang": "es",
+  "old": "La roca que voltea barquitos",
+  "new": "La roca que vuelca barquitos",
+  "why": "\"voltear\" is Latin American only"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Creep up behind you in a row, and hide their faces when you turn around.",
+  "lang": "es",
+  "old": "Se acercan en fila por detrás y se tapan la cara cuando volteas.",
+  "new": "Se acercan en fila por detrás y se tapan la cara cuando te das la vuelta.",
+  "why": "\"volteas\" is Latin American only"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "The zip that needs two",
+  "lang": "es",
+  "old": "El cierre que necesita dos",
+  "new": "La cremallera que necesita dos",
+  "why": "\"cierre\" means closing; elsewhere already \"cremallera\""
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Somebody is hiding in the zip of a cuddly toy",
+  "lang": "es",
+  "old": "Alguien se esconde en el cierre de un peluche",
+  "new": "Alguien se esconde en la cremallera de un peluche",
+  "why": "\"cierre\" means closing; elsewhere already \"cremallera\""
+ },
+ {
+  "file": "systems/hero_wear/src/shared/Text.luau",
+  "en": "Zip Grin",
+  "lang": "es",
+  "old": "Sonrisa de cierre",
+  "new": "Sonrisa de cremallera",
+  "why": "reads as a \"closing smile\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "The mold that must stay flat",
+  "lang": "pt",
+  "old": "A forma que não pode inclinar",
+  "new": "A fôrma que não pode inclinar",
+  "why": "\"fôrma\" is the mold, \"forma\" a shape"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Turned Out",
+  "lang": "pt",
+  "old": "Fora da forma",
+  "new": "Fora da fôrma",
+  "why": "\"fora da forma\" reads as out of shape"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "A dessert that got out of the mold too early",
+  "lang": "pt",
+  "old": "Uma sobremesa que saiu da forma cedo demais",
+  "new": "Uma sobremesa que saiu da fôrma cedo demais",
+  "why": "\"fôrma\" is the mold, \"forma\" a shape"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Great dinner bell",
+  "lang": "pt",
+  "old": "Sinão do jantar",
+  "new": "Grande sino do jantar",
+  "why": "\"Sinão\" looks like misspelled \"senão\""
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "%s rings the dinner bell.",
+  "lang": "es",
+  "old": "%s toca la campana de la comida.",
+  "new": "%s toca la campana de la cena.",
+  "why": "same bell as \"campana de la cena\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Horn",
+  "lang": "pt",
+  "old": "Berrante",
+  "new": "Corneta",
+  "why": "elsewhere \"corneta\"; \"berrante\" is loud in Portugal"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Lullaby shell",
+  "lang": "es",
+  "old": "Caracol arrullador",
+  "new": "Caracola de cuna",
+  "why": "reads as a snail; \"acércala\" needs a feminine"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "A house with icing for a roof; a bite out of the wall grows back",
+  "lang": "es",
+  "old": "Casa con techo de betún; si la muerdes, vuelve a crecer",
+  "new": "Casa con techo de glaseado; si la muerdes, vuelve a crecer",
+  "why": "\"betún\" is shoe polish outside Mexico"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Straight up, higher than the roofs",
+  "lang": "es",
+  "old": "Derecho arriba, más alto que los techos",
+  "new": "Directo hacia arriba, más alto que los techos",
+  "why": "\"derecho arriba\" is not said"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Two friends ride along, or three things more come home",
+  "lang": "pt",
+  "old": "Levam dois amigos, ou três coisas a mais",
+  "new": "Leva dois amigos, ou três coisas a mais",
+  "why": "the cart is one: singular verb"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Roll it through the yard and every machine wakes",
+  "lang": "es",
+  "old": "Ruédala por el patio y despiertan las máquinas",
+  "new": "Hazla rodar por el patio y despiertan las máquinas",
+  "why": "\"ruédala\" is not a usual form"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Whistle, and it comes down and holds six things more",
+  "lang": "es",
+  "old": "Silba, baja y guarda seis cosas más",
+  "new": "Silba y bajará con sitio para seis cosas más",
+  "why": "reads as three orders to the player"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "One treat and a picture for a friend; one comes back",
+  "lang": "es",
+  "old": "Un premio y una foto para un amigo; te llega otro",
+  "new": "Un bocado y una foto para un amigo; te llega otro",
+  "why": "a treat is a \"bocado\", not a prize"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "One treat and a picture for a friend; one comes back",
+  "lang": "pt",
+  "old": "Um mimo e uma foto para um amigo; volta outro",
+  "new": "Um petisco e uma foto para um amigo; volta outro",
+  "why": "a treat is a \"petisco\" everywhere else"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Your basket is empty. Treats grow by the roads.",
+  "lang": "es",
+  "old": "Tu cesta está vacía. Los dulces crecen junto a los caminos.",
+  "new": "Tu cesta está vacía. Los bocados crecen junto a los caminos.",
+  "why": "a treat is a \"bocado\" everywhere else"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Your basket is empty. Treats grow by the roads.",
+  "lang": "pt",
+  "old": "Sua cesta está vazia. Há guloseimas à beira do caminho.",
+  "new": "Sua cesta está vazia. Há petiscos à beira do caminho.",
+  "why": "a treat is a \"petisco\" everywhere else"
+ },
+ {
+  "file": "systems/home/src/shared/Text.luau",
+  "en": "Your basket is empty.",
+  "lang": "es",
+  "old": "Tu canasta está vacía.",
+  "new": "Tu cesta está vacía.",
+  "why": "elsewhere the basket is \"cesta\""
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "Your basket is empty.",
+  "lang": "es",
+  "old": "Tu canasta está vacía.",
+  "new": "Tu cesta está vacía.",
+  "why": "elsewhere the basket is \"cesta\""
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "Their baskets are full.",
+  "lang": "es",
+  "old": "Sus canastas están llenas.",
+  "new": "Sus cestas están llenas.",
+  "why": "elsewhere the basket is \"cesta\""
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Build what it likes; the third time it stays",
+  "lang": "es",
+  "old": "Haz lo que le gusta; a la tercera se queda",
+  "new": "Construye lo que le gusta; a la tercera se queda",
+  "why": "\"haz\" says do, not build"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Build what it likes; the third time it stays",
+  "lang": "pt",
+  "old": "Faça o que ele gosta; na terceira ele fica",
+  "new": "Construa algo que ele adore; na terceira vez ele fica",
+  "why": "\"faça o que ele gosta\" is wrong grammar"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Give it somebody to belong to",
+  "lang": "es",
+  "old": "Dale a alguien a quien seguir",
+  "new": "Dale alguien a quien seguir",
+  "why": "\"dale a alguien\" means give to somebody"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Meet it in a dream; wake it gently",
+  "lang": "es",
+  "old": "Búscalo en un sueño; despiértalo suave",
+  "new": "Búscalo en un sueño; despiértalo con cuidado",
+  "why": "\"despiértalo suave\" is no adverb"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "An egg too heavy for one",
+  "lang": "es",
+  "old": "Un huevo muy pesado para uno",
+  "new": "Un huevo demasiado pesado para uno",
+  "why": "\"too heavy\" is \"demasiado\" in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Carry it together",
+  "lang": "es",
+  "old": "Cárguenlo juntos",
+  "new": "Hay que llevarlo entre dos",
+  "why": "\"cárguenlo\" is not said in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "A giant is stuck in a burrow",
+  "lang": "es",
+  "old": "Un gigante atorado en un hoyo",
+  "new": "Un gigante atascado en un hoyo",
+  "why": "\"atorado\" is unknown in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Beat him and open it",
+  "lang": "pt",
+  "old": "Vença-o e abra o saco",
+  "new": "Ganhe dele e abra o saco",
+  "why": "\"vença-o\" is too stiff for children"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Be faster",
+  "lang": "es",
+  "old": "Sé más rápido",
+  "new": "Ve más rápido",
+  "why": "\"rápido\" as adjective would mark a boy"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Be faster",
+  "lang": "pt",
+  "old": "Seja mais rápido",
+  "new": "Vá mais rápido",
+  "why": "\"rápido\" as adjective would mark a boy"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Go back to where you took it",
+  "lang": "pt",
+  "old": "Volte onde tirou a foto",
+  "new": "Volte ao lugar da foto",
+  "why": "\"volte onde\" is wrong grammar"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Wring it out and see who was asleep inside",
+  "lang": "pt",
+  "old": "Torça-a e veja quem dormia lá dentro",
+  "new": "Torça e veja quem dormia lá dentro",
+  "why": "\"torça-a\" is too stiff for children"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "Enough sewn for today. Come back tomorrow!",
+  "lang": "es",
+  "old": "Ya basta de coser por hoy. ¡Mañana más!",
+  "new": "Por hoy ya cosiste bastante. ¡Mañana más!",
+  "why": "\"ya basta\" sounds like scolding"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "Enough presents for today.",
+  "lang": "es",
+  "old": "Ya basta de regalos por hoy.",
+  "new": "Por hoy ya no hay más regalos.",
+  "why": "\"ya basta\" sounds like scolding"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "A stitch costs %d stars.",
+  "lang": "pt",
+  "old": "Um ponto custa %d estrelas.",
+  "new": "Cada ponto de costura custa %d estrelas.",
+  "why": "\"um ponto\" alone reads as one score point"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "%s is on top of the three friends!",
+  "lang": "es",
+  "old": "¡%s llegó arriba de los tres amigos!",
+  "new": "¡%s está en lo alto de los tres amigos!",
+  "why": "\"llegó arriba de\" is not said in Spain"
+ },
+ {
+  "file": "content/Words.luau",
+  "en": "%s is on top of the three friends!",
+  "lang": "pt",
+  "old": "%s chegou no topo dos três amigos!",
+  "new": "%s chegou ao topo dos três amigos!",
+  "why": "\"chegar a\", not \"chegar em\""
+ },
+ {
+  "file": "systems/chords/src/shared/Text.luau",
+  "en": "It sulks. Let it win!",
+  "lang": "es",
+  "old": "Hace berrinche. ¡Déjalo ganar!",
+  "new": "Hace pucheros. ¡Déjalo ganar!",
+  "why": "\"berrinche\" is a tantrum, not sulking"
+ },
+ {
+  "file": "systems/dreams/src/shared/Text.luau",
+  "en": "Everybody is dreaming just now. Try again in a minute.",
+  "lang": "es",
+  "old": "Todos están soñando ahora. Intenta en un minuto.",
+  "new": "Todos están soñando ahora. Prueba otra vez en un minuto.",
+  "why": "\"intenta\" needs an object; \"again\" was missing"
+ },
+ {
+  "file": "systems/dreams/src/shared/Text.luau",
+  "en": "Everybody is dreaming just now. Try again in a minute.",
+  "lang": "pt",
+  "old": "Todos estão sonhando agora. Tente em um minuto.",
+  "new": "Todos estão sonhando agora. Tente de novo em um minuto.",
+  "why": "\"again\" was missing"
+ },
+ {
+  "file": "systems/night/src/shared/Text.luau",
+  "en": "The Baron is somewhere else tonight. Try again in a minute.",
+  "lang": "es",
+  "old": "El barón está en otro lado esta noche. Intenta en un minuto.",
+  "new": "El barón está en otro lado esta noche. Prueba otra vez en un minuto.",
+  "why": "\"intenta\" needs an object; \"again\" was missing"
+ },
+ {
+  "file": "systems/night/src/shared/Text.luau",
+  "en": "The Baron is somewhere else tonight. Try again in a minute.",
+  "lang": "pt",
+  "old": "O barão está em outro lugar esta noite. Tente em um minuto.",
+  "new": "O barão está em outro lugar esta noite. Tente de novo em um minuto.",
+  "why": "\"again\" was missing"
+ },
+ {
+  "file": "systems/night/src/shared/Text.luau",
+  "en": "The Baron has it all. In the morning it rolls home again.",
+  "lang": "es",
+  "old": "El barón lo tiene todo. En la mañana todo vuelve rodando a casa.",
+  "new": "El barón lo tiene todo. Por la mañana todo vuelve rodando a casa.",
+  "why": "\"en la mañana\" is not said in Spain"
+ },
+ {
+  "file": "systems/night/src/shared/Text.luau",
+  "en": "Ring the bell",
+  "lang": "es",
+  "old": "Toca la campana",
+  "new": "Tocar la campana",
+  "why": "a button; Portuguese has the infinitive too"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "That needs a big tub!",
+  "lang": "es",
+  "old": "¡Eso pide una gran tina!",
+  "new": "¡Eso pide una bañera enorme!",
+  "why": "\"tina\" is hardly known in Spain"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "That needs a big tub!",
+  "lang": "pt",
+  "old": "Isso pede uma tina grande!",
+  "new": "Isso pede uma banheira grande!",
+  "why": "a child says \"banheira\""
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "A fellow knight!",
+  "lang": "es",
+  "old": "¡Otro caballero!",
+  "new": "¡Somos de la misma Orden!",
+  "why": "\"caballero\" makes the player a boy"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "A fellow knight!",
+  "lang": "pt",
+  "old": "Outro cavaleiro!",
+  "new": "Somos da mesma Ordem!",
+  "why": "\"cavaleiro\" makes the player a boy"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "This week the body you bow with is the body you keep.",
+  "lang": "pt",
+  "old": "Esta semana você fica com o corpo do cumprimento.",
+  "new": "Esta semana você fica com o corpo com que cumprimenta.",
+  "why": "\"corpo do cumprimento\" says nothing to a child"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "A new patch for your belt!",
+  "lang": "pt",
+  "old": "Um remendo novo para o seu cinto!",
+  "new": "Um emblema novo para o seu cinto!",
+  "why": "\"remendo\" mends a hole; this is a badge"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "Bring three friends who have each won a ring.",
+  "lang": "es",
+  "old": "Trae tres amigos que ya hayan ganado en la arena.",
+  "new": "Trae a tres amigos que ya hayan ganado en la arena.",
+  "why": "\"a\" is missing before people"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "You have asked. Wait a moment.",
+  "lang": "es",
+  "old": "Ya preguntaste. Espera un momento.",
+  "new": "Ya lo pediste. Espera un momento.",
+  "why": "asking for something, not asking a question"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "You have asked. Wait a moment.",
+  "lang": "pt",
+  "old": "Você já perguntou. Espere um momento.",
+  "new": "Você já pediu. Espere um momento.",
+  "why": "asking for something, not asking a question"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "You have just asked. Wait a little.",
+  "lang": "es",
+  "old": "Acabas de preguntar. Espera un poco.",
+  "new": "Acabas de pedirlo. Espera un poco.",
+  "why": "asking for something, not asking a question"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "You have just asked. Wait a little.",
+  "lang": "pt",
+  "old": "Você acabou de perguntar. Espere um pouco.",
+  "new": "Você acabou de pedir. Espere um pouco.",
+  "why": "asking for something, not asking a question"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Who may ask",
+  "lang": "es",
+  "old": "Quién pregunta",
+  "new": "Quién me invita",
+  "why": "\"pregunta\" means asking questions; here it invites"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Who may ask",
+  "lang": "pt",
+  "old": "Quem pergunta",
+  "new": "Quem me convida",
+  "why": "\"pergunta\" means asking questions; here it invites"
+ },
+ {
+  "file": "systems/ring/src/shared/Text.luau",
+  "en": "Somebody is asking already.",
+  "lang": "es",
+  "old": "Ya hay alguien preguntando.",
+  "new": "Ya hay otro reto en espera.",
+  "why": "it is a challenge, not a question"
+ },
+ {
+  "file": "systems/ring/src/shared/Text.luau",
+  "en": "Somebody is asking already.",
+  "lang": "pt",
+  "old": "Alguém já está chamando.",
+  "new": "Já tem outro desafio esperando.",
+  "why": "\"chamando\" does not say it is a challenge"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "Not my sack!",
+  "lang": "pt",
+  "old": "Meu saco não!",
+  "new": "Esse saco não!",
+  "why": "\"meu saco\" is vulgar in Brazil"
+ },
+ {
+  "file": "systems/folk/src/shared/Text.luau",
+  "en": "Catcher of balls",
+  "lang": "es",
+  "old": "Cazapelotas",
+  "new": "Cazabalones",
+  "why": "\"pelotas\" with \"caza\" sounds rude in Spain"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Two rings, one in the other, spinning opposite ways at noon.",
+  "lang": "es",
+  "old": "Dos círculos, uno dentro del otro, que giran al revés a mediodía.",
+  "new": "Dos círculos, uno dentro del otro, que giran en sentidos contrarios a mediodía.",
+  "why": "\"al revés\" is backwards, not opposite ways"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Two rings, one in the other, spinning opposite ways at noon.",
+  "lang": "pt",
+  "old": "Dois círculos, um dentro do outro, girando ao contrário ao meio-dia.",
+  "new": "Dois círculos, um dentro do outro, girando em sentidos opostos ao meio-dia.",
+  "why": "\"ao contrário\" is backwards, not opposite ways"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Creep apart, and clack: a chain again.",
+  "lang": "pt",
+  "old": "Se afastam e, claque: corrente de novo.",
+  "new": "Se afastam e, clac: corrente de novo.",
+  "why": "\"claque\" is an audience paid to clap"
+ },
+ {
+  "file": "systems/friends/src/shared/Text.luau",
+  "en": "Walk in a ring by the second: tick, stand, tock, stand.",
+  "lang": "pt",
+  "old": "Andam em roda como um relógio: tique, parados, taque, parados.",
+  "new": "Andam em roda como um relógio: tic, parados, tac, parados.",
+  "why": "a clock says \"tic, tac\""
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "A golden elevator comes down on a cloud. Ding. Your floor.",
+  "lang": "es",
+  "old": "Un elevador dorado baja en una nube. Ding. Tu piso.",
+  "new": "Un ascensor dorado baja en una nube. Ding. Tu piso.",
+  "why": "\"elevador\" is not said in Spain"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Pit Crew",
+  "lang": "es",
+  "old": "Equipo de pits",
+  "new": "Equipo de mecánicos",
+  "why": "\"pits\" is English; Spain says \"boxes\""
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "You left a slide of ice. Of course there is a line.",
+  "lang": "es",
+  "old": "Dejaste un tobogán de hielo. Claro que hay cola.",
+  "new": "Dejaste un tobogán de hielo. Claro que hay fila.",
+  "why": "\"cola\" also means bottom in some countries"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Hold on to the rope, everybody. Everybody! Who has the wrong side in front?",
+  "lang": "es",
+  "old": "Agárrense todos de la cuerda. ¡Todos! ¿Quién trae la sábana al revés?",
+  "new": "Todos agarrados a la cuerda. ¡Todos! ¿Quién trae la sábana al revés?",
+  "why": "\"agárrense\" is not said in Spain"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Say Aah",
+  "lang": "es",
+  "old": "Di aah",
+  "new": "Di: ¡aaah!",
+  "why": "without the colon it is unreadable"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "One knee, one fist, one crater. Bad for the knee, worse for the street. A mouse has bandages.",
+  "lang": "es",
+  "old": "Una rodilla, un puño, un cráter. Malo para la rodilla, peor para la acera. Un ratón trae curitas.",
+  "new": "Una rodilla, un puño, un cráter. Malo para la rodilla, peor para la acera. Un ratón trae vendas.",
+  "why": "\"curita\" is a little priest in Spain"
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Plaster",
+  "lang": "es",
+  "old": "Curita",
+  "new": "Vendita",
+  "why": "\"curita\" is a little priest in Spain"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Where Is My Eye",
+  "lang": "es",
+  "old": "Dónde está mi ojo",
+  "new": "¿Dónde está mi ojo?",
+  "why": "a question needs its two signs"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Where Is My Eye",
+  "lang": "pt",
+  "old": "Cadê o meu olho",
+  "new": "Cadê o meu olho?",
+  "why": "a question needs its sign"
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "Wound Up",
+  "lang": "pt",
+  "old": "Corda toda",
+  "new": "Com a corda toda",
+  "why": "the saying is \"com a corda toda\""
+ },
+ {
+  "file": "systems/hero_fx/src/shared/Text.luau",
+  "en": "WOUND UP",
+  "lang": "pt",
+  "old": "CORDA TODA",
+  "new": "COM A CORDA TODA",
+  "why": "the saying is \"com a corda toda\""
+ },
+ {
+  "file": "systems/hero_wings/src/shared/Text.luau",
+  "en": "Fully Wound",
+  "lang": "pt",
+  "old": "Corda toda",
+  "new": "Com a corda toda",
+  "why": "the saying is \"com a corda toda\""
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Tin Toy Cheeks",
+  "lang": "es",
+  "old": "Cachetes de lata",
+  "new": "Mejillas de lata",
+  "why": "\"cachete\" is a slap in Spain; elsewhere \"mejilla\""
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Cheeks Full",
+  "lang": "es",
+  "old": "Cachetes llenos",
+  "new": "Mejillas llenas",
+  "why": "\"cachete\" is a slap in Spain; elsewhere \"mejilla\""
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Rosy Circles",
+  "lang": "es",
+  "old": "Cachetes rosados",
+  "new": "Mejillas rosadas",
+  "why": "\"cachete\" is a slap in Spain; elsewhere \"mejilla\""
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Gap Teeth",
+  "lang": "es",
+  "old": "Dientes de conejo",
+  "new": "Dientes separados",
+  "why": "a gap, not rabbit teeth"
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Gap Teeth",
+  "lang": "pt",
+  "old": "Dentes de coelho",
+  "new": "Dentes separados",
+  "why": "a gap, not rabbit teeth"
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Daydream",
+  "lang": "es",
+  "old": "Soñando despierto",
+  "new": "En la luna",
+  "why": "\"soñando despierto\" would mark a boy"
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Daydream",
+  "lang": "pt",
+  "old": "Sonhando acordado",
+  "new": "No mundo da lua",
+  "why": "\"acordado\" would mark a boy"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Easy",
+  "lang": "es",
+  "old": "Tranquilo",
+  "new": "Con calma",
+  "why": "\"tranquilo\" would mark a boy"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Purr Phones",
+  "lang": "es",
+  "old": "Audífonos ronrón",
+  "new": "Auriculares ronrón",
+  "why": "\"audífonos\" are hearing aids in Spain"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "On Air Headset",
+  "lang": "es",
+  "old": "Audífonos en vivo",
+  "new": "Auriculares en vivo",
+  "why": "\"audífonos\" are hearing aids in Spain"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Boo-mallow",
+  "lang": "es",
+  "old": "Bú-malvavisco",
+  "new": "Bu-malvavisco",
+  "why": "\"bu\" is written without an accent"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Beetle shell",
+  "lang": "es",
+  "old": "Caparazón de bicho",
+  "new": "Caparazón de escarabajo",
+  "why": "\"bicho\" is vulgar in Puerto Rico"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Made of night",
+  "lang": "es",
+  "old": "Hecho de noche",
+  "new": "Noche pura",
+  "why": "\"hecho de noche\" means made at night"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Made of night",
+  "lang": "pt",
+  "old": "Feito de noite",
+  "new": "Noite pura",
+  "why": "\"feito de noite\" means made at night"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Cartwheels",
+  "lang": "es",
+  "old": "Vueltas de carro",
+  "new": "Volteretas",
+  "why": "\"vueltas de carro\" is only Mexican"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Midnight Knot",
+  "lang": "pt",
+  "old": "Nó da meia-noche",
+  "new": "Nó da meia-noite",
+  "why": "\"noche\" is Spanish"
+ },
+ {
+  "file": "systems/hero_hair/src/shared/Text.luau",
+  "en": "Candy Buns",
+  "lang": "pt",
+  "old": "Coques de bala",
+  "new": "Coques de doce",
+  "why": "\"bala\" is a bullet in Portugal"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Hard candy",
+  "lang": "pt",
+  "old": "Bala dura",
+  "new": "Doce duro",
+  "why": "\"bala\" is a bullet in Portugal"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "%s thanks for your weather",
+  "lang": "es",
+  "old": "%s gracias por tu clima",
+  "new": "Gracias por tu clima: %s",
+  "why": "a number before \"gracias\" is not said"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "%s thanks for your weather",
+  "lang": "pt",
+  "old": "%s agradecimentos pelo seu clima",
+  "new": "Agradecimentos pelo seu clima: %s",
+  "why": "\"1 agradecimentos\" would be wrong"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Beat a champion again",
+  "lang": "es",
+  "old": "Gana otra vez a un campeón",
+  "new": "Vence otra vez a un campeón",
+  "why": "\"ganar a\" needs \"le\" in Latin America"
+ },
+ {
+  "file": "systems/hero_studio/src/shared/Text.luau",
+  "en": "Put it away",
+  "lang": "es",
+  "old": "Guardarlo",
+  "new": "Guardar",
+  "why": "button verbs have no pronoun; Portuguese neither"
+ },
+ {
+  "file": "systems/hero_wear/src/shared/Text.luau",
+  "en": "Black Tie, White Lie",
+  "lang": "es",
+  "old": "Moño negro, mentira blanca",
+  "new": "Corbata negra, mentirita",
+  "why": "\"moño\" is a hair bun in Spain"
+ },
+ {
+  "file": "systems/hero_wear/src/shared/Text.luau",
+  "en": "Straw Steps",
+  "lang": "es",
+  "old": "Pasos de paja",
+  "new": "Sandalias de paja",
+  "why": "\"paja\" with \"pasos\" invites a rude joke"
+ },
+ {
+  "file": "systems/hero_wear/src/shared/Text.luau",
+  "en": "Catch-Me Suit",
+  "lang": "pt",
+  "old": "Traje me pega",
+  "new": "Traje pega-pega",
+  "why": "\"me pega\" sounds suggestive; \"pega-pega\" is tag"
+ },
+ {
+  "file": "systems/hero_wear/src/shared/Text.luau",
+  "en": "Catch Me",
+  "lang": "pt",
+  "old": "Duvido me pegar",
+  "new": "Duvido você me pegar",
+  "why": "\"duvido me pegar\" is wrong grammar"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Saving is slow right now. One moment!",
+  "lang": "es",
+  "old": "Guardar va lento ahora. ¡Un momento!",
+  "new": "Está tardando en guardar. ¡Un momento!",
+  "why": "\"guardar va lento\" is not said"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Saving is slow right now. One moment!",
+  "lang": "pt",
+  "old": "Salvar está lento agora. Só um momento!",
+  "new": "Está demorando para salvar. Só um momento!",
+  "why": "\"salvar está lento\" is not said"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Held up against the low sun",
+  "lang": "pt",
+  "old": "Erguida contra o sol baixo",
+  "new": "Levantada contra o sol baixo",
+  "why": "\"erguida\" is a book word for children"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Held up against the sun at noon",
+  "lang": "pt",
+  "old": "Erguida contra o sol do meio-dia",
+  "new": "Levantada contra o sol do meio-dia",
+  "why": "\"erguida\" is a book word for children"
+ },
+ {
+  "file": "systems/hud/src/shared/Text.luau",
+  "en": "Held up against the moon",
+  "lang": "pt",
+  "old": "Erguida contra a lua",
+  "new": "Levantada contra a lua",
+  "why": "\"erguida\" is a book word for children"
+ },
+ {
+  "file": "systems/powers/src/shared/Text.luau",
+  "en": "Jump at a lamp: warm air carries kittens",
+  "lang": "es",
+  "old": "Salta junto a una lámpara: el aire tibio alza gatitos",
+  "new": "Salta junto a una lámpara: el aire tibio sube a los gatitos",
+  "why": "\"alza gatitos\" is not said"
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "It wears one already.",
+  "lang": "es",
+  "old": "Ya lleva una.",
+  "new": "Ya lleva algo así.",
+  "why": "a color or a medal: \"una\" fits one"
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "It wears one already.",
+  "lang": "pt",
+  "old": "Já está usando uma.",
+  "new": "Já está usando algo assim.",
+  "why": "a color or a medal: \"uma\" fits one"
+ },
+ {
+  "file": "systems/work/src/shared/Text.luau",
+  "en": "Ride the one who will wear it.",
+  "lang": "es",
+  "old": "Monta al que la va a llevar.",
+  "new": "Monta a quien se lo va a poner.",
+  "why": "a color or a medal: \"la\" fits one"
+ }
+]
