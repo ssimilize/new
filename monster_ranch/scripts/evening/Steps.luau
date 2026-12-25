@@ -112,7 +112,13 @@ return function(bot, t)
 					bot:Need(
 						bot:Now() < wait,
 						"tasks",
-						string.format("%s (%s) says for 40 s: %s", best.id, best.kind, tostring(why))
+						string.format(
+							"%s (%s) says for 40 s: %s (busy: %s)",
+							best.id,
+							best.kind,
+							tostring(why),
+							tostring(bot:Sys("Mount"):Busy(bot.player))
+						)
 					)
 					if bot:Far(best.x, best.z) > 12 then
 						bot:Walk(best.x, best.z, 10)

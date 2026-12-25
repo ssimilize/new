@@ -388,19 +388,30 @@ return function(bot, t, hands)
 			for name, wish in (bot:Client("global.Village.wishes") or {})["u" .. bot.player.UserId] or {} do
 				if type(wish) == "table" and wish.slot and wish.size and not wish.met and wish.size <= 2 then
 					add("a wish", "wish " .. name .. wish.wish, site.x, site.z, function()
-						local piece =
-							bot:Need(home.pieces[wish.slot], "village", "wished: a thing that is not there")
-						local x, z = Home:Spot(bot.player, piece.x, piece.z)
-						bot:Be(1)
-						bot:Walk(x, z, 14)
-						bot:Ask(
-							"Big.Size",
-							{ key = Rules.key(bot.player.UserId, wish.slot), size = wish.size }
-						)
-						bot:Wait(14, function()
-							local now = (bot:Client("global.Village.wishes") or {})["u" .. bot.player.UserId]
-							return not now or not now[name] or now[name].met ~= nil
-						end)
+						-- A thing beside another: when the first fits, the picture shows the second.
+						local function now(): any
+							return (
+								(bot:Client("global.Village.wishes") or {})["u" .. bot.player.UserId] or {}
+							)[name]
+						end
+						local one, met = wish, false
+						for _ = 1, 3 do
+							local slot, size = one.slot, one.size
+							local piece =
+								bot:Need(home.pieces[slot], "village", "wished: a thing that is not there")
+							local x, z = Home:Spot(bot.player, piece.x, piece.z)
+							bot:Be(1)
+							bot:Walk(x, z, 14)
+							bot:Ask("Big.Size", { key = Rules.key(bot.player.UserId, slot), size = size })
+							bot:Wait(14, function()
+								one = now()
+								met = not one or one.met ~= nil
+								return met or one.slot ~= slot or one.size ~= size
+							end)
+							if met or not one or not one.slot or not one.size then
+								break
+							end
+						end
 					end)
 					break
 				end

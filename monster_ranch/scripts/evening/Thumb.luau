@@ -122,6 +122,17 @@ function Thumb.take(bot: any, t: any)
 			thing = Big:Find(key)
 		end)
 		blind = nil
+		-- What a task or the bits of a scene put up is found by a ray, by the mark on its part. The mock has no rays: this one hits it.
+		local part = nil
+		if not thing then
+			for _, one in c.globals.workspace:GetDescendants() do
+				if one:GetAttribute("Body") == key then
+					part = one
+					thing = { x = one.Position.X, y = one.Position.Y - one.Size.Y / 2, z = one.Position.Z }
+					break
+				end
+			end
+		end
 		if not thing then
 			blind = "her machine does not know this thing"
 			return nil
@@ -158,8 +169,10 @@ function Thumb.take(bot: any, t: any)
 					bot:Size(),
 					math.sqrt((at.x - thing.x) ^ 2 + (at.z - thing.z) ^ 2)
 				)
+				world.raycastResult = if part then { Instance = part, Position = part.Position } else nil
 				local finger = c:Finger(point)
 				c:Advance(0.25, FRAME)
+				world.raycastResult = nil
 				for n = 1, 4 do
 					finger:Move(V2(point.X, point.Y - (size - was) * SLIDE * n / 4))
 					c:Advance(0.1, FRAME)
