@@ -1,0 +1,24 @@
+{
+	"id": "pulse",
+	"name": "Pulse",
+	"purpose": "Tells Roblox's analytics where players stop: the first evening, the leaving, what is used, what comes back, where stars come from.",
+	"lane": "lead",
+	"milestone": "M2",
+	"moscow": "should",
+	"depends_on": [
+		"bag",
+		"big",
+		"mount"
+	],
+	"api": [],
+	"events": [],
+	"extension_points": [
+		"content/Pulse.luau: a new topic to count is one row; the funnel, the purse and the switch are there too"
+	],
+	"status": "building",
+	"budget": {
+		"luau_heap_mb": 0.2,
+		"instances": 0,
+		"note": "server only: at most 400 small tables waiting"
+	}
+}

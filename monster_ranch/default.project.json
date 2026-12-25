@@ -27,11 +27,11 @@
 				"Bodies": {
 					"$path": "systems/bodies/src/shared"
 				},
-				"Caps": {
-					"$path": "systems/caps/src/shared"
-				},
 				"Burrow": {
 					"$path": "systems/burrow/src/shared"
+				},
+				"Caps": {
+					"$path": "systems/caps/src/shared"
 				},
 				"Chain": {
 					"$path": "systems/chain/src/shared"
@@ -143,6 +143,9 @@
 				},
 				"Powers": {
 					"$path": "systems/powers/src/shared"
+				},
+				"Pulse": {
+					"$path": "systems/pulse/src/shared"
 				},
 				"Ranch": {
 					"$path": "systems/ranch/src/shared"
@@ -370,6 +373,9 @@
 				},
 				"Powers": {
 					"$path": "systems/powers/src/server"
+				},
+				"Pulse": {
+					"$path": "systems/pulse/src/server"
 				},
 				"Ring": {
 					"$path": "systems/ring/src/server"

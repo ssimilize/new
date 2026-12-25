@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "caption": "The first evening as a funnel, once per player",
+      "file": "funnel.json",
+      "kind": "table"
+    },
+    {
+      "caption": "Calls in any 60 seconds: ours and Roblox's limit",
+      "file": "purse.json",
+      "kind": "table"
+    },
+    {
+      "caption": "Each topic heard, and what it becomes",
+      "file": "rows.json",
+      "kind": "table"
+    }
+  ],
+  "summary": "Where players stop: what the server tells Roblox's analytics, and how much of it.",
+  "title": "Pulse"
+}
