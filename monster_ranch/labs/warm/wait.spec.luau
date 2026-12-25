@@ -7,7 +7,20 @@ return function(t)
 			for _, minutes in { 3, 8, 13, 18, 25, 35, 45 } do
 				local due = math.ceil(1_800_000_720 / Config.EVERY) * Config.EVERY + (Config.FIRST or 0)
 				local h = t.TestKernel.new({
-					systems = { "big", "bag", "land", "friends", "mount", "wild", "hold", "story", "home", "nests", "hills", "warm" },
+					systems = {
+						"big",
+						"bag",
+						"land",
+						"friends",
+						"mount",
+						"wild",
+						"hold",
+						"story",
+						"home",
+						"nests",
+						"hills",
+						"warm",
+					},
 					startTime = due - 900,
 				})
 				local p = h:Join()
@@ -30,9 +43,14 @@ return function(t)
 				local now = h.kernel.Clock.Unix()
 				local g = h:Client(p).global.Hills
 				local w = g.wonder
-				table.insert(out, `{minutes} min (came {came}, {phase} {warm}): waits {see and see.call and math.floor(see.call - now)} s; gong in {math.floor(
-					(g.next or 0) - now
-				)}, wonder {w and w.land} {w and math.floor(w.at - now)} to {w and math.floor(w.till - now)}, awake {g.awake and true}`)
+				table.insert(
+					out,
+					`{minutes} min (came {came}, {phase} {warm}): waits {see and see.call and math.floor(
+						see.call - now
+					)} s; gong in {math.floor((g.next or 0) - now)}, wonder {w and w.land} {w and math.floor(
+						w.at - now
+					)} to {w and math.floor(w.till - now)}, awake {g.awake and true}`
+				)
 			end
 			error(table.concat(out, "\n"))
 		end)
