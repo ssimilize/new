@@ -6,7 +6,7 @@
 
 		Shelf.need(folder, name) -> instance | nil      waits until it is here. nil: there is none, it did not come in SECONDS (said
 		                                                once), or this caller may not wait; then it is on its way all the same
-		Shelf.load(folder, name) -> value | nil         the same, required
+		Shelf.load(folder, name) -> value | nil         the same, required; a name nobody has is said once, loudly
 		Shelf.has(folder, name) -> boolean              is there one, here or on a shelf?
 		Shelf.names(folder) -> { name }                 all of them, here or on a shelf, in the order of the alphabet
 		Shelf.settle()                                  puts in its place what has come by itself (ShelfList, soon); now and then
@@ -209,8 +209,19 @@ function Shelf.need(folder: Any, name: string): Any
 	return nil
 end
 
+-- A name that is neither here nor on a shelf was left out of this place (scripts/closed), or it is a mistake: nobody stands before
+-- an empty spot without a word about it.
+local told: { [string]: boolean } = {}
+
 function Shelf.load(folder: Any, name: string): Any
 	local module = Shelf.need(folder, name)
+	if not module and folder and not marked(folder, name) then
+		local key = Shelf.key(folder, name)
+		if not told[key] then
+			told[key] = true
+			warn(string.format("[Shelf] this place has no %s, and somebody asked for it", key))
+		end
+	end
 	return if module then (require :: any)(module) else nil
 end
 

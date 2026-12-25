@@ -15,6 +15,8 @@
 	                  module once per mirror it is in, so script_bytes minus this is mostly the server mirror)
 	  script_bytes_joining  of that what a player gets at joining; the rest lies on shelves until she needs it (packages/Shelf).
 	                  shelves_built false: this very place sends all; the number is that of a release build (scripts/shelves)
+	  script_bytes_closed  what is in this file but not in script_bytes, because the place for players goes out without it: things of closed
+	                  lands and of what opens later (scripts/closed). closed_built true: they are gone from this file already
 	  gui_objects     GuiObject       lights  Light   sounds  Sound (unique_sounds: distinct SoundId)
 	  post_effects    Bloom, Blur, ColorCorrection, DepthOfField and SunRays effects
 	  atmospheres  clouds  skies       shadow_lights  Lights with Shadows on
@@ -111,6 +113,7 @@ end
 
 local bytes = fs.readFile(placePath)
 local place = roblox.deserializePlace(bytes)
+local absent, closedBuilt = require("./lib/absent")(place)
 local shelved, shelvesBuilt = require("./lib/shelved")(place)
 
 local byClass: { [string]: number } = {}
@@ -132,6 +135,7 @@ local c = {
 	scripts = 0,
 	script_bytes = 0,
 	script_bytes_written = 0,
+	script_bytes_closed = 0,
 	script_bytes_client = 0,
 	script_bytes_joining = 0,
 	gui_objects = 0,
@@ -232,6 +236,10 @@ for _, inst: any in place:GetDescendants() do
 		if ok and type(source) == "string" then
 			c.script_bytes_written += #source
 			source = strip.text(source)
+			if absent(inst:GetFullName()) then
+				c.script_bytes_closed += #source
+				continue
+			end
 			c.script_bytes += #source
 			if clientSees(inst) then
 				c.script_bytes_client += #source
@@ -324,6 +332,8 @@ local result = Json.object({
 	script_bytes = c.script_bytes,
 	script_bytes_client = c.script_bytes_client,
 	script_bytes_joining = c.script_bytes_joining,
+	script_bytes_closed = c.script_bytes_closed,
+	closed_built = closedBuilt,
 	shelves_built = shelvesBuilt,
 	gui_objects = c.gui_objects,
 	lights = c.lights,

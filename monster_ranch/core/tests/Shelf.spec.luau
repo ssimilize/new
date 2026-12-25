@@ -129,6 +129,15 @@ return function(t)
 	end
 
 	describe("A shelf", function()
+		it("says loudly, and once, what this place does not have", function()
+			local w = build()
+			w.open()
+			expect(w.Shelf.load(w.wear, "neversewn")).toBe(nil)
+			expect(w.Shelf.load(w.wear, "neversewn")).toBe(nil)
+			expect(#w.warned).toBe(1)
+			expect(string.find(w.warned[1], "Systems.Hero.Wear.neversewn", 1, true) ~= nil).toBe(true)
+		end)
+
 		it("gives back what was taken, to its old place, after all it requires", function()
 			local one = build()
 			one.open()

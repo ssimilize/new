@@ -19,7 +19,10 @@ return function(place: any): ((string) -> boolean, boolean)
 	else
 		local ok, found = pcall(function()
 			local Loader = require("../runtime/Loader")
-			Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
+			local root = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
+			if Loader.root ~= root then -- one tree is read once, also when census asks both of these
+				Loader.init(root)
+			end
 			return (require("./shelves")(Loader))
 		end)
 		index = if ok then found else {}
