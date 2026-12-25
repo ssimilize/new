@@ -31,7 +31,7 @@ return function(t)
 		end
 		return false
 	end
-	local function begin(w: any, p: any): (boolean, any)
+	local function begin(w: any, p: any): any
 		w.h:Advance(1)
 		return w.h:Call(p, "Tasks.Begin", { task = "round_dog" })
 	end
@@ -56,14 +56,12 @@ return function(t)
 			local p = stand(w, "round_dog", 0)
 			for size = 0, 1 do
 				w:Size(p, size)
-				local ok, answer = begin(w, p)
-				expect({ ok, answer and answer.fit }).toEqual({ true, "asleep" })
+				expect(begin(w, p).fit).toBe("asleep")
 				expect(w.h:LastEvent(p, "Tasks.Oops").payload.what).toBe("asleep")
 			end
 			expect(w.woken).toBe(0)
 			w:Size(p, 2)
-			local _, woke = begin(w, p)
-			expect(woke.fit).toBe("woke")
+			expect(begin(w, p).fit).toBe("woke")
 			expect(w.h:Session(p, "Tasks").now).toBe(false)
 			begin(w, p)
 			expect(w.h:Session(p, "Tasks").now.task).toBe("round_dog")
@@ -83,7 +81,8 @@ return function(t)
 			local w = start()
 			local p, place = stand(w, "round_dog", 2)
 			w:Go(p, place.x + Config.NEAR * 5, place.z)
-			expect((begin(w, p))).toBe(false)
+			w.h:Advance(1)
+			expect(w.h:Reject(p, "Tasks.Begin", { task = "round_dog" })).toBe("Go a little nearer.")
 			expect(w.woken).toBe(0)
 		end)
 
