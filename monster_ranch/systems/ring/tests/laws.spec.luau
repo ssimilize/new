@@ -236,6 +236,57 @@ return function(t)
 			end
 		)
 
+		it(
+			"one monster does it all: whoever comes in stays in, five stars, and its power is there again and again",
+			function()
+				local law = Laws.ByCup[6]
+				local function three()
+					return Rules.side({
+						{ line = "staticat", power = "bolt" },
+						{ line = "inklet", power = "comet" },
+						{ line = "budling", power = "lasso" },
+					}, { act = 0 })
+				end
+				local me, foe = three(), three()
+				local f = Rules.fight({ u = me }, foe, law)
+				f.owner = "u"
+				for index = 1, 3 do
+					expect(Rules.may(me, index)).toBe(true)
+				end
+				Rules.step(
+					f,
+					{ u = { body = 1, off = 0, monster = 2 }, foe = { body = 0, off = 0, monster = 3 } }
+				)
+				expect(Rules.may(me, 2)).toBe(true)
+				expect(Rules.may(me, 1) or Rules.may(me, 3)).toBe(false)
+				-- A rope pulls in the same one, as a kitten: there is nobody else.
+				Rules.step(f, { u = { body = 0, off = 0 }, foe = { body = 1, off = 0 } })
+				Rules.step(
+					f,
+					{ u = { body = 1, off = 0 }, foe = { body = 2, off = 0, use = true, pull = 1 } }
+				)
+				expect(me.act).toBe(2)
+				expect(Rules.bodies(me, 2)).toEqual({ 0 })
+				local used = 0
+				for beat = 1, 12 do
+					if f.over then
+						break
+					end
+					local ready = Rules.ready(me, 2)
+					used += if ready then 1 else 0
+					local mine, its = Rules.bodies(me, 2)[1], Rules.bodies(foe, 3)
+					Rules.step(f, {
+						u = { body = mine, off = 0, use = ready },
+						foe = { body = its[beat % #its + 1], off = 0.5 },
+					})
+				end
+				expect(used >= 2).toBe(true)
+				expect(f.over ~= nil).toBe(true)
+				expect(math.max(me.team[2].stars, foe.team[3].stars)).toBe(5)
+				expect(me.team[1].stars + me.team[3].stars + foe.team[1].stars + foe.team[2].stars).toBe(0)
+			end
+		)
+
 		it("in a ring: the lights, the bodies and the stuff of its week", function()
 			local function cup(law: number)
 				local m = Meadow.new({ weather = "thunder" })
@@ -258,6 +309,8 @@ return function(t)
 			expect({ row.law, mine.may }).toEqual({ "horseless", 13 })
 			local said = m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = 1 })
 			expect(said.ok).toBe(false)
+			m, p, row = cup(6)
+			expect({ row.law, row.foe.need }).toEqual({ "alone", 5 })
 			m, p, row, mine = cup(5)
 			expect({ row.law, row.foe.stuff, mine.stuff, mine.team[1].stuff, mine.most }).toEqual({
 				"jellies",

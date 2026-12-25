@@ -97,6 +97,75 @@ class Game:
         return out
 
 
+class Alone:
+    """Rule 6: one monster does it all, five stars, and its power is ready again after every two beats. Which question changes is not the
+    body but who is sent and when the power goes: three powers that need nothing to be remembered, exactly."""
+    POWERS = ("none", "comet", "bubble", "copy")
+
+    def __init__(self, p, q, need=5, again=(True, True), charge=3):
+        self.p, self.q, self.need, self.again, self.charge, self.memo = p, q, need, again, charge, {}
+
+    def acts(self, last, other, c, power):
+        list_ = [(b, False) for b in range(4) if last < 0 or last == other or b != last]
+        if power != "none" and c == self.charge and (power != "copy" or last >= 0):
+            list_ += [(b, True) for b, _ in list_]
+        return list_
+
+    def next(self, c, used, again):
+        return (0 if again else -1) if used else c if c < 0 else min(self.charge, c + 1)
+
+    def solve(self, *s):
+        if s not in self.memo:
+            la, lb, sa, sb, ca, cb = s
+            if sa >= self.need or sb >= self.need:
+                self.memo[s] = (None, None, 0.0 if sa >= self.need else 1.0)
+                return self.memo[s]
+            A, B = self.acts(la, lb, ca, self.p), self.acts(lb, la, cb, self.q)
+            M = np.array([[self.after(s, a, b) for b in B] for a in A])
+            x, v = mix(M)
+            self.memo[s] = (A, x, v)
+        return self.memo[s]
+
+    def after(self, s, a, b, worth=None):
+        worth = worth or (lambda *s: self.solve(*s)[2])
+        la, lb, sa, sb, ca, cb = s
+        (x, u), (y, w) = a, b
+        won = BASE[x, y]
+        if u and self.p == "copy" and not (w and self.q == "copy") and BASE[la, y] > 0:
+            won = min(1, won + 1)
+        if w and self.q == "copy" and not (u and self.p == "copy") and BASE[lb, x] > 0:
+            won = max(-1, won - 1)
+        na, nb = self.next(ca, u, self.again[0]), self.next(cb, w, self.again[1])
+        up = 0 if w and self.q == "bubble" else 2 if u and self.p == "comet" else 1
+        down = 0 if u and self.p == "bubble" else 2 if w and self.q == "comet" else 1
+        win = lambda: worth(x, y, sa, sb + up, na, nb)
+        lose = lambda: worth(x, y, sa + down, sb, na, nb)
+        return win() if won > 0 else lose() if won < 0 else 0.5 * (win() + lose())
+
+    def worth(self):
+        return self.solve(-1, -1, 0, 0, 0, 0)[2]
+
+    def against_old(self, table):
+        """the best player against one who takes the bodies of the plain ring, uses the power once as soon as it is ready, and never looks again"""
+        memo = {}
+
+        def worth(la, lb, sa, sb, ca, cb, used):
+            key = (la, lb, sa, sb, ca, cb, used)
+            if sa >= self.need or sb >= self.need:
+                return 0.0 if sa >= self.need else 1.0
+            if key not in memo:
+                A, x, _ = self.solve(la, lb, sa, sb, ca, cb)
+                B = self.acts(lb, la, cb, self.q)
+                now = not used and any(u for _, u in B)
+                B = [one for one in B if one[1] == now]
+                y = np.array([table[f"{lb} {la}"][b] for b, _ in B])
+                y = y / y.sum() if y.sum() > 0 else np.ones(len(B)) / len(B)
+                memo[key] = sum(i * j * self.after(key[:6], a, b, lambda *s: worth(*s, used or now))
+                                for a, i in zip(A, x) for b, j in zip(B, y) if i * j > 1e-9)
+            return memo[key]
+        return worth(-1, -1, 0, 0, 0, 0, False)
+
+
 LAWS = [
     Law("plain"),
     Law("small", W=-BASE),
@@ -143,3 +212,10 @@ if __name__ == "__main__":
             if law.id:
                 result.setdefault(law.id, {})[str(min(3, big + law.more))] = table
     json.dump(result, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laws.json"), "w", newline="\n"), indent=1)
+    print("\nalone: five stars, the power is ready after two beats, again and again. Row against column, percent; then three stars and one use after three")
+    for need, again, charge in ((5, True, 2), (3, False, 3)):
+        for p in Alone.POWERS:
+            row_ = [100 * Alone(p, q, need, (again, again), charge).worth() for q in Alone.POWERS]
+            print(f"  {need} stars  {p:7s}", " ".join(f"{v:5.1f}" for v in row_), f"  mean {np.mean(row_):5.1f}")
+    for p in Alone.POWERS[1:]:
+        print(f"  {p}: against whoever plays as always: {100 * Alone(p, p, 5, (True, True), 2).against_old(plain.table()):.1f}")

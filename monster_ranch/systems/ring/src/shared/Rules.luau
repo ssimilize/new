@@ -72,6 +72,7 @@ export type Side = {
 	glass: boolean, -- its echo is the one of the prism: only what it beats
 	plain: number?, -- its largest body without the light of the law
 	open: number, -- the bodies there are, as bits
+	alone: boolean, -- nobody of the bench ever comes in
 }
 
 -- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
@@ -143,6 +144,7 @@ function Rules.side(team: { any }, options: any?): Side
 		glass = false,
 		plain = nil,
 		open = ALL,
+		alone = false,
 	}
 end
 
@@ -154,9 +156,20 @@ function Rules.under(side: Side, law: Laws.Law?)
 		side.load = min(side.load, law.load)
 	end
 	side.open = law.bodies or ALL
+	if law.alone then
+		side.alone, side.single = true, true
+	end
+	if law.need and not side.shrinks then
+		side.need = law.need
+	end
 	if law.stuff then
 		for _, monster in side.team do
 			monster.stuff = law.stuff
+		end
+	end
+	if law.uses then
+		for _, monster in side.team do
+			monster.uses = law.uses
 		end
 	end
 end
@@ -283,7 +296,7 @@ function Rules.may(side: Side, index: number): boolean
 		return false
 	elseif index == side.act then
 		return true
-	elseif monster.stars >= side.need then
+	elseif monster.stars >= side.need or side.alone and side.act > 0 then
 		return false
 	elseif side.act == 0 then
 		return true
@@ -721,7 +734,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	end
 	for side, index in pulled do
 		local one = side.team[index] -- being pulled is no swap of one's own: it is not counted
-		if one and one.stars < side.need then
+		if one and one.stars < side.need and not side.alone then
 			side.act, side.last = index, -1
 		end
 		if side.act > 0 then
