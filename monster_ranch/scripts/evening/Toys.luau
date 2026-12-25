@@ -430,6 +430,46 @@ return function(bot, t)
 				end
 			end, "fight")
 		end
+		-- A round on the lawn: who steps in is in, with folk or friends; she runs about in it until the picture at the end.
+		local Plays = bot.h:System("Plays")
+		for _, lawn in if Plays then t.Shared("Plays", "Rules").lawns() else {} do
+			if lawn.land == here then
+				add("a round on the lawn", "plays_" .. here, lawn.x, lawn.z, function()
+					local done = bot:Heard("Plays.Done")
+					local before, till = #done, bot:Now() + 300
+					bot:Be(1)
+					bot:Walk(lawn.x, lawn.z, 20)
+					bot:Need(
+						bot:Wait(90, function()
+							return Plays:In(bot.player) == here
+						end),
+						"plays",
+						"she stands on the lawn for 90 s, and no round takes her in"
+					)
+					local turn = 0
+					while #done == before and bot:Now() < till do
+						local row = Plays:Row(here)
+						if row and row.phase == "play" and not bot:Sys("Mount"):Busy(bot.player) then
+							-- Round and round, from wherever she is: twelve studs a second, a kitten can do that.
+							local is = bot:At()
+							turn += 0.3
+							local x, z =
+								lawn.x + 20 * math.sin(turn) - is.x, lawn.z + 20 * math.cos(turn) - is.z
+							local far = math.max(math.sqrt(x * x + z * z), 0.1)
+							local step = math.min(6, far) / far
+							bot:Try("Mount.Walk", {
+								x = is.x + x * step,
+								y = lawn.y,
+								z = is.z + z * step,
+								r = math.atan2(-x, -z),
+							})
+						end
+						bot:Wait(0.5)
+					end
+					bot:Need(#done > before, "plays", "300 s on the lawn, and the round does not end")
+				end)
+			end
+		end
 		local at = bot:At()
 		local best, least = nil, math.huge
 		for _, one in bot:Sys("Land"):Spots(here, "bath") do

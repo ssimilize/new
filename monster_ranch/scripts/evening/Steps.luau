@@ -55,6 +55,7 @@ return function(bot, t)
 		cork = true,
 		hole = true,
 		lookout = true,
+		picture = true,
 		race = true,
 		seek = true,
 	}

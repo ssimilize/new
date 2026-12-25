@@ -170,7 +170,15 @@ return function(bot, t)
 			end
 			for _, one in bot:Sys("Tasks"):Open(Lands.at(up.x, up.z)) do
 				if one.kind == up.id and bot:Far(one.x, one.z) < 120 then
-					bot.hands.solve(one)
+					if one.kind == "pond" and not bot.h:Section(bot.player, "Tasks").ponds[one.id] then
+						-- A print in soft ground, and it fills while she is elsewhere.
+						bot:Be(1)
+						bot:Walk(one.x, one.z, 8)
+						bot:Ask("Tasks.Begin", { task = one.id })
+						bot:Wait(4)
+					else
+						bot.hands.solve(one)
+					end
 					break
 				end
 			end

@@ -53,6 +53,7 @@ local TOPICS = {
 	"Folk.Beaten",
 	"Hills.WonderSeen",
 	"Dreams.Woke",
+	"Plays.Done",
 }
 -- One of many of a kind, each with a face or a picture of its own: what it is called in the diary.
 local NAMED: { [string]: (any) -> string? } = {
