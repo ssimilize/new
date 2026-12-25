@@ -20,12 +20,15 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - 2026-12-24T20:10:38Z doing: folk: comeback 2 and 5, memory cup, Opening for the cups, mornings committed; specs and three pictures in the line
 - 24 Dec, evening (lead's order 1 to 5): from fire to fire `5f0c5542`, one prompt over a player and one ask at a time `f03065cb`, Baron Most in three lands `0e4f79c7`, words of the review `84a4ebd6`; the egg on her back calls when it is warm, a full nest lays none, the hatching film says its subject.
 - Last whole run (before these steps): 96 green, 2 red in folk/client, both waited too short for what is built over several frames; mended, not run again yet.
-- 24 Dec, 22:05Z, computer on battery, worker of the line stopped (`python tools/line.py folk` in the background starts it again; the list is kept).
-  **All written and committed, NO spec and NO picture of it has run**: wishes only in sizes she can make, a neighbour lends the rest; rule of the week
-  (`2a589843`): server, belt in the save, `shared/Turns`, pictures on lanterns, champions (`pin` in Looks) and heroes (`World/Belt`), es/pt.
-  Put into the line when there is power: test `systems/folk/tests systems/nests/tests`, shot `folk/folk_belt --strip 3 --size 1136x640`.
-  Red before: Baron's hat and the prompt over another player were faults of the specs (mended, not run). Still without a reason: folk/client, no
-  Bubble after a pull at the sack with the wrong size; nests/client, a tap on the warm egg on the back (the spec now says which button lies there).
-  Waits for ring: a law for folk with a brain (message #2347, ring/server/init.luau:883), else a cup against folk has no rule.
-  To send to the lead when seen: pictures of Baron, row of fires, egg on her back.
-- 2026-12-24T22:38:31Z doing: folk: wishes, lent lights, rule of the week with patches and belt committed; no spec or picture of them has run (power); line of 11 waits for the lead's word
+- **25 Dec, 01:15Z, true now.** Everything is committed; nothing has been played in Studio yet.
+  Green: nests (46), village wishes and village, folk cups, camps, swaps, habits, faces, server; stowaway; Blind and Words. The new cases of the evening
+  (day one for friends, lent lights, the friend at the foot of the hill, pair) are in the line, see `build/line/folk/200745*`.
+  Mended: a sack could not be opened at all (the pull went without arguments); a swap waits until the store has both saves (`ctx:SaveNow`);
+  cheats 1 and 12, saves 6 and 8 of the reports, their specs are plain cases; friends on Roblox may ask from the first minute (NUMBERS, "strangers only").
+  Honk asks 2 hearts (NUMBERS: 2, 4, 6), pages changed. Champions have new words for won, lost, hill, own family.
+  Seen from fifty steps (first picture, Toon): **nobody**, a cottage hid Honk and his banner, trees hid the camp. Since then the pole is 39 studs high
+  and a paper lantern hangs 32 studs over each camp (`6ae97d4e`), **not seen yet**: folk_seen_toon, _plush, _jelly are first in the line. A scene may
+  take 7 minutes: one view for each place is what fits.
+  The cloud of a visitor is round, small up close, beside the buttons (Shown.clear), not seen yet: village/thoughts, village/goose.
+  Waits for the lead: `core/server/Handover` (a swap is two saves, saves 1), to be plugged into Swaps:_carry when it is there.
+  Later: lanterns and windows by `Land:Dark()`, wish `seek`, ribbons of the jar, folk for the six later lands, scene `folk` in Studio.
