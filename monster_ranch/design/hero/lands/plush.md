@@ -26,13 +26,13 @@ A child says "that one is a cuddly toy, and there is one more in it". The smalle
 ## The pieces
 | Slot, id | Name | What |
 |---|---|---|
-| hat `missingbutton` | The Missing One | the button that is missing in the middle of the land: as large as her face, sewn on askew over one ear with two stitches, four holes |
+| hat `missingbutton` | The Missing One | the button that is missing in the middle of the land: sewn on over one ear with raspberry wool, standing up like a comb, a third of it in the hair, so one sees it from ahead and from behind |
 | hair `knitwit` | Knit Wit | wool pulled up tight from the hair line to one ball, larger than half her head, two needles through it; a thread hangs out and runs after her, the ball turns with it |
-| top `somebodyinside` | Somebody Inside | a fat suit, its zip open to the belly: warm lining, stuffing at the edges, and the smallest rabbit, who covers its eyes. When she cheers it peeps |
+| top `somebodyinside` | Somebody Inside | a fat suit, its zip open to the belly: stuffing at the edges, and in it up to the chin the smallest rabbit, a paw before each eye. One paw always slips. When she cheers both are down |
 | bottom `creaking` | Stuffed Till It Creaks | legs as a teddy has them, seams outside, a patch on one knee, one split seam with stuffing, held by a pin |
 | shoes `bedhogs` | Bed Hogs | slippers: two pigs, fast asleep, ears flap when she runs |
-| wings `sleepsthrough` | Sleeps Through It | a flying squirrel of patches holds on to her back and is asleep. In the air it stretches out all four paws: a flying quilt. It does not wake up |
-| hand `justincase` | Just in Case | a safety pin as tall as she is; it snaps open and shut |
+| wings `sleepsthrough` | Sleeps Through It | a flying squirrel of patches holds on to her back and is asleep, its face beside her hair, its tail as large as the rest of it curled up at her left. In the air it stretches out all four paws: a flying quilt. It does not wake up |
+| hand `justincase` | Just in Case | a brass safety pin as tall as she is; it stands open, snaps shut like a crocodile, and springs open again after a while |
 | aura `readyornot` | Sewn Into the Air | a needle nobody holds sews a line of yellow stitches around her: a rabbit, a star, a cloud; the thread is pulled and all of it is gone |
 | entrance `readyornot` | Found You | a blanket with a lump under it. It giggles. The blanket is pulled away |
 | awakening `readyornot` | Ready or Not | below |

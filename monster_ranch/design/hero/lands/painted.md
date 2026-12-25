@@ -27,12 +27,12 @@ A child says "that one is painted!" and wants to touch it. In the land everythin
 ## The pieces
 | Slot, id | Name | What |
 |---|---|---|
-| hat `thumbhole` | Thumb Hole | a palette worn aslant, six fat dabs on it, two of them run over the edge; a tuft of her own hair has found the thumb hole |
+| hat `thumbhole` | Thumb Hole | a palette worn aslant at the back of her head, six fat dabs on it, two of them run over the edge; a tuft of her own hair has found the thumb hole |
 | hair `dipfirst` | Dip First | one brush: a band of tin holds it, high on her head at the back, and behind it the bristles, thick as her head, dipped in coral up to the half; the fringe is cut like a flat brush |
 | top `thirdcoat` | Third Coat | a painter's coat, wide sleeves pushed up; sunflower on the shoulders runs over coral, coral over blue. She has wiped her hands on it, one sees the fingers |
-| bottom `runsabit` | It Runs a Bit | the skirt of that coat, blue drips along its hem; under it trousers of plain linen, in pencil, with one knee tried out in blue |
+| bottom `runsabit` | It Runs a Bit | the skirt of that coat, blue drips along its hem, two fields of it not done; under it trousers of plain linen with pencil lines and a figure in every field: painting by numbers |
 | shoes `bothfeetin` | Both Feet In | two tins of paint. She has stepped in them, both, and has decided that these are shoes |
-| wings `outofthepicture` | Out of the Picture | on her back a small canvas in a frame, and what was painted on it did not stay: eight wet strokes hang out over its lower edge. In the air they sweep up and are wings |
+| wings `outofthepicture` | Out of the Picture | on her back a small canvas, a painting by numbers, two thirds done: a tall chick looks at its side, surprised, its wings are gone. They ran out over the lower edge, eight wet strokes, one of them only a pencil line. In the air they sweep up and are her wings |
 | hand `lastbit` | The Last Bit | a tube of paint as long as her arm, rolled up from below. Out of its neck looks a sausage of paint with two eyes; it comes out farther when nobody is looking |
 | aura `nearlydone` | Touching Up | brushes of nobody: three come along and paint flowers where she stands, argue about a colour, and rub one out |
 | entrance `nearlydone` | Hold Still, Please | an easel with its back to us; somebody paints, steps back, sighs, paints; turns it round: it is she, with a moustache. She climbs out, wipes it off, and leaves a hole of her shape |

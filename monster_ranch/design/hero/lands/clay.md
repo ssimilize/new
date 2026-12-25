@@ -26,12 +26,12 @@ A child says "that one is modelling clay". Every thumb print is a medal. The Big
 ## The pieces
 | Slot, id | Name | What |
 |---|---|---|
-| hat `potluck` | Pot Luck | a flower pot, worn upside down as a helmet; a chip is missing; out of the hole above grows a tuft of strings with a daisy that opens when she is happy |
+| hat `potluck` | Pot Luck | a flower pot, worn upside down as a helmet, one wavy white roll around it; a chip is missing at the back; out of the hole above grows a tuft of strings with a daisy that opens when she is happy |
 | hair `garlicpress` | Garlic Press | fat round strings pushed through holes: they come out of the head, bend over and are cut off blunt. A mop, no lock, no point |
 | top `medals` | Dented with Pride | a breastplate with three giant thumb prints, a belly of rolled rings, shoulders that were balls until somebody pressed them, sleeves of blue rings |
-| bottom `cookiecut` | Leftover Dough | flaps all around, rolled flat, in each a shape has been cut out (star, moon, paw); legs of rolls |
+| bottom `cookiecut` | Leftover Dough | seven thick tongues of clay all around, and on each lies what was cut out of the rest: a star, a moon, a heart, pricked with a fork; legs of blue and white rolls |
 | shoes `firsttry` | First Try | two lumps; five fingers have pulled out toes; under each sole one whole thumb |
-| wings `helpinghands` | Helping Hands | two hands of white clay as large as she is. On the ground they hang down beside her back, every finger to be seen, and drum in the air when it takes too long (folded over her shoulders they looked like trousers from behind). In the air they spread and flap |
+| wings `helpinghands` | Helping Hands | two hands of white clay as large as she is. On the ground they hang down beside her back, every finger to be seen, and drum in the air; now and then the right one waves at whoever is behind her, later the left one says "good". In the air they spread and flap |
 | hand `flatout` | Flat Out | a rolling pin as tall as she is, a row of paws on its roller: what it rolls over, somebody seems to have walked on |
 | aura `byhand` | Work in Progress | small lumps hop up around her, are squeezed by nobody into an animal, bow, and are a lump again |
 | entrance `byhand` | Made to Order | a ball drops, two thumbs press it from both sides, pull, turn: there she stands, a little squashed; then she pops into shape |
