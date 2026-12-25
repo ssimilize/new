@@ -27,10 +27,12 @@ local task = require("@lune/task")
 
 local FixedCFrame = require("./FixedCFrame")
 local Layout = require("../lib/layout")
+local together = require("../lib/together")
 
 local Loader = {}
 
 local ROOT = "" -- set by Loader.init
+Loader.Lean = false -- before Loader.init: of a system only src, not its specs, tools and previews (a third of all files)
 
 local proxyCache = {}
 local moduleCache = {}
@@ -38,7 +40,8 @@ local loading = {}
 
 -- Lune's fs calls yield, and yielding is not allowed inside metamethods, so the whole
 -- source tree is scanned once in Loader.init and every lookup afterwards is in memory.
-local DIRS = {} -- path -> { entry names }
+-- Many files at once (`together`): one after the other took 5 to 10 seconds on the busy PC, so it takes less than one.
+local DIRS = {} -- path -> { names of the folders, .luau and .txt files in it }
 -- path -> a StringValue of Lune's with the file in it. Sources are 25 MB and the packed bodies 60: there they lie outside of
 -- what the garbage collector counts (it lets everything grow to twice its size), and Value makes a string when somebody asks.
 local FILES: { [string]: any } = {}
@@ -50,21 +53,75 @@ local function keep(text: string): any
 	return value
 end
 
-local function scan(path: string)
-	if not fs.isDir(path) then
-		return
+-- What a file says, or nil when it is gone. Others write in this tree while we read: Windows then says no for a moment.
+local function read(path: string): string?
+	for try = 1, 40 do
+		local ok, text = pcall(fs.readFile, path)
+		if ok then
+			return text
+		elseif not fs.isFile(path) then
+			return nil
+		elseif try == 40 then
+			error(text, 0)
+		end
+		task.wait(0.05)
 	end
-	local entries = fs.readDir(path)
-	table.sort(entries)
-	DIRS[path] = entries
-	for _, entry in entries do
-		local full = path .. "/" .. entry
-		if fs.isDir(full) then
-			scan(full)
-		elseif string.match(entry, "%.luau$") then
-			FILES[full] = keep(fs.readFile(full))
-		elseif string.match(entry, "%.txt$") then
-			TEXTS[full] = TEXTS[full] or false
+	return nil
+end
+
+local function scan(top: string)
+	local level, sources = { top }, {}
+	while #level > 0 do
+		local deeper = {}
+		together(level, function(path)
+			local ok, entries = pcall(fs.readDir, path)
+			if not ok then
+				if fs.isDir(path) then
+					entries = fs.readDir(path)
+				else
+					return -- a file of another kind
+				end
+			end
+			if Loader.Lean and string.match(string.sub(path, #ROOT + 2), "^systems/[^/]+$") then
+				entries = if table.find(entries, "src") then { "src" } else {}
+			end
+			DIRS[path] = entries
+			for _, entry in entries do
+				local full = path .. "/" .. entry
+				if string.match(entry, "%.luau$") then
+					table.insert(sources, full)
+				elseif string.match(entry, "%.txt$") then
+					TEXTS[full] = TEXTS[full] or false
+				else
+					table.insert(deeper, full)
+				end
+			end
+		end)
+		level = deeper
+		if #level == 0 then
+			together(sources, function(path)
+				local text = read(path)
+				if text then
+					FILES[path] = keep(text)
+				elseif fs.isDir(path) then
+					table.insert(level, path)
+				end
+			end)
+			sources = {}
+		end
+	end
+	-- Only what a game can hold stays in the lists, sorted.
+	for path, entries in DIRS do
+		if path == top or string.sub(path, 1, #top + 1) == top .. "/" then
+			local kept = {}
+			for _, entry in entries do
+				local full = path .. "/" .. entry
+				if DIRS[full] or FILES[full] or TEXTS[full] ~= nil then
+					table.insert(kept, entry)
+				end
+			end
+			table.sort(kept)
+			DIRS[path] = kept
 		end
 	end
 end
@@ -73,8 +130,37 @@ local function isDir(path: string): boolean
 	return DIRS[path] ~= nil
 end
 
+-- What the running code asked this tree for, for the ledger of the test runner (scripts/lib/ledger.luau says what each means and
+-- scripts/runtime/worker.luau writes it down). What a spec set itself (Loader.setSource) is not of the tree.
+local used = {
+	files = {}, -- [path] = the text it had: its source or .txt was read
+	there = {}, -- [path] = true: whether there is such a source
+	named = {}, -- [folder/Name] = true: what has this name in the folder
+	lists = {}, -- [folder] = true: all names in it
+	sides = {}, -- ["shared/Name"] = true: where this side of a system lies
+	systems = false, -- all systems
+	whole = false, -- all names of the whole tree
+}
+Loader.used = used
+local OWN: { [string]: boolean } = {}
+
 local function isFile(path: string): boolean
+	if not OWN[path] then
+		used.there[path] = true
+	end
 	return FILES[path] ~= nil
+end
+
+local function sourceOf(path: string): string?
+	local kept = FILES[path]
+	if not kept then
+		isFile(path)
+		return nil
+	end
+	if not OWN[path] and not used.files[path] then
+		used.files[path] = kept
+	end
+	return kept.Value
 end
 
 local function stripName(file: string): (string?, string?)
@@ -127,6 +213,17 @@ local function childrenOf(node)
 	return children
 end
 
+local SIDES: { [any]: string } = {} -- the three mounts of the systems
+
+local function childOf(node, name: any): any
+	if node.kind == "dir" then
+		used.named[node.path .. "/" .. tostring(name)] = true
+	elseif SIDES[node.mount] then
+		used.sides[SIDES[node.mount] .. "/" .. tostring(name)] = true
+	end
+	return childrenOf(node)[name]
+end
+
 local function className(node): string
 	if node.className then
 		return node.className
@@ -156,11 +253,11 @@ function makeProxy(path: string, name: string, parent, kind: string, cls: string
 				return Loader.text(node.path).Value
 			elseif key == "FindFirstChild" then
 				return function(_, childName)
-					return childrenOf(node)[childName]
+					return childOf(node, childName)
 				end
 			elseif key == "WaitForChild" then
 				return function(_, childName)
-					local child = childrenOf(node)[childName]
+					local child = childOf(node, childName)
 					if not child then
 						error(
 							string.format("Infinite yield: %s is not a child of %s", childName, node.name),
@@ -171,6 +268,11 @@ function makeProxy(path: string, name: string, parent, kind: string, cls: string
 				end
 			elseif key == "GetChildren" then
 				return function()
+					if node.kind == "dir" then
+						used.lists[node.path] = true
+					elseif SIDES[node.mount] then
+						used.systems = true
+					end
 					local list = {}
 					for _, child in childrenOf(node) do
 						table.insert(list, child)
@@ -186,7 +288,7 @@ function makeProxy(path: string, name: string, parent, kind: string, cls: string
 					return node.path
 				end
 			end
-			local child = childrenOf(node)[key]
+			local child = childOf(node, key)
 			if child == nil then
 				error(string.format("%s is not a valid member of %s", tostring(key), node.name), 2)
 			end
@@ -242,16 +344,38 @@ local DATATYPES = {
 
 -- Reads what is not read yet. Yields, so it is called where a world is made and not where a text is asked for.
 function Loader.texts()
+	local missing = {}
 	for path, text in TEXTS do
 		if not text then
-			TEXTS[path] = keep(fs.readFile(path))
+			table.insert(missing, path)
 		end
 	end
+	together(missing, function(path)
+		TEXTS[path] = keep(read(path) or error(path .. " is gone", 0))
+	end)
 end
 
 -- The StringValue that holds a .txt file.
 function Loader.text(path: string): any
-	return TEXTS[path] or error("call Loader.texts() before " .. path .. " is needed", 2)
+	local text = TEXTS[path] or error("call Loader.texts() before " .. path .. " is needed", 2)
+	used.files[path] = text
+	return text
+end
+
+-- The same for somebody who may never look at its Value: only who does has used the file.
+local later: { [string]: any } = {}
+function Loader.later(path: string): any
+	assert(TEXTS[path], "call Loader.texts() first")
+	local text = later[path]
+	if not text then
+		text = setmetatable({}, {
+			__index = function(_, key)
+				return Loader.text(path)[key]
+			end,
+		})
+		later[path] = text
+	end
+	return text
 end
 
 -- Compiled once per process: a client harness runs the same files again for every world.
@@ -259,7 +383,7 @@ local bytecode = {}
 function Loader.bytecode(path: string): string
 	local code = bytecode[path]
 	if not code then
-		code = luau.compile(FILES[path].Value)
+		code = luau.compile(sourceOf(path) :: string)
 		bytecode[path] = code
 	end
 	return code
@@ -268,11 +392,23 @@ Loader.files = setmetatable(
 	{},
 	{ -- [path] = source; made anew each time, so ask Loader.has whether there is one
 		__index = function(_, path)
-			return FILES[path] and FILES[path].Value
+			return sourceOf(path)
 		end,
 	}
 )
-Loader.dirs = DIRS -- [path] = names in this folder
+Loader.dirs = setmetatable(
+	{},
+	{ -- [path] = names in this folder: folders, .luau and .txt; or all of them in a loop
+		__index = function(_, path)
+			used.lists[path] = true
+			return DIRS[path]
+		end,
+		__iter = function()
+			used.whole = true
+			return next, DIRS
+		end,
+	}
+)
 Loader.has = isFile
 
 -- Runs a file with these names as the engine's globals. A chunk with an environment table of its own runs without
@@ -310,7 +446,7 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 	end
 	local made = fast[path]
 	if not made then
-		local source, names, met = FILES[path].Value, {}, {}
+		local source, names, met = sourceOf(path) :: string, {}, {}
 		for word in string.gmatch(source, "[%a_][%w_]*") do
 			if not met[word] then
 				met[word] = true
@@ -353,10 +489,20 @@ end
 
 -- Specs of the boot scripts: pretend a file says something else.
 function Loader.setSource(path: string, source: string)
+	OWN[path] = true
 	FILES[path] = keep(source)
 	bytecode[path] = nil
 	fast[path] = nil
 	moduleCache[path] = nil
+end
+
+-- Reads a source from outside of the tree (a path from the root) into it. Yields.
+function Loader.fetch(file: string): string
+	local path = ROOT .. "/" .. file
+	if not FILES[path] then
+		FILES[path] = keep(fs.readFile(path))
+	end
+	return path
 end
 
 -- The name a file has in errors: its path from the root.
@@ -426,9 +572,18 @@ function Loader.setGlobal(name: string, value: any)
 	environmentExtras[name] = value
 end
 
+Loader.disk = { -- the tree as it was read, for scripts/lib/layout
+	isDir = isDir,
+	readDir = function(path: string): { string }
+		return table.clone(DIRS[path])
+	end,
+}
+
 local systems: { Layout.System } = {} -- the game's own and every mounted fixture
 local mounted: { [string]: boolean } = {}
+Loader.mounted = mounted -- [folder] = true, besides the game's own
 local sharedMount, serverMount, clientMount = {}, {}, {} -- [system Name] = source folder
+SIDES[sharedMount], SIDES[serverMount], SIDES[clientMount] = "shared", "server", "client"
 local tree = {} -- service name -> mount
 
 local function addSystem(system: Layout.System)
@@ -448,7 +603,7 @@ function Loader.mount(folder: string)
 	end
 	mounted[folder] = true
 	scan(ROOT .. "/" .. folder)
-	for _, system in Layout.systems(ROOT, folder) do
+	for _, system in Layout.systems(ROOT, folder, Loader.disk) do
 		addSystem(system)
 	end
 	for _, node in Loader._nodes do
@@ -460,16 +615,17 @@ end
 
 -- Every system in the tree, fixtures included (see Layout.systems).
 function Loader.systems(): { Layout.System }
+	used.systems = true
 	return systems
 end
 
 function Loader.init(root: string)
 	ROOT = root
 	Loader.root = root
-	for _, folder in { "packages", "content", "core/server", "core/client", "boot", "systems" } do
+	for _, folder in Layout.Tops do
 		scan(root .. "/" .. folder)
 	end
-	for _, system in Layout.systems(root) do
+	for _, system in Layout.systems(root, nil, Loader.disk) do
 		addSystem(system)
 	end
 	tree = {

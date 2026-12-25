@@ -1,6 +1,7 @@
 --[[
 	Runs one spec file in this process; scripts/test.luau starts one worker per file.
 		lune run scripts/runtime/worker -- core/tests/Kernel.spec.luau
+	When it is green and scripts/test.luau asks for it (--ledger=<hash>), it writes down what the spec used: scripts/lib/ledger.luau.
 
 	A spec returns function(t) and uses:
 	  t.describe(name, fn)   t.it(name, fn)   t.expect(value)
@@ -20,7 +21,6 @@
 ]]
 
 local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
@@ -36,10 +36,22 @@ if not process.env.SLOT_HELD then
 end
 
 local Json = require("../lib/json")
+local Ledger = require("../lib/ledger")
 local Loader = require("./Loader")
+local Watch = require("./Watch")
 
+local began = os.clock()
 local file = process.args[#process.args]
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
+-- The numbers of math.random are the same in every run of a spec: green once is green again, and so is red.
+do
+	local seed = 7
+	for i = 1, #file do
+		seed = (seed * 31 + string.byte(file, i)) % 2147483647
+	end
+	math.randomseed(seed)
+end
+Loader.Lean = true
 Loader.init(ROOT)
 Loader.Only(file)
 
@@ -50,8 +62,40 @@ local MockAssets = require("./MockAssets")
 local Quiet = require("./Quiet")
 local TestKernel = require("./TestKernel")
 
+local base, set, lune -- what the runner's own files were when it started this process
+for _, arg in process.args do
+	base, set, lune = string.match(arg, "^%-%-ledger=(%x+):([^:]*):(.*)$")
+	if base then
+		break
+	end
+end
+local now, own = Ledger.base(set or "", lune or "")
+local watch = Watch.new(ROOT, own)
+
 ClientHarness.SmallSkies = true
 MockAssets.Keep = false
+
+-- The real clock: what a spec measures is another number tomorrow. (Steps.Clock of a client harness is the real one as well; it
+-- only says when a slice of loading ends, no spec can see it.)
+local meter = Quiet.Meter
+function Quiet.Meter(clock)
+	if not clock then
+		watch.always("Quiet.Meter")
+	end
+	return meter(clock)
+end
+do
+	local clock = setmetatable({}, { __index = os })
+	for _, name in { "clock", "time", "date" } do
+		clock[name] = function(...)
+			if name == "clock" or select("#", ...) < (if name == "time" then 1 else 2) then
+				watch.always("os." .. name .. " in " .. (debug.info(2, "s") or "?"))
+			end
+			return (os :: any)[name](...)
+		end
+	end
+	Loader.setGlobal("os", clock)
+end
 
 local warnings: { string } = {}
 Loader.setGlobal("warn", function(...)
@@ -135,11 +179,9 @@ function t.it(name: string, fn: () -> ())
 	end
 end
 
--- luau.load, not require: an error while a required module loads can hang Lune 0.10.1. The chunk name
--- makes the spec's own relative requires and the @lib alias work as if it had been required.
-local chunkName = "@" .. string.gsub(file, "%.luau$", "")
+-- Watch loads it, not require: an error while a required module loads can hang Lune 0.10.1.
 local ok, err = xpcall(function()
-	local spec = luau.load(fs.readFile(file), { debugName = chunkName })()
+	local spec = watch.run(file)
 	assert(type(spec) == "function", "a spec file must return function(t) ... end")
 	spec(t)
 end, function(err)
@@ -149,6 +191,19 @@ if not ok then
 	fail("(load)", err)
 elseif passed + failed == 0 then
 	fail("(load)", "the file declares no cases")
+end
+if base and failed == 0 then
+	local good, why = pcall(function()
+		local used, spoilt = watch.finish()
+		if used and now == base then
+			assert(Ledger.write(file, base, passed, os.clock() - began, used, watch.reasons), "no place")
+		elseif spoilt then
+			print("#ledger " .. spoilt)
+		end
+	end)
+	if not good then
+		print("#ledger " .. tostring(why))
+	end
 end
 print("#done " .. Json.encode(Json.object({ passed = passed, failed = failed }, { "passed", "failed" })))
 process.exit(0)

@@ -412,11 +412,31 @@ def show():
           f"{sum(1 for n in notes if n[4])} hold a slot and wait for memory")
 
 
+def free_again(seconds):
+    """Says it as long as whoever started this listens. The program that did, lune, leaves two cores free from then on, with all it starts."""
+    k = ctypes.WinDLL("kernel32")
+    k.OpenProcess.restype = ctypes.c_void_p
+    k.QueryFullProcessImageNameW.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_wchar_p, ctypes.c_void_p]
+    k.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    parent = k.OpenProcess(0x1200, False, os.getppid())  # PROCESS_SET_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION
+    name, size = ctypes.create_unicode_buffer(1024), ctypes.c_uint32(1024)
+    if parent and (os.cpu_count() or 1) >= 8 and k.QueryFullProcessImageNameW(parent, 0, name, ctypes.byref(size)) and name.value.lower().endswith("lune.exe"):
+        k.SetProcessAffinityMask(parent, ((1 << os.cpu_count()) - 1) & ~0b101)
+    try:
+        while True:
+            print(f"{min(memory()):.2f}", flush=True)
+            time.sleep(seconds)
+    except OSError:
+        pass  # nobody listens any more
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] == "--show":
         show()
-    elif len(sys.argv) == 2 and sys.argv[1] == "--free":  # for programs beside the queue that look before they start something (scripts/test)
+    elif sys.argv[1:] == ["--free"]:  # for programs beside the queue that look before they start something (scripts/test)
         print(f"{min(memory()):.2f}")
+    elif len(sys.argv) == 3 and sys.argv[1] == "--free":  # the same again and again, every so many seconds, for `scripts/test -- --check`
+        free_again(float(sys.argv[2]))
     elif len(sys.argv) == 2 and sys.argv[1] == "--sizes":
         for kind, peak, seconds, code, command in _sizes()[-40:]:
             print(f"{peak:5.2f} GB {seconds:5.0f} s  {code:>3} {kind:5s} {command[-120:]}")

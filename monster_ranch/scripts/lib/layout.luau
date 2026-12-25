@@ -31,6 +31,9 @@ Layout.BootServer = "boot/server"
 Layout.BootClient = "boot/client"
 Layout.BootFirst = "boot/first" -- ReplicatedFirst: what runs before anything else has arrived
 
+-- Every folder that ends up in the game: what the test loader reads.
+Layout.Tops = { "packages", "content", "core/server", "core/client", "boot", "systems" }
+
 -- The only geometry the server of the old game has: the client builds the world, a character still needs to stand on
 -- something. Its top is at height 0. The open world has none: systems/land makes terrain when the server starts, and nobody
 -- arrives before it carries (core/server/Arrival).
@@ -93,14 +96,16 @@ function Layout.pascal(id: string): string
 	return (string.gsub(name, "[^%w]", ""))
 end
 
-local function holdsCode(path: string): boolean
-	if not fs.isDir(path) then
+export type Disk = { isDir: (string) -> boolean, readDir: (string) -> { string } }
+
+local function holdsCode(disk: Disk, path: string): boolean
+	if not disk.isDir(path) then
 		return false
 	end
-	for _, entry in fs.readDir(path) do
+	for _, entry in disk.readDir(path) do
 		local full = path .. "/" .. entry
-		if fs.isDir(full) then
-			if holdsCode(full) then
+		if disk.isDir(full) then
+			if holdsCode(disk, full) then
 				return true
 			end
 		elseif string.match(entry, "%.luau$") and not string.match(entry, "%.spec%.luau$") then
@@ -110,18 +115,20 @@ local function holdsCode(path: string): boolean
 	return false
 end
 
-function Layout.systems(root: string, folder: string?): { System }
+-- `from`: who has read the folders already (the test loader); the disk itself when it is left out.
+function Layout.systems(root: string, folder: string?, from: Disk?): { System }
 	local base = folder or "systems"
+	local disk: Disk = from or fs :: any
 	local list: { System } = {}
-	if not fs.isDir(root .. "/" .. base) then
+	if not disk.isDir(root .. "/" .. base) then
 		return list -- a game with no system yet
 	end
-	local ids = fs.readDir(root .. "/" .. base)
+	local ids = disk.readDir(root .. "/" .. base)
 	table.sort(ids)
 	local owner: { [string]: string } = {}
 	for _, id in ids do
 		local dir = base .. "/" .. id
-		if fs.isDir(root .. "/" .. dir) then
+		if disk.isDir(root .. "/" .. dir) then
 			local name = Layout.pascal(id)
 			assert(
 				owner[name] == nil,
@@ -130,7 +137,7 @@ function Layout.systems(root: string, folder: string?): { System }
 			owner[name] = id
 			local function part(side: string): string?
 				local path = dir .. "/src/" .. side
-				return if holdsCode(root .. "/" .. path) then path else nil
+				return if holdsCode(disk, root .. "/" .. path) then path else nil
 			end
 			table.insert(list, {
 				id = id,

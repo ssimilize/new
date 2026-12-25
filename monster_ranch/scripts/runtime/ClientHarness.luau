@@ -25,7 +25,6 @@
 	system that is not released yet is tested too. With a system of the old game Release.Set is "sky".
 ]]
 
-local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 
 local Layout = require("../lib/layout")
@@ -74,7 +73,7 @@ local function mountTree(world, path: string, name: string, parent)
 	end
 	for _, entry in DIRS[path] or {} do
 		local full = path .. "/" .. entry
-		if DIRS[full] then
+		if Loader.disk.isDir(full) then
 			mountTree(world, full, entry, node)
 		else
 			local childName, className = stripName(entry)
@@ -82,7 +81,7 @@ local function mountTree(world, path: string, name: string, parent)
 				local child = Instance.new(className)
 				child.Name = childName
 				if className == "StringValue" then
-					RobloxMock.records[child].extra.text = Loader.text(full)
+					RobloxMock.records[child].extra.text = Loader.later(full)
 				else
 					RobloxMock.records[child].extra.source = full
 				end
@@ -424,10 +423,7 @@ end
 -- Substitute(moduleScript, file): run `file` (a path under the game root, read now) as that
 -- ModuleScript's source from the next require on, with `script.Parent` as it was. Before Boot.
 function ClientHarness:Substitute(moduleScript, file: string)
-	local path = Loader.root .. "/" .. file
-	if not Loader.has(path) then
-		Loader.setSource(path, fs.readFile(path))
-	end
+	local path = Loader.fetch(file)
 	RobloxMock.records[moduleScript].extra.source = path
 	self._modules[path] = nil
 end
