@@ -64,18 +64,7 @@ function Led:Next(list: { any }): (any, any)
 			x = goal.x,
 			z = goal.z,
 			run = function()
-				local C = self.t.Shared("Hills", "Config")
-				local row = C.ByKey[goal.key]
-				bot:Walk(row.x, row.z, C.CALL_FROM * 0.7)
-				bot:Ask("Hills.Call", { land = goal.land })
-				if
-					bot:Wait(8, function()
-						local up = bot.hands.up()
-						return up and up.key == goal.key
-					end)
-				then
-					bot:Hill(row, 480)
-				end
+				bot:Stones(goal)
 			end,
 		},
 			goal

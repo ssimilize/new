@@ -454,6 +454,7 @@ return function(bot, t, hands)
 			end
 			local cost = Rules.cost(home.step + 1, mine.stuff)
 			local rich = cost ~= nil and (mine.star.all or 0) >= cost.stars
+			rich = rich and (home.step > 1 or home.down == true) -- his lid stays shut until she has been under a Hill
 			for stuff, n in if cost then cost.stuffs else {} do
 				rich = rich and (mine.stuff[stuff] or 0) >= n
 			end
@@ -556,6 +557,17 @@ return function(bot, t, hands)
 						run = function() end,
 					})
 				end
+			end
+			if light and light.id == "stones" and not led then -- nothing else lies there: the call itself is what she does
+				table.insert(list, {
+					kind = "calls a hill",
+					id = light.key,
+					x = light.x,
+					z = light.z,
+					run = function()
+						bot:Stones(light)
+					end,
+				})
 			end
 			local goal: any = nil
 			if bot.stays then

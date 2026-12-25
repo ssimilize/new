@@ -871,7 +871,7 @@ return function(bot, t)
 			run = function()
 				three()
 				local G = Config.GONG
-				play(60 * G.minutes + G.within + 60 - bot:Now(), up)
+				play(60 * G.minutes + G.long + 60 - bot:Now(), up)
 				bot:Need(up(), "hills", "she has played long enough, and no hill gets up")
 			end,
 		},

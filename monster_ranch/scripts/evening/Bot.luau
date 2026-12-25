@@ -183,6 +183,24 @@ function Bot.new(t, options)
 	return self
 end
 
+-- Every Hill that got up on this server while she was here: when, and who had called it.
+function Bot.gotUp(bot: any): string
+	local list = {}
+	for _, one in bot.ups or {} do
+		table.insert(
+			list,
+			string.format(
+				"%d:%02d %s%s",
+				one.at // 60,
+				one.at % 60,
+				one.id,
+				if one.called then " (called)" else ""
+			)
+		)
+	end
+	return "Hills that got up: " .. (if #list > 0 then table.concat(list, ", ") else "none") .. "."
+end
+
 function Bot:_arrive(seed: number, start: number, user: number?)
 	local t = self.t
 	for _, topic in TOPICS do
@@ -193,6 +211,10 @@ function Bot:_arrive(seed: number, start: number, user: number?)
 				if topic == "Caps.Rose" then
 					self.rose = self.rose or {}
 					table.insert(self.rose, { at = self:Now(), id = detail.id, land = detail.land })
+				end
+				if topic == "Hills.Woke" then
+					self.ups = self.ups or {}
+					table.insert(self.ups, { at = self:Now(), id = detail.key, called = detail.called })
 				end
 				self:_news(topic, detail or {})
 			end
@@ -675,6 +697,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 		self:Up()
 	end
 	local tries, late = 0, self:Now() + 20 + self:Far(x, z) / 8
+	local nearest = self:Far(x, z) -- a house may throw her out again and again: only what brings her nearer than ever counts
 	local goal = near or 6
 	while self:Far(x, z) > goal and not (till and till()) do
 		if self:Now() > late then
@@ -694,7 +717,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 		end
 		self:_passenger()
 		self:Wait(0.2)
-		if self:Far(x, z) > far - step * 0.3 then
+		if self:Far(x, z) > nearest - step * 0.3 then
 			tries += 1
 			if tries % 4 == 0 then -- something stands there: a little back, and past it on one side, next time on the other
 				local now, side = self:At(), if tries % 8 == 0 then 1 else -1
@@ -706,7 +729,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 					)
 				end
 			end
-			if tries > 20 then
+			if tries > 32 then
 				self:Stuck(
 					"mount",
 					string.format(
@@ -718,7 +741,7 @@ function Bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
 				)
 			end
 		else
-			tries = 0
+			tries, nearest = 0, self:Far(x, z)
 		end
 	end
 end
@@ -920,6 +943,14 @@ function Bot:Hill(row: any, most: number): true | string
 			return true
 		end
 		self:Be(1)
+		if self:Far(x, z) > 60 then -- a long way: past whatever stands there, until he is in another mood
+			local see = Hills:Awake()
+			local mood, size = see and see.mood, see and see.size
+			pcall(self.Walk, self, x, z, near, function()
+				local now = Hills:Awake()
+				return now == nil or now.mood ~= mood or now.size ~= size or mood == "run"
+			end)
+		end
 		self:Toward(x, z)
 		return false
 	end
@@ -981,6 +1012,20 @@ function Bot:Hill(row: any, most: number): true | string
 end
 
 -- What sits in her hands: plays its game, gives its Big back.
+-- The three stones on a Hill asleep whose land has all its hearts: she calls him, and he gets up now or when it is his turn.
+function Bot:Stones(goal: any)
+	local C = self.t.Shared("Hills", "Config")
+	local row = C.ByKey[goal.key]
+	self:Walk(row.x, row.z, C.CALL_FROM * 0.7)
+	self:Ask("Hills.Call", { land = goal.land or row.land })
+	if self:Wait(8, function()
+		local up = self.hands.up()
+		return up and up.key == goal.key
+	end) then
+		self:Hill(row, 480)
+	end
+end
+
 function Bot:Hold()
 	local shown = self:Wait(6, function()
 		return type(self:Client("session.Hold.now")) == "table"
@@ -1305,6 +1350,7 @@ function Bot.report(bot, rows, options): string
 			)
 		end
 	end
+	table.insert(lines, "\n" .. Bot.gotUp(bot))
 	table.insert(lines, Bot.broke(bot.t))
 	if not options.brief then
 		table.insert(lines, "")
