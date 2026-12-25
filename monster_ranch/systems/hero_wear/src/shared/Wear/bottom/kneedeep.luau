@@ -233,7 +233,8 @@ return {
 			far = true,
 		})
 		w:Cover(Field.pair(function(x: number, y: number, z: number): number
-			return math.max(leg(x, y, z) - 0.01, y - 1.46)
+			-- (At the ankle more: a corner of her heel stood out of the ink there, as large as a thumbnail.)
+			return math.max(leg(x, y, z) - (if y < 0.62 then 0.05 else 0.01), y - 1.46)
 		end))
 		-- A drop that has not made up its mind, out on the left calf.
 		if not far then

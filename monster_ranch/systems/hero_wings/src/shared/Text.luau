@@ -38,6 +38,7 @@ return {
 		["Oh, Crumbs"] = "Hecha migas",
 		["Local Showers"] = "Chubascos aislados",
 		["Slow Runner"] = "Corredor lento",
+		["Her Best Side"] = "Su mejor perfil",
 	},
 	pt = {
 		["Much Too Small"] = "Pequenas demais",
@@ -75,5 +76,6 @@ return {
 		["Oh, Crumbs"] = "Só migalhas",
 		["Local Showers"] = "Pancadas isoladas",
 		["Slow Runner"] = "Corredor lento",
+		["Her Best Side"] = "Seu melhor ângulo",
 	},
 }

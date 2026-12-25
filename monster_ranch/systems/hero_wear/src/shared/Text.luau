@@ -171,6 +171,7 @@ return {
 		["Come Here, You"] = "Ven aquí",
 		["Not Afraid at All"] = "Sin nada de miedo",
 		["One in the Air"] = "Una en el aire",
+		["His and Hers"] = "El suyo y el mío",
 	},
 	pt = {
 		["Meltaway Tunic"] = "Túnica de cera derretida",
@@ -342,5 +343,6 @@ return {
 		["Come Here, You"] = "Vem cá",
 		["Not Afraid at All"] = "Sem medo nenhum",
 		["One in the Air"] = "Uma no ar",
+		["His and Hers"] = "O dele e o meu",
 	},
 }

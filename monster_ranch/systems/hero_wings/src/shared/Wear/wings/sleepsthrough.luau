@@ -22,10 +22,10 @@ local FACE = CFrame.Angles(0, math.rad(-168), 0) -- so far its head is turned, a
 local K = 1.36 -- its head is larger than one would sew it: it is what one sees of a sleeper
 local HEAD, NECK = V(0, 3.02, 1.14), V(0, 2.74, 0.94)
 -- Modelled straight out to her left (down it would go through the ground); TURNS is how each of its four bones lies while it only
--- holds on: out, up, up, and out again.
+-- holds on: out, up, up, and out again. No bend above 45 degrees: it is as thick as two of its bones are long, and folded like cardboard.
 local ROOT = V(0, 1.66, 1.16)
 local LONG = { 0, 0.46, 1.04, 1.64, 2.28 }
-local TURNS, RISE = { 24, -58, -44, 74 }, { -8, -18, -16, 26 }
+local TURNS, RISE = { 4, -40, -42, 36 }, { -8, -18, -16, 26 }
 -- Where they are when it only holds on: the upper arm up over her shoulder, the lower one down before it like a strap.
 local OVER, DOWN, HANG = V(0.2, 0.34, -0.94).Unit, V(0.04, -0.86, -0.5).Unit, V(0.66, -0.74, 0.12).Unit
 -- And the other one, which has let go: out and down, the paw dangles.
@@ -390,16 +390,24 @@ return {
 			{ -2.14, 0.3, cream },
 			{ EDGE[1] - 0.02, 0.34, cream },
 			{ EDGE[1] + 0.03, 0.45, fur },
-			{ EDGE[2] - 0.03, 0.38, fur },
+			{ -1.7, 0.455, fur, true },
+			{ EDGE[2] - 0.03, 0.4, fur },
 			{ EDGE[2] + 0.03, 0.48, fur },
-			{ EDGE[3] - 0.03, 0.37, fur },
+			{ -1.2, 0.46, fur, true },
+			{ EDGE[3] - 0.03, 0.39, fur },
 			{ EDGE[3] + 0.03, 0.44, fur },
-			{ EDGE[4] - 0.03, 0.28, fur },
+			{ -0.72, 0.39, fur, true },
+			{ EDGE[4] - 0.03, 0.3, fur },
 			{ EDGE[4] + 0.03, 0.32, fur },
 			{ -0.1, 0.16, fur },
 			{ 0.1, 0.07, fur },
 		}
 		local tufts = {}
+		for i = #TUFT, 1, -1 do
+			if far and TUFT[i][4] then
+				table.remove(TUFT, i) -- (rows that are only there so that it bends softly)
+			end
+		end
 		for i, row in TUFT do
 			tufts[i] = { row[1], row[2], row[2] * 0.74, row[2] * 0.74 }
 		end
@@ -437,8 +445,8 @@ return {
 		end
 		put(brushy, "tail", function(x, _, _, out)
 			for k = 2, 4 do
-				if -x < LONG[k] + 0.29 or k == 4 then
-					return two(k + 1, k + 2, soft(LONG[k] - 0.27, LONG[k] + 0.27, -x), out)
+				if -x < LONG[k] + 0.3 or k == 4 then
+					return two(k + 1, k + 2, soft(LONG[k] - 0.3, LONG[k] + 0.3, -x), out)
 				end
 			end
 			return 0
