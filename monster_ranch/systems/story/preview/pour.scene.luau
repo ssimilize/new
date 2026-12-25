@@ -8,6 +8,7 @@ return function(s)
 			h:Call(p, "Story.Seen", { step = "mama" })
 			h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 			h:Session(p, "Story").pour = true -- the one on the bridge has just come along
+			h.kernel.State:Dirty(p, { "session", "Story", "pour" })
 		end,
 	})
 	local h, c = s.h, s.c

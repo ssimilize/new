@@ -577,6 +577,11 @@ return function(bot, t)
 				local Friends, Big = bot:Sys("Friends"), bot:Sys("Big")
 				local old, new = Friends:Team(bot.player)[1], Friends:Team(bot.player)[2]
 				bot:Need(new, "friends", "the first friend does not walk along")
+				bot:Need(
+					bot:Client("session.Story.pour") == true,
+					"story",
+					"her phone does not hear that the moment has come"
+				)
 				bot:Be(2)
 				bot:Wait(1.7)
 				bot:Ask("Story.Pour")

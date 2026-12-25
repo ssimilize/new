@@ -58,6 +58,7 @@ function Phone.start(t: any, options: any): any
 	end
 	if o.pour then
 		h:Session(p, "Story").pour = true
+		h.kernel.State:Dirty(p, { "session", "Story", "pour" })
 	end
 	if o.poured then
 		h:Section(p, "Story").poured = true
