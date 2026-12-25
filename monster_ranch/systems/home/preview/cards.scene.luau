@@ -2,7 +2,7 @@
 -- the board at the gate, and the buttons round a chosen thing. python tools/shot.py home/cards --strip 2 --size 568x320
 return function(s)
 	local Set = require("./Set")
-	local set = Set.new(s, { "crumbs" }, function(h, p)
+	local set = Set.new(s, { "crumbs", "work" }, function(h, p)
 		h:System("Bag"):Add(p, "stuff", "ink", 1, "scene")
 		h:System("Bag"):Add(p, "star", "all", 90, "scene")
 	end, 13)
