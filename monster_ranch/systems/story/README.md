@@ -19,7 +19,9 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
 - **Nobody is told where to go.** When she stands for ten seconds the gold light on her shoulder flies a little way ahead and comes back
   (`client/Spark`). Where to is `shared/Pull`: the awake hill first, then the next thing of the evening, then whatever is near. It
   holds on to that one goal (`shared/Lead`) until she is there, stands over it, shows the body or the spot with a finger, and dances
-  round her when it is done. What she has stood before for more than a minute does not call again today.
+  round her when it is done. What she has stood before for more than a minute does not call again today. When nothing has been new for
+  a minute it goes where something is: a game she has never played, a family she does not have, an empty page of her book (`page`), here
+  first and then in the other lands (`server/Ahead`). One new family a day as long as the land lacks a heart; after that every one is welcome.
 - **Who has something to settle with her sees her first** (`server/Greet`): it turns, hops, and the match begins when she walks up to it.
 - **All her light into the first friend** (`server/Pour`, `client/Pour`): Mama lands on its head as a kitten. A tap on a size is a size
   and nothing else; Mama takes her up again once nobody has tapped for a while.

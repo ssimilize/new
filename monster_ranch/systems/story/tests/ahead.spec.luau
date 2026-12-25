@@ -113,14 +113,11 @@ return function(t)
 				-- And one of a family she knows in a stuff her book does not have.
 				for _, row in h:System("Wild"):Near(C.STALK.x, C.STALK.z, 3400) do
 					if not Friends:Has(p, row.line) then
-						Friends:Join(
-							p,
-							{
-								line = row.line,
-								stuff = if row.stuff == "ink" then "jelly" else "ink",
-								way = "giveBack",
-							}
-						)
+						Friends:Join(p, {
+							line = row.line,
+							stuff = if row.stuff == "ink" then "jelly" else "ink",
+							way = "giveBack",
+						})
 						break
 					end
 				end
