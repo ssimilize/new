@@ -1,12 +1,12 @@
-# Lane home: running note (24 Dec 2026, 19:20)
+# Lane home: running note (24 Dec 2026, 21:10)
 
-1. Mine: `home`, `bag`. `work`, `made`, `made_more` belong to games. All of it is committed on `monster-mania`; everything compiles, selene is clean.
-2. **Evening two at the gate: yes.** The bot of day 2 finds four things at minute 0:00 (visitor, two scenes of the night, village), 21 of 22 steps; only `cap` is red (tasks: no stalk open in Toon). The bot of day 1 with "step 2 only after her first Hollow" still waits for its place.
-3. **New since 18:58, committed, not run yet:** a lawn for every home (`Lawn`: clover, two own flowers, high corners, a molehill, ducks away from what is built; mown stripes asked of land #2621), the gate fades while the lens is under it, a visitor never stands between her and the lens, the giant's sign has a stripe for each open land and marks the short one, the pole works in a house of size 1.
-4. For guests: a light left at the gate (`Big:Leave`), a blanket over a sleeper, an invitation taken back sets back ten minutes, a picture with both faces after a first hill by a friend's light (`Big:Givers`).
-5. Green: bag 2, server 31 (19:04), client 8. **Red until run again**, mended: wake 3 of 5, together 6 of 8, tower 2 of 3, stack 6 of 7, room 4 of 5, natures 0 of 1, guests 2 of 3 (faults of the specs, but the pole was a real one).
-6. Pictures: the furnished cottage and the first evening are seen; the first evening showed the gate and the visitor before the lens (3). Morning, gains, hands, wake, pranks, together and lawn (day, dusk, night) wait in the line.
-7. **Nothing has been played in Studio by me.** The film out of Roblox: growing to size 3 costs 103 ms a frame, worst 293. `home/cost` measures our own code by part; not run yet.
-8. **Ten seconds for the film:** 0-3 a mushroom house out of the pocket, slid by a finger from kitten to house; 3-6 its wall steps aside: stove, bed, sun on the floor; 6-10 morning at the gate: a friend runs in circles with a pot on its head, a touch, the pot flies off, hearts.
-9. Waits for others: the visitor's cloud round, small and off the hud (folk, #2620), wearing a nightcap (wild), near looks of mill and oven (land).
-10. Open: 300 pieces x 20 homes measured in Studio.
+1. Mine: `home`, `bag`. `work`, `made`, `made_more` belong to games. All of it is committed on `monster-mania` (last: bfcdffe6); everything compiles, selene is clean.
+2. **All 18 spec files of home are green (20:55)**, core/Words too. New: `people` (hiding, walked out, letters, stars, asked twice, the giant's dream), `far` (costs), the door with slow pictures in `room`.
+3. **The film's missing room (bus5, 27.4 s):** land's drawn ground lay at twice its height and covered it; land has mended it (0d622b93). At home: she goes in only when floor and walls are there, no fading any more (a half seen house is black), a puff of dust instead. Not filmed again yet.
+4. The flat red squares when building starts: the hud's Kit gives up waiting for its cloth 4 s after mounting; cause and way out are with hud (#3039), not mended yet.
+5. **D165, D166 are in:** 45 stars for each new kind once for ever, visitors bring things, the giant dreams after an hour of play or the next day, the sign draws only what is open; hiding ends invitation, light, blanket and picture and closes letterbox and gate; walked out stays out until tomorrow; ids only in the save; letters through the Handover; GUM STORM.
+6. Real faults found by specs and mended: after a visit the house stood there without its tiles; the rope of a tower of small houses carried nobody; prank and light paid again on another server; a half answered placing stopped the whole ranch.
+7. Measured headless on this PC: a far ranch of 110 pieces 0.072 ms a frame, dozing 0.017; mine with 301 pieces 8.8 ms, on a weak phone 4.7. In Roblox (engine): growing to size 3 costs 22 ms (was 103), size 1 once 193 ms: `home/cost` tells which part, it waits in the line.
+8. Pictures: `gains` is seen and good. Hands, wake, pranks, doll, together, lawn, cost, tower, morning wait in the line (`python tools/line.py home --show`; 17 jobs of all lanes before them at 21:05).
+9. **Nothing has been played in Studio by me.** Ten seconds for the film: 0-3 mushroom house out of the pocket, slid from kitten to house; 3-6 its wall steps aside: stove, bed, sun; 6-10 morning at the gate: a friend with a pot on its head, a touch, it flies off, hearts.
+10. Open: judge those pictures and pick the strips; the 193 ms; 300 pieces x 20 homes in Studio; a craft table on the lawn ends up in the room when the house grows (whose it is, is not known).
