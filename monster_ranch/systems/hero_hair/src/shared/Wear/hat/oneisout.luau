@@ -200,7 +200,7 @@ return {
 						{ 0.02, 0.235 },
 						{ 0.08, 0.2 },
 					}, {
-						sides = if far then 6 else 12,
+						sides = if far then 3 else 10,
 						bottom = false,
 						top = false,
 						crisp = 50,
@@ -213,7 +213,7 @@ return {
 				act.hat,
 				{ far = false, line = 0.024 }
 			)
-			local ball = Small.ball(w, 0.225, one[2], { sides = 12, rows = 8 })
+			local ball = Small.ball(w, 0.225, one[2], { sides = 10, rows = 7 })
 			if not far then
 				-- Lit: white hot in the middle. Its other half is out, with one dull light on it.
 				Cut.split(ball, function(x, y, z)
@@ -229,7 +229,10 @@ return {
 			put(ball, "bulb", at * CFrame.new(0, 0, -0.06), act["bulb" .. i], { line = 0.028 })
 		end
 
-		-- ── The punch on top: two jaws, two handles, a screw ──
+		if far then
+			return
+		end
+		-- ── The punch on top: two jaws, two handles ──
 		for side = 1, -1, -2 do
 			local half = Small.plate(
 				w,
