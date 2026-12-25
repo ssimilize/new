@@ -35,7 +35,12 @@ return function(s: any, more: { string }?): any
 		s:Step(1)
 	end
 	-- A scene lets the server step once a second (scripts/scene, frames). Plush pulls, rubs and hugs ten times a second: here it does.
+	-- tools/shot.py stops a run after 420 seconds and then has no picture at all: before that a scene ends itself, and what is taken is kept.
+	w.till = math.huge
 	local function beat(dt: number)
+		if os.clock() > w.till then
+			error("the time is over", 0)
+		end
 		s:Step(dt)
 		h:Step()
 		h.kernel.State:FlushAll()
@@ -45,6 +50,10 @@ return function(s: any, more: { string }?): any
 		local human = c.character:FindFirstChildOfClass("Humanoid")
 		s._dump.records[human].props.MoveDirection = Vector3.new(dx, 0, dz)
 		-- Big steps on the way, small ones before the picture: a mock second on a full PC is many real ones.
+		if seconds <= 0.11 then
+			beat(seconds)
+			return
+		end
 		local fine = math.min(seconds, 0.4)
 		for _ = 1, math.floor((seconds - fine) * 10 + 0.5) do
 			beat(0.1)

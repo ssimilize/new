@@ -55,7 +55,7 @@ function Glass.sign(ctx: any, live: any): any
 			}),
 			Kit.Label({
 				Name = "Hand",
-				Icon = "sparkle",
+				Icon = "spark",
 				Visible = function()
 					return live.hand() > 0
 				end,

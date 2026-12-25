@@ -170,7 +170,7 @@ end
 
 local BELLS = {
 	{ id = "next", bell = 1, icon = "moon", order = 5 },
-	{ id = "again", bell = 0, icon = "undo", order = 4 },
+	{ id = "again", bell = 0, icon = "turn", order = 4 },
 	{ id = "ahead", bell = 2, icon = "star", order = 3 },
 }
 

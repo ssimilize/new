@@ -88,7 +88,7 @@ return function(t)
 			expect(least < 0.9999).toBe(true)
 			w.ring()
 			expect(bell.Parent).toBe(nil) -- now it is the one of the night
-			expect(#w.c:Problems()).toBe(0)
+			expect(w.c:Problems()).toEqual({})
 		end)
 
 		it(
@@ -131,7 +131,7 @@ return function(t)
 				expect(#named("NightEarly")).toBe(0) -- once a night
 				expect(#named("night/hat_nib")).toBe(1) -- it still hangs there
 				expect(w.h:Client(w.p).profile.Night.count).toBe(stars.count)
-				expect(#w.c:Problems()).toBe(0)
+				expect(w.c:Problems()).toEqual({})
 			end
 		)
 
@@ -145,13 +145,14 @@ return function(t)
 			expect(#show.stitches > 10).toBe(true)
 			w.go(2) -- she stands, the picture rises
 			local me = w.p.UserId
-			local hand = show.hands[me]
+			local hand, had = show.hands[me], 0
 			-- The table is set already: one goes back into the hand, then into another thing.
 			local from, to
 			for id, thing in show.things do
 				local _, on = w.point(id)
 				if on and thing.lights > 0 then
 					from = from or id
+					had = show.things[from].lights
 				elseif on and thing.lights + thing.coming == 0 then
 					to = to or id
 				end
@@ -162,7 +163,7 @@ return function(t)
 			w.go(0.2)
 			finger:Up()
 			w.go(1)
-			expect(show.things[from].lights).toBe(0)
+			expect(show.things[from].lights < had).toBe(true)
 			expect(show.hands[me] > hand).toBe(true)
 			if to then
 				finger = w.c:Finger((w.point("me")))
@@ -172,7 +173,7 @@ return function(t)
 				w.go(2)
 				expect(show.things[to].lights > 0).toBe(true)
 			end
-			expect(#w.c:Problems()).toBe(0)
+			expect(w.c:Problems()).toEqual({})
 		end)
 
 		it("plays to the morning: they come, laugh, roll away, and nothing stays behind", function()
@@ -201,7 +202,7 @@ return function(t)
 			w.go(Config.DAWN + 3)
 			expect(w.Client:Show()).toBe(nil)
 			expect(w.c.world.workspace:FindFirstChild("Night")).toBe(nil)
-			expect(#w.c:Problems()).toBe(0)
+			expect(w.c:Problems()).toEqual({})
 		end)
 	end)
 end

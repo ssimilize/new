@@ -51,7 +51,7 @@ function Weekly.kit(): any
 	for index, hold in WEEK.holds do
 		team[index] = { hold = hold, stuff = "none" } -- no way may ask for a stuff: not everybody has it
 	end
-	return { lights = WEEK.lights, team = team }
+	return { lights = WEEK.lights, team = team, calls = {} } -- and no way may ask for a call
 end
 
 function Weekly.fits(kit: any): boolean

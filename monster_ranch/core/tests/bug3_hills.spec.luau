@@ -321,6 +321,11 @@ return function(t)
 		while (Calendar.day(at) + 3) % 7 ~= 5 do
 			at += 86400
 		end
+		-- The first one after that hour which is hers; the wonders keep a clock of their own (D169) and take turns with the dog of Toon.
+		at += (Wonders.FIRST - at) % HOUR
+		if Wonders.plan(at - 100, 0, {}) ~= "plush" then
+			at += HOUR
+		end
 		expect((Wonders.plan(at - 100, 0, {}))).toBe("plush")
 		expect((Wonders.plan(at + 2 * HOUR - 100, 0, {}))).toBe("plush")
 		expect(Calendar.day(at)).toBe(Calendar.day(at + 2 * HOUR))

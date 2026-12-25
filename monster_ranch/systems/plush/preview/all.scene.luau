@@ -1,22 +1,26 @@
--- All scenes of Plush in one run, one after the other in one world: one place in the queue instead of four. What fails is said, the others go on.
--- python tools/shot.py plush/all --size 568x320 --scale 1 --strip 4
-return function(s)
-	local scenes = {
+-- The scenes of Plush in one world, one after the other: one place in the queue instead of four. What fails is said, the others go on.
+-- python tools/shot.py plush/all --size 568x320 --scale 1 --strip 4       the lining, the mother, the three friends, the needle
+-- python tools/shot.py plush/over --size 568x320 --scale 1 --strip 4      hands, hide and seek, the slope
+local HALVES = {
+	all = {
 		{ "lining", require("./lining.scene") },
 		{ "mother", require("./mother.scene") },
 		{ "pals", require("./pals.scene") },
-		{ "hands", require("./hands.scene") },
-		{ "seek", require("./seek.scene") },
-		{ "over", require("./over.scene") },
 		{ "climb", require("./climb.scene") },
-	}
-	local wrong, first = {}, os.clock()
-	for _, row in scenes do
-		-- tools/shot.py stops a run after 420 seconds and then has nothing: rather a scene less than no picture at all.
-		if os.clock() - first > 290 then
-			print("plush/" .. row[1] .. " left out, the time is over")
-			continue
-		end
+	},
+	over = {
+		{ "over", require("./over.scene") },
+		{ "seek", require("./seek.scene") },
+		{ "hands", require("./hands.scene") },
+	},
+}
+local LONG = 320 -- seconds of the PC; tools/shot.py stops a run after 420, loading and all
+
+return function(s, half: string?)
+	local w = require("../../../labs/plush/Setup")(s)
+	w.till = os.clock() + LONG
+	local wrong = {}
+	for _, row in HALVES[half or "all"] do
 		local began = os.clock()
 		local ok, why = pcall(row[2], s, true)
 		if not ok then

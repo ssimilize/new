@@ -26,9 +26,12 @@ function Pay.wave(save: Save, day: number, moved: boolean): number
 		return 0
 	end
 	local full, half = Pay.left(save, day)
+	if full + half == 0 then
+		return 0 -- the count ends with the day's pay
+	end
 	save.waves = today(save, day) + 1
 	save.day = day
-	return if full > 0 then Pay.STARS elseif half > 0 then math.floor(Pay.STARS / 2) else 0
+	return if full > 0 then Pay.STARS else math.floor(Pay.STARS / 2)
 end
 
 return Pay
