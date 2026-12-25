@@ -1,7 +1,19 @@
 -- Breakfast for Bolster, from the thought one sees from the road to the last lick.
 -- python tools/shot.py care/breakfast --strip 3 --size 960x540
 return function(s)
-	local w = require("./Set")(s, "g_toon_1", "breakfast", { n = 4 })
+	local w
+	w = require("./Set")(s, "g_toon_1", "breakfast", {
+		n = 6,
+		does = function(n, hint) -- side by side, as many bodies stand
+			local side, row = (n - 1) % 2 * 2 - 1, (n - 1) // 2
+			if hint and hint.beat then
+				return { x = side * 12, z = 46 + row * 22, size = hint.size, beat = true }
+			elseif hint and w and w.play.step == "dough" then
+				return { x = side * (10 + row * 10), z = 44, size = hint.size }
+			end
+			return hint
+		end,
+	})
 	w.Look("from the road: what it dreams of", { 170, 14, 330 }, { -40, 90, -120 }, 62)
 	w.Play(function(play)
 		return next(play.carry) ~= nil and play.berries >= 2

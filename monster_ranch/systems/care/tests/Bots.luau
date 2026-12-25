@@ -7,8 +7,8 @@
 local Bots = {}
 local Site: any
 
-local SPEED = { [0] = 20, 60, 36, 44 }
-local JUMP = { [0] = 40, 62, 80, 140 }
+local SPEED = { [0] = 20, [1] = 60, [2] = 36, [3] = 44 }
+local JUMP = { [0] = 40, [1] = 62, [2] = 80, [3] = 140 }
 local TURNS = 0.5 -- seconds it takes to see what is wanted and to change
 
 function Bots.play(M: any, o: any): any

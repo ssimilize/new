@@ -138,10 +138,9 @@ return function(t, options)
 				end
 				if size == hint.size and d < near + 5 then
 					jump = hint.jump and down <= 0
-					if hint.beat and now > see.play.drum - M.BEAT and down <= 0 then
+					if hint.beat and now >= see.play.drum and down <= 0 then
 						local _, share = M.beat(see.play, now)
-						local air = 2 * 80 / 140
-						jump = math.abs((1 - share) * M.BEAT - air) < 0.12
+						jump = share < 0.12 -- a tap when the ring is shut, as a child does it
 					end
 				end
 			end

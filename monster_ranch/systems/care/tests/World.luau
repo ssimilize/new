@@ -10,7 +10,8 @@ return function(t, options)
 	local o = options or {}
 	local Kinds, Site = t.Shared("Care", "Kinds"), t.Shared("Care", "Site")
 	local Hills = t.Shared("Hills", "Config")
-	local SPEED, JUMP = { [0] = 20, 60, 36, 44 }, { [0] = 40, 62, 80, 140 }
+	local SPEED, JUMP =
+		{ [0] = 20, [1] = 60, [2] = 36, [3] = 44 }, { [0] = 40, [1] = 62, [2] = 80, [3] = 140 }
 	local w = { facts = {}, players = {}, me = {} }
 	local h = t.TestKernel.new({
 		systems = {

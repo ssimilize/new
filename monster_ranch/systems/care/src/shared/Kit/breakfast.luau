@@ -47,7 +47,7 @@ local function pan(make: Any): Any
 	wood:Turn(6.6, 0, 0):Move(0, 3.1, 68)
 	out:Add(wood)
 	local more = Shape.new()
-	local function on(x: number, z: number): number
+	local function on(z: number): number
 		return 9.5 - 7 * (z - 33) / 61 + 0.25
 	end
 	-- its grain, a paw burnt into it: here the houses land
@@ -55,7 +55,7 @@ local function pan(make: Any): Any
 		local points = {}
 		for k = 0, 6 do
 			local z = 46 + k * 7
-			points[k + 1] = { x + math.sin(k * 1.3 + x) * 0.8, on(x, z), z }
+			points[k + 1] = { x + math.sin(k * 1.3 + x) * 0.8, on(z), z }
 		end
 		more:Add(Shape.tube(points, 0.24, { sides = 4, smooth = 1, colour = DARKWOOD }))
 	end
@@ -64,7 +64,7 @@ local function pan(make: Any): Any
 	for i, p in { { -6.8, 5.6 }, { -2.5, 8.6 }, { 2.5, 8.6 }, { 6.8, 5.6 } } do
 		paw:Add(Sweet.disc(Shape, 4, 5.2, CRUST, 12):Turn(0, 0, (2.5 - i) * 9), p[1], p[2], 0)
 	end
-	more:Add(paw:Turn(-90 + 6.6, 0, 0):Move(0, on(0, 72) + 0.12, 72))
+	more:Add(paw:Turn(-90 + 6.6, 0, 0):Move(0, on(72) + 0.12, 72))
 	-- two rivets
 	for side = -1, 1, 2 do
 		more:Add(Shape.ball(Vector3.new(3.6, 2, 3.6), 2):Paint(CREAM), side * 8, 9.2, 38)

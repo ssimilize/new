@@ -66,7 +66,7 @@ return function(t)
 
 		it("counts every landing of somebody who jumps without a pause", function()
 			local Hops = t.Shared("Care", "Hops")
-			for size, speed in { [0] = 40, 62, 80, 140 } do
+			for size, speed in { [0] = 40, [1] = 62, [2] = 80, [3] = 140 } do
 				local air = 2 * speed / 140
 				for phase = 0, 9 do
 					local mem, came, up, jumps = {}, 0, 0, 20
