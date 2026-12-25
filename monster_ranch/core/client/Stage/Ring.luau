@@ -11,7 +11,7 @@
 	  second           a sixteenth of silence, and the next clash falls into it. The wind and the brass only when it is hot, and in
 	                   every fourth bar: a lift that is always there lifts nothing
 
-	Each fight is another take: it begins with a phrase and not in the middle of one, now the theme, now the hook, now by another.
+	Each fight is another take: it begins with a phrase and not in the middle of one; the ninth is the first again: TAKES.
 
 		local player = Ring.new(reader, "toon")     reader: Music.new(songs), for itself alone
 		player:Set({ beat = 2.4, size = 3, heat = 0..1 })   heat: stars on both sides, more parts and a second voice
@@ -35,6 +35,10 @@ local FEET: { { any } } = {
 	{ "tom", "x.....x...x.....", 0.8 }, -- a stamp
 	{ "tom", "X.......X.......", 1 }, -- two for a mountain
 }
+
+-- How a fight begins: { take (Music.luau: an even one from 2 on is played by another instrument), first bar }. Theme from 0 and from its
+-- middle at 4, hook from 8 and 12; take 3 has them the other way round, with a second voice.
+local TAKES = { { 0, 0 }, { 0, 8 }, { 2, 0 }, { 0, 4 }, { 2, 8 }, { 3, 4 }, { 2, 4 }, { 0, 12 } }
 
 local Ring = {}
 Ring.__index = Ring
@@ -64,10 +68,9 @@ end
 function Ring.Begin(self: any, step: number, fight: number)
 	local reader = self._reader
 	reader:Begin(math.ceil(step / STEPS) * STEPS)
-	reader:Take(if fight < 6 then fight else 2 + fight % 4)
-	if fight == 1 then
-		reader:Skip(Music.BARS) -- the hook; later takes see to it themselves
-	end
+	local take = TAKES[fight % #TAKES + 1]
+	reader:Take(take[1])
+	reader:Skip(take[2])
 end
 
 function Ring.Power(self: any)

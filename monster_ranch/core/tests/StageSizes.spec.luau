@@ -602,7 +602,7 @@ return function(t)
 				kinds += if begins[word] then 0 else 1
 				begins[word] = true
 			end
-			expect(kinds >= 6).toBe(true)
+			expect(kinds).toBe(8)
 			Stage.World("toon")
 			Stage.Band:Energy(0.4)
 			c:Advance(1)
