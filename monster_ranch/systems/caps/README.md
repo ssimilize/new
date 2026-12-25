@@ -21,13 +21,20 @@ what proves them and what they need: `content/Firsts.luau`. **A new thing to do 
 
 ## When nobody sleeps any more
 The row goes on for ever: over what is most worthwhile for HER today (`shared/News` which, `server/Wants` what there is). A guest's wish, a wonder she has not
-seen, a Hill she has never helped, a family she lacks or a way to one, a flag, a first time one of her three lacks, a page, a golden thing, a sleeper she has
-walked past. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
+seen, a Hill she has never helped, a family she lacks or a way to one, a flag, a champion, a first time one of her three lacks, a page,
+a look while its weather hangs, a golden thing, the camp fire of the day, a sleeper she has walked past,
+something she has not done for two weeks. Of what is used up once (flags, families, pages, golden things, champions) two a day at most, so that there is some
+of it for months: `previews/reports/news.md`, `tests/year.spec`. Never the same kind twice in a row, never the same thing within thirty as long as there is another, only what she can do now with the lights she
 has. Such a cap has the id `news <kind> <what>` and looks like its kind; a place wears the cap its sleeper had.
 
 ## What calls her
 Once a real day `content/Opening.invite` is asked: the large things call one at a time, three own days apart, two lands seven (`NUMBERS.md` 22.25). `calls` = own
 day of each, `call` = the one now, topic `Called`. What she has done by herself, and every land she has stood in, is ticked off. It closes nothing.
+Five seconds after the cap of that morning it calls (`client/Invite`, loaded when the first one does): a letter flies up to her, opens and flies ahead to where
+it is, or a light rises over the horizon there and stays until she has looked. **What it shows is a row in `shared/Calls.luau`**, put together from pieces the Kit has
+already; whoever builds the thing may give it a better one. One she has not gone to calls again when she comes back, until the next thing calls.
+A new large thing: a row in `content/Opening` (LIST and CALLS), one in `shared/Calls`, and in `content/Firsts` its row with `opens = "<id>"`: that is its cap.
+Pictures: `python tools/shot.py caps/calls --strip 3 --size 568x320`.
 
 ## What others call
 | Who | What | When |

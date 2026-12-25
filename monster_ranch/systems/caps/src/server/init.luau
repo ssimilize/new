@@ -8,9 +8,11 @@
 	          up = false | { id, land, x, z, cap?, key? }  the one that hangs now; it waits, also over night. id = a row of Firsts, or
 	                "news <kind> <what>" (shared/News): then cap = the row whose cap it wears, key = the wild one it hangs over
 	          shown = { "<kind> <what>" }      the last News.KEEPS of those, newest last
-	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true }     what nobody else writes down
+	          stood = { day, n }               so many of today hung over something that is used up once (News.STANDS)
+	          knows = { ["wonder <land>"] = true, ["gold <recipe>"] = true, ["fire <land>"] = real day }     what nobody else writes down
 	          calls = { [id] = own day }       the large things (content/Opening) that have called her; lands also when she went there by herself
 	          call = false | { id, day, x?, z? }     the one that calls just now, until she is there or the next one calls; where it is
+	          cups = { n, day }                evenings with a small cup, the last one: the great cup asks for three
 	          asked = the last real day (Calendar.day) on which it was asked who calls
 	          sun = the last sunrise (Firsts.sun) that has had its turn; 0: the very first cap has not flown yet. One ahead: the next one
 	                brings nobody, because its cap flew this morning already or somebody was stamped awake
@@ -100,9 +102,11 @@ local Caps = {
 				sun = 0,
 				day = 0,
 				shown = {},
+				stood = { day = 0, n = 0 },
 				knows = {},
 				calls = {},
 				call = false,
+				cups = { n = 0, day = 0 },
 				asked = 0,
 			}
 		end,
@@ -195,7 +199,12 @@ local function grown(player: any, now: number): (any, number)
 		local one = Friends:Get(player, id)
 		winners += if one and one.memories and one.memories.fight then 1 else 0
 	end
-	local mine = { day = own(player, now), step = if Home then Home:Step(player) else 0, winners = winners }
+	local mine = {
+		day = own(player, now),
+		step = if Home then Home:Step(player) else 0,
+		winners = winners,
+		small_cups = ctx:Section(player).cups.n,
+	}
 	return mine, #friends
 end
 
@@ -205,6 +214,7 @@ local function weigh(player: any, at: any, now: number): (any, { [string]: any }
 	local Big = ctx:GetSystem("Big")
 	local mine, friends = grown(player, now)
 	return {
+		day = mine.day,
 		done = save.woken,
 		been = save.been,
 		pool = if Big then Big:Pool(player) else 0,
@@ -236,9 +246,14 @@ local function fly(player: any, at: any, now: number): boolean
 	if row and not save.been[row.id] then
 		up = found[row.id]
 	else
-		local seed = player.UserId .. " " .. Firsts.sun(now)
-		local item = News.pick(wants:List(player, at, save, state), save.shown, seed)
+		local seed, today = player.UserId .. " " .. Firsts.sun(now), Calendar.day(now)
+		local stood = if save.stood.day == today then save.stood.n else 0
+		local item = News.pick(wants:List(player, at, save, state), save.shown, seed, stood >= News.DAILY)
 		if item then
+			if News.STANDS[item.kind] then
+				save.stood = { day = today, n = stood + 1 }
+				ctx:Dirty(player, "stood")
+			end
 			News.show(save.shown, News.key(item))
 			ctx:Dirty(player, "shown")
 			up = {
@@ -468,8 +483,10 @@ local function proved(player: any, key: string?)
 	if save.up and save.up.id == "news " .. key then
 		hang(player, false)
 	end
-	if (string.match(key, "^wonder ") or string.match(key, "^gold ")) and not save.knows[key] then
-		save.knows[key] = true
+	local kind = string.match(key, "^%S+")
+	local value: any = if kind == "fire" then Calendar.day(ctx:Now()) else true -- a fire burns again tomorrow
+	if (kind == "wonder" or kind == "gold" or kind == "fire") and save.knows[key] ~= value then
+		save.knows[key] = value
 		ctx:Dirty(player, "knows", key)
 	end
 end
@@ -558,11 +575,18 @@ function Caps.Init(context)
 	end
 	for _, topic in News.TOPICS do
 		ctx.Bus:Subscribe(topic, function(player, news)
-			local one, two = News.proof(topic, news)
-			proved(player, one)
-			proved(player, two)
+			for _, key in { News.proof(topic, news) } do
+				proved(player, key)
+			end
 		end)
 	end
+	ctx.Bus:Subscribe("Folk.Cup", function(player, news)
+		local cups, today = ctx:Section(player).cups, Calendar.day(ctx:Now())
+		if news.cup == 3 and cups.day ~= today then
+			cups.n, cups.day = cups.n + 1, today
+			ctx:Dirty(player, "cups")
+		end
+	end)
 	for _, topic in News.NEW do
 		ctx.Bus:Subscribe(topic, function(player, news)
 			if player and News.fresh(topic, news) then

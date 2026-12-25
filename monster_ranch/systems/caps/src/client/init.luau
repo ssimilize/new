@@ -1,9 +1,9 @@
 --[[
-	Caps, client: the cap that hangs for me. The caps of others are not shown; they are not even known here.
+	Caps, client: the cap that hangs for me, and what calls me (Invite, loaded when the first one does). The caps of others are not shown; they are not even known here.
 
 	  Caps:Cap(id, parent?) -> cap        the cap of a row of content/Firsts, to be put on somebody or on a line (Cap.luau)
 	  Caps:Up() -> { id, land, x, z, cap?, key? } | nil       id = a row of content/Firsts, or "news <kind> <what>" (shared/News)
-	Store     profile.Caps.up
+	Store     profile.Caps.up, profile.Caps.call
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +18,10 @@ local ctx: any
 local up: any = nil
 local kite: any = nil
 local falling: { any } = {} -- the one before it, on its way down
+local invite: any = nil
+local waiting: any, waits = nil, 0
+local heard: { [string]: boolean } = {}
+local AFTER = 5 -- seconds: first the cap of the morning flies, then something calls
 
 function Caps:Cap(id: string, parent: Instance?): any
 	return Cap.new(Firsts.ById[id], parent)
@@ -67,8 +71,32 @@ local function changed(now: any)
 	started = true
 end
 
+-- Each one calls once while I am here; one that I have not gone to calls again when I come back.
+local function called(now: any)
+	if now and not heard[now.id] then
+		heard[now.id] = true
+		waiting = now
+	elseif not now then
+		waiting = nil
+	end
+end
+
 local function step(real: number)
 	local dt = real * ctx.Stage.Time()
+	if waiting then
+		waits += dt
+		if waits >= AFTER and not invite then
+			invite, waits =
+				require(script.Invite).new(ctx, waiting, function(x, z)
+					return ctx:Get("Land"):Height(x, z)
+				end), 0
+			waiting = nil
+		end
+	end
+	if invite and not invite:Step(dt) then
+		invite:Destroy()
+		invite = nil
+	end
 	if kite then
 		kite:Step(dt)
 	end
@@ -90,6 +118,10 @@ function Caps.Init(context)
 			kite:Destroy()
 			kite = nil
 		end
+		if invite then
+			invite:Destroy()
+			invite = nil
+		end
 		for _, one in falling do
 			one:Destroy()
 		end
@@ -100,6 +132,7 @@ end
 function Caps.Start()
 	ctx.Store:WhenReady(function()
 		ctx.Store:Watch("profile.Caps.up", changed)
+		ctx.Store:Watch("profile.Caps.call", called)
 		ctx:OnStep(step, { name = "Caps" })
 	end)
 end

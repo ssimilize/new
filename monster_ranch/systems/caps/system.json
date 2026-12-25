@@ -31,7 +31,7 @@
 	"status": "building",
 	"budget": {
 		"luau_heap_mb": 0.3,
-		"instances": 40,
-		"note": "client: one cap of three pieces, three bows, its thread"
+		"instances": 120,
+		"note": "client: one cap of three pieces, three bows, its thread; for ten seconds a call of up to six pieces"
 	}
 }

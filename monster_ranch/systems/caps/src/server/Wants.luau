@@ -3,7 +3,7 @@
 	in a land that is open, with the lights she has. Everything is read from the API of its system; what is not in this release is silent.
 
 	  local wants = Wants.new(ctx, { row = fn(player, id) -> { land, x, z } | nil, places = { place of Tasks }, awake = fn(player, kind) })
-	  wants:List(player, at, save, state) -> { item }        state as for Firsts.lacks (pool, friends, step ..); not what lies under her feet
+	  wants:List(player, at, save, state) -> { item }        state as for Firsts.lacks (pool, friends, step ..) and day; not what lies under her feet
 	  wants:Stays(player, up, save) -> { land, x, z } | nil  where the one that hangs is now; nil = there is nothing under it any more
 	  wants:Register(kind, fn(player) -> { { what, x, z, worth? } })      somebody else knows one more: a kind of its own, with a WORTH in News
 
@@ -25,6 +25,7 @@ local News = require(ReplicatedStorage.Systems.Caps.News)
 local FRESH = 5 -- seconds one list of the wild ones is good for
 local ROUND = 925 -- studs from the middle of a land to its corners
 local HERE = 100 -- studs: what is so near she has before her eyes
+local LONG = 14 -- own days
 local WELL, CLEAN = 2, 4 -- the second and the third flag (systems/tasks server/Flags)
 
 -- First times that happen at the place of a row of Firsts. Those of tasks say it themselves (KINDS memory).
@@ -38,6 +39,11 @@ local MEMORY = {
 	egg = "pair",
 	duet = "duet",
 }
+
+local ways: { [string]: boolean } = {}
+for _, way in Ways.List do
+	ways[way.id] = true
+end
 
 local Wants = {}
 Wants.__index = Wants
@@ -164,6 +170,60 @@ function SOURCES.page(self, player, at, _, state)
 		end
 		return if mine[page] then nil else page
 	end)
+end
+
+function SOURCES.look(self, player, at, _, state)
+	local Friends, Land = self.ctx:GetSystem("Friends"), self.ctx:GetSystem("Land")
+	if not Friends or not Friends.Worn or not Land or not Land.WeatherAt then
+		return {}
+	end
+	local worn: { [string]: boolean } = {}
+	return self:_herd(player, at, state, "look", function(row)
+		local coat = row.coat or Land:WeatherAt(row.x, row.z)
+		if coat == "clear" then
+			return nil
+		end
+		local look = row.line .. "_" .. coat
+		if worn[look] == nil then
+			worn[look] = not Friends:Has(player, row.line) or Friends:Worn(player, row.line, coat)
+		end
+		return if worn[look] then nil else look
+	end)
+end
+
+function SOURCES.champion(self, player, _, _, state)
+	local Folk, Story, Cast =
+		self.ctx:GetSystem("Folk"), self.ctx:GetSystem("Story"), self:_of("Folk", "Cast")
+	local list = {}
+	for who, one in if Folk and Folk.Beaten and Folk.Where and Story and Cast then Cast.Champions else {} do
+		if
+			Lands.open(one.land)
+			and not Folk:Beaten(player, who)
+			and state.friends >= #one.team
+			and state.pool >= Big.cost(one.size)
+			and Story:Hearts(player, one.land) >= one.hearts
+		then
+			local x, z = Folk:Where(who)
+			if x then
+				table.insert(list, { kind = "champion", what = who, x = x, z = z })
+			end
+		end
+	end
+	return list
+end
+
+-- Once a day at each fire; whom she finds there is somebody else tomorrow.
+function SOURCES.fire(self, _, _, save, state)
+	local Folk, list = self.ctx:GetSystem("Folk"), {}
+	for _, land in if Folk and Folk.Camp and state.friends >= 3 then Lands.List else {} do
+		local there = Lands.open(land.id)
+			and save.knows["fire " .. land.id] ~= Calendar.day(self.ctx:Now())
+			and Folk:Camp(land.id)
+		if there then
+			table.insert(list, { kind = "fire", what = land.id, x = there.x, z = there.z })
+		end
+	end
+	return list
 end
 
 function SOURCES.wonder(self, _, _, save)
@@ -324,14 +384,26 @@ function SOURCES.wish(self, player, _, _, state)
 	return list
 end
 
--- The sleepers she has walked past.
+-- The sleepers she has walked past, and what she has not done for LONG. Not the ways to a friend: they come when they have rested (family).
 function SOURCES.again(self, player, _, save, state)
 	local list = {}
 	for _, row in Firsts.List do
-		if save.been[row.id] and Firsts.lacks(row, state) == nil then
+		local woken = save.woken[row.id]
+		local seen = if woken then { __index = state } else nil
+		if
+			(if woken then state.day - woken >= LONG and not ways[row.id] else save.been[row.id])
+			and Firsts.lacks(row, if seen then setmetatable({ done = {} }, seen) else state) == nil
+		then
 			local there = self.env.row(player, row.id)
 			if there then
-				table.insert(list, { kind = "again", what = row.id, id = row.id, x = there.x, z = there.z })
+				table.insert(list, {
+					kind = "again",
+					what = row.id,
+					id = row.id,
+					x = there.x,
+					z = there.z,
+					worth = if woken then 0 else 1,
+				})
 			end
 		end
 	end
