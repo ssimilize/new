@@ -29,7 +29,7 @@
 	The words of a land (Pages/<land>, Words) give its ground; roads are laid over it, level from side to side; lands melt into
 	each other over BLEND studs at a border, and there lies the seam: two soft rolls of cloth.
 	Height and Floor read the ground at the corners of the terrain's own grid and go straight in between, as the engine draws
-	it. What was asked once is kept, a square of 128 studs at a time (2 KB); Ground.Forget() throws it away.
+	it. What was asked once is kept, a piece of 32 studs at a time (128 bytes); Ground.Forget() throws it away.
 	A land that is not open yet (Lands.open) has another ground: Fold.
 ]]
 
@@ -612,37 +612,54 @@ local N, STUD = 32, 4
 local WIDTH = N * STUD
 local FINE = 64 -- a height is kept in steps of a sixty-fourth of a stud
 local kept: { [number]: buffer } = {}
+-- A square nobody has made ahead comes in pieces of 32 studs, each when somebody asks there: all 1,024 heights at once were a jolt of
+-- 2 ms here and 10 on a phone, once for every square one rides into.
+local PIECE, PIECES = 8, 16
+local begun: { [number]: { heights: buffer, done: { boolean }, count: number } } = {}
 
 -- Corners lie in the middle of the voxels: x = 4 i + 2.
-local function chunk(cx: number, cz: number): buffer
+local function piece(cx: number, cz: number, pi: number, pj: number): buffer
 	local key = cx * 4096 + cz
-	local have = kept[key]
-	if not have then
-		have = buffer.create(N * N * 2)
-		for i = 0, N - 1 do
-			for j = 0, N - 1 do
+	local square = begun[key]
+	if not square then
+		square = { heights = buffer.create(N * N * 2), done = table.create(PIECES, false), count = 0 }
+		begun[key] = square
+	end
+	local bi, bj = pi // PIECE, pj // PIECE
+	local n = bi * (N // PIECE) + bj + 1
+	local have = square.heights
+	if not square.done[n] then
+		for i = bi * PIECE, bi * PIECE + PIECE - 1 do
+			for j = bj * PIECE, bj * PIECE + PIECE - 1 do
 				local h = Ground.Fine(cx * WIDTH + i * STUD + 2, cz * WIDTH + j * STUD + 2)
 				buffer.writei16(have, (i * N + j) * 2, clamp(floor(h * FINE + 0.5), -32768, 32767))
 			end
 		end
-		kept[key] = have
+		square.done[n] = true
+		square.count += 1
+		if square.count == PIECES then
+			kept[key], begun[key] = have, nil
+		end
 	end
 	return have
 end
 
 function Ground.Forget()
 	table.clear(kept)
+	table.clear(begun)
 end
 
 -- The writer of the terrain has them already.
 function Ground.Keep(cx: number, cz: number, heights: buffer)
-	kept[cx * 4096 + cz] = heights
+	local key = cx * 4096 + cz
+	kept[key], begun[key] = heights, nil
 end
 
 local function corner(i: number, j: number): number
 	local cx, cz = floor(i / N), floor(j / N)
-	local have = kept[cx * 4096 + cz] or chunk(cx, cz)
-	return buffer.readi16(have, ((i - cx * N) * N + (j - cz * N)) * 2) / FINE
+	local pi, pj = i - cx * N, j - cz * N
+	local have = kept[cx * 4096 + cz] or piece(cx, cz, pi, pj)
+	return buffer.readi16(have, (pi * N + pj) * 2) / FINE
 end
 
 function Ground.Floor(x: number, z: number): number
@@ -653,8 +670,8 @@ function Ground.Floor(x: number, z: number): number
 	local cx, cz = floor(i / N), floor(j / N)
 	local a, b, c, d
 	local pi, pj = i - cx * N, j - cz * N
-	if pi < N - 1 and pj < N - 1 then
-		local have = kept[cx * 4096 + cz] or chunk(cx, cz)
+	local have = kept[cx * 4096 + cz]
+	if have and pi < N - 1 and pj < N - 1 then
 		local at = (pi * N + pj) * 2
 		a, b = buffer.readi16(have, at) / FINE, buffer.readi16(have, at + N * 2) / FINE
 		c, d = buffer.readi16(have, at + 2) / FINE, buffer.readi16(have, at + N * 2 + 2) / FINE

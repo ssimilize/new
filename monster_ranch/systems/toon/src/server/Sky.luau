@@ -21,8 +21,10 @@ local Sky = {}
 Sky.__index = Sky
 
 function Sky.new(ctx: any, size: (any) -> number): any
-	local self =
-		setmetatable({ ctx = ctx, size = size, alone = 0, Mount = ctx:GetSystem("Mount"), was = {} }, Sky)
+	local self = setmetatable(
+		{ ctx = ctx, size = size, alone = 0, Mount = ctx:GetSystem("Mount"), was = {}, on = {} },
+		Sky
+	)
 	local state = ctx:Global()
 	state.lift, state.bloom = { y = L.high, v = 0, at = ctx:Exact() }, 0
 	ctx.Bus:Subscribe("Big.Sized", function(player, sized)
@@ -56,13 +58,18 @@ function Sky:Look(now: number)
 	local state = self.ctx:Global().lift
 	local y = Stalk.lift(state, now)
 	local late = 3 + math.abs(state.v) * 0.6 -- where she was when she last said so; standing, it has to be exact: kittens walk under it
-	local sizes = {}
+	local sizes, on = {}, {}
 	for _, player in self.Mount:Within(L.x, L.z, L.wide + 4) do
 		local at = self.Mount:Where(player)
-		if at and math.abs(at.y - y) < late and not self.Mount:Behind(player) then
+		local was = self.on[player]
+		-- Who only stands on it says so once in 1.5 seconds: as long as she has said nothing new, she is still on it.
+		local silent = at and was and was.x == at.x and was.y == at.y and was.z == at.z
+		if at and (silent or math.abs(at.y - y) < late) and not self.Mount:Behind(player) then
 			table.insert(sizes, self.size(player))
+			on[player] = { x = at.x, y = at.y, z = at.z }
 		end
 	end
+	self.on = on
 	if #sizes > 0 then
 		self.alone = now
 		self:_go(now, Stalk.weigh(sizes))

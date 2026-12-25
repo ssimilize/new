@@ -223,6 +223,12 @@ at leaf_big -336,-97 up12 turn105 x1 sway4
 free -361,-321 15
 free 28,142 20
 free 138,362 15
+free 158,7 34
+free 322,-167 34
+free -317,469 34
+free -60,-260 72
+free 0,-72 14
+free -200,-430 24
 at lost_bone -232,30 up10.8 x0.22 turn40 within260
 at plush/sock -209,-26 up10.5 x0.5 turn70 within260
 at plush/toy_ball -194,-104 up12.2 x3 turn0 within260

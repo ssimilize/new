@@ -102,8 +102,8 @@ return function(t)
 					pours += 1
 					c:Advance(2)
 				end
-				c:Advance(1) -- she may still be in the air over it
-				expect(math.abs(at().Y - S.top) < 1 and pours <= 13).toBe(true)
+				c:Advance(1) -- on the cloud, or on the island with the lamp that bobs in it
+				expect(math.abs(at().Y - S.top) < 4 and pours <= 13).toBe(true)
 				expect(h:System("Bag"):Count(p, "star") - before).toBe(S.stars)
 				expect(c:Store("global.Toon.bloom") > c.kernel:Now()).toBe(true)
 				seen = Mount:Where(p)

@@ -73,7 +73,7 @@ at isle_cake 190,-120 up55 house turn90 bob1.5 far
 at isle_cake 145,-165 up90 house turn180 bob1.5 far
 at isle_cake 190,-210 up135 house turn270 bob1.5 far
 
-ring cane 14 520,170 78 house x0.8-1.15 sway3 from245 to565
+ring cane 14 530,170 78 house x0.8-1.15 sway3 from245 to565
 at lolly 288,214 house x1.7 turn200 sway1
 at gummy -214,284 house x0.55 turn140 breathe0.04
 at gummy_glad -304,-196 house x0.6 turn90 breathe0.05
@@ -248,7 +248,7 @@ at toy_ball -517,456 horse x4
 
 at decor_fish 256,300 kitten x3 turn90
 at gummy 294,330 horse x0.2 turn-90 breathe0.04
-at nest 257,372 kitten x1.3
+at nest 288,366 kitten x1.3
 on egg 0,1.8,0 x0.9
 at cherry 292,392 horse x0.6
 at decor_cherry 300,440 kitten x1.2
@@ -288,7 +288,7 @@ at nest 320,510 house x6
 on cherry 0,3.2,0 x0.27
 at lolly 176,540 house x1.5 turn200 sway3
 at decor_soda 345,560 house x2.2 turn210
-at cane 232,345 house x1.2 turn-90 sway3
+at cane 206,380 house x1.2 turn-90 sway3
 at gum 560,330 house x0.9 breathe0.03
 at bear 592,420 house x0.55 turn-110 breathe0.03
 
@@ -318,4 +318,8 @@ ring blossom 3 -280,-320 38 house x0.6-0.78 out sway3
 strew blossom_young 16 -280,-320 56 horse x0.7-1.2 sway3
 free 34,-575 14
 free 460,500 36
+free -54,-364 34
+free 248,354 34
+free 385,205 72
+free 288,30 14
 ]]

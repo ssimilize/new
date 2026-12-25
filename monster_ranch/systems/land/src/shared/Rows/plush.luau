@@ -308,5 +308,11 @@ at headboard -596,236 turn90 up-8 far
 at headboard -596,472 turn90 up-8 far
 free -434,324 14
 free 500,180 36
+free 325,193 34
+free -276,-245 34
+free 407,-458 34
+free -200,-500 72
+free -30,-205 14
+free -70,0 24
 at scarf 330,-380 turn180 far
 ]]
