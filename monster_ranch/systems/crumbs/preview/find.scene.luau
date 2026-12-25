@@ -96,12 +96,72 @@ return function(s)
 		end
 		return false
 	end
-	-- From behind her and a little aside, as low as she is.
+	-- Is nothing before the lens and between it and her: no hill, no roof, no back of a dog?
+	local function sees(eye: Vector3, me: Vector3, tall: number): boolean
+		local to = me + Vector3.new(0, 0.5 * tall, 0)
+		for k = 0, 0.85, 0.05 do
+			local p = eye:Lerp(to, k)
+			if Ground.Height(p.X, p.Z) > p.Y - 0.14 * tall then
+				return false
+			end
+		end
+		local dx, dz = to.X - eye.X, to.Z - eye.Z
+		local long = math.sqrt(dx * dx + dz * dz)
+		for _, row in toon do
+			local fx, fz = row.x - eye.X, row.z - eye.Z
+			local along, across = (fx * dx + fz * dz) / long, math.abs(fx * dz - fz * dx) / long
+			local r = row.wide / 2
+			if along > -r and along < long * 0.8 and across < r + 0.2 * tall + 0.25 * math.max(along, 0) then
+				local line = eye.Y + (to.Y - eye.Y) * math.clamp(along / long, 0, 1)
+				if Ground.Height(row.x, row.z) + row.tall > line - 0.35 * tall then
+					return false
+				end
+			end
+		end
+		return true
+	end
+	-- From behind her and a little aside, as low as she is: the first place of these from where one sees her.
 	local function shot(name: string, size: number, side: number, behind: number)
 		local me, tall = c.kernel:Get("Mount"):Place().Position, Studs[size + 1].studs
-		local eye = me + Vector3.new(side, 0, behind) * tall
-		eye =
-			Vector3.new(eye.X, math.max(Ground.Floor(eye.X, eye.Z) + 0.35 * tall, me.Y + 0.75 * tall), eye.Z)
+		local eye
+		for _, up in { 0.75, 1, 1.3 } do
+			for _, way in
+				{
+					{ 1, 1 },
+					{ -1, 1 },
+					{ 0.6, 1.2 },
+					{ -0.6, 1.2 },
+					{ 1.4, 0.8 },
+					{ -1.4, 0.8 },
+					{ 1.7, 0.4 },
+					{ -1.7, 0.4 },
+				}
+			do
+				local at = me + Vector3.new(side * way[1], 0, behind * way[2]) * tall
+				at = Vector3.new(
+					at.X,
+					math.max(Ground.Height(at.X, at.Z) + 0.35 * tall, me.Y + up * tall),
+					at.Z
+				)
+				eye = eye or at
+				if sees(at, me, tall) then
+					eye = at
+					print(
+						string.format(
+							"%s: from %.1f, %.1f, %.2f of her height",
+							name,
+							side * way[1],
+							behind * way[2],
+							up
+						)
+					)
+					break
+				end
+			end
+			if sees(eye, me, tall) then
+				break
+			end
+		end
 		s.Core.World.Kit:Ready(nil, 30)
 		s:Camera(CFrame.lookAt(eye, me + Vector3.new(0, 0.55 * tall, -0.6 * tall)), 55)
 		s:Shot(name)
