@@ -49,7 +49,7 @@ local Cords = {
 	ById = {} :: { [string]: { land: string, x: number, z: number } },
 }
 
--- From the middle of the land: over the paw lake and the dog around it; on the zip between the cushions; in the lagoon.
+-- From the middle of the land: over the paw lake and the dog around it; on the zip between the cushions; over the bell of Medusa in the lagoon.
 for _, one in { { "toon", 0, 20 }, { "plush", 77, 0 }, { "jelly", 0, 0 } } :: { { any } } do
 	local land = Lands.ById[one[1]]
 	local row = { land = one[1], x = land.x + one[2], z = land.z + one[3] }

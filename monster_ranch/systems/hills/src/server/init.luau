@@ -66,7 +66,7 @@ local Sketch = require(Shared.Sketch)
 local Hills = {
 	Name = "Hills",
 	Dependencies = { "Big", "Land", "Mount", "Friends", "Hold", "Bag", "Story", "Nests" },
-	OptionalDependencies = { "Clouds", "Dew", "HeroStudio", "Hud" },
+	OptionalDependencies = { "Caps", "Clouds", "Dew", "HeroStudio", "Hud" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -112,6 +112,7 @@ local king = { land = "", till = 0 } -- where the giant of the dusk sits, and un
 local drew: { [any]: string } = {} -- [player] = what got up last, while she is in there
 local woke = 0 -- when the one that is awake heard the gong
 local LONG = Clock.rows[1].long
+local WAITS = 5 -- seconds more at a time for whoever is on her way
 
 function Hills:Awake(): any
 	return ctx:Global().awake or nil
@@ -540,6 +541,19 @@ local function step()
 	local dt = math.clamp(now - last, 0, 1)
 	last = now
 	local see = event.see
+	-- Nobody has come yet, but somebody runs to it (Caps:Coming, 90 seconds at the most): it scratches itself a little longer.
+	-- Two minutes are quiet behind it, so it runs into nobody else.
+	if Event.lonely(event, now) then
+		local Caps = ctx:GetSystem("Caps")
+		local x, z = Event.at(see.leg, now)
+		if
+			Caps
+			and Caps.Coming
+			and Caps:Coming("hill " .. event.row.key .. " " .. math.floor(woke), x, z)
+		then
+			Event.wait(event, WAITS)
+		end
+	end
 	for _, one in Event.step(event, now, dt, gather()) do
 		fact(one)
 	end
@@ -644,7 +658,7 @@ end
 local function freeAt(now: number): number
 	local hollow, at = ctx:Global().hollow, now
 	if event then
-		at = woke + Config.MOST
+		at = event.ends + 4
 	elseif turning then
 		at = turning.at + LONG
 	elseif hollow and not free(now) then
@@ -861,7 +875,7 @@ function Hills.Init(context)
 		Mount = Mount,
 		Story = Story,
 		busy = function()
-			return if event then woke + Config.MOST else nil
+			return if event then event.ends + 4 else nil -- woke + Config.MOST, or later when it has waited for somebody
 		end,
 		-- What was in the way has moved or is new: from its own time on. One that comes back does not come without its warning.
 		quiet = function()

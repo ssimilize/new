@@ -71,6 +71,12 @@ return function(t)
 				end,
 			},
 		}
+		stubs.Caps = {
+			Coming = function(_, id)
+				w.asked = id
+				return w.now ~= nil and w.now() < (w.runs or 0)
+			end,
+		}
 		stubs.Nests = {
 			Give = function(_, p, one)
 				table.insert(w.eggs, { p, one })
@@ -84,6 +90,7 @@ return function(t)
 		})
 		w.h, w.Hills, w.Big, w.Land = h, h:System("Hills"), h:System("Big"), h:System("Land")
 		w.Bag, w.Story = h:System("Bag"), h:System("Story")
+		w.now = h.kernel.Clock.Unix
 		w.Big:RegisterPurse("play", function()
 			return pool or 3
 		end)
@@ -567,6 +574,21 @@ return function(t)
 			expect(w.Bag:Count(p, "star")).toBe(stars + 600) -- the first time today that this one was called
 		end)
 
+		it("does not lie down again while somebody runs to it, and nothing falls into that", function()
+			local w, h = world(1, nil, true)
+			local p, root = w.players[1], h.kernel.State:GlobalRoot("Hills")
+			w.at[p].x, w.at[p].z = -500, -300 -- far from it
+			expect(w.Hills:Wake(row.key, true)).toBe(true)
+			h:Advance(Config.WAKE + Config.ITCH - 10)
+			w.runs = w.now() + 60
+			h:Advance(50)
+			expect(w.Hills:Awake() and w.Hills:Awake().mood).toBe("itch")
+			expect(string.find(w.asked, row.key, 1, true) ~= nil).toBe(true)
+			h:Advance(20)
+			expect(w.Hills:Awake()).toBe(nil) -- she has turned round
+			expect(root.next - w.now() >= 60).toBe(true)
+		end)
+
 		it(
 			"hears its chord at once in every minute of the twenty, and the gong that was near is his",
 			function()
@@ -579,8 +601,9 @@ return function(t)
 					root.coming, root.next = "g_plush_2", h.kernel.Clock.Unix() + minute * 60
 					h:Call(p, "Hills.Call", { land = "toon" })
 					local up, left = w.Hills:Awake(), root.next - h.kernel.Clock.Unix()
-					if root.wonder and not up then -- the one thing that goes before it: it listens until that is over
+					if root.waits and not up then -- the one thing that goes before it is a wonder, told or only decided: it listens until that is over
 						expect(root.waits).toEqual({ row.key })
+						expect(root.free > h.kernel.Clock.Unix()).toBe(true) -- and the marker over it says until when
 						h:Advance(root.free - h.kernel.Clock.Unix() + 2)
 						up = w.Hills:Awake()
 						left = minute * 60
@@ -624,8 +647,13 @@ return function(t)
 				expect(w.Hills:Awake().key).toBe(row.key)
 				expect(root.coming).toBe("g_plush_2")
 				expect(root.next >= at + Config.EVERY).toBe(true)
-				h:Advance(root.next - h.kernel.Clock.Unix() + 2)
-				expect(w.Hills:Awake().key).toBe("g_plush_2")
+				for _ = 1, 4 do -- a wonder may still push it back
+					h:Advance(math.max(0, root.next - h.kernel.Clock.Unix()) + 2)
+					if w.Hills:Awake() then
+						break
+					end
+				end
+				expect(w.Hills:Awake() and w.Hills:Awake().key).toBe("g_plush_2")
 			end
 		)
 

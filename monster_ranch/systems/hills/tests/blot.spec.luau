@@ -66,9 +66,21 @@ return function(t)
 				expect(table.find(Sketch.KINDS, kind) ~= nil).toBe(true)
 				expect(c:Store("global.Hills.drawn." .. id .. ".kind")).toBe(kind)
 				c:Advance(2)
-				w.Mount:Put(me.p, me.b.x, -60, me.b.z, "test") -- into the water
-				c:Advance(2.5)
-				expect(root.drawn[id]).toBe(nil)
+				local Land, deep = w.h:System("Land"), nil
+				for x = -320, 320, 8 do
+					for z = -320, 320, 8 do
+						local low = Land:Height(row.x + x, row.z + z) - Land:Water(row.x + x, row.z + z)
+						if low < -8 and (not deep or low < deep.low) then
+							deep = { x = row.x + x, z = row.z + z, low = low }
+						end
+					end
+				end
+				w.Mount:Put(me.p, deep.x, Land:Water(deep.x, deep.z), deep.z, "test") -- into the water: she swims
+				c:Advance(4)
+				if root.drawn[id] then
+					local at = w.Mount:Where(me.p)
+					error(string.format("still dry: %.1f over a floor at %.1f", at.y, deep.low))
+				end
 				expect(c:Problems()).toEqual({})
 			end
 		)

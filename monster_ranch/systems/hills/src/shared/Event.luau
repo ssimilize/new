@@ -7,6 +7,8 @@
 		    size, lights   the body one rides and what it holds       moved  studs since the last step
 		    tap   scratches since the last step                       pull   seconds held since the last step (already capped)
 		    facts, in order: { what = "mood" | "scratched" | "bump" | "ridden" | "found" | "pop" | "given" | "over", ... }
+		Event.lonely(event, now) -> boolean          it itches, nobody has touched it yet, and in a moment it lies down again
+		Event.wait(event, seconds)                   so much longer: somebody is on her way to it
 		Event.at(event.leg, now) -> x, z                     where it is; the client asks the same
 		Event.shakes(row, see, now) -> 0..1          how hard it shakes itself just now (Plush Hills)
 		Event.count(people) -> spots itching at once
@@ -142,6 +144,15 @@ function Event.new(row: Any, now: number, rng: Any, called: boolean?): Any
 	}
 	stand(event, now, row.x, row.z)
 	return event
+end
+
+function Event.lonely(event: Any, now: number): boolean
+	return event.see.mood == "itch" and next(event.help) == nil and now >= event.see.till - 1
+end
+
+function Event.wait(event: Any, seconds: number)
+	event.see.till += seconds
+	event.ends += seconds
 end
 
 function Event.helped(event: Any, user: number): boolean

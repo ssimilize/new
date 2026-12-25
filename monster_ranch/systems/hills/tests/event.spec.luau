@@ -156,5 +156,34 @@ return function(t)
 			expect(run.facts[#run.facts].alone).toBe(true)
 			expect(run.seconds < 260).toBe(true)
 		end)
+
+		it("waits for whoever is on her way, and only as long as nobody has touched it", function()
+			local rng = {
+				Int = function(_, a)
+					return a
+				end,
+			}
+			local event, now = Event.new(Config.Rows[1], 0, rng, true), 0
+			local function on(seconds, people)
+				for _ = 1, seconds * 5 do
+					now += 0.2
+					Event.step(event, now, 0.2, people)
+				end
+			end
+			on(Config.WAKE + 5, {})
+			expect(event.see.mood).toBe("itch")
+			expect(Event.lonely(event, now)).toBe(false) -- it has time
+			on(math.floor(event.see.till - now), {})
+			expect(Event.lonely(event, now)).toBe(true)
+			local ends = event.ends
+			for _ = 1, 18 do
+				Event.wait(event, 5)
+				on(5, {})
+			end
+			expect(event.over == true).toBe(false)
+			expect(event.ends).toBe(ends + 90)
+			on(3, {})
+			expect(event.over).toBe(true)
+		end)
 	end)
 end

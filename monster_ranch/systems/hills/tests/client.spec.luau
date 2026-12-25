@@ -14,7 +14,15 @@ return function(t)
 				clients = { "big", "land", "friends", "mount", "hud", "world_toon", "hills" },
 				ground = false,
 			})
-			c:Advance(1)
+			expect(w.Hills:Awake() and w.Hills:Awake().mood).toBe("itch")
+			local waited = 0
+			while not c.kernel:Get("Hills"):Awake() and waited < 10 do
+				c:Advance(1)
+				waited += 1
+			end
+			if waited >= 10 then
+				error("after ten seconds she knows nothing of it: " .. table.concat(c:Problems(), " | "))
+			end
 			expect(c.kernel:Get("Hills"):Awake().mood).toBe("itch")
 			expect(c.kernel:Get("Hills"):Where() ~= nil).toBe(true)
 			expect(c:Problems()).toEqual({})

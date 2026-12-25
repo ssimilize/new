@@ -13,6 +13,7 @@ return function(s)
 	local client = s.c.kernel
 	local Land, Kit = client:Get("Land"), s.Core.World.Kit
 	local ctx = client:_context("Hills")
+	Land:RegisterTop("jelly_bell", require(RS.Systems.Jelly.Place).face) -- as systems/jelly does: over the lagoon one stands on Medusa
 	s:PaintedSky()
 	Land:Ask(11, "clear")
 	local kitten = s.Core.Critters.New({ line = "budling", form = 1, size = 2.4, still = true })

@@ -62,7 +62,6 @@ function Cord.new(ctx: any, row: any): any
 	local self = setmetatable({
 		ctx = ctx,
 		row = row,
-		foot = V(row.x, high(row.x, row.z), row.z),
 		beds = {},
 		flowers = {},
 		hands = {},
@@ -74,7 +73,15 @@ function Cord.new(ctx: any, row: any): any
 	for n, bed in Beds[row.land] do
 		self.beds[n] = V(bed.x, high(bed.x, bed.z) + KNOT, bed.z)
 	end
+	self:_foot()
 	return self
+end
+
+-- Over whatever one stands on there: in the lagoon that is the bell of Medusa, and under it nobody would see the tassel. Asked again whenever it
+-- appears, for the land of another system may be told later than this one begins.
+function Cord:_foot()
+	local Land, row = self.ctx:Get("Land"), self.row
+	self.foot = V(row.x, math.max(Land:Height(row.x, row.z), Land:Water(row.x, row.z)), row.z)
 end
 
 function Cord.names(land: string): { string }
@@ -94,7 +101,9 @@ function Cord:_show(on: boolean)
 		return
 	end
 	self.there = on
-	if not on then
+	if on then
+		self:_foot()
+	else
 		for _, list in { self.ropes, self.hands } do
 			for _, one in list do
 				Kit:Drop(one)

@@ -1,7 +1,8 @@
 --[[
 	Omen: the wonder of a land (content/Wonders), seen from everywhere before it begins. A ring of light in the colour of that land stands over
-	the place and grows until it begins; then it opens, and a mark leads there as long as it lasts. Who is there sees nothing of this: he sees
-	the thing itself. It also tells the scenes on this phone when.
+	the place and grows until it begins; then it opens, and a mark leads there as long as one still gets there and sees enough of it: the scene
+	goes by the clock and waits for nobody, so nobody is called to something that is gone when she arrives. Who is there sees nothing of this:
+	he sees the thing itself. It also tells the scenes on this phone when.
 
 		local omen = Omen.new(ctx)       omen:Step(now, state)       omen:Destroy()       state = global.Hills.wonder
 ]]
@@ -16,6 +17,12 @@ Omen.__index = Omen
 
 local BEADS = 14
 local HIGH = 240 -- studs over the land
+local PACE = 36 -- studs a second on the way there: a house
+
+-- Is it still worth setting out? `far` studs to its edge, `left` seconds until it is over. While she runs there this stays true.
+function Omen.worth(far: number, left: number): boolean
+	return left >= Wonders.SEEN + math.max(far, 0) / PACE
+end
 
 function Omen.new(ctx: any): any
 	return setmetatable({ ctx = ctx, beads = {} }, Omen)
@@ -78,6 +85,10 @@ function Omen:Step(now: number, state: any)
 	local middle = Vector3.new(land.x + row.x, HIGH, land.z + row.z)
 	local far = ((workspace.CurrentCamera.CFrame.Position - middle) * Vector3.new(1, 0, 1)).Magnitude
 	local seen = math.clamp((far - row.r) / 250, 0, 1)
+	if self.mark and not Omen.worth(far - row.r, state.till - now) then
+		self.mark()
+		self.mark = nil
+	end
 	-- It draws together until it begins, one bead after the other lights up, and then it opens wide.
 	local left = state.at - now
 	local share = math.clamp(1 - left / Wonders.NOTICE, 0, 1)

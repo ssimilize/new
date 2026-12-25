@@ -70,9 +70,15 @@ return function(t)
 		function w.gong()
 			w.Hills:Want(nil, row.land, row.n, Config.EVERY)
 			c:Advance(1)
-			local left = w.Hills:Next().at - h.kernel.Clock.Unix()
-			h:Advance(left - 3)
+			for _ = 1, 4 do -- a wonder may push it back while one waits
+				local left = w.Hills:Next().at - h.kernel.Clock.Unix()
+				if left <= 4 then
+					break
+				end
+				h:Advance(left - 3)
+			end
 			c:Advance(3.6)
+			assert(w.Hills:Awake(), "the gong has woken nobody")
 		end
 		return w
 	end
