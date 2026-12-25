@@ -29,13 +29,13 @@ return function(s)
 	w.put(C.TUG.x + 8, C.TUG.z)
 	w.Client:Grab("tug")
 	w.walk(1, 0, 1.2)
-	w.look({ 130, 60, -350 }, { 118, 14, -452 }, 64)
+	w.look({ 92, 30, -392 }, { 92, 10, -452 }, 72)
 	s:Shot("a house against twelve sheep")
 	w.Client:Let()
 
 	w.size(0)
 	w.put(C.TOE.x, C.TOE.z)
-	w.look({ 560, 34, -10 }, { 450, 44, -62 }, 66)
+	w.view(-1, 0, 12) -- as she sees it, from the free side; the foot is glass for an eye that stands in it
 	s:Shot("under the big toe")
 	for i = 1, 60 do
 		w.walk(if i % 8 < 4 then 1 else -1, 0, 0.1)

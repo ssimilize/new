@@ -20,6 +20,7 @@ return function(s)
 	w.walk(0, 0, 2.5)
 	w.view(0, -1, -12)
 	s:Shot("it wants somebody big")
+	w.view(1, 0.8) -- the game's own eye in the open air before his face, or he is glass for it
 	local up = M.nest.up
 	w.look({ 300, up * 0.7, 180 }, { M.nest.x, up * 0.8, M.nest.z }, 60)
 	s:Shot("from below")

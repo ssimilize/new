@@ -94,7 +94,7 @@ function Pals.hug(t: number): (number, number, number, number)
 	local go = soft((t - HUG.lifts) / (1 - HUG.lifts))
 	local squeeze = soft(t * 4) * (1 - soft((t - HUG.lifts) * 6))
 	return HUG.x + (HUG.to.x - HUG.x) * go,
-		HUG.seat * soft(t * 4) + (HUG.up - HUG.seat) * go + math.sin(go * math.pi) * 26,
+		HUG.seat * soft(t * 4) + (HUG.up - HUG.seat) * go + math.sin(go * math.pi) * HUG.arc,
 		HUG.z + (HUG.to.z - HUG.z) * go,
 		squeeze
 end

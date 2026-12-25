@@ -278,8 +278,9 @@ Config.HUG = {
 	seconds = 6.4,
 	lifts = 0.78, -- so far through it he lifts her
 	seat = 34,
-	up = 222,
-	to = { x = 424, z = 369 },
+	up = 208, -- the middle of his head is 205 over the grass (labs/plush/head); she comes down on it from a little above
+	to = { x = 440, z = 380 },
+	arc = 54, -- so high over the straight line, or she goes through his brow
 	rest = 6, -- before he takes the same one again
 }
 
@@ -360,7 +361,7 @@ Config.MOTHER = {
 	walk = 24, -- seconds for it
 	leap = 3, -- and for the last jump,
 	high = 60, -- so far over the straight line
-	nest = { x = 424, z = 369, up = 222, r = 17, edge = 44 }, -- on the head of the bear; past the edge one has left it
+	nest = { x = 446, z = 386, up = 206, r = 17, edge = 44 }, -- on the head of the bear (labs/plush/head measures it); past the edge one has left it
 	wishes = { "eat", "wash", "big", "small", "sleep" },
 	still = { wash = 2, sleep = 3 },
 }

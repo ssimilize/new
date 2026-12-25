@@ -24,6 +24,49 @@ return function(t)
 			expect(middle > M.nest.up / 2 + M.high * 0.9).toBe(true)
 		end)
 
+		it("has its nest on the cloth of the bear's head, and the hug ends there too", function()
+			local Things, Ground = t.Shared("Land", "Things"), t.Shared("Land", "Ground")
+			local Solids, Pals = t.Shared("Mount", "Solids"), t.Shared("Plush", "Pals")
+			local solids = Solids.new()
+			for _, row in Things.of("plush") do
+				if row.recipe == "plush/bear" then
+					local shape, scale, place = Solids.Shape(row.recipe), row.scale or 1, Things.place(row, 1)
+					local _, yaw = place:ToOrientation()
+					solids:Set(
+						"bear",
+						row.recipe,
+						place.X,
+						place.Y + shape.foot * scale,
+						place.Z,
+						yaw,
+						scale,
+						row
+					)
+				end
+			end
+			-- How far this height is over his cloth there.
+			local function over(x, z, y)
+				local wx, wz = Config.at(x, z)
+				return y - (solids:Floor(wx, wz, 1e4, 4) or -1000)
+			end
+			local foot = Ground.Height(Config.at(M.nest.x, M.nest.z))
+			for i = 1, 10 do
+				local turn = i / 5 * math.pi
+				local x, z = M.nest.x + math.sin(turn) * M.nest.r, M.nest.z + math.cos(turn) * M.nest.r
+				expect(math.abs(over(x, z, foot + M.nest.up - 1.5)) < 4).toBe(true)
+			end
+			for n = -5, 5, 5 do -- the three guests, set down there by the server
+				expect(math.abs(over(M.nest.x + n, M.nest.z + 4, foot + M.nest.up)) < 2).toBe(true)
+			end
+			local H = Config.HUG
+			local base = Ground.Height(Config.at(H.to.x, H.to.z))
+			for i = 0, 20 do
+				local x, up, z = Pals.hug(H.lifts + (1 - H.lifts) * i / 20)
+				expect(over(x, z, base + up) > 1).toBe(true)
+			end
+			expect(over(H.to.x, H.to.z, base + H.up) < 6).toBe(true)
+		end)
+
 		it("looks for somebody only in the morning", function()
 			expect({ Mother.open(6.9), Mother.open(7), Mother.open(8.9), Mother.open(9) }).toEqual({
 				false,
