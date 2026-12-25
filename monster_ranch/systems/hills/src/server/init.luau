@@ -632,7 +632,9 @@ local function takes(key: string, now: number)
 		return
 	end
 	local first = global.coming
-	plan(math.max(now, due))
+	repeat -- a wonder may have pushed that gong back: then the next one is too near as well
+		plan(math.max(now, due))
+	until global.next - now >= Config.CALL_LAST
 	if first ~= key then
 		global.coming, chosen = rests(first), true
 	end

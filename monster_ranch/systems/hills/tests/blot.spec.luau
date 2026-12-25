@@ -49,14 +49,15 @@ return function(t)
 					local his = frame:PointToObjectSpace(Vector3.new(there.x, there.y, there.z))
 					error(
 						string.format(
-							"still inside: I stand at %.0f %.0f %.0f, for the server at %.0f %.0f %.0f, busy %s",
+							"still inside: I stand at %.0f %.0f %.0f, for the server at %.0f %.0f %.0f, busy %s, %s",
 							mine.X,
 							mine.Y,
 							mine.Z,
 							his.X,
 							his.Y,
 							his.Z,
-							tostring(Mount:Busy())
+							tostring(Mount:Busy()),
+							string.sub(table.concat(c:Problems(), " | "), 1, 400)
 						)
 					)
 				end

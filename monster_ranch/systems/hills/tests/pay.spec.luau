@@ -21,5 +21,13 @@ return function(t)
 			expect(days.gong).toBe(9)
 			expect(take("gong", 10)).toBe(500)
 		end)
+
+		it("keeps the latest day: a clock that jumps back makes no second first one", function()
+			local days = {}
+			expect({ Pay.take("gong", days, 8) }).toEqual({ Pay.FIRST.gong, true })
+			expect({ Pay.take("gong", days, 7) }).toEqual({ Pay.MORE, false })
+			expect(days.gong).toBe(8)
+			expect({ Pay.take("gong", days, 9) }).toEqual({ Pay.FIRST.gong, true })
+		end)
 	end)
 end

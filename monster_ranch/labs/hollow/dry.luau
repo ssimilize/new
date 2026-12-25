@@ -1,7 +1,7 @@
 --[[
 	The life of a finished Hollow without a client, in seconds: its module runs on stubs, a point walks through it.
 
-		lune run labs/hollow/dry [key]        g_plush_1, g_plush_2, g_plush_3, g_jelly_2, g_jelly_3; without a key all of them
+		lune run labs/hollow/dry [key]        g_toon_3, g_plush_1, g_plush_2, g_plush_3, g_jelly_2, g_jelly_3; without a key all of them
 
 	Says what has happened (sounds, bursts, Draw), what is left of it at the end, and how long a step takes. No picture, no server.
 ]]
@@ -32,6 +32,9 @@ modules.Inside = {
 	end,
 	lamp = lamp,
 	beam = lamp,
+	part = function()
+		return { Destroy = function() end }
+	end,
 	shine = function(one, level)
 		assert(one.thing and level == level, "shine")
 	end,
@@ -99,6 +102,7 @@ end
 
 local Hollow, Config = Shared("Hollow"), Shared("Config")
 local MODULE = {
+	g_toon_3 = "Blot",
 	g_plush_1 = "Mizzle",
 	g_plush_2 = "Granny",
 	g_plush_3 = "Floe",
@@ -107,6 +111,19 @@ local MODULE = {
 }
 
 local walks: { [string]: () -> { { number } } } = {
+	g_toon_3 = function()
+		local Sketch, list = Shared("Sketch"), {}
+		for n = 1, 9 do -- more than there are pictures
+			local r = ({ 3.4, 7, 5 })[n % 3 + 1]
+			table.insert(list, { Sketch.PUDDLE.x, Sketch.PUDDLE.z, 0.2 })
+			for i = 0, math.ceil(2 * math.pi * r / 0.9) + 2 do
+				table.insert(list, { math.cos(i * 0.9 / r) * r, math.sin(i * 0.9 / r) * r, 0 })
+			end
+			table.insert(list, { 0, 4, 2 })
+		end
+		table.insert(list, { Sketch.EASEL.x, Sketch.EASEL.z + 14, 6 })
+		return list
+	end,
 	g_plush_1 = function()
 		local Wash, list = Shared("Wash"), {}
 		for i, lamb in Wash.LAMBS do
@@ -165,6 +182,11 @@ local walks: { [string]: () -> { { number } } } = {
 	end,
 }
 
+local EFFECTS: { [string]: boolean } = {}
+for name in string.gmatch(fs.readFile("core/client/Stage/Effects.luau"), "\n\t(%w+) = {") do
+	EFFECTS[name] = true
+end
+
 local bad = 0
 local function run(key: string)
 	local row, den = Config.ByKey[key], Hollow.DENS[key]
@@ -200,6 +222,9 @@ local function run(key: string)
 				Play = function(_, name)
 					say("sound " .. name)
 				end,
+				Note = function(_, n)
+					say("note " .. n)
+				end,
 				Voice = function(_, _, name)
 					say("voice " .. name)
 				end,
@@ -207,6 +232,7 @@ local function run(key: string)
 			Fx = {
 				Burst = function(_, name, at)
 					assert(at.X == at.X, "burst nowhere")
+					assert(EFFECTS[name], "there is no effect called " .. name) -- as core/client/Stage/Fx
 					say("burst " .. name)
 				end,
 			},
@@ -221,6 +247,11 @@ local function run(key: string)
 					out -= 1
 				end,
 			},
+		},
+		Store = {
+			Get = function()
+				return nil
+			end,
 		},
 		Net = {
 			Request = function(_, _, args)

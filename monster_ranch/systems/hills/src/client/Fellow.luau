@@ -21,7 +21,7 @@ local Fellow = {
 		snow = { recipe = "airs/snow", size = 0.72, high = 8, rain = "snow", every = 0.8 },
 		storm = { recipe = "airs/storm", size = 0.72, high = 8, rain = "sparks", every = 1.6 },
 		shade = { recipe = "lamps/shade", size = 0.95, high = 0, rain = "fireflies", every = 5 },
-		wind = { recipe = "airs/wind", size = 0.72, high = 8, rain = "leaves", every = 1 },
+		wind = { recipe = "airs/wind", size = 0.72, high = 8, rain = "petals", every = 1 },
 	} :: { [string]: any },
 }
 Fellow.__index = Fellow

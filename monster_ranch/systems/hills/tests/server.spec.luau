@@ -374,7 +374,7 @@ return function(t)
 
 		it("does not turn over as long as somebody is in a Hollow, and then it does", function()
 			local Hollow, Vector3 = t.Shared("Hills", "Hollow"), t.Roblox.Vector3
-			local w, h = world(2, true)
+			local w, h = world(2, nil, true)
 			local p, caller = w.players[1], w.players[2]
 			w.Story:AddHeart(caller, "toon", 120, "test")
 			w.gong()
@@ -516,7 +516,7 @@ return function(t)
 		)
 
 		it("comes when a story wants it: with the gong, or a little before", function()
-			local w, h = world(1, true)
+			local w, h = world(1, nil, true)
 			local p = w.players[1]
 			local at = w.Hills:Next().at
 			expect(w.Hills:Want(p, "toon", 1, Config.EVERY)).toBe(at)

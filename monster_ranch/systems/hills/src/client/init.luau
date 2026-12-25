@@ -471,10 +471,10 @@ local function under(now: number)
 	cave:Go(mine == key)
 	local at = me()
 	if mine then
-		cave:Step(now, ctx.Store:Get("session.Hills.shy"), if open then open.till - now else 0)
-		if at and cave:Leaves(at) then
+		if at and cave:Leaves(at) then -- before anything in there moves: whatever goes wrong in a room, one gets out of it
 			gulp:Out(cave.row, enter)
 		end
+		cave:Step(now, ctx.Store:Get("session.Hills.shy"), if open then open.till - now else 0)
 	elseif at and cave:Near(at, size()) then
 		gulp:In(cave.row, enter)
 	end

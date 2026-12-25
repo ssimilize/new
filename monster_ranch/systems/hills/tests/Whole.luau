@@ -6,7 +6,7 @@ return function(t)
 	local Bots = require("./bots")(t)
 	local Whole = {}
 
-	local function start(row, count, time)
+	local function start(row, count, time, more)
 		local h = t.TestKernel.new({
 			startTime = time,
 			systems = {
@@ -35,8 +35,10 @@ return function(t)
 			h:Invoke(p, "Story.Seen", { step = "mama" }) -- the film of the first minute holds whoever has not seen it
 			w.players[n] = { p = p, b = list[n], since = 0 }
 		end
+		local clients = { "big", "land", "friends", "mount", "hud", "world_" .. row.land, "hills" }
+		table.move(more or {}, 1, #(more or {}), #clients + 1, clients)
 		local c = t.ClientHarness.new(h, w.players[1].p, {
-			clients = { "big", "land", "friends", "mount", "hud", "world_" .. row.land, "hills" },
+			clients = clients,
 			ground = false,
 		})
 		w.c = c

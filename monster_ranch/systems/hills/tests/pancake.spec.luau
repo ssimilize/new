@@ -39,12 +39,13 @@ return function(t)
 					local mine = Hollow.frame(row):PointToObjectSpace(c.kernel:Get("Mount"):Place().Position)
 					error(
 						string.format(
-							"pad %d gave nothing: I stand at %.0f %.0f %.0f, got %s",
+							"pad %d gave nothing: I stand at %.0f %.0f %.0f, got %s, %s",
 							i,
 							mine.X,
 							mine.Y,
 							mine.Z,
-							table.concat(asked, " ")
+							table.concat(asked, " "),
+							string.sub(table.concat(c:Problems(), " | "), 1, 400)
 						)
 					)
 				end

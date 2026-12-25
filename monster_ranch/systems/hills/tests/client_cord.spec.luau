@@ -8,7 +8,7 @@ return function(t)
 
 	local function ready(hearts)
 		local row = Config.ByKey.g_toon_1
-		local w = start(row, 1, CALM)
+		local w = start(row, 1, CALM, { "story" }) -- without it she has no hearts on her screen
 		local p = w.players[1].p
 		if hearts > 0 then
 			w.h:System("Story"):AddHeart(p, "toon", hearts, "test")

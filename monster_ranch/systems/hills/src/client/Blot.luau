@@ -114,12 +114,12 @@ end
 
 function Blot:_rises(now: number, loop: any)
 	local ctx, Stage = self.ctx, self.ctx.Stage
-	local spot = self.frame * C(loop.x, Sketch.height(loop.x, loop.z) + 0.1, loop.z)
-	Stage.Sound:Play("page", { at = spot.Position })
-	Stage.Sound:Play("star", { at = spot.Position })
-	Stage.Fx:Burst("splash", spot.Position, { size = math.min(4, loop.r * 0.6), ground = spot.Y })
+	local here = self.frame * C(loop.x, Sketch.height(loop.x, loop.z) + 0.1, loop.z)
+	Stage.Sound:Play("page", { at = here.Position })
+	Stage.Sound:Play("star", { at = here.Position })
+	Stage.Fx:Burst("splash", here.Position, { size = math.min(4, loop.r * 0.6), ground = here.Y })
 	local before = self.pal
-	self.pal = Doodle.new(ctx, loop.kind, spot, now)
+	self.pal = Doodle.new(ctx, loop.kind, here, now)
 	task.spawn(function()
 		ctx.Net:Request("Draw", { kind = loop.kind })
 	end)
@@ -131,7 +131,6 @@ function Blot:_rises(now: number, loop: any)
 	self.done += 1
 	local wall, last = self.walls[n], self.done == #self.walls
 	local old = wall.pet
-	wall.pet = before
 	before:Jump(now, self.frame * spot(wall.at, n), function()
 		if old then
 			old:Away()
@@ -148,6 +147,7 @@ function Blot:_rises(now: number, loop: any)
 			Stage.Camera:Shake(0.12)
 		end
 	end)
+	wall.pet = before
 end
 
 function Blot:_draw(now: number, at: Vector3)
