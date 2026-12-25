@@ -793,6 +793,33 @@ return function(t)
 			expect(w:Egg(p, id).sits).toBe(0)
 		end)
 
+		it("holds no wish of yesterday against her, and asks anew once she is up", function()
+			for _, up in { true, false } do
+				local w = World.new(t)
+				local p = w:Join()
+				local id = w.h:System("Nests"):Give(p, { line = "boolet", way = "lostEgg" })
+				w.h:Advance(26)
+				local egg = w:Egg(p, id)
+				egg.sits = 1
+				expect(egg.wish ~= false).toBe(true)
+				w.h:Leave(p)
+				w.h.adapters.advance(14 * 86400)
+				p = w:Join(p.UserId)
+				expect(w:Egg(p, id).wish).toBe(false)
+				w.h:Advance(20)
+				expect(w:Egg(p, id).wish).toBe(false) -- nothing begins before her first step
+				if up then
+					w:Tell(p, "Home.Up", { woke = true })
+					w.h:Advance(2)
+				else
+					w.h:Advance(7) -- nobody has said that she is up
+				end
+				expect(w:Egg(p, id).wish ~= false).toBe(true)
+				expect(w:Egg(p, id).sits).toBe(1)
+				expect(#w.h:Events(p, "Nests.Sat")).toBe(0)
+			end
+		end)
+
 		it("does not come from afar, nor twice, and waits while she fights", function()
 			local w = World.new(t)
 			local p = w:Join()

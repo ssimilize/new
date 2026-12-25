@@ -64,6 +64,7 @@ local Big: Any, Friends: Any, Home: Any, Land: Any, Mount: Any, Bag: Any
 local rest: { [Any]: Any } = {} -- [player] = { x, z, since }: where she last moved from
 local sitting: { [Any]: number } = {} -- [player] = since when she has the right size for the egg behind her
 local spots: { [string]: { Any } } = {} -- [land kind] = the places that belong to a wish
+local quiet: { [Any]: number } = {} -- [player] = until when the egg behind her asks for nothing: she has just come in
 local alone: { [Any]: number } = {} -- [player] = since when the wish of her egg can come from nobody here
 local stood: { [Any]: Any } = {} -- [player] = where her nests were at the last look
 local heard: { [Any]: { [number]: number } } = {} -- [player] = { [size] = when a body of it was last beside her }
@@ -537,7 +538,7 @@ local function follow(player: Any, id: string, egg: Any)
 	end
 	local now = ctx:Exact()
 	if egg.wish == false then
-		if now >= egg.ask then
+		if now >= egg.ask and now >= (quiet[player] or 0) then
 			local list = wishes(player, lead)
 			if #list > 0 then
 				egg.wish = { kind = "sit", size = ctx.Rng:Pick(list) }
@@ -830,6 +831,10 @@ function Nests.Init(context)
 	ctx.Bus:Subscribe("Mount.Dipped", function(player)
 		happened(player, "wet")
 	end)
+	-- Her first step of her own (D168): from now on the egg behind her may ask for something.
+	ctx.Bus:Subscribe("Home.Up", function(player)
+		quiet[player] = nil
+	end)
 	-- She wakes at home, and one of them is ready.
 	if Home.Morning then
 		Home:Morning("nests", function(player)
@@ -933,8 +938,21 @@ local function sort(player: Any)
 	ctx:Dirty(player)
 end
 
+-- What the egg behind her wished for when she left is forgotten: nobody was there, so nobody has let it down. No word about it, it has
+-- been sat on as often as before, and it asks anew once she is up (Home.Up; without that after as many seconds).
+local function forget(player: Any)
+	local save = ctx:Section(player)
+	local egg = save.tail and save.eggs[save.tail]
+	quiet[player] = ctx:Exact() + Config.LOST.first
+	if egg and egg.wish then
+		egg.wish, egg.ask = false, math.floor(ctx:Exact())
+		ctx:Dirty(player, "eggs", save.tail)
+	end
+end
+
 function Nests.PlayerAdded(player)
 	sort(player)
+	forget(player)
 	ctx:Session(player).stray, ctx:Session(player).place = false, false
 	stand(player)
 	ctx:DirtySession(player)
@@ -942,6 +960,7 @@ function Nests.PlayerAdded(player)
 end
 
 function Nests.PlayerRemoving(player)
+	quiet[player] = nil
 	rest[player], sitting[player], heard[player], alone[player], stood[player] = nil, nil, nil, nil, nil
 	local backs, key = ctx:Global().backs, "u" .. player.UserId
 	if backs[key] then
