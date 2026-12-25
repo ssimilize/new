@@ -14,7 +14,13 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - **Checked 24 Dec evening:** Critters 16, CrittersOwn 12, CrittersMine 2, CrittersInside 1, KitNear 1, Cover 9, Guard 8, StageCamera 17, things 3, Purse 3, QABridge 7, Blind and film_frames 3: green. Kit 15 of 16 (chords/twin: lathe colour). To run again: WildBoot, Boot, KitLife, Skins (were red only for recipes made twice, mended by hills), `yard check`.
 - **A phone's 64 MB of models**: Toon counts as home and loaded without a limit; now four fifths at most ahead of time (`core/client/World/Kit`, AHEAD). **The server's 150 MB** (`core/server/Kit`): 64 baked unasked, above 120 it lets go what no client has any more, above 150 it names the lands.
 - **What is near comes first** (server and phone; plain things nearer than 40 studs stay hidden), the cover waits for them; films stay on quality 3 (`args.quality`).
-- **`Critters.Mine(line, stuff, form)`** = her own four bodies before all others, **`Critters.Foe(...)`** = those of the wild one she may meet next, right after. **`Critters/Inside`**: whoever has the camera inside her body fades to 0.85 (from within, an outline is a black sky).
+- **`Critters.Mine(line, stuff, form)`** = her own four bodies before all others, **`Critters.Foe(...)`** = those of the wild one she may meet next, right after. **`Critters/Inside`**: whoever has the camera inside her body steps back (from within, an outline is a black sky). **Skin and ink hull are one mesh: never leave a body or a tree between 0 and 1 of transparency, the hull lies over it in black rags.** `World/Kit`: what is larger than 20 studs is no box; it grows out of the ground in 0.35 s.
+- **The place is packed** (`lune run scripts/pack -- <place>`, zstd, every block compared): 79.8 to 57.3 MB in 3 s, opened and played in Studio. A publish build must call it, too.
+- **Taken at the start, client Lua, about 48 MB** (`labs/play` prints it): Land 9.4, Stage 6.0, Hero 4.1, Hero_studio 3.7, Mount 3.4, Critters 2.4, Story 1.7, Big 1.7 .. The whole heap in play is 114 to 142 MB.
+- **Frame report** (previews/reports/frame.md), before and after: `Store:Get` 2.18 to 0.063 us; critters nobody sees at quality 1: every sixth frame, posing 1 ms at most (was 2). `Rig.cache`: 48.4 KB a rig, 108 rigs 5.2 MB: stays. Open: a cold square of ground (land), a herd that wakes (wild), stream drops (land).
+- **Recipes:** 10,000 triangles at most; the field `most = n` sets a lower limit, never a higher one; Land 160,000 in all, Toon carved 80,000.
+- **Light:** night = the sun where the moon would stand, share 0.3 (ground 0.148). Noon 0.56, too much: `Stage/Measure` SUN 0.34, DEEP 0.24, the air half as thick when the sun is low; to be tuned in Studio.
+- **Words outside the interface:** `core/server/Farewell` (why a ranch could not be opened), `Critters/Cards` (cards of Film City), en, es, pt.
 - **`labs/play` scenes that act in a player's name** (`stage.call("call", ...)`) now reach her phone; before, `busy` stayed "film" and home, hammer and thumb did nothing.
 - **Specs of the old game** (tower of worlds) lie in `core/tests/sky`: by name or `--all`. KitWorlds and three cases of KitSoon are red there.
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
@@ -36,4 +42,10 @@ Wishes to session `b2c8e4d6`. The place is built from HEAD: commit what you want
 | 3 | fight | `bus3_fight_1`: house won in 6 beats in 20 s, 1.25 s blind; both fighters plain stand-ins for four beats, because the loaders starved on long frames (mended: `Cover`) |
 | 4, 23:25Z | fight (quality 3, mains power) | `bus4_fight_1/2`: house won in 6 to 8 beats; 38 pictures a second, median 19 ms, 95 % 48; moving after 7 s; blind 5.5 s, nearly all while the scene skips minute one; black sky from inside a body (mended); the other one an egg for 8 s (`Critters.Foe`) |
 | 4 | home | `bus4_home_1..3`: teacup to house, tower, room, night; 46 a second, median 17 ms, 95 % 38; to size 3 = 103 ms median; client Lua 100 MB; night sky black (lead mends) |
-| 5 | fight, home, ride, feet, laws, minute one | running |
+| 5, 25 Dec 00:55Z | night (quality 3, all of bus 5) | `previews/wild/engine_hour_*.jpg`: painted sky, no black |
+| 5 | fight | `bus5_fight_1/2`: 8 beats in 30.6 s, both whole from the first moment; blind 1.0 s; 33 a second, 95 % 53 ms; the black in the holding is her trail (hero) |
+| 5 | home | `bus5_home_1/2`: day, dusk, night; to size 3 = 21.8 ms median (was 103); 42 a second; blind 0.25 s; through the door one sees only the lawn (home) |
+| 5 | ride, feet, laws | `bus5_ride_1`, `bus5_feet_1`, `bus5_laws_1`: blind 0.25 to 0.5 s; 36 to 39 a second; the hill veiled (Inside, body mends) |
+| 5 | change of size, a wild one | `bus5_grow_1`, `bus5_meet_1`: staged badly, new scenes `grow` and `meet` are ready |
+| 5, last round | grow, meet, fight, home with the door, on a build with the eye of body | waits for Studio and body's commit |
+- 2026-12-25T00:50:24Z doing: engine: Studio bus 5 from 19:56 (night, beside, fight, wild one, home, ride, feet, laws) | next: weights of the client's Lua, yard check
