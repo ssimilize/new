@@ -82,7 +82,9 @@ return function(t)
 			w.Tasks:Finish(p, "round_dog")
 			w.Tasks:Finish(p, "warm_basket")
 			expect(w.paid.sewn).toEqual({ "plush game" })
-			w.Tasks:Finish(p, "pudding_pond")
+			w.Tasks:Finish(p, "pudding_pond") -- Jelly has one as well
+			expect(w.paid.sewn).toEqual({ "plush game" })
+			w.Tasks:Finish(p, "third_stone")
 			expect(w.paid.sewn).toEqual({ "plush game", "toon game" })
 			for land, kinds in Config.OWN do
 				for kind in kinds do

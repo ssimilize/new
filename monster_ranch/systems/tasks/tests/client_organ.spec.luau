@@ -34,7 +34,27 @@ return function(t)
 				for n = 1, Plan.MANY do
 					local by = plan.wanted[n] - view.sleepers[n].size
 					if by ~= 0 and (pass == 2 or by < 0) then
+						local Hand = c.kernel:Get("Big")
+						local before = string.format(
+							"start %s wanted %s sizes %s by %d free %d/%d",
+							table.concat(plan.start, ""),
+							table.concat(plan.wanted, ""),
+							table.concat(r:Now("snore_meadow").sizes, ""),
+							by,
+							Hand:Free(),
+							h:System("Big"):Free(r.p)
+						)
 						slide(n, by)
+						if view.sleepers[n].size ~= plan.wanted[n] then
+							print(
+								"organ:",
+								before,
+								"then",
+								Hand:Free(),
+								h:System("Big"):Free(r.p),
+								h:System("Big"):Size(now.keys[n])
+							)
+						end
 						expect({ n, view.sleepers[n].size }).toEqual({ n, plan.wanted[n] })
 					end
 				end

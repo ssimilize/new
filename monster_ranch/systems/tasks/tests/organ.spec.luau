@@ -156,6 +156,7 @@ return function(t)
 				w.h:Call(p, "Big.Size", { key = hint.key, size = hint.to })
 				w.h:Advance(0.2)
 			end
+			w.h:Advance(0.2) -- the shelf looks five times a second
 			expect(Plan.wrong(plan, now.sizes)).toBe(0)
 			expect(w:State(ID).till).toBe(false)
 			w.h:Advance(Plan.REST + 0.4)

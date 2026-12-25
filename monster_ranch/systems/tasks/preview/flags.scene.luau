@@ -17,6 +17,19 @@ return function(s)
 	s:Shot("the first one flies")
 	s:Step(1.2)
 	s:Shot("there")
+	-- under thunder, frost and a golden hour she has won here before; now a rainbow
+	local function dyed(bits: number)
+		f.real.c.kernel.Store:ApplyPatches({ { "profile.Caps.stripes", { round_dog = bits } } })
+	end
+	dyed(1 + 2 + 8)
+	s:Step(4)
+	dyed(1 + 2 + 4 + 8)
+	s:Step(2.4)
+	s:Shot("the rainbow's ribbon flies")
+	dyed(1023)
+	f:Look({ spot.X * 0.7, 6, spot.Z + 13 }, { spot.X - 3, 4, spot.Z }, 50)
+	s:Step(8)
+	s:Shot("all ten")
 	for _, row in
 		{
 			{ "goose_crossing", 40 },

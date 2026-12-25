@@ -564,7 +564,7 @@ return {
 			{
 				id = "snore",
 				kind = "bedtime",
-				x = 290,
+				x = 300, -- out of Grandpa's back, he is broader since 24 Dec
 				z = 50,
 				beds = { { 410, 70 }, { 335, -185 }, { 310, 220 } },
 			},
@@ -979,7 +979,7 @@ return {
 	-- The games that only this land has: the first of them sews the piece "game" of its patch. Every other game with sew = "game" pays the
 	-- same, but sews nothing there.
 	OWN = {
-		toon = { pudding = true, boats = true },
+		toon = { boats = true, turnip = true },
 		plush = { night = true, zip = true },
 		jelly = { parcel = true, mould = true },
 	} :: { [string]: { [string]: boolean } },
