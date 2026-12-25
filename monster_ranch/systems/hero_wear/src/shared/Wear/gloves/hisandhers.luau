@@ -151,22 +151,19 @@ return {
 					V(-0.12 * k * side, low - 0.14 * h, -0.2 * k),
 					V(-0.17 * k * side, low - 0.5 * h, -0.39 * k)
 				local long = (b - a).Magnitude
-				local thumbs = w.Loft.make(
-					{
-						{ 0, thick * 0.8 },
-						{ long * 0.45, thick * 1.04 },
-						{ long * 0.85, thick * 0.92 },
-						{ long + thick * 0.45, thick * 0.5 },
-						{ long + thick * 0.62, 0.01 },
-					},
-					{
-						sides = if big then 10 else 8,
-						crisp = 80,
-						bottom = false,
-						top = false,
-						colour = colour,
-					}
-				)
+				local thumbs = w.Loft.make({
+					{ 0, thick * 0.8 },
+					{ long * 0.45, thick * 1.04 },
+					{ long * 0.85, thick * 0.92 },
+					{ long + thick * 0.45, thick * 0.5 },
+					{ long + thick * 0.62, 0.01 },
+				}, {
+					sides = if big then 10 else 8,
+					crisp = 80,
+					bottom = false,
+					top = false,
+					colour = colour,
+				})
 				Cut.split(thumbs, function(_, y)
 					return y - long * 0.88
 				end, other)

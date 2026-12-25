@@ -15,7 +15,7 @@ local V = Vector3.new
 local rad, sin, cos, abs, max, min, sqrt =
 	math.rad, math.sin, math.cos, math.abs, math.max, math.min, math.sqrt
 
-local ROOT = V(1.24, 0.6, 0.12) -- where the right flap is buttoned on
+local ROOT = V(1.33, 0.6, 0.12) -- where the right flap is buttoned on
 local JOY = { star = 2, gift = 2, cheer = 2.2, love = 2, laugh = 2, launch = 1.4 }
 local STEP = 0.36
 
@@ -229,7 +229,7 @@ return {
 				end)
 			end
 			local at = CFrame.new(ROOT.X * side, ROOT.Y, ROOT.Z)
-				* CFrame.Angles(0, 0, rad(9 * side))
+				* CFrame.Angles(0, 0, rad(15 * side))
 				* CFrame.Angles(0, rad(-90 * side), 0)
 			put(Small.move(w, one, at), "flap", bind)
 			put(
