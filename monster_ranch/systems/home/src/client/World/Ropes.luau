@@ -7,6 +7,7 @@
 
 local replicated = game:GetService("ReplicatedStorage")
 local Stack = require(replicated.Systems.Home.Stack)
+local Prompt = require(script.Parent.Prompt)
 
 local Ropes = {}
 Ropes.__index = Ropes
@@ -45,7 +46,7 @@ function Ropes:_hang(root: string, foot: Vector3, tip: Vector3, on: Vector3, key
 			{ parent = yard.folder, scale = scale }
 		)
 	end
-	one.stop = ctx.UI.Touch({
+	one.stop = Prompt(ctx, {
 		At = function()
 			local me = yard.me()
 			local high = me ~= nil and me.Y > (foot.Y + tip.Y) / 2

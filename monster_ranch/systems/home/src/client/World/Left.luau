@@ -10,6 +10,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Config = require(replicated.Systems.Home.Config)
 local Face = require(script.Parent.Face)
+local Prompt = require(script.Parent.Prompt)
 
 local Left = {}
 Left.__index = Left
@@ -44,7 +45,7 @@ function Left:_put(user: number, n: number)
 	light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 214, 120), 16, 1.2
 	light.Parent = one.face
 	one.stop = user == ctx.Player.UserId
-		and ctx.UI.Touch({
+		and Prompt(ctx, {
 			At = function()
 				return one.frame * GLOW
 			end,

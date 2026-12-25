@@ -72,6 +72,16 @@ local function off(self: any, cut: boolean, lost: boolean?)
 	end
 end
 
+-- By her place, as the touch was counted: her body comes a moment later, and the first step onto a toy was lost.
+function Me:Near(piece: any): boolean
+	local character = self.stage.ctx.Player.Character
+	if not character or not character.PrimaryPart or self.stage.away() then
+		return false
+	end
+	local way = (feet(self) - piece.At.Position) * Vector3.new(1, 0, 1)
+	return way.Magnitude < piece.Size * piece.Scale + 3.5
+end
+
 function Me:Fling(studs: number)
 	local Mount, piece = mount(self), self.piece
 	if Mount and piece and self:Near(piece) then
@@ -155,7 +165,7 @@ end
 
 function Me.new(yard: any): any
 	local guest = Guest.player(yard)
-	guest.Fling, guest.Ride, guest.Free = Me.Fling, Me.Ride, Me.Free
+	guest.Near, guest.Fling, guest.Ride, guest.Free = Me.Near, Me.Fling, Me.Ride, Me.Free
 	return guest
 end
 

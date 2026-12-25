@@ -1,0 +1,37 @@
+{
+  "title": "Home",
+  "summary": "A player's ranch: where it is, what stands there, who may touch it.",
+  "generated_at": "2026-12-24 23:22",
+  "items": [
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-cards.jpg",
+      "caption": "The first evening at the hammer: an empty bag opens on what can be made, the cards say what is missing, a touch marks the next crumb, (24 Dec 23:22, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-hands.jpg",
+      "caption": "Building on the real ground of the land: a tower, a row out of a tail, a hill, a house from inside, evening. (24 Dec 22:33, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-gains.jpg",
+      "caption": "What the steps leave standing, and six pieces guests of the week bring, side by side on bare ground. python tools/shot.py home/gains --strip 2 (24 Dec 20:22, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-morning.jpg",
+      "caption": "Film two, the shots of home (design/wild/FILM.md: 1, 2), played on the real ground with her own camera: out of the pocket and through (24 Dec 19:31, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-first.jpg",
+      "caption": "The first evening at home, one: she comes home, puts a house down and makes it large; somebody saw it, comes with a present and (24 Dec 19:00, older than the code)"
+    },
+    {
+      "kind": "image",
+      "file": "../../../build/previews/home/home-doll.jpg",
+      "caption": "A house opened: what is seen of it from the doorstep, from the side and from a shelf, on bare ground. python tools/shot.py home/doll --strip 2 (24 Dec 18:35, older than the code)"
+    }
+  ]
+}

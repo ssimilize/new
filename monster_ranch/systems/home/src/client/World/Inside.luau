@@ -17,6 +17,7 @@ local Things = require(replicated.Systems.Home.Things)
 
 local Nights = require(script.Parent.Nights)
 local Portrait = require(script.Parent.Portrait)
+local Prompt = require(script.Parent.Prompt)
 
 local Inside = {}
 Inside.__index = Inside
@@ -649,7 +650,7 @@ function Inside:_poles()
 			)
 			table.insert(
 				self.touches,
-				ctx.UI.Touch({
+				Prompt(ctx, {
 					At = function()
 						return at.Position + Vector3.new(0, 2.5 * scale, 0)
 					end,
@@ -787,8 +788,9 @@ end
 
 function Inside:_leave()
 	if self.here then
-		local me = self.yard.me()
-		if me and (me - self.frame.Position).Magnitude > ASLEEP then
+		local me, Mount = self.yard.me(), self.ctx:Get("Mount")
+		local dreams = not me and Mount ~= nil and Mount:Busy() == "dream" -- as long as that holds her she is nowhere at home
+		if dreams or me and (me - self.frame.Position).Magnitude > ASLEEP then
 			self.away = { slot = self.slot, size = self.size, till = nil }
 		end
 		self.here = false
@@ -796,7 +798,6 @@ function Inside:_leave()
 		self.left = self.slot
 		self.camera:Release(0.5)
 		self.camera = nil
-		local Mount = self.ctx:Get("Mount")
 		if Mount and Mount.World then
 			Mount:World(nil)
 		end

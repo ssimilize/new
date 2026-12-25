@@ -8,6 +8,7 @@
 
 local replicated = game:GetService("ReplicatedStorage")
 local Config = require(replicated.Systems.Home.Config)
+local Prompt = require(script.Parent.Prompt)
 
 local Gains = {}
 Gains.__index = Gains
@@ -79,7 +80,7 @@ function Gains:_put(row: any)
 	self.all[row.id] = one
 	if row.id == "bell" then
 		one.swing = ctx.World.Kit:Put("toon/home_bell_cup", CFrame.new(), { parent = self.yard.folder })
-		one.stop = ctx.UI.Touch({
+		one.stop = Prompt(ctx, {
 			At = function()
 				return one.thing:GetPivot().Position + V(0, 4.4, 0)
 			end,

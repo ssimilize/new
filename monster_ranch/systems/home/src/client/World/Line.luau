@@ -9,6 +9,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Firsts = require(replicated.Content.Firsts)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
+local Prompt = require(script.Parent.Prompt)
 
 local Line = {}
 Line.__index = Line
@@ -94,7 +95,7 @@ function Line:_hang(index: number, id: string, new: boolean)
 	}
 	one.at = self.ropes[rope].frame * CFrame.new(Rules.peg(place))
 	one.hop = if new then self.clock else nil
-	one.stop = ctx.UI.Touch({
+	one.stop = Prompt(ctx, {
 		At = function()
 			return one.at.Position - V(0, 0.7, 0)
 		end,
