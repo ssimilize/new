@@ -25,6 +25,7 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | The air counts from the first metre | `Atmosphere.Density` lies on everything behind the fence already: 0.3 of the painted value, `Offset` 0. |
 | A rough surface catches a low sun | The shine of a low sun spreads over a whole hero with `Roughness` 1 and lays a white fog on her. A black `RoughnessMap` (one of 8 x 8 for all) ends it; the glow map then needs `EmissiveStrength` 2.6 by day and 2.4 at night for paint at 0.56. |
 | A slow start says nothing about the machine | While the game loads every frame is long. Our own level (`Stage/Quality`) went down to the lowest in those seconds and stayed there for the whole visit: no shadows on a good PC. Frames under a cover do not count now, and soon after the start it tries to go up again. |
+
 - [M] 25 Dec 2026: **a painted sky fades out while the sun is under the horizon** (black behind every night). The sun therefore stands where the moon would, with 0.3 of
   his strength, and the sky stays `Opaque`. Ground of Toon at quality 3, linear: 22 h 0.148 (the engine's own moon 0.092), 6 h 0.278, 18.2 h 0.177 in shade and 0.33 in light, 12 h 0.56.
 
@@ -37,6 +38,7 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | What counts under it | `Color` and `EmissiveStrength`, both can be written by scripts at any time. Not the vertex paint: a corner without a place in the picture shows the texel it points at, times 3 (white = a glaring patch). Maps cannot be swapped: write into the live picture (`WritePixelsBuffer`). |
 | What it costs | 4 bytes a texel for as long as any clone shows it (1024 = 4 MB, 512 = 1 MB, 256 = 0.25 MB). `core/client/Hero/Live` counts them. |
 | A picture on it | A baked picture ignores its own transparency on the part and ignores the part's `Color`; vertex paint multiplies it. See-through hair needs a `SurfaceAppearance`, and its `AlphaMode` can only be written while editing: keep a saved template with `Transparency` in the place and clone it. |
+
 - [M] 25 Dec 2026: **skin and ink hull are one mesh, so a body is either there or not.** With a transparency between 0 and 1 the inner side of the hull is drawn over the skin in
   black rags (trees that faded in, a giant at 0.85). Let things grow, or cut.
 
