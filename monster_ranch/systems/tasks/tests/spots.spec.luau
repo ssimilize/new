@@ -57,6 +57,40 @@ return function(t)
 			expect(place.spot ~= spot).toBe(true)
 		end)
 
+		it("stay for whoever is on her way there, and move once nobody is", function()
+			local w = World.make()
+			local coming, asked = true, {}
+			w.stubs.Caps = {
+				Awake = function()
+					return true
+				end,
+				Wake = function() end,
+				Coming = function(_, id: string, x: number, z: number): boolean
+					asked[id] = { x, z }
+					return coming
+				end,
+			}
+			w = w:Use(t.TestKernel.new({ systems = World.SYSTEMS, stubs = w.stubs }))
+			local p = w:Join(3)
+			away(w, p)
+			local place = w.Tasks:Place(ID)
+			local x, z, spot = place.x, place.z, place.spot
+			w.h:Advance(Lands.DAY)
+			expect({ place.x, place.spot, w:State(ID).spot }).toEqual({ x, spot, spot })
+			local ids = 0
+			for id, at in asked do
+				if string.find(id, ID, 1, true) then
+					ids += 1
+					expect(at).toEqual({ x, z }) -- asked for where it stands, not for where it goes
+				end
+			end
+			expect(ids).toBe(1) -- one and the same thing all the while: Caps counts its ninety seconds once
+			coming = false
+			w.h:Advance(5)
+			expect(place.spot ~= spot).toBe(true)
+			expect(w:State(ID).spot).toBe(place.spot)
+		end)
+
 		it("can be played wherever they are", function()
 			local w = World.new()
 			local p = w:Join(3)

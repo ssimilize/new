@@ -525,16 +525,16 @@ end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────
 
--- Nobody sees it go, and nobody sees it come.
+-- Nobody sees it go, nobody sees it come, and nobody is on her way to it (Caps keeps it for her, ninety seconds at the most).
 local function unseen(place: any, n: number): boolean
-	local to = place.all[n]
+	local to, Caps = place.all[n], ctx:GetSystem("Caps")
 	return #shelf.Mount:Within(place.x, place.z, Config.UNSEEN) == 0
 		and #shelf.Mount:Within(to.x, to.z, Config.UNSEEN) == 0
+		and not (Caps and Caps:Coming(`task {place.id} {times[place.id]}`, place.x, place.z))
 end
 
 -- The next one happens here, or where it stands today.
 local function open(place: any)
-	times[place.id] = (times[place.id] or 0) + 1
 	Flags.Fresh(place.id)
 	local before = ctx:Global().open[place.id]
 	if before and kinds[place.kind].Close then
@@ -544,6 +544,7 @@ local function open(place: any)
 	if spot and spot ~= place.spot and (not place.spot or unseen(place, spot)) then
 		Rules.move(place, spot)
 	end
+	times[place.id] = (times[place.id] or 0) + 1 -- after the move: until then it is still the old one somebody may run to
 	local seed = Rng.seed(place.id, Rules.day(ctx:Exact()), times[place.id])
 	local kind = kinds[place.kind]
 	ctx:Global().open[place.id] = {
