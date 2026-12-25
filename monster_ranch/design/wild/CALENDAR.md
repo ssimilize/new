@@ -29,22 +29,23 @@ Dates live in `content/Opening.luau`, the rules in `NUMBERS.md` 22 F.24 and 25 (
 | Day | New | What it needs | State |
 |---|---|---|---|
 | 0 | three lands; champions come back from the first day | | built |
-| 3 | care: a giant's bath, thorn, breakfast | | under way |
-| 7 | giants at dusk, every third sunset | | built: king and kitten, three more under way |
-| 10 | the raft: a hill that swims | | under way |
+| 3 | care: a giant's bath, thorn, breakfast | | built |
+| 7 | giants at dusk, every third sunset; another one joins on day 14 (kitten), 28 (angler), 42 (kraken), 56 (sheep) | | built, all five |
+| 10 | the raft: a hill that swims | | under way (`built = false`: it calls nobody) |
 | 14 | Suction Night | home step 3 | built |
-| 17 | the suction train | | under way |
+| 17 | the suction train | | built |
 | 21 | Painted Forest | | to build |
-| 24 | warm: the whole server for one small one | | under way |
+| 24 | warm: the whole server for one small one | | built |
 | 28 | Small Cup, every evening, every week another rule | own day 8, three friends who have won | built |
-| 31 | kites | | under way |
+| 31 | kites | | under way (`built = false`: they call nobody) |
 | 35 | dreams | own day 15, or taken along | built |
 | 42 | Fluff Peaks | | to build |
 | 49 | shops of the folk (planned for 77) | home step 5 | rules are there, the rooms are not (`built = false`) |
 | 56 | plans of the whole server, one a week (planned for 77) | home step 6 | to build |
 | 63 | Clay Canyon | | to build |
 | 70, 77 | nothing new yet: the weekly rule and the next giant carry them | | open |
-| 84, 98, 105, 112 to 119, 126 | Foil Fair, the laws go visiting (`NUMBERS.md` 22.43), Film City, the Great Cup, the Moon | | |
+| 84, 98, 105, 126 | Foil Fair, the laws go visiting (`NUMBERS.md` 22.43), Film City, the Moon | | to build |
+| 112 to 119 | the Great Cup | three evenings with a Small Cup | built |
 
 **Whoever starts later** meets the same things on her own days, one invitation at a time and never two within three days: care from own day 2, the others from own day 5: dusk giants, raft, Suction Night, train, Small Cup, Painted Forest, warm, dreams, kites, shops, Fluff Peaks, plans, then the other lands; seven days between two lands (D171). Nothing others do in front of her is ever closed.
 

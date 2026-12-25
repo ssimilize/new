@@ -524,7 +524,7 @@ return function(t)
 			local last
 			for _, up in w.rose do
 				local kind = string.match(up.id, "^news (%S+)") or up.id -- what she does again is each time another game
-				expect(kind == last).toBe(false)
+				expect(kind == last and not up.near).toBe(false) -- one she finds may be, where there is nothing else
 				last = kind
 			end
 			expect(#w.h:Section(p, "Caps").shown <= News.KEEPS).toBe(true)
@@ -625,7 +625,7 @@ return function(t)
 				expect(save.sun <= Firsts.sun(w.Now()) + 1).toBe(true)
 				w.Go(p)
 				w.Done(p, "Tasks.Done", { task = "round_dog", kind = "race" }) -- known, nothing new
-				w.h:Advance(150)
+				w.h:Advance(110)
 				expect(w.Caps:Up(p)).toBe(nil) -- she has time for what she has come to
 			end
 		)

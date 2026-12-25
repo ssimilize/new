@@ -17,6 +17,7 @@
 	      list = { { kind, what, x, z, land, worth = 0..1, id?, cap? } }      what she could do today; id = a row of content/Firsts, cap =
 	             the row whose cap it wears
 	      shown = { "kind what" }, the newest last
+	  News.same(item, shown) -> boolean     it is of the kind of the last one (rule 1)
 	  News.key(item) -> "kind what"         News.id(item) -> the id of its cap: that of a row of content/Firsts, or "news kind what"
 	  News.show(shown, key)                 it hangs now: into the list, the oldest one out
 	  News.daily(day, minutes) -> n         so many of what is used up, after so many minutes of play today
@@ -136,6 +137,10 @@ end
 
 local function kindOf(key: string): string
 	return string.match(key, "^%S+") or key
+end
+
+function News.same(item: any, shown: { string }): boolean
+	return #shown > 0 and item.kind ~= "again" and kindOf(shown[#shown]) == item.kind
 end
 
 function News.pick(list: { any }, shown: { string }, seed: any, full: boolean?): any

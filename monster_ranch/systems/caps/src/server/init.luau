@@ -273,9 +273,13 @@ local function fly(player: any, at: any, now: number, far: boolean): (boolean, b
 	else
 		local seed, stood = player.UserId .. " " .. Firsts.sun(now), today(save, now)
 		local list = wants:List(player, at, save, state)
-		local full = stood.n >= News.daily(state.day, stood.m or 0) and (dry[player] or 0) < News.DRY
+		local first = (dry[player] or 0) < News.DRY -- a look round that found nothing: now anything will do
+		local full = stood.n >= News.daily(state.day, stood.m or 0) and (far or first)
 		local item =
 			News.pick(if far then list else News.near(list, at.x, at.z, full), save.shown, seed, full)
+		if item and not far and first and News.same(item, save.shown) then
+			item = nil
+		end
 		if item then
 			if News.STANDS[item.kind] then
 				stood.n += 1
