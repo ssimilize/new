@@ -28,8 +28,10 @@ function Noses.new(ctx: any, where: (any) -> any): any
 		ctx = ctx,
 		where = where,
 		riders = Providers.new("Mount.Noses"),
-		paid = {}, -- [pair] = the day of the land on which it was paid
-		close = {}, -- [pair] = true: they have not parted since
+		paid = {}, -- [pair] = true: today, `day`
+		day = 0,
+		close = {}, -- [pair] = when it was seen last: they have not parted since
+		swept = 0,
 		shines = {}, -- [player] = { [who] = when that light goes }
 	}, Noses)
 end
@@ -82,17 +84,24 @@ function Noses:_meet(pair: string, a: any, b: any)
 	if gap(a, b) > (if self.close[pair] then Config.NOSES.part else 1) then
 		self.close[pair] = nil
 		return
-	elseif self.close[pair] or not (sees(a, b) and sees(b, a)) then
+	elseif self.close[pair] then
+		self.close[pair] = ctx:Exact()
+		return
+	elseif not (sees(a, b) and sees(b, a)) then
 		return
 	end
-	self.close[pair] = true
+	self.close[pair] = ctx:Exact()
 	local day = math.floor(ctx:Exact() / Lands.DAY)
+	if self.day ~= day then -- every day brings new wild ones: yesterday's are forgotten
+		self.day = day
+		table.clear(self.paid)
+	end
 	local lights = { false, false }
-	if self.paid[pair] ~= day then
+	if not self.paid[pair] then
 		lights[1] = self:_lights(a.player, b.id)
 		lights[2] = b.player ~= nil and self:_lights(b.player, a.id)
 		if lights[1] or lights[2] then
-			self.paid[pair] = day
+			self.paid[pair] = true
 		end
 	end
 	ctx.Net:FireAll("Noses", {
@@ -126,6 +135,15 @@ function Noses:Look()
 		for _, list in self.riders:List(a.x, a.z, a.tall * 2 + 60) do
 			for _, b in list do
 				self:_meet(a.id .. b.id, a, b)
+			end
+		end
+	end
+	local now = self.ctx:Exact()
+	if now - self.swept > 60 then -- one of the two is far away or no more
+		self.swept = now
+		for pair, seen in self.close do
+			if now - seen > 60 then
+				self.close[pair] = nil
 			end
 		end
 	end

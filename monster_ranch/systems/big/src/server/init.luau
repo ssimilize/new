@@ -320,11 +320,17 @@ local function steady(user: number): boolean
 	return false
 end
 
+local faints: { [string]: boolean } = {} -- can bodies of this kind be too large for themselves? Who says no is not asked every second
+
 -- Larger than it has lived for: twelve seconds, then it hiccups and the light is back in the hand. The first clock counts, whatever
 -- it becomes meanwhile; a memory won in time and it stays.
 local function swoons(key: string)
 	local body = owned[key]
 	local look = body and not plays[body.user] and not steady(body.user) and Big:Look(key) or nil
+	if look then
+		local kind = string.sub(key, 1, 1)
+		faints[kind] = faints[kind] or look.holds ~= nil
+	end
 	local faint = look ~= nil and look.holds ~= nil and body.size > look.holds
 	if faint == (dizzy[key] ~= nil) then
 		return
@@ -913,9 +919,7 @@ function Big:Play(player: any, lights: number?, why: string?)
 				resize(player, key, { owner = user, natural = body.natural }, body.natural)
 			end
 		end
-		if why == "stay" then
-			fit(player)
-		end
+		fit(player) -- what she had borrowed may have flown home during the round, while what she had lent has not
 		for key, size in play.was do
 			while why == "stay" and size > 0 and not Big:May(player, key, size) do
 				size -= 1 -- as large as her own lights carry her
@@ -998,8 +1002,10 @@ function Big.Init(context)
 		settle(function(loan)
 			return loan.back and loan.back <= now
 		end)
-		for key in owned do
-			swoons(key) -- a fight has begun or is over, it has won a memory
+		for key, body in owned do
+			if body.size > 0 and faints[string.sub(key, 1, 1)] ~= false then
+				swoons(key) -- a fight has begun or is over, it has won a memory
+			end
 		end
 		for key, till in table.clone(dizzy) do
 			local body, look = owned[key], Big:Look(key)

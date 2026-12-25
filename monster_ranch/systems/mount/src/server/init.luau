@@ -515,6 +515,13 @@ function Mount:Foot(player: any, on: boolean): boolean
 		return false
 	end
 	if row.foot ~= on then
+		if on then -- on foot nobody sits behind her
+			for _, other in ctx:Players() do
+				if Mount:Behind(other) == player then
+					off(other)
+				end
+			end
+		end
 		row.foot = on
 		dirty(player)
 		ctx.Bus:Publish("Footed", player, { on = on })
@@ -634,6 +641,7 @@ function Mount.Init(context)
 			return not (
 				here
 				and there
+				and not hidden(player, other)
 				and (
 					Mount:Near(player, there.x, there.z, Config.REACH)
 					or Mount:Near(other, here.x, here.z, Config.REACH)
@@ -725,7 +733,7 @@ function Mount.PlayerRemoving(player)
 			off(other)
 		end
 	end
-	at[player], shrunk[player], asked[player] = nil, nil, nil
+	at[player], shrunk[player], asked[player], lets[player.UserId] = nil, nil, nil, nil
 	noses:Gone(player)
 	for pair in table.clone(pals) do
 		if table.find(string.split(pair, "_"), tostring(player.UserId)) then
