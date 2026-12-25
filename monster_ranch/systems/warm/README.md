@@ -40,7 +40,7 @@ throws one to its tip, and down it goes.
 - Speeds of `Mount:Fling` and `Mount:Seen` are those of the world, also on her head; places of `Ride` turn with her. In Toon both are the same, so test
   in Jelly.
 - A land that opens needs a row in `STANDS`; `lune run labs/warm/map <land>` shows where there is room.
-- Stills without a slot: `lune run labs/warm/see build/warm.json` (with `up`: the growing), then `python labs/warm/view.py build/warm.json build/shots/warm.jpg`.
+- Stills without a slot: `lune run labs/warm/see build/warm.json` (with `up toon`: the growing, on her true place), then `python labs/warm/view.py build/warm.json build/shots/warm.jpg`.
 
 ## Runs
 

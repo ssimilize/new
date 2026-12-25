@@ -43,18 +43,9 @@ local ctx = {
 	},
 }
 local out: any = { [".poses"] = {} }
-for _, entry in
-	Recipes.collect({
-		GetChildren = function()
-			return { Loader.game:GetService("ReplicatedStorage").Systems.Warm }
-		end,
-	})
-do
-	if string.find(entry.name, "_far") then
-		continue
-	end
+local function write(made: any): { any }
 	local pieces = {}
-	for i, piece in Recipes.compute(entry).pieces do
+	for i, piece in made.pieces do
 		local s = piece.shape
 		local corners, p, n = s:Corners(), {}, {}
 		for k, v in s.f do
@@ -65,7 +56,19 @@ do
 		pieces[i] =
 			{ material = piece.material, clear = piece.transparency or 0, p = p, n = n, c = s.c, g = s.g }
 	end
-	out[entry.name] = pieces
+	return pieces
+end
+for _, entry in
+	Recipes.collect({
+		GetChildren = function()
+			return { Loader.game:GetService("ReplicatedStorage").Systems.Warm }
+		end,
+	})
+do
+	if string.find(entry.name, "_far") then
+		continue
+	end
+	out[entry.name] = write(Recipes.compute(entry))
 end
 
 local function pose(name: string, eye: any, to: any, fov: number, how: any)
@@ -103,6 +106,53 @@ if process.args[2] == "up" then
 		return 0
 	end
 	local view = { land = "toon", x = 0, z = 0, r = math.pi, phase = "rise", since = 0 }
+	-- With the name of a land behind it: her true place in it, with everything that stands there.
+	local things: { any } = {}
+	if process.args[3] then
+		local Lands = Loader.get("Content.Lands")
+		Lands.choose({ "toon", "plush", "jelly" })
+		local Things, Ground = Loader.get("Systems.Land.Things"), Loader.get("Systems.Land.Ground")
+		local stand = Loader.get("Systems.Warm.Config").STANDS[process.args[3]]
+		view.land, view.x, view.z, view.r = process.args[3], stand.x, stand.z, stand.r
+		flat = function(x, z)
+			return Ground.Floor(x, z)
+		end
+		local wanted = {}
+		for _, row in Things.of(process.args[3]) do
+			if (row.x - stand.x) ^ 2 + (row.z - stand.z) ^ 2 < 420 ^ 2 and (row.tall or 0) > 7 then
+				wanted[row.recipe] = true
+				table.insert(things, row)
+			end
+		end
+		for _, entry in Recipes.collect(Loader.game:GetService("ReplicatedStorage").Systems) do
+			if wanted[entry.name] and not out[entry.name] then
+				out[entry.name] = write(Recipes.compute(entry))
+			end
+		end
+		-- the meadow as one sheet
+		local p, n, c, g = {}, {}, {}, {}
+		local CELL, HALF = 20, 700
+		for x = -HALF, HALF - CELL, CELL do
+			for z = -HALF, HALF - CELL, CELL do
+				for _, corner in { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 1, 0 } } do
+					local px, pz = stand.x + x + corner[1] * CELL, stand.z + z + corner[2] * CELL
+					table.insert(p, px)
+					table.insert(p, Ground.Floor(px, pz))
+					table.insert(p, pz)
+					for _, v in { 0, 1, 0 } do
+						table.insert(n, v)
+					end
+				end
+				for k = 1, 6 do
+					table.insert(c, if (x + z) / CELL % 2 == 0 then 0x8FD468 else 0x86CB62)
+					if k < 3 then
+						table.insert(g, 0)
+					end
+				end
+			end
+		end
+		out["meadow"] = { { material = "SmoothPlastic", clear = 0, p = p, n = n, c = c, g = g } }
+	end
 	local function still(name: string, phase: string, t: number, eye: any, to: any, fov: number, more: any?)
 		view.phase = phase
 		view.since = 1000 - t
@@ -125,7 +175,15 @@ if process.args[2] == "up" then
 		for n = 1, 5 do
 			riders[n] = Ride.path(
 				view,
-				{ n = n, of = 5, kind = "rise", at = view.since, x = n * 3 - 9, y = 0, z = 14 },
+				{
+					n = n,
+					of = 5,
+					kind = "rise",
+					at = view.since,
+					x = view.x + n * 3 - 9,
+					y = flat(view.x, view.z),
+					z = view.z + 14,
+				},
 				1000,
 				flat
 			)
@@ -141,6 +199,9 @@ if process.args[2] == "up" then
 			end
 		elseif more and more.head then
 			eye, to = head * eye, head * to
+		else
+			local here = V(view.x, flat(view.x, view.z), view.z)
+			eye, to = here + eye, here + to
 		end
 		pose(name, { eye.X, eye.Y, eye.Z }, { to.X, to.Y, to.Z }, fov, how)
 		local list = out[".poses"][#out[".poses"]].list
@@ -155,7 +216,14 @@ if process.args[2] == "up" then
 		for _, at in riders do
 			put("warm/paw", at * C(0, 1, 0), 0.12, { 0.3, 0.8, 1 })
 		end
-		for i = 1, 60 do -- houses
+		if things[1] then
+			put("meadow", C(), 1)
+			for _, row in things do
+				local y = row.y or flat(row.x, row.z)
+				put(row.recipe, C(row.x, y, row.z) * roblox.CFrame.Angles(0, row.r or 0, 0), row.scale or 1)
+			end
+		end
+		for i = 1, if things[1] then 0 else 60 do -- houses
 			local a = i * 2.4
 			local r = 120 + 60 * math.sqrt(i)
 			put("warm/core", C(math.cos(a) * r, 5, math.sin(a) * r), 1.6, { 0.9, 0.5, 0.45 })
