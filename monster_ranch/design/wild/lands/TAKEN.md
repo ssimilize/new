@@ -14,3 +14,6 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | -54 | -364 | 75 | pan or tub of `care` before Burble | care |
 | jelly | 73 | 156 | 75 | pan or tub of `care` before Aunt Pancake, on the water | care |
 | jelly | 248 | 354 | 75 | pan or tub of `care` before Lamplight | care |
+| toon | -60 | -260 | 72 | lawn for rounds (raised a little, its own floor); wants the decor_tree at -94, -283 and the daisies away, no strewn things | plays |
+| plush | -200 | -500 | 72 | lawn for rounds, on the empty table beside the hats road | plays |
+| jelly | 385 | 205 | 72 | lawn for rounds; wants no strewn things there (nest, cherry) | plays |
