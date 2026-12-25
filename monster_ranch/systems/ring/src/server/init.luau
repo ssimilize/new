@@ -31,6 +31,8 @@
 	                                                habit? = Ring:Habit of somebody: it fights as she does
 	                                                a champion plays hidden, like people. Against a wild one that is no hill
 	                                                her friends may hop in, but the first of hers that rests ends it (RING.md 1)
+	  	  Ring:Enter(player, id) -> boolean, why        walks into a fight that is open, by the rules of Join; asks Roblox, so it may
+	                                                take a moment
 	  Ring:Duel(a, b, cup) -> id | nil, why         two players, hidden, the lights of the cup for both; nobody's Big moves
 	  Ring:Of(player) -> row of fights | nil        Ring:Stop(id, why)        Ring:Habit(player) -> { 68 numbers }
 ]]
@@ -1008,6 +1010,33 @@ local function welcome(fight: any, player: any): boolean
 	return fight.help or ctx.Services.Players.IsFriendsWith(player, owner.player.UserId)
 end
 
+function Ring:Enter(player: any, id: string): (boolean, string?)
+	local may = fights[id] and welcome(fights[id], player)
+	local fight = fights[id] -- asking Roblox has taken a moment
+	local inThere = 0
+
+	for _ in fight and fight.people or {} do
+		inThere += 1
+	end
+	local it = fight and fight.held and Wild:Get(fight.foe.key)
+	if not fight or fight.bout.phase ~= "open" or fight.bout.kind ~= "wild" then
+		return false, "This fight is over."
+	elseif not fight.first and (fight.alone or it and it.only and it.only ~= player.UserId) then
+		return false, "Not just now." -- one of the story: that is between those two
+	elseif not may then
+		return false, "Wait until you are called."
+	elseif inThere >= Config.MOST then
+		return false, "Four against one is enough."
+	elseif not Mount:Near(player, fight.x, fight.z, Config.REACH * 2) then
+		return false, "Go nearer."
+	end
+	local ok, why = enter(fight, player, true)
+	if ok then
+		show(fight)
+	end
+	return ok, why
+end
+
 local function check(ok: boolean, why: string?)
 	if not ok then
 		ctx:Fail(why or "Not just now.")
@@ -1078,27 +1107,7 @@ function Ring.Init(context)
 		end
 	end)
 	ctx.Net:Handle("Join", function(player, args)
-		local may = fights[args.fight] and welcome(fights[args.fight], player)
-		local fight = fights[args.fight] -- asking Roblox has taken a moment
-		local inThere = 0
-
-		for _ in fight and fight.people or {} do
-			inThere += 1
-		end
-		local it = fight and fight.held and Wild:Get(fight.foe.key)
-		if not fight or fight.bout.phase ~= "open" or fight.bout.kind ~= "wild" then
-			ctx:Fail("This fight is over.")
-		elseif not fight.first and (fight.alone or it and it.only and it.only ~= player.UserId) then
-			ctx:Fail("Not just now.") -- one of the story: that is between those two
-		elseif not may then
-			ctx:Fail("Wait until you are called.")
-		elseif inThere >= Config.MOST then
-			ctx:Fail("Four against one is enough.")
-		elseif not Mount:Near(player, fight.x, fight.z, Config.REACH * 2) then
-			ctx:Fail("Go nearer.")
-		end
-		check(enter(fight, player, true))
-		show(fight)
+		check(Ring:Enter(player, args.fight))
 	end)
 	-- Whoever is out of it still helps (NUMBERS.md 22.4): a loan like every other, it flies home after its 90 seconds.
 	ctx.Net:Handle("Lend", function(player, args)

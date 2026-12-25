@@ -213,16 +213,21 @@ Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival
               team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the
               solver's mix. "champion" and people are hidden, 2.4 s a beat. Without a brain it plays the habit of its stuff (`Brains.of`)
               brain "first" = the bridge: it has one star already, every beat waits, only the kitten is lit in beat one, she cannot lose. Against a wild one
-              that is no hill two more of hers may hop in, but the first that rests ends it; a friend who walks in brings one monster, and every body needs a star more
+              that is no hill two more of hers may hop in, but the first that rests ends it; a friend who walks in brings one monster
+
               Only the owner's own three end it; whoever helps and has three stars sits and watches. Afterwards whoever has hopped in is a kitten again
                        Wild ones have their power from the third land on, once; old hills always, once in every body. A wild kitten rests after one star
               What helpers hit stops at the last star of a body: the pop is the owner's, and so is the heart
-         Duel(player, other, cup, law?) -> id | nil, why
+                  Duel(player, other, cup, law?) -> id | nil, why
+         Enter(player, id) -> boolean, why      walks into an open fight by the rules of Join (the bridge calls it); asks Roblox, so it may take a moment
+
 
          Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
 Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
-         Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
+                  Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
+Stage    while a fight stands, `Stage.Fx.Throw(place, element) -> boolean` is the ring's: what a burst throws are clods, drops, buttons of this land, no blocks
+
 ```
 A hidden choice (people, champions) is **never** in G before the beat closes. Stars full on a wild one = `Big:Shake`: its lights are yours. On its last body: over, won.
 Cheat: late or forged answer. Closing time 0.2 s before the clash by server clock + 0.15 s; `off` decides ties only and is clamped to what the server saw (a tap that says it was in time counts as at most 0.4 s early). Budget 1 MB, 300 instances.

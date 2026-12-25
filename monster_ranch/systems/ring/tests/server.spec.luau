@@ -983,17 +983,21 @@ return function(t)
 			end
 		)
 
-		it("when she leaves it is over for her friend, too", function()
+		it("when she leaves it is over for her friend, too; the story lets her in by itself", function()
 			local m = Meadow.new()
-			local p, q = m:Join(nil, 1), m:Join(nil, 3)
+			local p, q, late = m:Join(nil, 1), m:Join(nil, 3), m:Join(nil, 3)
 			local key = m:Wild({ size = 2, only = p.UserId })
 			local id = m.Ring:Start(
 				{ p },
 				{ key = key, line = "budling", stuff = "ink", size = 2, kind = "wild", brain = "first" }
 			)
 			m:Seen(p)
-			m.h:Call(q, "Ring.Join", { fight = id })
+			expect(m.Ring:Enter(q, id)).toBe(true)
+			expect(m.Ring:Enter(q, id)).toBe(false) -- she stands there already
+			expect(m:Row(q).id).toBe(id)
 			m.h:Call(p, "Ring.Flee", { fight = id })
+			expect(m.Ring:Enter(late, id)).toBe(false)
+			expect(m.busy[late]).toBeNil()
 			m.h:Advance(3)
 			expect(m.busy[q]).toBeNil()
 			expect(m:Row(q)).toBeNil()
