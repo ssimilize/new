@@ -16,7 +16,7 @@ return function(s)
 	local names = Giant.Names()
 	local HOME = { -- recipe, x, z, turn, scale
 		{ "toon/cottage", -20, -14, 30, 1.5 },
-		{ "toon/mill", 24, -22, -30, 1.2 },
+		{ "toon/cottage", 26, -20, -30, 1.1 },
 		{ "toon/decor_tree", -34, 14, 0, 1.6 },
 		{ "toon/decor_tree_crown", -34, 14, 0, 1.6 },
 		{ "toon/grove", 36, 8, 70, 0.5 },
@@ -73,20 +73,25 @@ return function(s)
 		s:Step(1 / 60)
 		s:Shot(name)
 	end
-	to(2.6)
-	local deck = to(2.7)
-	shot("he gets up", deck * V(-120, 30, 190), deck.Position + V(0, -10, 0))
+	local deck = to(3.2) -- he yawns while he rises
+	shot("he gets up", deck * V(-110, 26, 190), deck.Position + V(0, 0, 20))
 	deck = to(14)
 	shot("he walks", deck * V(-150, -20, 190), deck.Position + V(0, -14, 0))
 	deck = to(15.2)
-	shot("the side", deck * V(-250, -10, 20), deck.Position + V(0, -10, 0))
+	shot("the side", deck * V(-250, -10, 20), deck.Position + V(0, -10, 10))
 	deck = to(16)
 	shot("his face", deck * V(-34, -8, 200), deck * V(0, 6, 90), 45)
 	shot("from the deck", deck * V(4, 14, 10), deck * V(0, 4, 90), 70)
-	to(17.6)
+	for i, name in { "glad", "hum", "wow", "yawn" } do
+		giant:Face(name, 600)
+		deck = to(16 + i * 0.9)
+		shot(name, giant.head * V(-52, 10, 150), giant.head * V(0, 8, 20), 42)
+	end
+	giant.shown = nil
+	to(21)
 	giant:Flick(ctx:Now())
-	deck = to(18.2)
+	deck = to(21.5)
 	shot("his tail throws", deck * V(-90, -46, -190), deck * V(0, -34, -90), 60)
-	deck = to(20)
+	deck = to(24)
 	shot("from the ground, a kitten", deck * V(-70, -62, 120), deck.Position + V(0, -10, 0), 70)
 end
