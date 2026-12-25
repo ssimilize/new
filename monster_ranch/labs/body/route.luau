@@ -219,6 +219,16 @@ local WAYS: { [string]: () -> () } = {
 		to("his hill", -395, 150, 16, 5, 3)
 		to("his", -447, 184, 5, 4, 0)
 	end,
+	friends = function() -- he comes to her, on a house and a hill together, both to the mushroom
+		from(-419, 310, 1)
+		to("his", -436, 326, 3, 2)
+		from(-445, 330, 2)
+		to("house", -445, 190, 10, 7)
+		to("hill", -445, 60, 16, 5, 3)
+		to("her", -415, 72, 4, 6, 0)
+		from(-445, 66, 1)
+		to("his", -433, 72, 4, 6)
+	end,
 	road = function() -- shot 3
 		from(14, -470, 0)
 		to("kitten", 14, -455, 3, 3)

@@ -1,56 +1,43 @@
--- Two friends (lane body): the first becomes a house, the second asks and climbs up behind, they ride, one lends a light, the front one
--- gets small with somebody on her back. The notes say what each of them saw of the other and how long every answer took.
-local Players = game:GetService("Players")
+-- Two friends on one body (lane body): he comes to her as a horse, asks and climbs up behind her on a house; they gallop; he puts one of
+-- his lights into her hand; she is a hill with him on her head; she is small again and he comes down beside her; then both put their
+-- lights into one thing, and it is as large as neither could make it alone. Two clients; film the first one from PlayStep 1 on, then the
+-- second. Both go by the clock of the server. The notes say how long each answer took and how evenly each sees the other move.
 local RunService = game:GetService("RunService")
+local thumb = require(script.Parent.thumb) :: any
 
-local function push(player, way: Vector3, seconds: number)
-	local till = os.clock() + seconds
-	while os.clock() < till do
-		player:Move(way, false)
-		RunService.RenderStepped:Wait()
-	end
-	player:Move(Vector3.zero, false)
-end
+local X, Z = -445, 330 -- the west road, as in beside
 
 return {
-	seconds = 60,
+	seconds = 64,
 	server = function(stage)
-		for i, player in stage.players do
-			for _, reason in
-				{ "friend", "toon", "jelly", "clay", "plush", "foil", "painted", "film", "fluff", "moon" }
-			do
-				stage.call("system", { system = "Big", method = "Grant", args = { player, reason } })
-			end
-			stage.call(
-				"system",
-				{ system = "Mount", method = "Put", args = { player, 180 + i * 10, 20, 60, "lab" } }
-			)
-		end
-		workspace:SetAttribute("PlayFriends", true)
+		thumb.start(stage, X, Z, 0)
+		thumb.start(stage, X + 26, Z - 20, 1, 2)
+		task.wait(5)
+		workspace:SetAttribute("PlayFriends", workspace:GetServerTimeNow())
 	end,
 	client = function(stage)
-		local player = Players.LocalPlayer
-		local module = player.PlayerScripts:FindFirstChild("PlayerModule")
-		if module then
-			(require :: any)(module):GetControls():Disable()
+		if stage.index > 2 then
+			return
 		end
+		local my = thumb.new(stage)
+		local her = stage.index == 1
+		my.size(if her then 2 else 1)
 		while not workspace:GetAttribute("PlayFriends") do
 			task.wait()
 		end
-		task.wait(3)
+		local began = workspace:GetAttribute("PlayFriends") :: number
+		local function at(second: number)
+			task.wait(math.max(0, began + second - workspace:GetServerTimeNow()))
+		end
 		local other
-		for _, one in Players:GetPlayers() do
-			if one ~= player then
+		for _, one in game:GetService("Players"):GetPlayers() do
+			if one ~= game:GetService("Players").LocalPlayer then
 				other = one
 			end
 		end
 		if not other then
 			stage.note("alone", true)
 			return
-		end
-		local function mount(method: string, ...: any): any
-			local answer = stage.call("system", { system = "Mount", method = method, args = { ... } })
-			return answer and answer[1]
 		end
 		local function ask(name: string, action: string, payload: any)
 			local went = os.clock()
@@ -66,57 +53,91 @@ return {
 			)
 		end
 		-- How the other one moves here: the largest jump between two frames, against what her speed explains.
-		local worst, frames, last = 0, 0, nil
+		local worst, last = 0, nil
 		local watch = RunService.RenderStepped:Connect(function(dt)
-			local seen = mount("Seen", other.UserId)
+			local seen = my.system("Mount", "Seen", other.UserId)
 			if seen then
 				if last then
 					worst = math.max(worst, (seen.at - last).Magnitude - seen.speed * dt)
 				end
 				last = seen.at
-				frames += 1
 			end
 		end)
-		local first = stage.index == 1
-		if first then
-			ask("a house", "Big.Size", { key = mount("Lead"), size = 2 })
+		local function smooth(name: string)
+			stage.note("the other one " .. name, string.format("largest jump %.2f studs", worst))
+			worst = 0
 		end
-		task.wait(3)
-		stage.note("sees the other", string.format("%s, worst jump %.2f studs", tostring(last), worst))
-		workspace:SetAttribute("PlayStep", 1)
-		if not first then
-			ask("asks to climb up", "Mount.Climb", { user = other.UserId })
+
+		at(3)
+		my.step("he comes to her")
+		if not her then
+			my.to(X + 9, Z - 4, 3, 2)
+			my.stop(0)
 		end
-		task.wait(1.5)
-		if first then
-			ask("says yes", "Mount.Lift", { user = other.UserId })
-		end
-		task.wait(3)
-		worst = 0
-		workspace:SetAttribute("PlayStep", 2)
-		if first then
-			push(player, Vector3.new(0.4, 0, -1).Unit, 10)
+		at(5.5)
+		my.step("he climbs up behind her")
+		if her then
+			at(6.6)
+			ask("she says yes", "Mount.Lift", { user = other.UserId })
 		else
-			task.wait(10)
+			ask("he asks to climb up", "Mount.Climb", { user = other.UserId })
+		end
+		at(9.5)
+		worst = 0
+		my.step("off they go")
+		if her then
+			my.to(X, 190, 10, 7)
+			my.stop(0)
+		end
+		at(17)
+		smooth("while they ride")
+		my.step("one of his for her")
+		if not her then
+			my.system("Big", "Lend", other.UserId, 1)
+		end
+		at(20)
+		my.step("a hill, and he on her head")
+		if her then
+			my.size(3)
+			at(22)
+			my.to(X, 60, 16, 5)
+			my.stop(0)
+		end
+		at(28.5)
+		smooth("on a hill")
+		my.step("small again")
+		if her then
+			my.size(0)
+		end
+		at(32)
+		my.step("the lights of both in one thing")
+		if not her then
+			stage.call("request", { action = "Mount.Off", payload = {} })
+		end
+		task.wait(1)
+		-- the nearest thing that is a horse by nature, for both the same: she looks from where the server has her
+		local place = if her then my.place() else (last or my.place())
+		local best, near = nil, 160
+		for _, thing in my.system("Land", "Things", place.X, place.Z, 160) or {} do
+			local far = (Vector3.new(thing.x, 0, thing.z) - Vector3.new(place.X, 0, place.Z)).Magnitude
+			if thing.natural == 1 and far < near then
+				best, near = thing, far
+			end
 		end
 		stage.note(
-			"while riding",
-			string.format("%s, worst jump %.2f studs in %d frames", tostring(last), worst, frames)
+			"the thing",
+			best and string.format("%s %s, %.0f studs away", best.key, best.recipe, near) or "none"
 		)
-		if not first then
-			ask("lends a light", "Big.Lend", { user = other.UserId, n = 1 })
+		if best then
+			my.to(best.x + (if her then 9 else -9), best.z + 14, 4, 6)
+			my.stop(0)
+			at(if her then 42 else 45)
+			my.system("Big", "Wish", best.key, if her then 2 else 3)
 		end
-		task.wait(3)
-		workspace:SetAttribute("PlayStep", 3)
-		if first then
-			ask("small again", "Big.Size", { key = mount("Lead"), size = 0 })
-		end
-		task.wait(4)
-		workspace:SetAttribute("PlayStep", 4)
-		stage.note(
-			"at the end",
-			string.format("I am at %s, the other at %s", tostring(mount("Place").Position), tostring(last))
-		)
+		at(50)
+		my.step("both look at it")
+		at(54)
 		watch:Disconnect()
+		my.done()
 	end,
 }
