@@ -537,6 +537,7 @@ function Bot:Light(shown: any?): any
 		day = day,
 		site = Home and self:Site(),
 		hill = awake and awake.x and awake,
+		up = awake and awake.key,
 		cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
 		caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
 		body = body,
@@ -560,9 +561,20 @@ function Bot:Light(shown: any?): any
 		first = self:Client("session.Story.first"),
 		sun = self.t.Content("Firsts").sun(self:Unix()),
 		quiet = self.diary:Quiet(self:Now()),
-		wild = self.h:System("Wild") and self.h:System("Wild"):Near(at.x, at.z, 500),
+		wild = self:Wild(at, 500),
 		book = self.h:Section(me, "Friends").book,
 	}
+end
+
+-- The wild ones as she sees them: whoever is not due yet lies under a blanket for her (wild, Blankets).
+function Bot:Wild(at: any, reach: number): { any }
+	local Wild, list = self.h:System("Wild"), {}
+	for _, row in if Wild then Wild:Near(at.x, at.z, reach) else {} do
+		if not Wild:Waits(self.player, row.key) then
+			table.insert(list, row)
+		end
+	end
+	return list
 end
 
 -- Her ranch: its place, and where it is just now: on the giant's back it goes from land to land.

@@ -211,7 +211,7 @@ return function(bot, t, hands)
 		for _, id in Friends:List(bot.player) do
 			known[Friends:Get(bot.player, id).line] = true
 		end
-		for _, row in bot:Sys("Wild"):Near(at.x, at.z, 500) do
+		for _, row in bot:Wild(at, 500) do
 			if not known[row.line] and not row.only and row.size <= 2 then
 				add("a wild one", row.line, row.x, row.z, function()
 					hands.meet(row)

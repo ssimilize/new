@@ -239,6 +239,9 @@ return function(bot, t)
 			elseif hint and hint.size then
 				bot:Be(hint.size)
 			end
+			if hint and hint.cast then -- her trick, any trick, where the thing lies
+				try("Powers.Cast", { x = best.x, z = best.z })
+			end
 			if hint and hint.what then
 				try("Tasks.Act", { task = best.id, what = hint.what, n = hint.n })
 			end

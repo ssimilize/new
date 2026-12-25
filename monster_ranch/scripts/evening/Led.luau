@@ -107,6 +107,9 @@ function Led:Next(list: { any }): (any, any)
 			continue -- wherever she stands
 		end
 		local far = math.sqrt((idea.x - goal.x) ^ 2 + (idea.z - goal.z) ^ 2)
+		if goal.what and idea.kind == "an egg hatches" then
+			continue -- lies beside it by chance
+		end
 		local mine = idea.id == goal.task
 			or goal.rope ~= nil and idea.id == "wash" .. goal.rope
 			or goal.what == "seesaw" and idea.kind == "a leap"
