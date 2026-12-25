@@ -65,7 +65,7 @@ at decor_bouncer -152,374 kitten x0.4
 at decor_bouncer -160,398 horse x2.6
 at decor_bouncer -62,434 house x7
 at decor_bouncer -106,430 kitten x0.4
-ring flowers 3 -10,424 16 kitten x0.5
+ring flowers 3 -10,424 13 kitten x0.5 from110 to250
 
 ring sunflower 8 335,330 62 house x0.8-1 in sway3 from10 to330
 strew sunflower 6 335,330 50 house x0.6-0.8 sway3
@@ -224,7 +224,7 @@ free 138,362 15
 free 158,7 34
 free 322,-167 34
 free -317,469 34
-free 380,-60 74
+free 80,415 74
 free 0,-72 14
 free -200,-430 24
 at lost_bone -232,30 up10.8 x0.22 turn40 within260
