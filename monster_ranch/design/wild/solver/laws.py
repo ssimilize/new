@@ -199,7 +199,7 @@ class More:
             x, y = min(sa + gb + (won < 0), self.need), min(sb + ga + (won > 0), self.need)
             if x == self.need or y == self.need:
                 return 0.5 if x == y else float(y == self.need)
-            hit = 0 if a == b else int(np.sign(won))
+            hit = int(np.sign(won))  # also in a tie: the tap has hit
             return worth((a, b, x, y, hit, None if pa is None else pa - COST[a], None if pb is None else pb - COST[b]))
         won = BASE[a, b]
         return with_(won) if won else 0.5 * (with_(1) + with_(-1))
@@ -231,18 +231,21 @@ class More:
         return 100 * worth(self.begin)
 
     def table(self):
-        """{ "largest it can be, largest the other can be": { "its last, the other's last": mix } }, as often as two best players come there"""
+        """{ "largest it can be, largest the other can be": { "its last, the other's last": mix } }, as often as two best players come there
+        who do anything in one beat of ten: a champion has to know as well where only a bad player leads him"""
         now, sums = {self.begin: 1.0}, {}
         while now:
             then = {}
             for key, p in now.items():
                 (A, x, _), (B, y, _) = self.solve(key), self.solve(self.turned(key))
                 for who, acts, q in ((key, A, x), (self.turned(key), B, y)):
+                    if len(acts) < 2:
+                        continue  # nothing to choose: in the row it would look like a wish
                     at = sums.setdefault(f"{self.limit(who[5])}{self.limit(who[6])}", {}).setdefault(f"{who[0]} {who[1]}", np.zeros(4))
                     for b, share in zip(acts, q):
                         at[b] += p * share
-                for a, i in zip(A, x):
-                    for b, j in zip(B, y):
+                for a, i in zip(A, 0.9 * x + 0.1 / len(x)):
+                    for b, j in zip(B, 0.9 * y + 0.1 / len(y)):
                         if p * i * j > 1e-7:
                             def go(k, share=p * i * j):
                                 then[k] = then.get(k, 0) + share * (0.5 if BASE[a, b] == 0 else 1)

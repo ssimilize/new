@@ -100,7 +100,7 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   *One does it all* (6): whoever comes in first stays, five stars, and its power is ready after two beats, again and again: with one use nothing would
   be another game (whoever plays as always wins 35 to 44 of 100; one without a power 29 to 36 against one that has any). *The team of the other one* (8): each plays what the
   other has brought, so one brings what one would hate to play. Lent ones have names of their own (`lent1`), no memory and no light is written to them.
-  *Whoever was hit stays what it is* (4, the ice of a frost week, a hill for all: 66 and 81 of 100). *Powers only as duets* (3): a power goes off with that
+  *Whoever was hit stays what it is* (4, the ice of a frost week, a hill for all: 77 and 86 of 100). *Powers only as duets* (3): a power goes off with that
   of the next one of the team that has one left, also one that sits already; both are used up, nobody alone has any. Two different ones are
   now better than twice the best: bloom and updraft win 92 of 100 against a champion, updraft twice 86 (without the rule 80 and 81, without powers 59). *Big gets used up* (11): eight lights
   for each monster, every beat costs what its body costs, and they do not come back (68 and 96). *What you were last fights beside you* (12, the glass of a

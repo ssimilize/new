@@ -62,10 +62,12 @@ Rows = {
 				return nil
 			end
 			local its = math.min(view.mine, view.most)
-			-- After equal sizes everything is open again, for both.
+			-- After equal sizes everything is open again, for both; under a law it may be another question all the same.
 			local start = cup[-1] and cup[-1][-1]
-			local row = if view.last == view.mine then start else (cup[view.last] or cup[-1] or {})[its]
-			row = row or start
+			local row = if view.last == view.mine and all == Answers
+				then start
+				else (cup[view.last] or {})[its]
+			row = row or cup[-1] and cup[-1][its] or start
 			if not row then
 				return nil
 			end

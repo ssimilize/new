@@ -389,6 +389,58 @@ return function(t)
 			end
 		end)
 
+		it(
+			"whoever plays by the champion's table for a law wins what the solver says against one who plays as always",
+			function()
+				-- law, largest body, stars, the solver's word (design/wild/solver/laws.py)
+				local rows = {
+					{ "small", 3, 3, 68.1 },
+					{ "jellies", 3, 3, 58.7 },
+					{ "frost", 3, 3, 77.4 },
+					{ "pairs", 2, 5, 61.9 },
+					{ "pairs", 3, 5, 61.2 },
+					{ "burn", 3, 3, 68.4 },
+				}
+				for _, row in rows do
+					local id, most, need, says = table.unpack(row)
+					local law, rng = Laws.ById[id], t.Package("Rng").new(7)
+					local won, fights = 0, 2500
+					for _ = 1, fights do
+						local me = Rules.side(
+							{ { stuff = law.stuff } },
+							{ most = most, act = 1, need = need }
+						)
+						local foe = Rules.side(
+							{ { stuff = law.stuff } },
+							{ most = most, act = 1, need = need }
+						)
+						local f = Rules.fight({ u = me }, foe, law)
+						f.owner = "u"
+						local function pick(side, other, by: string?)
+							local body = Brains.pick("even", {
+								bodies = Rules.bodies(side, 1),
+								last = side.last,
+								most = Rules.limit(side, 1),
+								over = Rules.limit(other, 1),
+								beat = f.beat,
+								mine = other.last,
+								law = by,
+							}, rng)
+							return { body = body, off = rng:Next() }
+						end
+						while not f.over do
+							Rules.step(f, { u = pick(me, foe, id), foe = pick(foe, me) })
+						end
+						won += if f.over == "us" then 1 else 0
+					end
+					local share = won / fights * 100
+					if math.abs(share - says) > 3.5 then
+						error(string.format("%s: %.1f of 100, the solver says %.1f", id, share, says))
+					end
+				end
+			end
+		)
+
 		it("in a ring: the lights, the bodies and the stuff of its week", function()
 			local function cup(law: number, own: any?)
 				local m = Meadow.new({ weather = "thunder" })
