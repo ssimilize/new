@@ -1,5 +1,5 @@
 -- Faults of the client halves of ring, hold, powers and leap that somebody else has found by reading
--- (previews/reports/bugs_client_ring.md, 25 Dec). Each case says what should be true, so it is red until the fault is mended; the ones
+-- (previews/reports/bugs_client_ring.md, 25 Dec). Its number is the one in the report. Each case says what should be true, so it is red until the fault is mended; the ones
 -- called "control" are green and show that the case itself is sound. It lies here because the systems were held by other sessions; whoever
 -- mends one may move its case to the tests of that system.
 return function(t)
@@ -85,7 +85,7 @@ return function(t)
 		for _, late in { 0.5, 3.4 } do
 			local name = if late < 1
 				then "control: a beat that comes half a second late counts"
-				else "1. the star of a beat that comes more than three seconds late is there all the same"
+				else "2. the star of a beat that comes more than three seconds late is there all the same"
 			it(name, function()
 				local m, p, c, show = stall(late)
 				local row = m:Row(p)
@@ -95,7 +95,7 @@ return function(t)
 			end)
 		end
 
-		it("2. a swap the server refuses is taken back", function()
+		it("3. a swap the server refuses is taken back", function()
 			local m = Meadow.new({ systems = { "big", "ring" } })
 			local p = m:Join({ { line = "staticat" }, { line = "inklet" }, { line = "budling" } }, 4)
 			local c, ring = phone(m, p)
@@ -117,7 +117,7 @@ return function(t)
 			expect(show.people[uid].fighter.line).toBe(m:Row(p).sides[uid].line)
 		end)
 
-		it("3. nothing of a friend who has gone stays in the ring", function()
+		it("7. nothing of a friend who has gone stays in the ring", function()
 			local m = Meadow.new({ systems = { "big", "ring" } })
 			local p, q = m:Join(nil, 6), m:Join({ { line = "inklet" } }, 4)
 			local c, ring = phone(m, p, { "big", "ring" })
@@ -171,7 +171,7 @@ return function(t)
 
 		for _, fails in { false, true } do
 			local name = if fails
-				then "4. Roblox did not answer once: the door to my friend's fight still opens"
+				then "6. Roblox did not answer once: the door to my friend's fight still opens"
 				else "control: the door to my friend's fight opens"
 			it(name, function()
 				local m = Meadow.new({ systems = { "big", "ring" } })
@@ -243,7 +243,7 @@ return function(t)
 		-- The real drawing with two things to hit instead of the whole land. Ink casts once more two seconds later (Config.STUFF).
 		for _, same in { false, true } do
 			local name = if same
-				then "5. the second wave of ink reaches the thing the first one woke: both go on, and it ends where it stood"
+				then "1. the second wave of ink reaches the thing the first one woke: both go on, and it ends where it stood"
 				else "control: the second wave wakes another thing"
 			it(name, function()
 				local m = Meadow.new({ systems = { "big", "ring" } })
@@ -321,7 +321,7 @@ return function(t)
 			end)
 		end
 
-		it("6. what hangs in the air is seen by whoever comes into it", function()
+		it("5. what hangs in the air is seen by whoever comes into it", function()
 			local h, p, q, c, Powers = meadow()
 			local Mount, Land = h:System("Mount"), h:System("Land")
 			local function put(who, x, z)
@@ -352,7 +352,7 @@ return function(t)
 	describe("leap", function()
 		for _, friend in { false, true } do
 			local name = if friend
-				then "7. behind a friend's Hill on the same board: no jolt when the server's word comes"
+				then "4. behind a friend's Hill on the same board: no jolt when the server's word comes"
 				else "control: alone the server's word is no jolt"
 			it(name, function()
 				local h = t.TestKernel.new({ systems = { "bag", "big", "land", "friends", "mount", "leap" } })
