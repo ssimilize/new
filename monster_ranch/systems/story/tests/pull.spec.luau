@@ -255,10 +255,15 @@ return function(t)
 				change.seen, change.step, change.open, change.need = all, 9, open, change.need or 6
 				return Pull.where(state(change))
 			end
-			-- The heart of "a game that only this land has" is in the pudding of Toon and not in a race (NUMBERS.md 22.15).
+			-- The heart of "a game that only this land has" is in one of those that tasks names and not in a race (NUMBERS.md 22.15).
+			local only = {}
+			for kind in t.Shared("Tasks", "Config").OWN.toon do
+				table.insert(only, kind)
+			end
+			table.sort(only)
 			local fresh = {
 				race = { kind = "race", x = 20, z = 300 },
-				own = { kind = "pudding", x = 260, z = 300 },
+				own = { kind = only[1], x = 260, z = 300 },
 			}
 			local first = Pull.where(state({ seen = all, step = 9, need = 6, sewn = patch(), open = fresh }))
 			expect(first.id .. " " .. first.x).toBe("task 260")
@@ -477,6 +482,56 @@ return function(t)
 			}))
 			expect(there.id .. " " .. there.x).toBe("task 40")
 		end)
+
+		it(
+			"leads to a face she knows in a stuff she has never met, when no heart is left and not after a match",
+			function()
+				local sewn = {}
+				for _, land in t.Content("Lands").List do
+					sewn[land.id] = 2 ^ 40 - 1
+				end
+				local function go(more: any): any
+					local s: any = {
+						seen = after("eye"),
+						step = 9,
+						hearts = 10,
+						print = true,
+						sewn = sewn,
+						friends = { toon = true },
+						open = { near = { kind = "gate", x = 40, z = 300 } },
+						book = { budling_ink = 1, inklet_jelly = 1 },
+						wild = {
+							{ line = "budling", stuff = "ink", x = 5, z = 300, size = 0 }, -- in her book
+							{ line = "pengling", stuff = "ink", x = 6, z = 300, size = 0 }, -- a family she has not: once a day, elsewhere
+							{ line = "inklet", stuff = "ink", x = 90, z = 300, size = 1 },
+							{ line = "budling", stuff = "jelly", x = 60, z = 300, size = 1 },
+						},
+					}
+					for key, value in more or {} do
+						s[key] = value
+					end
+					return Pull.where(state(s))
+				end
+				local goal = go()
+				expect({ goal.id, goal.line, goal.stuff }).toEqual({ "page", "budling", "jelly" })
+				expect(Pull.key(goal)).toBe("page budling_jelly")
+				expect(Pull.icon(goal)).toBe("paw")
+				expect(go({ hands = { "fight" } }).id).toBe("task")
+				expect(go({ shown = { ["page budling_jelly"] = 9 } }).line).toBe("inklet")
+				-- He strolls away, she follows; the same face in another stuff is not him; and with him in her book it is done.
+				local function still(wild: any, book: any): string
+					return (Pull.still(state({ seen = after("eye"), wild = wild, book = book }), goal))
+				end
+				local book = { budling_ink = 1 }
+				expect(still({ { line = "budling", stuff = "jelly", x = 99, z = 310, size = 1 } }, book)).toBe(
+					"on"
+				)
+				expect(still({ { line = "budling", stuff = "ink", x = 60, z = 300, size = 1 } }, book)).toBe(
+					"gone"
+				)
+				expect(still({}, { budling_ink = 1, budling_jelly = 1 })).toBe("done")
+			end
+		)
 
 		it("knows no nose while the Hill it belongs to is up", function()
 			local nose, open = nil, {}

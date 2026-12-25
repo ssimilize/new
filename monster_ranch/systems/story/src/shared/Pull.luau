@@ -10,7 +10,7 @@
 		              hands = { what her hands did last, before that } (Pull.after),
 		              sewn = profile.Story.sewn, need = hearts until the Hill of the land she is in may be called, friends = { [land] = true }
 		              whose Hill is her friend already, shown = { [id] = so often it was offered }: after LEAD.most it is something else's turn,
-		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, x, z, size } } near by, book = profile.Friends.book,
+		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, stuff, x, z, size } } near by, book = profile.Friends.book,
 		              waits = something waits at her ranch and she has not been there since? (the name of a guest: nothing but he),
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
@@ -21,7 +21,7 @@
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
-		    champion, print, show, task, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
+		    champion, print, show, page, task, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
 		Pull.still(state, goal) -> "on" | "done" | "gone", x?, z?      a goal that where() gave earlier: is it still one, and where is it now?
 		    done = she has done it; gone = it is not there any more, and it was not she. Besides the above: errand = { x, z }? what she wants to
 		    have for her ranch and went off for herself (Home:Errand), pulled = profile.Hills.pulls
@@ -58,7 +58,8 @@
 	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, its cord, the land
 	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
 	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening;
-	without one a giant at dusk or a wonder that she has never seen, and then whatever is awake. It never asks for silver.
+	without one a giant at dusk or a wonder that she has never seen, somebody she knows in a stuff her book does not have (never after a fight), and then
+	whatever is awake. It never asks for silver.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -214,7 +215,7 @@ end
 
 function Pull.known(state: any): number
 	local n = 0
-	for _, list in { done(state), families(state), state.seen or {} } do
+	for _, list in { done(state), state.book or {}, state.seen or {} } do
 		for _ in list do
 			n += 1
 		end
@@ -421,6 +422,31 @@ function Pull.lamp(state: any): any
 	return best
 end
 
+-- A face she knows in a stuff she has never met it in: that page of her book is still empty. There is nearly always one, for a year; so it comes last,
+-- and never when her hands have just had a match.
+local function page(state: any): any
+	if state.hands and state.hands[1] == "fight" then
+		return nil
+	end
+	local has, best, least = families(state), nil, SEE * SEE
+	for _, row in state.wild or {} do
+		local id = row.stuff and row.line .. "_" .. row.stuff
+		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
+		if
+			id
+			and has[row.line]
+			and not (state.book or {})[id]
+			and row.size <= 2
+			and not row.only
+			and far < least
+			and fresh(state, "page " .. id)
+		then
+			best, least = row, far
+		end
+	end
+	return best
+end
+
 -- The nearest champion of this land who takes her seriously and has not lost to her yet.
 local function champion(state: any, land: string): any
 	local has, best, least = bits(state, land), nil, math.huge
@@ -549,6 +575,7 @@ function Pull.key(goal: any): string?
 	return if goal.what
 		then goal.id .. " " .. goal.what
 		elseif goal.task and not Config.ById[goal.id] then "task " .. goal.task
+		elseif goal.id == "page" then "page " .. goal.line .. "_" .. goal.stuff
 		elseif goal.id == "over" then nil
 		elseif Config.ById[goal.id] or RANK[goal.id] then nil
 		else goal.id
@@ -561,6 +588,7 @@ local ICONS: { [string]: string } = {
 	champion = "fight",
 	team = "paw",
 	lamp = "paw",
+	page = "paw",
 	place = "home",
 	work = "home",
 	home = "home",
@@ -591,7 +619,8 @@ local function same(state: any, line: string, goal: any): any
 	local best, least = nil, STROLLS * STROLLS
 	for _, row in state.wild or {} do
 		local far = (row.x - goal.x) ^ 2 + (row.z - goal.z) ^ 2
-		if row.line == line and row.size <= 2 and not row.only and far < least then
+		local right = row.line == line and (not goal.stuff or row.stuff == goal.stuff)
+		if right and row.size <= 2 and not row.only and far < least then
 			best, least = row, far
 		end
 	end
@@ -676,7 +705,7 @@ function Pull.still(state: any, goal: any): (string, number?, number?)
 		at = if there and (goal.id ~= "wants" or state.body) then row else nil
 	elseif line then
 		at = same(state, line, goal)
-		if families(state)[line] then
+		if if goal.stuff then (state.book or {})[line .. "_" .. goal.stuff] else families(state)[line] then
 			return "done"
 		elseif
 			not at
@@ -807,6 +836,10 @@ function Pull.where(state: any): any
 	at = not heart and show(state)
 	if at then
 		return to("show", at, { show = at.id })
+	end
+	at = not heart and page(state)
+	if at then
+		return { id = "page", x = at.x, z = at.z, line = at.line, stuff = at.stuff }
 	elseif open then
 		return to("task", open)
 	end

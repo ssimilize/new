@@ -444,7 +444,7 @@ function Guide:_post(goal: any, at: Vector3, tall: number): (Vector3?, boolean?)
 		local best, least = nil, 60
 		for _, row in Wild and Wild:Near(V(goal.x, at.Y, goal.z), 60) or {} do
 			local far = flat(V(row.x, 0, row.z), goal.x, goal.z)
-			if row.line == line and far < least then
+			if row.line == line and (not goal.stuff or row.stuff == goal.stuff) and far < least then
 				best, least = row, far
 			end
 		end
