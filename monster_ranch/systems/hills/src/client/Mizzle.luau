@@ -104,6 +104,11 @@ function Mizzle:_washes(): any
 	return nil
 end
 
+-- Close to the mat before the machine?
+local function near(p: Vector3, far: number): boolean
+	return (p.X - MAT.x) ^ 2 + (p.Z - MAT.z) ^ 2 < far * far
+end
+
 local function turn(one: any, want: number, share: number)
 	one.yaw += ((want - one.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, share)
 end
@@ -147,7 +152,7 @@ function Mizzle:_grey(one: any, now: number, dt: number, at: Vector3)
 		hop = 1.6 * abs(sin(now * 8 + one.i)) * clamp(one.pace / 12, 0, 1)
 		lean = 0.1 * sin(now * 8 + one.i) * clamp(one.pace / 12, 0, 1)
 		if
-			(one.at.X - MAT.x) ^ 2 + (one.at.Z - MAT.z) ^ 2 < (MAT.r + 5) ^ 2
+			(near(one.at, MAT.r + 5) or (near(at, MAT.r + 5) and far < 12)) -- she waits before it, or it does
 			and not self:_washes()
 			and self.mine == 0
 			and self.door < 0.1
