@@ -123,6 +123,14 @@ function Thumb.take(bot: any, t: any)
 		if not thing then
 			return nil
 		end
+		if not thing.x then -- some systems know only what it is drawn with
+			local root = Big:Root(thing)
+			if not root then
+				return nil
+			end
+			local where = if root:IsA("Model") then root:GetPivot().Position else root.Position
+			thing = { x = where.X, y = where.Y, z = where.Z }
+		end
 		local at = bot:At()
 		local r = math.atan2(at.x - thing.x, at.z - thing.z)
 		h:System("Mount"):Put(player, at.x, at.y, at.z, "looks at it", r)
