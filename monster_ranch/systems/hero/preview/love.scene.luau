@@ -42,6 +42,38 @@ return function(s)
 	print("size", Mount:Size(), "off", Mount:Foot(true))
 	s:Step(1.6)
 
+	-- A hundred pictures of a whole meadow were 849 MB of numbers in one string, and that is where Lune stops. So a picture keeps what its
+	-- lens sees (and what stands so near that its shade falls in), nothing smaller than half a pixel, and four digits behind the point.
+	local dump = s._dump
+	local take, part = dump.Shot, dump._part
+	local NEAR, WIDE = 45, math.tan(math.rad(20)) * 640 / 360 * 1.25 -- studs; the half width of the picture a stud away, with a margin
+	function dump:_part(out: any, rec: any)
+		local place, size = rec.props.CFrame, rec.props.Size
+		if out._eye and place and size then
+			local p, r = out._eye:PointToObjectSpace(place.Position), size.Magnitude / 2 + 2
+			local ahead, aside = -p.Z, math.sqrt(p.X * p.X + p.Y * p.Y)
+			local seen = ahead > -r and aside - r * 1.6 < math.max(ahead, 0) * WIDE and r > ahead * 0.001
+			if p.Magnitude - r > NEAR and not seen then
+				return nil
+			end
+		end
+		return part(self, out, rec)
+	end
+	local function short(t: any)
+		for key, value in t do
+			if type(value) == "table" then
+				short(value)
+			elseif type(value) == "number" and value % 1 ~= 0 then
+				t[key] = math.floor(value * 10000 + 0.5) / 10000
+			end
+		end
+	end
+	function dump:Shot()
+		local out = take(self)
+		short(out)
+		return out
+	end
+
 	-- One camera beside the two, a little nearer when it is quiet and far back for the house.
 	local eye, look, field = nil, nil, 40
 	local RATE = 10 -- pictures a second
