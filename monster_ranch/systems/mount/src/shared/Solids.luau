@@ -435,7 +435,13 @@ end
 
 -- Everything on a line: against the drums and boxes of its shape, not against the one around it (a mushroom is a thin stem and a
 -- wide hat). distance <= 0: the line begins inside it. broad: how wide the piece is that stands in the way, studs.
-function Solids:Cast(from: Vector3, dir: Vector3, far: number, fat: number, fn: (any, number, number) -> ())
+function Solids:Cast(
+	from: Vector3,
+	dir: Vector3,
+	far: number,
+	fat: number,
+	fn: (any, number, number, boolean) -> ()
+)
 	self.mark += 1
 	local mark = self.mark
 	local ox, oy, oz, dx, dy, dz = from.X, from.Y, from.Z, dir.X, dir.Y, dir.Z
@@ -461,7 +467,7 @@ function Solids:Cast(from: Vector3, dir: Vector3, far: number, fat: number, fn: 
 			local lx, lz = into(thing, ox, oz)
 			local vx, vz = (thing.c * dx - thing.s * dz) / scale, (thing.s * dx + thing.c * dz) / scale
 			local pad = fat / scale
-			local first, broad = huge, 0
+			local first, broad, last = huge, 0, 0
 			for _, row in thing.shape.rows do
 				local enter, leave = -huge, far
 				local low, high = thing.y + row[1] * scale - fat - oy, thing.y + row[2] * scale + fat - oy
@@ -499,11 +505,11 @@ function Solids:Cast(from: Vector3, dir: Vector3, far: number, fat: number, fn: 
 					if enter < first then
 						first = enter
 					end
-					broad = max(broad, 2 * max(row[5], row[6]) * scale)
+					broad, last = max(broad, 2 * max(row[5], row[6]) * scale), max(last, leave)
 				end
 			end
 			if first < huge then
-				fn(thing, first, broad)
+				fn(thing, first, broad, last >= far) -- true: the far end lies inside of it
 			end
 		end
 		t += stride

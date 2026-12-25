@@ -91,6 +91,27 @@ return function(t)
 			expect(run(s, shot, from):FuzzyEq(from, 1e-4)).toBe(true)
 		end)
 
+		it("is inside of nothing, however small and soft it is", function()
+			local pad = { recipe = "toon/lily", tall = 4, soft = true }
+			local ends = 26 -- the far side of it; the near one is at z = 18
+			local s = {
+				height = flat.height,
+				cast = function(from, way, far, _, fn)
+					if way.Z > 0 then
+						local enter, leave = (18 - from.Z) / way.Z, (ends - from.Z) / way.Z
+						if enter < far then
+							fn(pad, enter, 8, leave >= far)
+						end
+					end
+				end,
+			}
+			local shot: any = { subject = V(0, 20, 0), size = 60, film = true }
+			local from = look(V(0, 3, 22), V(0, 20, 0))
+			expect(run(s, shot, from).Position.Z <= 18).toBe(true)
+			ends = 21 -- the eye stands behind it: a hill looks over a lily
+			expect(run(s, shot, from).Position.Z > 18).toBe(true)
+		end)
+
 		it("keeps the sky line free over the head of who rides a hill", function()
 			local shot = { subject = V(0, 40, 100), size = 60, film = true, horizon = true }
 			local out = run(scene(), shot, look(V(0, 12, 200), V(0, 40, 100)))

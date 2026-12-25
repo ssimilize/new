@@ -752,6 +752,7 @@ local function ground(x: number, z: number, feet: number?): number
 	end
 	return y
 end
+local DRY_EYE = 1.4 -- studs over the water, at least
 local function water(x: number, z: number): number
 	local Land = ctx:Get("Land")
 	return if Land.Water then Land:Water(x, z) else 0
@@ -1851,7 +1852,16 @@ function Mount.Start()
 			end)
 		end
 		Camera:Ink(function(x: number, z: number, more: number?): number?
-			return if elsewhere or world.inside then nil else Ink(x, z, more)
+			if elsewhere or world.inside then
+				return nil
+			end
+			local low, high = Ink(x, z, more), water(x, z)
+			local who = me and large()
+			-- As long as she herself looks out of the water, nobody looks at her from below it.
+			if who and who.y + who.tall * 0.5 > high and ctx:Get("Land"):Height(x, z) < high then
+				return max(low or -1e4, high + DRY_EYE)
+			end
+			return low
 		end)
 		ctx:OnStep(function(dt)
 			rises(dt)

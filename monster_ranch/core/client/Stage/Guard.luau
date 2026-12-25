@@ -17,8 +17,9 @@
 			picture", "hidden by the ground", "covered by toon/hill"
 		scene = {
 			height = fn(x, z) -> studs | nil,
-			cast = fn(from, way, far, fat, fn(thing, distance, broad))      all solid things on a line; thing = { recipe, tall, soft }
-			ink = fn(x, z, more?)    -> studs | nil      the lowest the eye may be there because of a black line around what lies there
+			cast = fn(from, way, far, fat, fn(thing, distance, broad, inside))      all solid things on a line; thing = { recipe, tall, soft }
+			ink = fn(x, z, more?)    -> studs | nil      the lowest the eye may be there because of a black line around what lies there,
+			                                     or because of the water she stands in
 			bodies = fn() -> { { at = middle, r = radius, who = critter } },
 		}      each of the three may be missing
 
@@ -60,9 +61,12 @@ local function ball(from: Vector3, way: Vector3, at: Vector3, r: number): (numbe
 	return if -b + d > 0 then -b - d else nil, -b + d
 end
 
-local function solid(shot: any, thing: any): boolean
+local function seen(shot: any, thing: any): boolean -- it is not faded just now
 	local through = shot.through
-	return not thing.soft and through ~= true and not (through and through(thing))
+	return through ~= true and not (through and through(thing))
+end
+local function solid(shot: any, thing: any): boolean
+	return not thing.soft and seen(shot, thing)
 end
 
 -- How much higher the eye has to be so that the ground is not in its way to her.
@@ -115,12 +119,23 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 		end
 		if fresh and scene.cast and shot.things ~= false then
 			local fat = min(far * 0.03, 1)
-			scene.cast(subject, dir, far, fat, function(thing: any, enter: number, broad: number)
-				-- what she stands in or under does not count, nor what is thin or low: that one looks past
-				if enter > 0 and solid(shot, thing) and thing.tall > size * 0.6 and broad > far * 0.18 then
-					share = min(share, (enter - fat) / far)
+			scene.cast(
+				subject,
+				dir,
+				far,
+				fat,
+				function(thing: any, enter: number, broad: number, inside: boolean?)
+					-- What she stands in or under does not count, nor what is thin or low: that one looks past. But the eye itself is in
+					-- nothing, however small (bus 6: a duck and a water lily from within, when a friend became a hill in the pond).
+					local stands = solid(shot, thing) and thing.tall > size * 0.6 and broad > far * 0.18
+					if
+						enter > 0
+						and (stands or inside and (shot.film or not thing.soft) and seen(shot, thing))
+					then
+						share = min(share, (enter - fat) / far)
+					end
 				end
-			end)
+			)
 		end
 		if fresh then
 			state.good, state.high, state.who, state.old = share, up, shot.who, 0
