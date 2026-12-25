@@ -26,16 +26,25 @@ a run that somebody who did not build it has looked at.** What is written in a c
   sleeping dog, a wild one met, fought and held, home at dusk: she goes to the door and the house opens like a doll's house (`bus6_home_2.mp4`, the loveliest so
   far). What is left of it: **the body of the wild one comes too late** (forty seconds a sleeping bun without a face, in her hands too): cause found, every body is
   sewn on the player's machine one after the other behind the whole herd; a new order is written (**engine**), its specs wait; hands before the lap and all four
-  bodies before the stage bows open (**ring**). Black claw, suns before the lens, the eye inside of things and under water: mended.
+  bodies before the stage bows open (**ring**): both are in version one, seen or not seen by the play of 23:15. Black claw, suns before the lens, the eye inside of things and under water: mended.
 - **A child's run by eye** (`previews/reports/eyes_fourth.md`): her own cat invisible for four minutes after a lost match (**body**, first of all), the yellow ball leads
   to nothing she sees (**start**), home says no in writing only (mended, **home**), swings that carry nobody (mended, **land**), the wheel of feelings in the way (mended, **hero**).
-- **More to do** (`MORE.md`, D167; counted anew 24 Dec 22:10 in `previews/reports/activities_2.md`: of sixty **23 play, 24 half, 13 paper**, before 21 / 13 / 26;
-  all thirty ways to get a monster play by their code, 16 of them surely in the first seven days). Written and to be run and looked at, in this order: sock
-  football and floor is soup (`plays`), three giants of `dusk`, breakfast, bath and thorn (`care`), `train`, hide and seek with players, sumo for two, relay, `raft`,
-  `kites`. Organ, wrong-size picture, sneeze, wet run, machine doctor (**games**).
-- **Still paper, and what for**: for the first release Lost Halls (a new plan every day from 64 rooms, the same for everybody: the one that never ends), octave band,
-  river works, the traveller, each one helper of the lead as soon as one of today's is done; big sister with **friends**; five seconds ago and kaiju matinee
-  come with Film City; the long walk, three lights and the great patch need more lands than three.
+- **More to do** (`MORE.md`, D167; counted 24 Dec 22:10 in `previews/reports/activities_2.md`: of sixty **23 play, 24 half, 13 paper**, before 21 / 13 / 26;
+  all thirty ways to get a monster play by their code, 16 of them surely in the first seven days). **All seven that were missing are written, saved and wired**
+  (23:00): `plays` (seven round games), `care` (breakfast, bath, thorn), `train` (opens on day 17), five giants of `dusk` (kitten, lantern fish, kraken, sheep on day 56),
+  `warm`, `raft` (day 10) and `kites` (day 31); raft and kites open when their films have been looked at. Two strict readers went through all seven
+  (`bugs_new_plays.md` 16 rows, `bugs_new_train.md` 19 rows), most of it mended the same hour, cases `bug5_*`. **Not one has been seen in Roblox yet**: first run and
+  looked at, in this order: sock football, soup, relay, giants of dusk, care, train, hide and seek, sumo for two, raft, kites, then machine doctor, sneeze, wet run (**games**).
+- **Still paper, and what for**: Lost Halls for day 45 (`MORE.md` 10: 64 rooms, a new plan every day, the same for everybody), octave band, river works, the
+  traveller, each one helper of the lead as soon as one of today's is done and the bot's week has been run again; big sister with **friends**; five seconds ago
+  and kaiju matinee come with Film City; the long walk, three lights and the great patch need more lands than three.
+- **Something new every morning** (`previews/reports/news.md`, 04:00Z): half a year counted out for 20, 45 and 90 minutes a day: never more than one day without
+  anything new. By calculation, not by people. Six more kinds of news are coming in (**caps**), then the table is made again.
+- **The clock** (D169, `previews/reports/clock.md`): a land's day is 23:45, no two calls meet, the same evening never comes back at the same minute of the hour.
+- **Version one** (`python tools/playable.py`): `build/studio/night_1.rbxl` from HEAD of 22:59, the start test of the whole game 4 of 4 inside the built files. The first
+  play from the first second by somebody who did not build it began at 23:15 local; report `previews/reports/studio_night_1.md`. The faults go to the lanes, then night_2.
+  Toon's lawn lay under a sleeping giant (**plays** moved it to 370, 120, a spec watches all lawns). Its code is 22.7 MB against 20: what the first
+  version cannot ask for stays out of a build (**engine**).
 - **Between people** (`PEOPLE.md`, D166): one press hides somebody for good; mount, ring and hold ask it, the rest under way.
 - **The morning** (D168, `previews/reports/away.md`): one film, one voice; it waits until she is up; from three days on somebody has missed her (**home**).
 - **Pictures on the buttons** (`previews/reports/icons_blind.md`): 60 of 87 understood by both readers, was 42; goal 75; fight, sizes, lights and dream still misread (**hud**).
@@ -56,8 +65,11 @@ a run that somebody who did not build it has looked at.** What is written in a c
 - **The place** weighs 57 MB instead of 80 since it packs itself anew, and Studio opens it (01:00Z). Runs of specs and pictures need half the memory (df4322f9).
 - **A name of our own** (`previews/reports/game_names.md`): the owner has seven with pictures on a page since 01:59Z; nothing public before the answer.
 - **The first release** (`design/scope.json`, a97cb23e): fifteen musts of the open world, 51 % of the points; the seesaw game's list is gone from it.
-- **Gate M1.3** (`tools/previews.py`): one page with the newest pictures of every system; today 1 fresh, 35 older than their code, 10 without a picture. It is filled in
-  one hour in which nobody edits, together with the whole run of the tests (M1.1).
+- **Gate M1.1**: the whole run of the tests goes through a clean copy of HEAD (`build/whole`) beside the work of the teams; only lint, form, census and the last marks
+  need everybody to stop, for some minutes.
+- **Gate M1.3** (`tools/previews.py`): one page with the newest pictures of every system; at the last count 1 fresh, 35 older than their code, 10 without a picture. One scene
+  of every system is drawn again in the same stop.
+- **Studio has a place of its own in the queue** (`film`): it opens while `--quiet` holds, so a play no longer waits for ten teams.
 - **The way to a player**: her own four bodies first, the server bakes by land (**engine**).
 
 Names that are no lane of their own but a helper of the lead: *jelly, barons, stuff, together, caps*.
