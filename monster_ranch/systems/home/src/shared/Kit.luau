@@ -182,7 +182,7 @@ local Kit: { [string]: any } = {
 		end, GRASS)
 		local head = Shape.ball(V(3.6, 2.9, 3), 3):Soft(180):Paint(fur):Move(0, 1.7, 1)
 		body:Add(head)
-		body:Add(Shape.ball(V(2.3, 1.3, 1.5), 3):Soft(180):Paint(cream), 0, 1.05, 2.1)
+		body:Add(Shape.ball(V(2.3, 1.3, 1.5), 2):Soft(180):Paint(cream), 0, 1.05, 2.1)
 		local face = Shape.new()
 		for _, side in { -1, 1 } do -- asleep
 			face = Bits.on(head, Bits.arc(Shape, 1, -0.32, 0.17), side * 0.86, 2, face, 0.05)
@@ -375,14 +375,12 @@ local Kit: { [string]: any } = {
 		for i = 0, 11 do
 			local x, y = at((i + 0.5) / 12)
 			local x2, y2 = at((i + 0.6) / 12)
-			wood:Add(
-				Shape.box(
-					V(0.34, 0.14, 1.3),
-					{ round = 0.05, steps = 1, colour = if i % 2 == 0 then BARK else GOLD }
-				)
-					:Turn(0, 0, math.deg(math.atan2(y2 - y, x2 - x)))
-					:Move(x, y, 0)
+			wood:Add(Shape.box(
+				V(0.34, 0.14, 1.3),
+				{ colour = if i % 2 == 0 then BARK else GOLD } -- a plank as large as a finger: nobody sees a round edge
 			)
+				:Turn(0, 0, math.deg(math.atan2(y2 - y, x2 - x)))
+				:Move(x, y, 0))
 		end
 		for _, z in { -0.62, 0.62 } do
 			local rail = {}

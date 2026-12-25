@@ -32,7 +32,7 @@ local LAZY = 0.5
 local STROKE = 17 -- studs from the ground under his nose
 local STAR = 0.007 -- a lamp is never smaller than this share of the way to it
 local LAMP = 2.4
-local FACE = { x = 40, back = -18, front = 62 } -- in the frame of his head: what mount lets nobody walk into, and a step
+local FACE = { x = 46, back = -24, front = 69 } -- in the frame of his head: his walls (Mount, 34 to each side, 54 ahead) hold her some ten studs off
 local LIT, UNLIT = Color3.fromRGB(255, 226, 160), Color3.fromRGB(74, 66, 92)
 
 function Sleeper.sign(edge: number): any
@@ -127,7 +127,7 @@ function Sleeper:Face(): string?
 end
 
 function Sleeper:Near(at: Vector3): boolean
-	local there = self.Head:PointToObjectSpace(at)
+	local there = self.Head:PointToObjectSpace(V(at.X, self.Head.Y, at.Z))
 	return math.abs(there.X) < FACE.x and there.Z > FACE.back and there.Z < FACE.front
 end
 
