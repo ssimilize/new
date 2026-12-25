@@ -545,6 +545,7 @@ function Pranks:_begin(n: number, tell: any)
 		ctx = ctx,
 		yard = yard,
 		folk = folk,
+		day = tell.day,
 		row = Rows.ById[tell.id],
 		at = frame,
 		cast = cast,
@@ -657,8 +658,8 @@ function Pranks:_sync()
 		and yard.at
 		and yard:Far(yard.at) < SEEN
 		and not yard.walks
-	for n in table.clone(self.all) do
-		if not here or not list[n] then
+	for n, scene in table.clone(self.all) do
+		if not here or not list[n] or list[n].day ~= scene.day then -- a new day has other scenes under the same numbers
 			self:_drop(n)
 		end
 	end

@@ -159,4 +159,29 @@ function Guests.pick(
 	return list
 end
 
+-- One she has asked for herself comes to a ranch where nothing but workplaces stand, too: it looks at one of those. nil: a legend, or its
+-- land is not there yet, or nothing stands at all.
+function Guests.called(pieces: { [string]: any }, line: string, user: number, period: number): Guest?
+	local row, slots = Lines.ById[line], {}
+	for slot in pieces do
+		table.insert(slots, slot)
+	end
+	local open = false
+	for _, land in Rules.lands() do
+		open = open or row ~= nil and land.id == row.world
+	end
+	if not open or row.rarity > 3 or #slots == 0 then
+		return nil
+	end
+	table.sort(slots)
+	local roll = dice(user * 31 + period * 7919)
+	return {
+		line = line,
+		stuff = Lands.ById[row.world].stuff,
+		slot = slots[roll(#slots)],
+		body = roll(2) - 1,
+		gift = gift(line, roll),
+	}
+end
+
 return Guests

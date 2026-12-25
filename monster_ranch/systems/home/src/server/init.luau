@@ -2122,16 +2122,21 @@ end
 -- The one she has asked for, as it would come; nil: it would not.
 local function asked(player: any, line: string, stuff: string, period: number): any
 	local save = ctx:Section(player)
+	local found: any = nil
 	for _, guest in Guests.pick(save.pieces, save.likes, player.UserId, period, LINES) :: { any } do
 		if guest.line == line then
-			guest.stuff = stuff
-			if guest.gift.kind == "stuff" then
-				guest.gift.id = stuff -- what it is made of itself
-			end
-			return guest
+			found = guest
+			break
 		end
 	end
-	return nil
+	found = found or Guests.called(save.pieces, line, player.UserId, period)
+	if found then
+		found.stuff = stuff
+		if found.gift.kind == "stuff" then
+			found.gift.id = stuff -- what it is made of itself
+		end
+	end
+	return found
 end
 
 function Home:Expect(player: any, line: string, stuff: string): boolean
@@ -2155,7 +2160,7 @@ end
 local function come(player: any, period: number, extra: number)
 	local save = ctx:Section(player)
 	local list = Guests.pick(save.pieces, save.likes, player.UserId, period, extra)
-	if #list == 0 then
+	if #list == 0 and not save.asked then
 		return -- nothing to look at yet: the first thing she puts down brings the first one at once
 	end
 	save.came = period

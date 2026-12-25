@@ -289,7 +289,8 @@ return function(t)
 
 		it("comes with the next ones, once, also after she was away", function()
 			local h, p, Home = ranch()
-			expect(Home:Expect(p, "budling", "ink")).toBe(false) -- nothing to look at
+			expect(Home:Expect(p, "budling", "ink")).toBe(true) -- only a workplace stands here: who is asked comes all the same
+			h:Section(p, "Home").asked = false
 			place(h, p, { recipe = "toon/cottage", x = 10, z = 8 })
 			expect(Home:Expect(p, "nobody", "ink")).toBe(false)
 			expect(Home:Expect(p, "budling", "nothing")).toBe(false)
