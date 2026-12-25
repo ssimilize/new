@@ -41,6 +41,12 @@ A new game: a row in `Config.GAMES`, three modules `Games/<Name>` (what the serv
   is allowed for her own body and for the ball (`Big` kind `l`, key `l_<land>`). When folk hold the lights that a player wishes for, they
   give way. After 28 seconds without a goal the shoes yawn wider, after 80 it was a draw; the first with three goals has won.
 - The ball runs on both sides by the same numbers. My own kick shows at once; what the server says is blended in.
+- The floor is soup: nine slices float in three rings round the middle, neighbours in opposite directions. They go soft with each step; two
+  lights make one larger again. What carries too much goes under; after 2.8 seconds in the soup a bubble throws her onto the next slice.
+  The ladle takes whoever stands dry within 18 studs of the middle. All together: each who is carried up counts for all in the ladle.
+- Relay: once round for each of four sizes. What lies in the way slows for a moment; only the hill wants to run into it. The light goes over
+  when two touch after a whole lap; when both run it gives a push. A lap counts along the track only.
+- Only what has been played to the end and seen stands in `Config.GAMES`; `Plays:Wake(land, game)` wakes any of them.
 - Colours say who belongs together (blue, orange): a ring under everybody, the lights round the mouth of the own shoe.
 
 ## Checks

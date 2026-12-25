@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Sock = require(ReplicatedStorage.Systems.Plays.Games.Sock)
 local Reach = require(script.Parent.Parent.Reach)
+local Rings = require(script.Parent.Parent.Rings)
 local Thing = require(script.Parent.Parent.Thing)
 
 local Game = {}
@@ -25,7 +26,7 @@ function Game.new(view: any): any
 		QUIET = "task", -- the ladder stays
 		shoes = { Thing.new(ctx, "plays/shoe_a"), Thing.new(ctx, "plays/shoe_b") },
 		sock = Thing.new(ctx, "plays/sock"),
-		rings = {},
+		rings = Rings.new(view),
 		bulbs = { {}, {} },
 		out = 0, -- 0: both shoes stand in the middle, 1: each at its end
 		gulp = { 0, 0 },
@@ -331,7 +332,7 @@ function Game:Step(dt: number, now: number, row: any)
 		end
 		self.sock:Put(CFrame.new(self.seen) * CFrame.Angles(0, view.at.turn, 0) * self.turned, self.r)
 	end
-	self:_rings(row)
+	self.rings:Step(row, self.clock)
 	for key in view.cast.all do
 		view.cast:Size(key, Big.SIZES[(row.who[key].size or 0) + 1].studs)
 	end
@@ -362,43 +363,8 @@ function Game:_burp(dt: number, team: number)
 	self.seen = view.base * Vector3.new(x, 12, 0)
 end
 
-function Game:_rings(row: any)
-	local view = self.view
-	for key, who in row.who do
-		local body = view:Body(key)
-		if body and who.team then
-			local ring = self.rings[key]
-			if ring and ring.team ~= who.team then
-				ring.thing:Destroy()
-				ring = nil
-			end
-			if not ring then
-				ring = {
-					team = who.team,
-					thing = Thing.new(self.ctx, if who.team == 1 then "plays/ring_a" else "plays/ring_b"),
-				}
-				self.rings[key] = ring
-			end
-			local at = body.at.Position
-			ring.thing:Put(
-				CFrame.new(at.X, view:Floor(at.X, at.Z) + 0.06, at.Z),
-				1.1 + body.tall * 0.3 + (if body.mine then 0.12 * math.sin(self.clock * 6) + 0.3 else 0)
-			)
-		end
-	end
-	for key, ring in self.rings do
-		if not row.who[key] then
-			ring.thing:Destroy()
-			self.rings[key] = nil
-		end
-	end
-end
-
 function Game:_bare()
-	for key, ring in self.rings do
-		ring.thing:Destroy()
-		self.rings[key] = nil
-	end
+	self.rings:Bare()
 	for team = 1, 2 do
 		self:_lights(team, CFrame.new(), 0)
 	end
@@ -421,7 +387,7 @@ function Game:Pause(dt: number, now: number, row: any)
 			* CFrame.Angles(0, now * 0.8 % (2 * math.pi), 0),
 		self.r
 	)
-	self:_rings(row)
+	self.rings:Step(row, self.clock)
 end
 
 function Game:Clear()

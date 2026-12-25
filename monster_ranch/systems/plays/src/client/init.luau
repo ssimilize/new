@@ -18,6 +18,7 @@ local SIGN: { [string]: any } = {
 	hot = { name = "plays/ball", scale = 9 },
 	sock = { name = "plays/shoe_a", scale = 0.8 },
 	soup = { name = "plays/spoon", scale = 1 },
+	relay = { name = "plays/mast", scale = 1 },
 }
 
 local ctx: any

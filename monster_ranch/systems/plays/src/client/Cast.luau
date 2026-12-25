@@ -36,6 +36,8 @@ function Cast:_act(one: any, act: any)
 		one.popped = self.ctx:Now()
 		critter:Do("fly", { seconds = 1.1 })
 		critter:Mood("happy")
+	elseif act == "hop" then
+		one.popped, one.low = self.ctx:Now(), true
 	elseif act == "tumble" then
 		critter:Do("tumble")
 		self.ctx.Stage.Sound:Play("squeak", { at = critter.place.Position, line = one.line, volume = 0.6 })
@@ -109,9 +111,11 @@ function Cast:Step(dt: number, row: any, now: number, floor: (number, number) ->
 		end
 		local up = 0
 		if one.popped then -- a bubble has thrown him
-			local age = (now - one.popped) / 1.2
-			up = if age < 1 then 64 * age * (1 - age) else 0
-			one.popped = if age < 1 then one.popped else nil
+			local age = (now - one.popped) / (if one.low then 0.75 else 1.2)
+			up = if age < 1 then (if one.low then 5 + one.tall * 1.1 else 64) * age * (1 - age) else 0
+			if age >= 1 then
+				one.popped, one.low = nil, nil
+			end
 		end
 		one.at = CFrame.new(one.x, floor(one.x, one.z) + up, one.z) * CFrame.Angles(0, one.yaw, 0)
 		one.critter:Place(one.at)

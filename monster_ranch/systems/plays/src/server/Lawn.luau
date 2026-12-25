@@ -30,6 +30,7 @@ local Games: { [string]: any } = {
 	hot = require(script.Parent.Games.Hot),
 	sock = require(script.Parent.Games.Sock),
 	soup = require(script.Parent.Games.Soup),
+	relay = require(script.Parent.Games.Relay),
 }
 
 type Any = any

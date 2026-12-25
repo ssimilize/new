@@ -21,7 +21,7 @@ return {
 	LIFT = 0.5, -- the grass over the highest spot of the ground
 
 	-- The order in which they are played. A fifth game: a row here and one module in shared/Games, server/Games and client/Games.
-	GAMES = { "hot", "sock" },
+	GAMES = { "hot" },
 
 	EVERY = 684, -- seconds from call to call on one lawn (no whole number of times into a real day); shifted, so that somewhere it calls every 228
 	CALL = 60, -- so long it hops and calls

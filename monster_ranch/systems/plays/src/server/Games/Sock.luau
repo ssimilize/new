@@ -12,6 +12,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(ReplicatedStorage.Systems.Plays.Config)
 local Sock = require(ReplicatedStorage.Systems.Plays.Games.Sock)
 local Folk = require(script.Parent.Parent.Folk)
+local Teams = require(script.Parent.Parent.Teams)
 
 type Any = any
 
@@ -30,43 +31,10 @@ function Play:_state(): any
 	return { goals = self.goals, scored = false, by = false, hands = { Sock.HAND, Sock.HAND } }
 end
 
--- Evenly, and players against each other rather than all on one side.
-function Play:_choose()
-	local count, people = { 0, 0 }, { 0, 0 }
-	local who, order = self.lawn.row.who, {}
-	for key, body in self.lawn.bodies do
-		local team = self.teams[key]
-		if team then
-			count[team] += 1
-			people[team] += if body.player then 1 else 0
-		else
-			table.insert(order, body)
-		end
-	end
-	table.sort(order, function(a, b)
-		if (a.player == nil) ~= (b.player == nil) then
-			return a.player ~= nil
-		end
-		return a.key < b.key
-	end)
-	for _, body in order do
-		local team = if body.player and people[1] ~= people[2]
-			then (if people[1] < people[2] then 1 else 2)
-			elseif count[1] ~= count[2] then (if count[1] < count[2] then 1 else 2)
-			else self.rng:Int(1, 2)
-		self.teams[body.key] = team
-		count[team] += 1
-		people[team] += if body.player then 1 else 0
-	end
-	for key, one in who do
-		one.team = self.teams[key]
-	end
-end
-
 function Play:Begin(round: number, seed: number, now: number)
 	local lawn = self.lawn
 	self.rng = Rng.new(seed)
-	self:_choose()
+	Teams.choose(lawn, self.teams, self.rng)
 	self.ball = Sock.new()
 	self.ball.vz = (self.rng:Next() - 0.5) * 16
 	self.start, self.kicked, self.done, self.last = now, {}, nil, nil
