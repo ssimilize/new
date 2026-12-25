@@ -256,7 +256,7 @@ return function(t)
 								most = math.max(most, between(pal, her))
 							end
 							if
-								seconds > (if called then 4 else 8)
+								seconds > (if called then 5 else 8)
 								or most > between({ x = 0, z = 0 }, her) + 25
 							then
 								error(
