@@ -37,8 +37,8 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | jelly | 320 | -240 | 40 | the bowl with the skin that breaks (`tasks`, `cream_bowl`) | games |
 | toon | -180 | 300 | 24 | `lamps` stands here on some days (`tasks`, `sun_shade`) | games |
 | toon | 180 | 260 | 24 | `lamps` stands here on some days (`tasks`, `sun_shade`) | games |
-| toon | 460 | 460 | 30 | `rope` stands here on some days (`tasks`, `hedge_cart`) | games |
-| toon | 460 | -360 | 30 | `rope` stands here on some days (`tasks`, `hedge_cart`) | games |
+| jelly | 260 | -500 | 24 | `parcel` stands here on some days (`tasks`, `drop_post`) | games |
+| jelly | 460 | 400 | 24 | `parcel` stands here on some days (`tasks`, `drop_post`) | games |
 | toon | -240 | 140 | 30 | `picnic` stands here on some days (`tasks`, `picnic`) | games |
 | toon | -180 | -20 | 22 | `copy` stands here on some days (`tasks`, `three_rocks`) | games |
 | toon | 240 | 460 | 22 | `copy` stands here on some days (`tasks`, `three_rocks`) | games |
