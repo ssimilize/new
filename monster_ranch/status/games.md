@@ -1,12 +1,12 @@
-# Lane games (tasks, burrow, work, dew, made, made_more): 24 Dec 2026, 21:55 local
+# Lane games (tasks, burrow, work, dew, made, made_more): 24 Dec 2026, 23:30 local
 
-1. **Nothing of this lane has been played in Studio and no new film has been seen, so no activity is done.** Two scenes wait for the engine's bus: `labs/play/scenes/shelf`, `morning`.
-2. How it is built, a row for every kind: `systems/tasks/README.md`; contract: `design/wild/CONTRACTS.md`, tasks. 33 kinds in Toon, Plush, Jelly; Toon shapes of Tasks are full, new ones lie in `systems/burrow`.
-3. The hole that "never opened" was the test world: since d9d9b0cb the story pours all light into the new friend, so a house stood before every mouse hole. Cure for any lane: `poured = true` before the client starts (`systems/tasks/tests/Real.luau`, 0c8be5c9). `client_hole`, films `insides` and `through` run again.
-4. New, pure rules green, everything with a server, a phone or a film still waits in the line: `picture` (47882684), `organ` (2a4b0c8e; its nightcap needs `build/labs/organ_draft/apply_firsts.py`, asked of the lead), Jelly's middle with lamps, cart and bowl within 350 studs of Aunt Pancake (5fc0b6fa; no bridge, there is no gap in the ground), eleven places with two or three spots, another one each game day (b6150abc, ea34042d), the moon over a sleeper only for who can wake it (2726775b).
-5. All twelve workplaces of `work` can be built and make 48 things (rain, collector, dynamo, copier since tonight); pure specs green, kernel and client specs wait, nothing seen.
-6. Mended tonight from the reports: bugs_server_dreams 3, 4; midnight 6; inputs 5 and the round part of 13; cheats 4, 6, 9, 10; bugs_client 1, 3; the lost egg of the day; names only for their owner. Their red cases wait in the line. 278c4b90: inputs 2 (the evening lantern has its prompt for pad and keys) and full_server 2 (`Day:_tell` sends only what is new); neither has run yet.
-7. Pay: every kind between 60 and 160 stars a minute by `takes` (seconds of a person, guessed until children have played).
-8. Evenings 11 and 12: 23 of 23 steps, longest quiet stretch 2:41 and 2:48; the mould that was given up there was the bot's fault, not the game's.
+1. **Nothing of this lane has been played in Studio and only one new film has been seen (the slide, and it was wrong), so no new activity is done.** Two scenes wait for the engine's bus: `labs/play/scenes/shelf`, `morning`.
+2. How it is built, a row for every kind: `systems/tasks/README.md`; contract: `design/wild/CONTRACTS.md`, tasks. New Toon shapes lie in `systems/burrow` (54,300 of 60,000 triangles; Tasks itself is full).
+3. New tonight, each with rules, a spec that solves it and one that cheats, and a scene, pure rules green, kernel and films in the line: snore organ, wrong-size picture, players hide (seek), pancake sumo for two (Duel), machine doctor, sneeze (375545ce), wet run, herd and bedtime in Plush and Jelly, Jelly's middle, eleven places with several spots.
+4. The organ on the server is green but for one case that asked too early (mended); **on the phone one slide of a finger stops one size short**: not found yet, the spec prints its numbers in the next run.
+5. The slide from hole to hole had no picture since it was built: the camera's guard lifted the eye out of the chute (ec6aad5c gives mount the chute as its world). `client_slide.spec` watches the eye now.
+6. Ribbons (34292d65): one of ten hangs on the first flag for each great weather she has won in (`profile.Caps.stripes`). Dyed places (bbb1cf78): the place and weather of each sunrise, its cloud and its law are written, and asleep until Land has `Land:Over(name, fn)` (asked of lane land).
+7. Found by lane start and mended: the wet run dried everybody at once, a nose stayed on the shelf while its Hill walked about.
+8. Nightcap rows of organ and picture: `build/labs/organ_draft/apply_firsts.py`, content/Firsts is the lead's.
 9. The line of this lane has about 30 runs and does two or three an hour: `python tools/line.py games --show`, results in `build/line/games`.
-10. Next: read the runs, judge the films, then herd and bedtime for Plush and Jelly, player against player (sumo, hide and seek), machine doctor (`design/wild/MORE.md` 9), dyed places after those (D178).
+10. Next: read the runs, judge the films, then Studio; `core/tests/bug2_work` moves to `systems/work/tests` once it is green.
