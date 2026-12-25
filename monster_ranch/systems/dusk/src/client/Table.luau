@@ -75,6 +75,7 @@ function Table:Step(dt: number, now: number, see: any)
 		end
 		if not self.key and see then
 			self:_put(see)
+			self.last = see
 		end
 		see = self.last
 	else

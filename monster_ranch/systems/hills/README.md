@@ -66,6 +66,19 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 - **Lamplight** (`Lamps`, `Lamplight`, `Kit/lamps`): nine night lights, one of each land, each the next note; ten of ninety small ones go on with each. Then a cord comes down. It puts
   out everything: stars, and two eyes under the bed. The dark was afraid too; he has a lamp of his own and comes along.
 - **Who comes home from a Hollow** (`client/Fellow`, `client/Doodle`, action `Draw{kind}`, `global.drawn` 900 s): the last one she took. Only a picture that follows her, for everybody to see; no monster, no save.
+- **The cord of a land** (`shared/Cords`, `client/Cord`, `server/Marvel`; NUMBERS 22.20, D163): ten threads, one for each kind of heart (`Cords.KINDS`; lit = a whole heart of that
+  kind, a patch of ten hearts lights all). Each hand on the tassel lights the threads of its hearts; ten lit = the wonder of the land falls after 2 minutes and is that of all who
+  have a hand there. A mobile of ten toys (`Kit/mark`) under the knot shows which are missing: grey; its sparks fly to somebody here who has that heart (`global.could`). The hands
+  stay (mittens) until it goes; whoever leaves takes hers along and has used up nothing. The tassel hangs high as long as all who are here could not do it together (`global.reach`).
+  11 minutes after any wonder, 30 after the same. A guest who stays 45 s leaves a flower and a treat for each puller; few guests: the folk come. Each hand calls her friends (`Hud:Come`).
+- **What it pays** (`shared/Pay`, D165): first gong of a real day 500, first time a certain Hill is called 600, first wonder 500, each other one 150, whatever her share. Wonder: a hand on
+  the cord, or half of it in the land. **An own light comes only from a called Hill**; at a gong its stones play the chord to whoever could call it, and playing it then makes it come once
+  more, called. One lost egg a real day in all.
+- **Whom a Hill knows** (`Hills:Knows`, `client/Paws`): helped, or beaten in the ring (a wild one of its family and stuff, as tall as a hill): it opens an eye, turns its nose to her and bows. A
+  monster that stood there alone leaves a golden paw at its door, one for each family.
+- **The round at sunset** (`shared/Round`, `server/Rounds`, `client/Rounder`; NUMBERS 22.21): once somebody here has the silver piece *ride*, the friend Hill of the land gets up at 18:00 and
+  walks for five minutes with a cushion on its head, for everybody. At three stops a basket comes down past its nose, twice at each; the last stop is the border (Plush: the gate to
+  Toon, Clay is closed). Basket and cushion are frames of Mount, all of it follows from one time. It stays in bed when a gong, a call, a wonder or the giant of the dusk needs it.
 - **What a gong gives** (lead, 25 Dec): no page of the family yet: it joins. A page: once more, in the weather of its Hill. Both: none, it only plays with her in the Hollow. The shy ones in a
   Hollow join only while there is no page. Checked when it is offered, so one that waits in `owed` is right as well.
 - **A solid thing in a Hollow:** `push(x, z, r) -> x, z, deep` and `TALL` in its numbers module (the machine, the oven, the rocking chair).
@@ -80,6 +93,7 @@ round one embarrassed kitten, give its Big back, and it lies down again.
 the Hollow in two minutes, without a slot. Light only roughly.
 
 `python tools/shot.py hills/pairs --strip 6 --size 480x360` all nine: asleep, one eye, awake, up · `hills/waking` the gong · `hills/twenty` · `hills/hollow` · `hills/tour_toon|plush|jelly` a kitten does in each Hollow what there is to do ·
+`lune run labs/hollow/evening` cords and walks on the server, `lune run labs/hollow/seen` the same on the client, both on stubs, in seconds ·
 `lune run scripts/kit -- --of Hills` triangles
 - **The Hill and the pet are one animal.** Asleep it is a model of its own, on its feet a real pet; so the sleeper has the pet's colours and marks,
   and the pet wears the meadow: `toon/sod_cap`, `sod_collar`, `sod_rug` (Forms.luau, `load`; every Hill of the land can use them). They change

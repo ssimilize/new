@@ -261,4 +261,32 @@ for _, hill in Config.Rows do
 end
 expect(said["sound star"]).toBe(#Config.Rows)
 told("paws")
+-- ─── What stands round the giant of the dusk, each of his wishes once ───
+local Table = Loader.require(Loader.game:GetService("StarterPlayer").StarterPlayerScripts.Systems.Dusk.Table)
+local Wishes = Loader.get("Systems.Dusk.Wishes")
+local board = Table.new(ctx, function()
+	return 0
+end)
+for step, row in Wishes.List do
+	local see: any =
+		{ x = 0, z = 0, fx = 0, fz = -1, since = now, step = step, share = 0, spot = 2, wish = row.id }
+	see.mood = "wish"
+	if row.plates then
+		see.plates = 3
+		see.lifts = { { on = true, at = now + 2 }, { on = false, at = 0 }, { on = true, at = now + 2 } }
+	end
+	for i = 1, 8 * 30 do
+		now += 1 / 30
+		if i == 120 and see.lifts then
+			see.lifts[3] = { on = false, at = now }
+		end
+		board:Step(1 / 30, now, see)
+	end
+	expect(out > 0).toBe(true)
+	for _ = 1, 60 do
+		now += 1 / 30
+		board:Step(1 / 30, now, nil)
+	end
+	expect(out).toBe(0)
+end
 print("all good")
