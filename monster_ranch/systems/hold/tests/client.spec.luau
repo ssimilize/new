@@ -384,6 +384,93 @@ return function(t)
 		end
 	)
 
+	it(
+		"with a hero they are her own hands: they carry, one strokes under the finger, the chalk shows how",
+		function()
+			local _, _, c, hold =
+				phone({ line = "staticat", stuff = "ink", size = 1, key = "w_1", way = "ring" })
+			local first = hold:Lap()
+			local Lap, now = getmetatable(first), table.clone(first.now)
+			now.game = "rub"
+			local Near = c:require(c.core.Hero).Near
+			local colours = { skin = 0xFFD9BE, hand = 0xFFD9BE, sleeve = 0xFF6F91 }
+			local own
+			local Hero = {
+				Mine = function()
+					return true
+				end,
+				Hands = function(_, soon)
+					if soon then
+						return Near.Soon(colours)
+					end
+					own = Near.New({ colours = colours })
+					return own
+				end,
+			}
+			local ctx = setmetatable({
+				Get = function(_, name)
+					return if name == "Hero" then Hero else first.ctx:Get(name)
+				end,
+			}, { __index = first.ctx })
+			local lap, finger
+			c.world:Run(function()
+				lap = Lap.new(ctx, now, { x = 60, z = 0, y = 0 })
+			end)
+			function lap.On() -- where on its body the finger lies
+				return 0.1, -0.1
+			end
+			local function step(seconds: number, each: (() -> boolean?)?)
+				for _ = 1, seconds / FRAME do
+					c.world:Run(function()
+						lap:Step(FRAME, finger)
+					end)
+					c:Advance(FRAME)
+					if each and each() then
+						return true
+					end
+				end
+				return false
+			end
+			expect(step(40, function()
+				return lap.phase == "play" and lap.low <= 0
+			end)).toBe(true)
+			expect(lap.hands[1].cup).toBe(false)
+			step(0.6)
+			local function palm(side: number): number
+				return (own.sides[side].place.Position - lap.put.Position).Magnitude
+			end
+			expect(palm(1) < 3 and palm(-1) < 3).toBe(true)
+
+			finger = { x = 0, y = 0, down = true }
+			step(0.6)
+			local side = lap.side
+			expect(own.sides[side].name).toBe("stroke")
+			expect(own.sides[-side].name).toBe("cup")
+			expect((own:Tip(side) - lap.base * lap.hands[side].at).Magnitude < 0.5).toBe(true)
+			expect(lap.hands[side].show:GetPivot().Position.Y < -1000).toBe(true)
+
+			-- The finger has gone: her hand goes back under it, and after a while the mitten of chalk does it.
+			finger = nil
+			local seen = false
+			step(6, function()
+				for _, hand in lap.hands do
+					if hand.show:GetPivot().Position.Y > -1000 then
+						seen = true
+						if own.sides[1].name ~= "cup" or own.sides[-1].name ~= "cup" then
+							error("her hand and the chalk stroke at once")
+						end
+					end
+				end
+				return seen
+			end)
+			expect(seen).toBe(true)
+			local model = own.Model
+			lap:Destroy()
+			expect(model.Parent).toBeNil()
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
 	it("nobody has to: it hops down by itself, and the server ends what never ends", function()
 		local h, p, c, hold =
 			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })

@@ -11,7 +11,7 @@ Held.__index = Held
 function Held.open(s, options)
 	local f = Fight.open(s, {
 		mine = "staticat",
-		systems = { "big", "bag", "land", "friends", "mount", "wild", "hold" },
+		systems = { "big", "bag", "land", "friends", "mount", "wild", "hero", "hold" },
 		clients = options.clients or { "big", "bag", "land", "hold", "hud", "wild" },
 		wild = { line = options.line, stuff = options.stuff, size = options.size },
 	})
@@ -25,8 +25,8 @@ function Held.open(s, options)
 	end
 	-- In the game a fight goes before, and the hands are made while it lasts.
 	local Lap = require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Hold.Lap)
-	for _ = 1, 300 do
-		if f.c.kernel.Core.World.Kit:Expect(Lap.THINGS, 60) then
+	for _ = 1, 900 do
+		if Lap.Soon(f.c.kernel._systems.Hold.ctx) then -- her own, where the hero is among the clients
 			break
 		end
 		s:Step(1 / 30)

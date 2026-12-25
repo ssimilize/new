@@ -50,13 +50,15 @@ local THICK = 0.24 / math.sin(math.rad(FROM)) -- half as thick as the two finger
 local EYES = 0.3 -- studs from the middle of its face to the middle of an eye
 local OUT = 0.16 -- ... and from there to its outer end
 
--- Her hands by what they do; each is there twice, _l and _r. Real ones (hero) are written in here and nowhere else.
+-- Her own hands, in her skin or gloves and her sleeves (systems/hero, "Her hands from near"): what they do in each game (else they
+-- stroke), and how their space (fingers to -Z, touch with +Y) lies in the one used here (fingers up, touch towards the lens).
+local NEAR = { scratch = "scratch", tickle = "tickle" }
+local SPACE = CFrame.fromMatrix(Vector3.zero, -Vector3.xAxis, -Vector3.zAxis, -Vector3.yAxis)
+-- Without a hero (a stage, a spec) two of cloth do it; the mitten of chalk that shows her how is always this one. Each twice, _l and _r.
 local HANDS = { cup = "toon/hold_cup", stroke = "toon/hold_touch", show = "toon/hold_show" }
-local THINGS = {}
-for _, name in HANDS do
-	table.insert(THINGS, name .. "_l")
-	table.insert(THINGS, name .. "_r")
-end
+local SHOWN = { HANDS.show .. "_l", HANDS.show .. "_r" }
+local THINGS =
+	{ HANDS.cup .. "_l", HANDS.cup .. "_r", HANDS.stroke .. "_l", HANDS.stroke .. "_r", SHOWN[1], SHOWN[2] }
 
 local BLISS = { rub = true, scratch = true, still = true, rock = true } -- eyes shut, it leans into the hand
 
@@ -68,7 +70,18 @@ local function soft(u: number): number
 	return u * u * (3 - 2 * u)
 end
 
+-- The hero of this player, when she has hands to be seen from near.
+local function hers(ctx): any
+	local Hero = ctx:Get("Hero")
+	return if Hero and Hero.Hands and Hero.Mine and Hero:Mine() then Hero else nil
+end
+
 function Lap.Soon(ctx): boolean
+	local Hero = hers(ctx)
+	if Hero then
+		ctx.World.Kit:Expect(SHOWN)
+		return Hero:Hands(true) == true
+	end
 	return ctx.World.Kit:Expect(THINGS)
 end
 
@@ -115,15 +128,19 @@ function Lap.new(ctx, now, at)
 		self.low = 1
 		self.base = self:_down()
 	end
+	local Hero = hers(ctx)
+	self.near = Hero and Hero:Hands() or nil -- her own; then there is no cup and no stroke of cloth
 	self.hands = {} -- [side] = { cup, stroke, show = the mitten that shows her how, at = where its fingertips are, out = how much it strokes instead of carrying }
 	for _, side in { -1, 1 } do
 		local name = if side < 0 then "l" else "r"
 		self.hands[side] = {
-			cup = Kit:Put(HANDS.cup .. "_" .. name, AWAY, { shadow = false }),
-			stroke = Kit:Put(HANDS.stroke .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
+			cup = not self.near and Kit:Put(HANDS.cup .. "_" .. name, AWAY, { shadow = false }),
+			stroke = not self.near
+				and Kit:Put(HANDS.stroke .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
 			show = Kit:Put(HANDS.show .. "_" .. name, AWAY, { shadow = false, scale = SMALL }),
 			at = V(side * 1.7, 2.4, -3.4),
 			out = 0,
+			gone = 0, -- the same for a hand of her own: that one stays under it while the chalk shows her how
 			bend = 0, -- how firmly its fingertips lie on it
 		}
 	end
@@ -390,12 +407,18 @@ end
 local CARRIED = { lift = true, rock = true, hum = true } -- both hands stay under it
 
 function Lap:_hands(dt: number, seat: CFrame, spread: number)
-	local s = self.touch
+	local s, near = self.touch, self.near
 	if (self.far or 0) > 0.08 or self.low >= 1 then -- seen from behind she has hands of her own; and none lies in the grass
 		for _, hand in self.hands do
-			hand.cup:PivotTo(AWAY)
-			hand.stroke:PivotTo(AWAY)
 			hand.show:PivotTo(AWAY)
+			if not near then
+				hand.cup:PivotTo(AWAY)
+				hand.stroke:PivotTo(AWAY)
+			end
+		end
+		if near then
+			near:Hide()
+			near:Step(dt)
 		end
 		return
 	end
@@ -433,20 +456,32 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 		if strokes then
 			hand.shows = shows -- it leaves as what it came
 		end
-		local seen, other = hand.stroke, hand.show
-		if hand.shows then
-			seen, other = other, seen
-		end
-		other:PivotTo(AWAY)
-		seen:PivotTo(
-			if hand.out > 0.04
-				then self.base * C(hand.at) * A(0, 0, rad(side * FROM)) * A(
-					rad(
-						-8 - 24 * hand.bend + (if s.game == "scratch" then sin(self.t * 24) * 9 * pace else 0)
-					),
-					0,
-					0
+		local lies = self.base * C(hand.at) * A(0, 0, rad(side * FROM))
+		local works = if s.game == "scratch" then sin(self.t * 24) * 9 * pace else 0
+		local chalk = if hand.shows and hand.out > 0.04
+			then lies * A(rad(-8 - 24 * hand.bend + works), 0, 0)
+			else AWAY
+		hand.show:PivotTo(chalk)
+		local turn = A(rad(8), rad(side * 24), rad(side * 10))
+		if near then
+			hand.gone += ((if strokes and not shows then 1 else 0) - hand.gone) * (1 - exp(-dt * 22))
+			if hand.gone > 0.4 then
+				near:Pose(
+					side,
+					NEAR[s.game] or "stroke",
+					{ pace = pace, press = 0.5 * hand.bend, on = near.Eggs(self.body) }
 				)
+			else
+				near:Pose(side, "cup")
+			end
+			-- Its fingers bend by themselves, so the hand leans less than one of cloth.
+			local palm = seat * C(side * (0.52 + spread), low, 0.1) * turn
+			near:Between(side, palm, lies * A(rad(-8 - 10 * hand.bend), 0, 0) * SPACE, hand.gone, 1, SMALL)
+			continue
+		end
+		hand.stroke:PivotTo(
+			if hand.out > 0.04 and not hand.shows
+				then lies * A(rad(-8 - 24 * hand.bend + works), 0, 0)
 				else AWAY
 		)
 		hand.cup:PivotTo(
@@ -457,8 +492,11 @@ function Lap:_hands(dt: number, seat: CFrame, spread: number)
 					side * (0.52 + spread + hand.out * 1.3),
 					low - hand.out * 2.6,
 					0.1 + hand.out * 0.6
-				) * A(rad(8), rad(side * 24), rad(side * 10))
+				) * turn
 		)
+	end
+	if near then
+		near:Step(dt)
 	end
 end
 
@@ -728,9 +766,14 @@ function Lap:Destroy(seconds: number?)
 	end
 	self.body:Destroy()
 	for _, hand in self.hands do
-		self.ctx.World.Kit:Drop(hand.cup)
-		self.ctx.World.Kit:Drop(hand.stroke)
 		self.ctx.World.Kit:Drop(hand.show)
+		if not self.near then
+			self.ctx.World.Kit:Drop(hand.cup)
+			self.ctx.World.Kit:Drop(hand.stroke)
+		end
+	end
+	if self.near then
+		self.near:Destroy()
 	end
 	for _, light in self.lights do
 		out(light)
