@@ -962,6 +962,9 @@ function Friends.Init(context)
 	ctx.Net:Handle("Dress", dress)
 	ctx.Net:Handle("Set", set)
 	ctx.Net:Handle("Whistle", function(player, args)
+		if fights(player) then -- the second one may be answering as a house just now
+			ctx:Fail("Not just now.")
+		end
 		Friends:Whistle(player, args.id)
 		return {}
 	end)
