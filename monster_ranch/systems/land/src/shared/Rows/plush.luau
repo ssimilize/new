@@ -311,7 +311,7 @@ free 500,180 36
 free 325,193 34
 free -276,-245 34
 free 407,-458 34
-free -200,-500 72
+free 190,-380 74
 free -30,-205 14
 free -70,0 24
 at scarf 330,-380 turn180 far

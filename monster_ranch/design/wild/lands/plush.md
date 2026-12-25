@@ -14,7 +14,7 @@ ridge -60,0 370,-66 64 50 76; ridge -60,0 370,66 64 50 76              # her leg
 ridge -320,0 -60,0 120 78 92                                           # her belly
 table -530 0 98 44 40; table 430 0 104 16 40                           # pillow; the hollow in front of the feet
 ramp -400,-215,28 -400,-24,54 44 18; ramp -400,215,28 -400,24,54 44 18; table -400 0 26 54 16       # over her collar, right under her chin
-table 330 -380 78 24 30; table -200 -468 64 26 26; table 98 -452 60 24 24; table 170 440 86 22 26; table 420 366 80 22 30
+table 330 -380 78 24 30; table 190 -380 78 24 36; table -200 -468 64 26 26; table 98 -452 60 24 24; table 170 440 86 22 26; table 420 366 80 22 30
 table -250 400 58 2 12; table -480 322 64 26 26; table -350 -440 58 26 26; table -552 -556 60 6 30; table 200 -205 50 26 24
 table -470 -285 86 22 26; table 536 -480 84 20 26; table 536 210 78 22 26     # under the three Hills
 table -500 176 40 26 16; table -500 176 18 20 8                        # the footprint

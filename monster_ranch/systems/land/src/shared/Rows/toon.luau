@@ -224,7 +224,7 @@ free 138,362 15
 free 158,7 34
 free 322,-167 34
 free -317,469 34
-free -60,-260 72
+free 380,-60 74
 free 0,-72 14
 free -200,-430 24
 at lost_bone -232,30 up10.8 x0.22 turn40 within260

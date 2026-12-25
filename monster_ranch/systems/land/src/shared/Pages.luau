@@ -36,7 +36,7 @@ gap west_brook -318 30 19 0; gap south_brook -36 430 19 0; gap toe_a 32 104 52 0
 local CALM: { [string]: any } = {
 	plush = {
 		rounds = {
-			{ -200, -500, 76 },
+			{ 190, -380, 78 },
 			{ 325, 193, 36 },
 			{ -276, -245, 36 },
 			{ 407, -458, 36 },

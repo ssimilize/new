@@ -50,5 +50,6 @@ budling 0 7 5-20 335 330 70; budling 1 3 5-20 335 330 70; budling 0 3 5-20 -125 
 staticat 1 10 7-19 370 145 55; staticat 2 1 7-19 370 145 55; staticat 3 1 0-24 370 145 55; staticat 1 4 7-19 -385 110 35; staticat 0 4 7-19 235 -210 30; staticat 1 3 7-19 235 -210 30
 inklet 2 3 18-6 -330 -300 70; inklet 1 4 18-6 -330 -300 70; inklet 0 2 18-6 -225 395 45; inklet 1 4 18-6 -225 395 45; inklet 2 1 18-6 -225 395 45
 cometkit 1 4 21-4 0 -205 30; cometkit 3 1 21-4 -170 -430 35; yetikit 1 4 0-24 0 -440 25; mossbun 2 1 0-24 440 0 25
+budling 3 1 0-0 430 430 8
 ]],
 }
