@@ -136,19 +136,22 @@ return {
 		local Shape = make.Shape
 		local crown = Shape.lathe(
 			{ { 0.42, 0 }, { 0.5, 0.42 }, { 0.6, 0.45 }, { 0.5, 0 } },
-			{ sides = 20, colour = 0xFFD23F, open = true }
+			{ sides = 30, colour = 0xFFD23F, open = true }
 		)
 		for i = 0, 4 do
 			local a = i / 5 * 2 * math.pi
 			local x, z = math.sin(a) * 0.56, math.cos(a) * 0.56
 			crown:Add(
-				Shape.lathe({ { 0.2, 0 }, { 0.1, 0.24 }, { 0, 0.4 } }, { sides = 6, colour = 0xFFD23F }),
+				Shape.lathe(
+					{ { 0.2, 0 }, { 0.1, 0.24 }, { 0, 0.4 } },
+					{ sides = 10, smooth = 1, colour = 0xFFD23F }
+				),
 				x,
 				0.38,
 				z
 			)
 			crown:Add(
-				Shape.ball(Vector3.new(0.17, 0.17, 0.17), 2):Paint(if i % 2 == 0 then 0xFF6F91 else 0x4FC3F7),
+				Shape.ball(Vector3.new(0.17, 0.17, 0.17), 3):Paint(if i % 2 == 0 then 0xFF6F91 else 0x4FC3F7),
 				x,
 				0.8,
 				z
