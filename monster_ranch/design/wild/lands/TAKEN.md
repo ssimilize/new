@@ -5,3 +5,12 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 
 | Land | x | z | radius | What | Who |
 |---|---|---|---|---|---|
+| toon | 158 | 7 | 75 | pan or tub of `care` before Bolster | care |
+| toon | 322 | -167 | 75 | pan or tub of `care` before Posy | care |
+| toon | -317 | 469 | 75 | pan or tub of `care` before Blot | care |
+| plush | 325 | 193 | 75 | pan or tub of `care` before Mizzle | care |
+| plush | -276 | -245 | 75 | pan or tub of `care` before Granny Bun | care |
+| plush | 407 | -458 | 75 | pan or tub of `care` before Uncle Floe | care |
+| jelly | -54 | -364 | 75 | pan or tub of `care` before Burble | care |
+| jelly | 73 | 156 | 75 | pan or tub of `care` before Aunt Pancake, on the water | care |
+| jelly | 248 | 354 | 75 | pan or tub of `care` before Lamplight | care |
