@@ -1,6 +1,6 @@
 -- The first morning at home (lane home, FILM.md film two, shots 1, 2, 5, 12): out of the pocket, through the four sizes, in through the
 -- door, a tower, night. With a second client the other ranch is one of giants, and each walks over to the other at the end.
--- workspace.PlayHour = 18.2: the short one for the first gate, at that hour: the house as a house, in through the door and out again.
+-- { hour = 18.2 }: the short one for the first gate, at that hour: the house as a house, in through the door and out again.
 -- PlayStep changes when a picture is worth taking. The notes say how long an answer took, what the room costs and what is still there.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -158,6 +158,7 @@ return {
 		end
 		local frame = Rules.frame(mine)
 		local hour = workspace:GetAttribute("PlayHour")
+		hour = if hour >= 17 then hour else nil -- by day it is the long one
 		if hour then
 			system("Land", "Ask", hour)
 			task.wait(5) -- until the camera of the bus runs
