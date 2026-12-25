@@ -232,6 +232,8 @@ return {
 		leaves = 60, -- so many further away, and she has left it
 		shows = 4, -- seconds she looks at it herself before the light shows what to do
 		helps = 9, -- and until a finger does
+		points = 7, -- seconds a finger shows it; then it leaves her alone (first play in Studio: "it points for a long time, and I do not know why")
+		pause = 24, -- and shows it once more after so long, so that whoever did not look has not missed it
 		tires = 75, -- nothing has come of it for so long, or she has not come any nearer: something else
 		thanks = 3, -- the light dances for her before it looks for the next thing
 	},

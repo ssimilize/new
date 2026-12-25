@@ -98,6 +98,28 @@ return function(t)
 			expect(lead.goal.task).toBe("right")
 		end)
 
+		it("shows with a finger twice what to do, for some seconds, and then leaves her alone", function()
+			local LEAD = Config.LEAD
+			local lead, state = Lead.new(), evening({})
+			lead:Step(1, state, true)
+			state.at = { x = lead.goal.x, z = lead.goal.z }
+			local shown, times, was = 0, 0, false
+			for _ = 1, LEAD.tires do
+				lead:Step(1, state, true)
+				local now = lead:Points()
+				shown += if now then 1 else 0
+				times += if now and not was then 1 else 0
+				was = now
+				expect(now and lead.idle < LEAD.helps).toBe(false)
+			end
+			expect({ times, shown }).toEqual({ 2, 2 * LEAD.points })
+			lead:Moved() -- something has come of it: she may be stuck anew
+			for _ = 1, LEAD.helps do
+				lead:Step(1, state, true)
+			end
+			expect(lead:Points()).toBe(true)
+		end)
+
 		it("goes to a Hill that wakes, and afterwards back to what it was about", function()
 			local lead, state = Lead.new(), evening()
 			lead:Step(1, state, true)

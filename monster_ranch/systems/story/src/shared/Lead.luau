@@ -9,6 +9,7 @@
 		      "done"   she has done it (lead.was)          "gone"   it is no more, or she does not want it (lead.was)
 		lead.goal     what Pull.where gave, x and z always where it is now       lead.there      she is there
 		lead.idle     seconds she has been there and nothing has come of it      lead:Moved()    something has: it counts anew
+		lead:Points() -> boolean      a finger may show it now: twice, for some seconds. A finger that never leaves is a riddle
 		lead:Pass(state) -> "gone" | nil      she has tried in vain: something else now
 		Lead.forget(shown, new)      it may ask again: new = for what she has never done (something was new to her), else for the rest (after
 		                             LEAD.forget seconds). A thing she has given up on calls no more today
@@ -113,6 +114,14 @@ function Lead:Step(dt: number, state: any, free: boolean): string?
 		end
 	end
 	return nil
+end
+
+function Lead:Points(): boolean
+	local LEAD, since = Config.LEAD, self.idle - Config.LEAD.helps
+	return self.there
+		and since >= 0
+		and since < 2 * LEAD.points + LEAD.pause
+		and since % (LEAD.points + LEAD.pause) < LEAD.points
 end
 
 -- She has tried and it was not to be (a fight lost): it lets go, and calls there again later.

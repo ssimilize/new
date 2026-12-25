@@ -484,7 +484,7 @@ end
 
 function Guide:Finger(): (string?, any, string?)
 	local lead, hint = self.lead, self.hint
-	if not lead.there or not hint or lead.idle < Config.LEAD.helps or not self.free then
+	if not hint or not lead:Points() or not self.free then
 		return nil
 	end
 	local ctx = self.ctx
