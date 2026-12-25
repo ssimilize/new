@@ -19,7 +19,8 @@
 		yard:Destroy()
 
 	What is built goes by size: a kitten-sized thing from 60 studs, a hill from anywhere. How many are large is a matter of the
-	lights of the home, so a far ranch is a handful of parts.
+	lights of the home, so a far ranch is a handful of parts. Farther than 310 studs it dozes: a step every half second, with all the time
+	in it, unless something there grows, plays or is carried.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -43,6 +44,9 @@ local SHOW = { 70, 170, 620, 4000 } -- studs, by size
 local LEAVE = 1.18 -- so much further it goes away again
 local WAVE = { long = 1.5, wait = 1.2 } -- seconds: of a mood over the ranch; so long its sizes may take to arrive
 local FULL, HALF = 50, 150 -- studs beyond its rim: every frame, every third frame; further only what is in the middle of something
+local AWAY = 310 -- studs from its middle: nothing small is drawn any more, so it is asked twice a second how things are, no more
+local DOZE = 0.5
+local TOY = 1400 -- studs: from further away one sees the houses that are hills, and no toys
 local HEAR = 130
 local LOOK = 0.1
 local REST = 1 -- seconds without a step, and he lies: a ranch like any other, only in another land
@@ -78,6 +82,7 @@ function Yard.new(ctx: any, site: any, options: any?)
 		clock = 0,
 		look = 0,
 		frame = 0,
+		dozed = 0, -- seconds that are still owed to it
 		quiet = false,
 		rests = false, -- of somebody else, who has the hammer out or a night on: nothing here plays with guests
 		settled = false,
@@ -751,7 +756,11 @@ function Yard:_choose(at: Vector3)
 		end
 		local base = if spot.on then self.want[(Stack.root(self.want, slot))] else spot
 		local there = (self.plot * Vector3.new(base.x, 0, base.z) - at) * Vector3.new(1, 0, 1)
-		local share = there.Magnitude / SHOW[spot.size + 1]
+		local seen = SHOW[spot.size + 1]
+		if seen > TOY and not self.own and (Things.get(spot.recipe) :: any).kind ~= "land" then
+			seen = TOY
+		end
+		local share = there.Magnitude / seen
 		if piece then
 			if share > LEAVE and not piece.held and not piece:Playing() then
 				self:_drop(slot)
@@ -766,7 +775,41 @@ function Yard:_choose(at: Vector3)
 	return first ~= nil
 end
 
-function Yard:Step(dt: number, beat: number, at: Vector3?)
+-- Does what carries this one move just now?
+function Yard:_stirs(slot: string): boolean
+	local piece = self.pieces[slot]
+	return self.bends[slot] ~= nil
+		or piece ~= nil
+			and (piece.held or piece.growing or piece.all.moved or piece.all.awake or piece:Playing())
+end
+
+-- Nobody is near and nothing is in the middle of something: two looks a second are enough (previews/reports/frame.md 4).
+function Yard:_dozes(at: Vector3?): boolean
+	if
+		not at
+		or self:Far(at) < AWAY
+		or self.walks
+		or self.open ~= nil
+		or next(self.coming)
+		or next(self.walls)
+	then
+		return false
+	end
+	for _, piece in self.pieces do
+		if piece.held or piece.growing or piece.all.moved or piece:Playing() then
+			return false
+		end
+	end
+	return true
+end
+
+function Yard:Step(real: number, beat: number, at: Vector3?)
+	local dt = real + self.dozed
+	if self:_dozes(at) and dt < DOZE then
+		self.dozed = dt
+		return
+	end
+	self.dozed = 0
 	self.clock += dt
 	self.frame += 1
 	self.at = at
@@ -791,9 +834,17 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 	end
 	self:_walls(dt)
 	self.towers:Step(dt, beat)
+	-- On a weak phone what only stands there takes turns: a third of it in each frame.
+	local full = if self.ctx.Prefs.Quality() <= 1 then 0 else FULL
+	local turn = 0
 	for slot, piece in self.pieces do
 		local spot = self.want[slot]
-		if spot.on and not piece.held then
+		turn += 1
+		if
+			spot.on
+			and not piece.held
+			and (full > 0 or (self.frame + turn) % 3 == 0 or self:_stirs(spot.on))
+		then
 			local cframe = self:Frame(spot)
 			if
 				(cframe.Position - piece.At.Position).Magnitude > 0.004
@@ -813,13 +864,14 @@ function Yard:Step(dt: number, beat: number, at: Vector3?)
 	end
 	table.clear(self.parts)
 	table.clear(self.places)
-	local turn = 0
+	turn = 0
 	for _, piece in self.pieces do
 		turn += 1
 		local far = if at then (piece.At.Position - at).Magnitude - piece.Size * piece.Scale else math.huge
 		piece.owed = (piece.owed or 0) + dt
 		if
-			far < FULL
+			far < full
+			or piece.held
 			or piece:Playing()
 			or piece.all.moved
 			or far < HALF and (self.frame + turn) % 3 == 0

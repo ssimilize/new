@@ -108,6 +108,27 @@ return function(t)
 			local c = t.ClientHarness.new(h, p)
 			phone = c
 			local home = c.kernel:Get("Home")
+			-- A mount that carries her where the ride says, and no more than that.
+			local carrier: any = {}
+			function carrier:Body() end
+			function carrier:Busy() end
+			function carrier:Take() end
+			function carrier:Give() end
+			function carrier:Fling() end
+			function carrier:Lead() end
+			function carrier:Size()
+				return 0
+			end
+			function carrier:Place()
+				return c.character.PrimaryPart.CFrame * CFrame.new(0, -3, 0)
+			end
+			function carrier:Carry(what)
+				c.character.PrimaryPart.CFrame = what.hero * CFrame.new(0, 3, 0)
+			end
+			local get = c.kernel.Get
+			c.kernel.Get = function(kernel, name)
+				return if name == "Mount" then carrier else get(kernel, name)
+			end
 			local frame = Rules.frame(home:Mine())
 			local function stand(x, y, z, seconds)
 				c.character.PrimaryPart.CFrame = frame * CFrame.new(x, y, z)

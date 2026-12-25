@@ -1174,7 +1174,7 @@ local function make(player: any, args: any)
 	end
 	local stars, stuff, n = Rules.price(args.id)
 	if not stars then
-		ctx:Fail("This one can only be found.")
+		ctx:Fail("Somebody has to find this one.")
 	elseif Bag:Room(player, "thing") < 1 then
 		ctx:Fail("The bag is full.")
 	elseif Bag:Count(player, "star", "all") < stars or Bag:Count(player, "stuff", stuff) < (n :: number) then
