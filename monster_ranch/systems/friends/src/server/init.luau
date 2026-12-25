@@ -32,6 +32,7 @@
 	  Friends:Worn(player, line, coat) -> boolean               this family has been in her book in this look, in any stuff
 	  Friends:MayMove(from, id, to, swap?) -> boolean, why           what Move would say, without moving
 	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
+	  Friends:HasPage(player, line, stuff) -> boolean           her book knows this family in this stuff
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
 	  Friends:Out(player) -> { { id, key, x, z, size } }        Friends:By(x, z, reach) -> { key }: who stands there
 	  Friends:Order(player, { id }) -> boolean, why             who goes along, the first is the lead: the action Team for systems
@@ -419,6 +420,10 @@ function Friends:Kin(player: any, stuff: string): number
 		end
 	end
 	return count
+end
+
+function Friends:HasPage(player: any, line: string, stuff: string): boolean
+	return save(player).book[line .. "_" .. stuff] ~= nil
 end
 
 -- Silver for the patch of a land. Story takes it only when the patch is full in thread, so it is asked again then.
