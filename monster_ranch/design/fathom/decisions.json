@@ -3161,6 +3161,23 @@
       "at": "2026-12-25T02:39Z",
       "reopened": 0,
       "owner_locked": false
+    },
+    {
+      "id": "D180",
+      "question": "Pace of stars against the steps of the house",
+      "choice": "Keep both: flat income of about 90 stars a minute for a person, steps 2 to 10 as they are (101,200 stars in all). No change because the curious bot reaches step 6 after 1 h 45: it earns 155 a minute without ever hesitating and spends on nothing else.",
+      "why": "14,200 stars to step 6 are 92 minutes of the bot, 160 minutes of a person who spends everything on the house, about five hours of one who spends half; steps 7 to 10 cost another 87,000. The number that decides is what people do, not the bot: ask it again after the first ten real evenings, and let the bot buy one tailor's piece and one toy an evening so that it shows a real purse.",
+      "pillar": "toybox",
+      "options": [
+        "keep both",
+        "fewer stars per minute",
+        "dearer steps"
+      ],
+      "kills": "",
+      "q": [],
+      "at": "2026-12-25T06:22Z",
+      "reopened": 0,
+      "owner_locked": false
     }
   ]
 }
