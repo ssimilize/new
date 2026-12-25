@@ -7,6 +7,7 @@ return function(s)
 	local q = h:Join()
 	Real.ready(h, q)
 	local friend = Real.new(h, f.real.c, q, 4)
+	friend:Body(q.UserId)
 	local ID = "stump_count"
 	friend:Go(f.place.x - 10, f.place.z + 6)
 	s:Step(1.5)

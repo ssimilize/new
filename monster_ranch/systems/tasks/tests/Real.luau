@@ -54,7 +54,7 @@ function Real:Body(user: number)
 		local make, world = self.c.Instance.new, self.c.world
 		local model, root = make("Model"), make("Part")
 		root.Name, root.Size, root.Anchored = "HumanoidRootPart", self.c.globals.Vector3.new(2, 2, 1), true
-		root.Parent = model
+		root.Transparency, root.Parent = 1, model
 		make("Humanoid").Parent = model
 		model.PrimaryPart, model.Parent = root, world.workspace
 		local other = RobloxMock.newInstance(world, "Player")
