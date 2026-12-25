@@ -10,7 +10,7 @@ return function(T, Content)
 			Pull = { args = T.struct({ ms = T.integer(1, 1000) }), rate = 2 },
 			-- With its chord, alone or with friends
 			Call = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.2 },
-			-- The cord of a land whose ten hearts I have: pulled -> { at } its wonder begins then; { rest } so many seconds it still has to rest, not used up
+			-- The cord of a land whose ten hearts I have: my hand is on it -> { at } its wonder begins then; { rest } not before then, and it will be mine: nothing is used up until it goes
 			Cord = { args = T.struct({ land = T.key(Content.Lands.ById) }), rate = 0.5 },
 			-- Through the door of the Hollow, down or up again: who stands before it -> { inside = boolean }
 			Enter = { args = T.none, rate = 1 },
@@ -58,7 +58,7 @@ return function(T, Content)
 			"Up", -- nil, { key, land, called }: phase 2 begins, it gets up and runs; home and walk hear it
 			"Popped", -- nil, { key, size }
 			"Over", -- player, { key, land, share }: once for everybody who helped; share = his part, 0 to 1
-			"Wonder", -- nil, { land, at, till, by? }: by = the user who has pulled its cord; told minutes before the wonder of that land begins (content/Wonders)
+			"Wonder", -- nil, { land, at, till, by? }: by = true: its cord has been pulled, then the list of users whose it is; told minutes before the wonder of that land begins (content/Wonders)
 			"WonderSeen", -- player, { land, first }: once a week for each
 		},
 		State = { global = true, profile = true, session = true },

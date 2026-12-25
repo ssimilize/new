@@ -5,15 +5,18 @@
 		marvel:Step(now)                 once a second
 		marvel:Free(from, long) -> at    the first moment from then on at which a Hill may wake without falling into it
 		marvel:Claim(from, long) -> at   something else that is great (dusk) takes that time: it is kept free of gongs and wonders
-		marvel:Pull(player, land) -> true, at | false, seconds     she has pulled the cord of the land: its wonder comes for everybody. false = it
-		                                 would have to rest longer than Cords.WAIT; then the pull is not used up
+		marvel:Pull(player, land) -> at, sure      her hand is on the cord of the land: its next wonder is hers and that of all who have one there.
+		                                 sure = it is told already; else at is the first moment at which the land could
 		marvel:Joined(player) :Gone(player)
 
-	One after the other: ten minutes of rest behind each, thirty for the same land (shared/Cords). When it is somebody else's turn, a wonder of
+	One after the other: eleven minutes of rest behind each, thirty for the same land (shared/Cords). When it is somebody else's turn, a wonder of
 	the clock comes afterwards; nobody's is lost.
 
-	Global    wonder = false | { land, at, till, by? }      told minutes ahead, so nothing has to be sent when it begins; by = the user
-	          who has pulled it.  flowers = { [land] = n }: so many guests have stayed at the last one that was pulled there
+	Global    wonder = false | { land, at, till, by? }      told minutes ahead, so nothing has to be sent when it begins; by = true: its cord
+	          has been pulled, or the users whose it is, as soon as it goes
+	          hands = { [land] = { user } }: who has a hand on its cord; whoever leaves takes it along and has used up nothing
+	          cords = { [land] = unix }: from then on the land has rested enough
+	          flowers = { [land] = n }: so many have stayed at the last one that was pulled there
 	Save      wonders = { [land] = Calendar.week in which she saw it last }
 	          pulls = { [land] = Calendar.day of her last pull }, treats = { day, n }
 	Topics    Wonder nil, { land, at, till, by? }          WonderSeen player, { land, first }
@@ -32,14 +35,15 @@ local Marvel = {}
 Marvel.__index = Marvel
 
 function Marvel.new(ctx: any, shelf: any): any
-	ctx:Global().wonder, ctx:Global().flowers = false, {}
+	local global = ctx:Global()
+	global.wonder, global.flowers, global.hands, global.cords = false, {}, {}, {}
 	Wonders.set(false)
 	return setmetatable({
 		ctx = ctx,
 		shelf = shelf,
 		last = -math.huge, -- when the last one of the clock began
 		over = { till = -math.huge, land = {} }, -- until when the last one of all goes, and the last one of each land
-		line = {}, -- { land, at, by? }: decided, not told yet; the first one is the next
+		line = {}, -- { land, at, till, by? }: decided, not told yet; the first one is the next
 		came = {},
 		seen = {},
 		stays = {},
@@ -53,6 +57,15 @@ end
 
 function Marvel:Gone(player: any)
 	self.came[player], self.seen[player], self.stays[player] = nil, nil, nil
+	local hands = self.ctx:Global().hands
+	for land, users in hands do
+		local n = table.find(users, player.UserId)
+		if n then
+			hands[land] = table.clone(users)
+			table.remove(hands[land], n)
+			self.ctx:DirtyGlobal("hands", land)
+		end
+	end
 end
 
 function Marvel:_lacks(at: number): { [string]: number }
@@ -112,31 +125,42 @@ function Marvel:Claim(from: number, long: number): number
 	return at
 end
 
--- She has stayed in its land for so long: a flower at the cord, and something to eat for whoever has pulled it.
-function Marvel:_flower(one: any)
+-- Somebody has stayed in its land for so long: a flower at the cord, and something to eat for each who has pulled it. who = nil: from the folk.
+function Marvel:_flower(one: any, who: number?)
 	local ctx = self.ctx
 	local flowers = ctx:Global().flowers
 	flowers[one.land] = (flowers[one.land] or 0) + 1
 	ctx:DirtyGlobal("flowers", one.land)
-	local host = ctx:PlayerByUserId(one.by)
-	local Bag = ctx:GetSystem("Bag")
-	if not host or not Bag then
-		return
-	end
-	local save, today = ctx:Section(host), Calendar.day(ctx:Exact())
-	if save.treats.day ~= today then
-		save.treats = { day = today, n = 0 }
-	end
-	if save.treats.n < Cords.TREATS then
-		save.treats.n += 1
-		ctx:Dirty(host, "treats")
-		local foods = {}
-		for _, food in Foods.List do
-			if food.world == one.land then
-				table.insert(foods, food.id)
-			end
+	local Bag, today = ctx:GetSystem("Bag"), Calendar.day(ctx:Exact())
+	for _, user in one.by do
+		local host = user ~= who and ctx:PlayerByUserId(user)
+		local save = host and ctx:Section(host)
+		if not save or not Bag then
+			continue
+		elseif save.treats.day ~= today then
+			save.treats = { day = today, n = 0 }
 		end
-		Bag:Add(host, "treat", foods[save.treats.n % #foods + 1], 1, "cord")
+		if save.treats.n < Cords.TREATS then
+			save.treats.n += 1
+			ctx:Dirty(host, "treats")
+			local foods = {}
+			for _, food in Foods.List do
+				if food.world == one.land then
+					table.insert(foods, food.id)
+				end
+			end
+			Bag:Add(host, "treat", foods[save.treats.n % #foods + 1], 1, "cord")
+		end
+	end
+end
+
+-- Where few people are the folk come, too: one after the other, until there are as many flowers as five would have left.
+function Marvel:_folk(now: number, one: any)
+	local people = #self.ctx:Players() - 1
+	local has = self.ctx:Global().flowers[one.land] or 0
+	if people < Cords.FOLK and has < Cords.FOLK and now >= (self.next or one.at + Cords.STAYS + 6) then
+		self.next = now + 5
+		self:_flower(one)
 	end
 end
 
@@ -148,11 +172,11 @@ function Marvel:_watch(dt: number, one: any)
 		if not save or land ~= one.land then
 			continue
 		end
-		if one.by and one.by ~= player.UserId then
+		if one.by then
 			local was = self.stays[player] or 0
 			self.stays[player] = was + dt
 			if was < Cords.STAYS and was + dt >= Cords.STAYS then
-				self:_flower(one)
+				self:_flower(one, player.UserId)
 			end
 		end
 		if (save.wonders or {})[one.land] ~= week then
@@ -182,7 +206,7 @@ function Marvel:_soonest(land: string, from: number): number
 	return self:Free(at, Wonders.ById[land].long)
 end
 
-function Marvel:_wait(land: string, at: number, by: number?)
+function Marvel:_wait(land: string, at: number, by: any)
 	local till = at + Wonders.ById[land].long
 	self.over.till = math.max(self.over.till, till)
 	self.over.land[land] = till
@@ -190,30 +214,68 @@ function Marvel:_wait(land: string, at: number, by: number?)
 	self.shelf.quiet()
 end
 
-function Marvel:_begin(one: any)
-	self.seen, self.stays = {}, {}
+function Marvel:_tell(one: any)
+	self.seen, self.stays, self.next = {}, {}, nil
 	local state = { land = one.land, at = one.at, till = one.till, by = one.by }
-	if one.by then
-		self.ctx:Global().flowers[one.land] = 0
-		self.ctx:DirtyGlobal("flowers", one.land)
-	end
 	self:_set(state)
-	self.shelf.quiet(state)
+	self.shelf.quiet()
+	self:_rests()
 	self.ctx.Bus:Publish("Wonder", nil, state)
 end
 
-function Marvel:Pull(player: any, land: string): (boolean, number)
-	local now, save = self.ctx:Exact(), self.ctx:Section(player)
-	local at = self:_soonest(land, now + Cords.NOTICE)
-	if at - now > Cords.WAIT then
-		return false, at - now
+-- From when on each land could do it again: what its tassel says.
+function Marvel:_rests()
+	local ctx = self.ctx
+	for _, row in Cords.List do
+		local at = Cords.soonest(ctx:Exact(), row.land, self.over) - Cords.NOTICE
+		if math.abs(at - (ctx:Global().cords[row.land] or 0)) > 2 then
+			ctx:Global().cords[row.land] = at
+			ctx:DirtyGlobal("cords", row.land)
+		end
 	end
-	save.pulls[land] = Calendar.day(now)
-	self.ctx:Dirty(player, "pulls", land)
-	self.ctx:RequestSave(player)
-	self:_wait(land, at, player.UserId)
+end
+
+-- It goes: now it is the wonder of all who have a hand on its cord, and their pull of the day.
+function Marvel:_goes(one: any)
+	local ctx = self.ctx
+	local users = ctx:Global().hands[one.land] or {}
+	if #users == 0 then
+		if one.by then
+			one.by = nil -- they have all left
+			self:_set(one)
+		end
+		return
+	end
+	one.by = users
+	self:_set(one)
+	ctx:Global().hands[one.land], ctx:Global().flowers[one.land] = {}, 0
+	ctx:DirtyGlobal("hands", one.land)
+	ctx:DirtyGlobal("flowers", one.land)
+	for _, user in users do
+		local player = ctx:PlayerByUserId(user)
+		if player then
+			ctx:Section(player).pulls[one.land] = Calendar.day(one.at)
+			ctx:Dirty(player, "pulls", one.land)
+			ctx:RequestSave(player)
+		end
+	end
+end
+
+function Marvel:Pull(player: any, land: string): (number, boolean)
+	local ctx = self.ctx
+	local hands, now = ctx:Global().hands, ctx:Exact()
+	local users = hands[land] or {}
+	if not table.find(users, player.UserId) then
+		hands[land] = table.clone(users)
+		table.insert(hands[land], player.UserId)
+		ctx:DirtyGlobal("hands", land)
+	end
 	self:Step(now)
-	return true, at
+	local one = ctx:Global().wonder
+	if one and one.land == land and now < one.at then
+		return one.at, true
+	end
+	return self:_soonest(land, now + Cords.NOTICE), false
 end
 
 function Marvel:Step(now: number)
@@ -224,13 +286,28 @@ function Marvel:Step(now: number)
 		self:_set(false)
 		one = false
 	elseif one and now >= one.at then
+		if self.went ~= one.at then
+			self.went = one.at
+			self:_goes(one)
+		end
 		self:_watch(dt, one)
+		if one.by then
+			self:_folk(now, one)
+		end
 	end
 	local land, slot = Wonders.plan(now, self.last, self:_lacks(now + Wonders.soon(now)))
 	if land then
 		local at = self:_soonest(land, slot)
 		self.last = math.max(slot, at)
 		self:_wait(land, at)
+	end
+	if not one and not self.line[1] then
+		local next = Cords.first(now, self.ctx:Global().hands, function(id)
+			return self:_soonest(id, now + Cords.NOTICE)
+		end)
+		if next then
+			self:_wait(next, now + Cords.NOTICE, true)
+		end
 	end
 	local first = self.line[1]
 	if first and not one and first.at - now <= (if first.by then Cords.NOTICE else Wonders.NOTICE) then
@@ -243,7 +320,7 @@ function Marvel:Step(now: number)
 			self.over.till = math.max(self.over.till, first.till)
 			self.over.land[first.land] = first.till
 		end
-		self:_begin(first)
+		self:_tell(first)
 	end
 end
 

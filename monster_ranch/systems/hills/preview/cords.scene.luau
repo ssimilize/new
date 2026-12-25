@@ -44,7 +44,7 @@ return function(s)
 		local cord = Cord.new(ctx, row)
 		local foot = cord.foot
 		local me, size = foot + Vector3.new(60, 0, 60), 0
-		local state = { full = true, spent = false, wonder = nil, flowers = 0 }
+		local state = { full = true, spent = false, wonder = nil, flowers = 0, hands = {}, free = 0 }
 		local function wait(seconds)
 			for _ = 1, math.ceil(seconds * 15) do
 				cord:Step(ctx:Now(), 1 / 15, me, size, state)
@@ -64,12 +64,12 @@ return function(s)
 			s:Shot(row.land .. ", " .. name)
 		end
 		look("ten threads", Vector3.new(210, 120, 330), Vector3.new(0, 45, 0), 70)
-		look("from below", Vector3.new(14, 5, 40), Vector3.new(0, 34, 0), 74)
-		me = foot + Vector3.new(4, 0, 2)
+		look("from below", Vector3.new(20, 5, 62), Vector3.new(0, 40, 0), 74)
+		me, state.hands = foot + Vector3.new(6, 0, 11), { 1, 2, 3 }
 		kitten:Place(CFrame.lookAt(me, me + Vector3.new(-1, 0, 2)))
 		wait(1.2)
-		look("a kitten pulls", Vector3.new(6, 7, 30), Vector3.new(0, 9, 0), 60)
-		me, state.flowers = foot + Vector3.new(60, 0, 60), 5
+		look("a kitten pulls", Vector3.new(10, 9, 52), Vector3.new(0, 23, 0), 66)
+		me, state.flowers, state.hands = foot + Vector3.new(60, 0, 60), 5, {}
 		cord.pulled, cord.rang = ctx:Now(), false
 		wait(1.5)
 		look("it wakes the land", Vector3.new(120, 60, 200), Vector3.new(0, 60, 0), 70)

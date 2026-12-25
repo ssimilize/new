@@ -1,7 +1,7 @@
 -- The cord of a land: who may pull it, what comes of it for everybody, and that no two great things fall together.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local Cords, Wonders = t.Shared("Hills", "Cords"), t.Content("Wonders")
+	local Cords = t.Shared("Hills", "Cords")
 	local Calendar, Hearts = t.Content("Calendar"), t.Content("Hearts")
 	local HOUR = 3600
 	local FROM = 1798200000 // HOUR * HOUR + 1500 -- twenty-five past: the clock has nothing to say for a while
@@ -52,12 +52,26 @@ return function(t)
 	end
 
 	describe("When a land may do it again", function()
-		it("is after the notice, ten minutes after another, thirty after the same", function()
+		it("is after the notice, eleven minutes after another, thirty after the same", function()
 			local last = { till = 1000, land = { toon = 1000, plush = 200 } }
 			expect(Cords.soonest(5000, "toon", last)).toBe(5000 + Cords.NOTICE)
 			expect(Cords.soonest(1000, "plush", last)).toBe(1000 + Cords.SAME - 800)
 			expect(Cords.soonest(1000, "jelly", last)).toBe(1000 + Cords.REST)
 			expect(Cords.soonest(1000, "toon", last)).toBe(1000 + Cords.SAME)
+		end)
+
+		it("is the turn of the land with the most hands, of those that are ready", function()
+			local free = { toon = 100, plush = 100, jelly = 900 }
+			local function first(hands)
+				return Cords.first(100, hands, function(land)
+					return free[land]
+				end)
+			end
+			expect(first({})).toBe(nil)
+			expect(first({ toon = {} })).toBe(nil)
+			expect(first({ toon = { 1 }, plush = { 2, 3 } })).toBe("plush")
+			expect(first({ toon = { 1 }, jelly = { 2, 3 } })).toBe("toon")
+			expect(first({ jelly = { 2, 3 } })).toBe(nil)
 		end)
 	end)
 
@@ -75,13 +89,16 @@ return function(t)
 			expect(w.root.wonder).toBe(false)
 
 			local at = w.pulls(p, "toon").at
-			expect(at - w.now() >= Cords.NOTICE - 1 and at - w.now() <= Cords.WAIT).toBe(true)
-			expect(h:Section(p, "Hills").pulls.toon).toBe(Calendar.day(w.now()))
-			h:Advance(math.max(0, at - Cords.NOTICE - w.now()) + 2)
+			expect(math.abs(at - w.now() - Cords.NOTICE) < 3).toBe(true)
 			expect(w.root.wonder.land).toBe("toon")
-			expect(w.root.wonder.by).toBe(p.UserId)
-			expect(w.root.next > w.root.wonder.till or w.root.next < w.root.wonder.at).toBe(true) -- no gong falls into it
-			h:Advance(3)
+			expect(w.root.wonder.by).toBe(true)
+			expect(w.root.hands.toon).toEqual({ p.UserId })
+			expect(w.root.next > w.root.wonder.till or w.root.next + 420 < w.root.wonder.at).toBe(true) -- no gong falls into it
+			expect(h:Section(p, "Hills").pulls.toon).toBe(nil) -- not before it goes
+			h:Advance(at - w.now() + 2)
+			expect(h:Section(p, "Hills").pulls.toon).toBe(Calendar.day(w.now()))
+			expect(w.root.wonder.by).toEqual({ p.UserId })
+			expect(w.root.hands.toon).toEqual({})
 			expect(h:Invoke(p, "Hills.Cord", { land = "toon" }).ok).toBe(false)
 		end)
 
@@ -102,51 +119,58 @@ return function(t)
 			end
 			local before = treats()
 			local at = w.pulls(host, "toon").at
+			w.put(host, "jelly")
 			w.put(w.players[2], "toon")
 			w.put(w.players[3], "plush") -- she has something else to do
-			h:Advance(at - w.now() + Cords.STAYS + 8)
+			h:Advance(at - w.now() + Cords.STAYS + 3)
 			expect(w.root.flowers.toon).toBe(1)
 			expect(treats() - before).toBe(1)
-			h:Advance(60) -- nobody pays twice
-			expect(w.root.flowers.toon).toBe(1)
-			expect(treats() - before).toBe(1)
-			for n, saw in { true, true, false } do
+			h:Advance(60) -- nobody pays twice, but the folk come: three people are few
+			expect(w.root.flowers.toon).toBe(Cords.FOLK)
+			expect(treats() - before).toBe(Cords.TREATS)
+			for n, saw in { false, true, false } do
 				expect(h:Section(w.players[n], "Hills").wonders.toon ~= nil).toBe(saw)
 			end
 		end)
 
 		it(
-			"is not used up when the land has to rest longer than one may wait, and never two at once",
+			"keeps every hand until the land can: the next wonder is that of all, and whoever leaves has used up nothing",
 			function()
-				local w = world(2)
-				local h, a, b = w.h, w.players[1], w.players[2]
-				w.sews(a, "toon")
-				w.sews(b, "toon")
+				local w = world(4)
+				local h, a, b, c, d = w.h, w.players[1], w.players[2], w.players[3], w.players[4]
+				for _, p in w.players do
+					w.sews(p, "toon")
+				end
 				w.sews(b, "jelly")
 				local at = w.pulls(a, "toon").at
-				local said = w.pulls(b, "toon") -- the same land: half an hour of rest
-				expect(said.at).toBe(nil)
-				expect(said.rest > Cords.WAIT).toBe(true)
-				expect(h:Section(b, "Hills").pulls.toon).toBe(nil)
-				-- Another land comes after it, as soon as the wait is short enough.
-				local till = at + Wonders.ById.toon.long
-				h:Advance(till - w.now() + 30)
-				local later = w.pulls(b, "jelly").at
-				expect(later >= till + Cords.REST).toBe(true)
-				expect(h:Section(b, "Hills").pulls.jelly ~= nil).toBe(true)
-				local was, seen = nil, {}
-				for _ = 1, 400 do
+				h:Advance(at - w.now() + 5)
+				local till = w.root.wonder.till
+				for _, p in { b, c, d } do
+					local said = w.pulls(p, "toon")
+					expect(said.at).toBe(nil)
+					expect(said.rest >= till + Cords.SAME).toBe(true)
+				end
+				expect(w.root.hands.toon).toEqual({ b.UserId, c.UserId, d.UserId })
+				w.pulls(b, "jelly") -- one hand here, three there; but this land has not slept yet
+				h:Leave(d)
+				expect(w.root.hands.toon).toEqual({ b.UserId, c.UserId })
+				local was, seen = w.root.wonder, {}
+				for _ = 1, 700 do
 					h:Advance(5)
 					local one = w.root.wonder
-					if one and one ~= was then
-						if was then
-							expect(one.at >= was.till + Cords.REST).toBe(true)
-						end
+					if one and one.at ~= was.at then
+						expect(one.at >= was.till + Cords.REST).toBe(true)
 						was = one
-						table.insert(seen, one.land)
+					end
+					if one and type(one.by) == "table" and seen[one.land] == nil and one.at > till then
+						seen[one.land] = one.by
+					end
+					if seen.toon and seen.jelly then
+						break
 					end
 				end
-				expect(table.find(seen, "jelly") ~= nil).toBe(true)
+				expect(seen.jelly).toEqual({ b.UserId })
+				expect(seen.toon).toEqual({ b.UserId, c.UserId })
 			end
 		)
 	end)

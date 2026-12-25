@@ -3,13 +3,16 @@
 	run together high over the middle and hang down there as one cord with a tassel.
 
 		local cord = Cord.new(ctx, row)                 row of Cords.List
-		cord:Step(now, dt, me, size, state)             me = where I am, state = { full, spent, wonder, flowers }: ten hearts; pulled today; global.Hills
+		cord:Step(now, dt, me, size, state)             me = where I am, state = { full, spent, wonder, flowers, hands, free }: ten hearts;
+		                                                pulled today; the rest from global.Hills
 		cord:Destroy()
 
 	- Whoever is under it has hold of it: a kitten hangs from the tassel, a hill has it between two fingers. It gives way with a rising note; let go
 	  in time and it springs back. After Cords.HOLD it has been pulled: light runs up the cord and out along all ten threads into the beds.
-	- When the land has to rest longer than it may wait the tassel winds itself up, so high as it takes, and comes down again by itself.
-	- Pulled today it hangs high and sways; tomorrow it is down again.
+	- When the land still has to rest my mitten stays on the cord and the tassel winds itself up with it, as high as it takes: the next wonder
+	  here is that of everybody whose mitten hangs there. Until then I may do what I like.
+	- As soon as the land is ready again the tassel trembles and jingles every few seconds: come and pull.
+	- Has it been mine today it hangs high and sways; tomorrow it is down again.
 	- While the land does its wonder the threads are out of the way. Round the foot of the cord lies a flower for each guest who has stayed.
 	- When somebody has pulled, for three seconds the light out of everybody's hand flies the way of that land (Cord.lights).
 ]]
@@ -28,6 +31,7 @@ local sin, cos, exp, clamp = math.sin, math.cos, math.exp, math.clamp
 local FAR = 950
 local ROPE, ROPES = 12, 9 -- studs of one piece of the cord, and so many
 local BITS = 5 -- pieces of a thread
+local HANDS = 12 -- mittens one can count
 local KNOT = 8 -- studs over a bed where its thread begins
 local UP = 46 -- so high it hangs when it has been pulled
 local RISES = 2.6 -- seconds of the light from the tassel to the beds
@@ -51,10 +55,10 @@ function Cord.new(ctx: any, row: any): any
 		foot = V(row.x, high(row.x, row.z), row.z),
 		beds = {},
 		flowers = {},
+		hands = {},
 		there = false,
 		give = 0, -- how far it has been pulled, 0 to 1
 		up = 0, -- how far it is wound up, studs
-		rest = 0, -- the land rests until then
 		note = 0,
 	}, Cord)
 	for n, bed in Beds[row.land] do
@@ -64,7 +68,7 @@ function Cord.new(ctx: any, row: any): any
 end
 
 function Cord.names(land: string): { string }
-	return { "cord/rope", "cord/knot", "cord/" .. land, "cord/flower" }
+	return { "cord/rope", "cord/knot", "cord/" .. land, "cord/flower", "cord/hand" }
 end
 
 function Cord:_show(on: boolean)
@@ -77,9 +81,12 @@ function Cord:_show(on: boolean)
 	end
 	self.there = on
 	if not on then
-		for _, one in self.ropes do
-			Kit:Drop(one)
+		for _, list in { self.ropes, self.hands } do
+			for _, one in list do
+				Kit:Drop(one)
+			end
 		end
+		self.hands = {}
 		Kit:Drop(self.knot)
 		Kit:Drop(self.tassel)
 		self.folder:Destroy()
@@ -104,7 +111,7 @@ function Cord:_show(on: boolean)
 			local at = from:Lerp(top, u) - V(0, 0.09 * (top - from).Magnitude * 4 * u * (1 - u), 0)
 			local part = Instance.new("Part")
 			part.Shape = Enum.PartType.Cylinder
-			part.Size = V((at - was).Magnitude + 0.6, 1.3, 1.3)
+			part.Size = V((at - was).Magnitude + 0.6, 1.8, 1.8)
 			part.CFrame = CFrame.lookAt((at + was) / 2, at) * A(0, math.pi / 2, 0)
 			part.Color, part.Material = hue(n), Enum.Material.SmoothPlastic
 			part.Anchored, part.CastShadow = true, false
@@ -154,17 +161,12 @@ end
 function Cord:_holds(dt: number, me: Vector3?, size: number, state: any): boolean
 	local Stage, foot = self.ctx.Stage, self.foot
 	local far = if me then ((me - foot) * V(1, 0, 1)).Magnitude else math.huge
-	local near = me ~= nil and far < Cords.REACH[size + 1] and me.Y < foot.Y + 40
+	local near = me ~= nil and far < Cords.REACH[size + 1] and me.Y < foot.Y + 60
 	if not near then
 		self.free = true
 	end
 	local down = self.up < 2
-	local holds = near
-		and down
-		and self.free == true
-		and not state.spent
-		and not state.wonder
-		and not self.asks
+	local holds = near and down and self.free == true and not state.spent and not state.mine and not self.asks
 	if holds then
 		self.give = math.min(1, self.give + dt / Cords.HOLD)
 		local note = math.floor(self.give * #NOTES + 0.001)
@@ -183,9 +185,9 @@ function Cord:_holds(dt: number, me: Vector3?, size: number, state: any): boolea
 				if said and said.at then
 					self.pulled, self.rang = at, false
 					Stage.Sound:Play("hill.gong", { at = foot + V(0, 20, 0), pitch = 1.8 })
-					Stage.Fx:Burst("stars", foot + V(0, Cords.LOW + 6, 0), { size = 5 })
+					Stage.Fx:Burst("stars", foot + V(0, Cords.LOW + 12, 0), { size = 5 })
 				elseif said and said.rest then
-					self.rest, self.whole = at + said.rest, said.rest
+					self.grabs = at
 					Stage.Sound:Play("whoosh", { at = foot + V(0, 10, 0) })
 				end
 			end)
@@ -211,15 +213,31 @@ function Cord:Step(now: number, dt: number, me: Vector3?, size: number, state: a
 	local holds = self:_holds(dt, me, size, state)
 	self:_shines(now)
 	-- How high it hangs: wound up while the land rests, high when it has been pulled today, else down where one can take it.
-	local want = if now - (self.pulled or -99) < 1
+	local rests = (state.free or 0) - now
+	local want = if now - math.max(self.pulled or -99, self.grabs or -99) < 1
 		then 0
-		elseif self.rest > now then 6 + UP * clamp((self.rest - now) / 1800, 0, 1)
-		elseif state.spent or state.wonder then UP
+		elseif state.spent then UP
+		elseif state.mine then 8 + (UP - 8) * clamp(rests / Cords.SAME, 0, 1)
 		else 0
 	self.up += (want - self.up) * math.min(1, dt * 1.6)
 	local s = now - (self.pulled or -99)
 	local bounce = if s < 3 then 5 * exp(-s * 2) * sin(s * 11) else 0
-	local sag = 2.6 * self.give + bounce
+	-- Ready again: it cannot keep still.
+	local shiver = 0
+	if rests <= 0 and not state.spent and not state.mine and not state.wonder and not holds then
+		local beat = now % 7
+		shiver = if beat < 1.1 then sin(beat / 1.1 * math.pi) else 0
+		if beat < 1.1 and now - (self.rung or -9) > 3 then
+			self.rung = now
+			self.ctx.Stage.Sound:Play("bell", { at = self.foot + V(0, 20, 0), pitch = 1.6, volume = 0.35 })
+			self.ctx.Stage.Fx:Burst(
+				"sparkle",
+				self.foot + V(0, Cords.LOW + Cords.LONG * 0.6, 0),
+				{ size = 4 }
+			)
+		end
+	end
+	local sag = 4 * self.give + bounce + shiver * 0.7 * sin(now * 31)
 	local lean = V(0.8 * sin(now * 0.9), 0, 0.8 * cos(now * 0.7))
 	if holds and me then
 		local way = (me - self.foot) * V(1, 0, 1)
@@ -235,7 +253,28 @@ function Cord:Step(now: number, dt: number, me: Vector3?, size: number, state: a
 		local from = (i - 1) * ROPE
 		rope:PivotTo(if from < long then down * C(0, from, 0) * A(0, twist, 0) else C(0, -500, 0)) -- what is wound up is in the knot
 	end
-	self.tassel:PivotTo(down * A(0, 0.5 * sin(now * 0.6), 0))
+	self.tassel:PivotTo(down * A(0, 0.5 * sin(now * 0.6), 0) * A(0, 0, shiver * 0.09 * sin(now * 27)))
+	self:_mittens(#(state.hands or {}), down * A(0, twist, 0), now)
+end
+
+-- One above the other, round the cord, over the tassel. A new one slaps on.
+function Cord:_mittens(n: number, down: CFrame, now: number)
+	local Kit = self.ctx.World.Kit
+	n = math.min(n, HANDS)
+	while #self.hands > n do
+		Kit:Drop(table.remove(self.hands))
+	end
+	for i = #self.hands + 1, n do
+		self.hands[i] = Kit:Put("cord/hand", down)
+		self.slap = now
+		self.ctx.Stage.Sound:Play("pop", { at = down.Position, pitch = 0.9 + i * 0.05 })
+	end
+	for i, one in self.hands do
+		local hop = if i == n then 1.5 * exp(-(now - (self.slap or -9)) * 6) else 0
+		one:PivotTo(
+			down * C(0, 3.5 + (i - 1) * 3.4, 0) * A(0, i * 2.1, 0) * C(0, 0, -2.4 - hop) * A(0, math.pi, 0)
+		)
+	end
 end
 
 -- Of the guests, one beside the other, for everybody to see until the next one is pulled here.
@@ -245,7 +284,7 @@ function Cord:_flowers(n: number)
 		Kit:Drop(table.remove(self.flowers))
 	end
 	for i = #self.flowers + 1, math.min(n, 12) do
-		local a, r = i * 2.4, 7 + 1.1 * i
+		local a, r = i * 2.4, 15 + 1.1 * i
 		local at = self.foot + V(cos(a) * r, 0.2, sin(a) * r)
 		self.flowers[i] = Kit:Put("cord/flower", C(at) * A(0, a, 0))
 		self.ctx.Stage.Sound:Play("pop", { at = at, pitch = 1 + i * 0.06 })

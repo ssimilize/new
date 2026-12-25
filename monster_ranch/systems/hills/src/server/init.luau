@@ -735,8 +735,8 @@ local function cord(player: any, land: string): any
 	elseif ctx:Section(player).pulls[land] == Calendar.day(ctx:Exact()) then
 		ctx:Fail("This cord is wound up until tomorrow.")
 	end
-	local ok, at = marvel:Pull(player, land)
-	return if ok then { at = at } else { rest = at }
+	local at, sure = marvel:Pull(player, land)
+	return if sure then { at = at } else { rest = at }
 end
 
 function Hills:Claim(from: number, long: number): number

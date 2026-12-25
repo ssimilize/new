@@ -9,7 +9,8 @@ type Any = any
 
 local look, line, tidy = Skin.look, Skin.line, Skin.tidy
 local TAU = 2 * math.pi
-local LONG = Cords.LONG
+local LONG = 15 -- as they are modelled here
+local GROW = Cords.LONG / LONG -- and so many times as large they hang in the land
 local INK, GOLD = 0x3E2A50, 0xFFC13B
 local HUES =
 	{ 0xFF4A5C, 0xFF8328, 0xFFC21F, 0xB9E34B, 0x4FD07A, 0x35CDF2, 0x4A84FF, 0x8757F2, 0xD65BFF, 0xFF6DB4 }
@@ -32,7 +33,7 @@ local function rope(make: Any): Any
 		end
 		out:Add(Shape.tube(thin, 0.3, { sides = 3, cap = "none", colour = HUES[n * 2 + 2], soft = 180 }))
 	end
-	return { make.Craft.piece(out, "SmoothPlastic", { tile = "plush" }) }
+	return { make.Craft.piece(out:Scale(1.6, 1, 1.6), "SmoothPlastic", { tile = "plush" }) }
 end
 
 -- Where the ten of them meet: a bow one sees from the edge of the land.
@@ -52,7 +53,7 @@ local function knot(make: Any): Any
 			math.sin(a) * 5
 		)
 	end
-	return { make.Craft.piece(out, "SmoothPlastic", { reflectance = 0.05 }) }
+	return { make.Craft.piece(out:Scale(1.4), "SmoothPlastic", { reflectance = 0.05 }) }
 end
 
 local function smile(Shape: Any, out: Any, y: number, z: number, wide: number)
@@ -110,9 +111,11 @@ local function toon(make: Any): Any
 	smile(Shape, face, -5.6, 3.68, 0.6)
 	out:Add(Shape.tube({ { 0, -6, 0 }, { 0, -11.6, 0 } }, 0.4, { sides = 6, colour = 0x3F9E42 }))
 	out:Add(Shape.ball(2.8, 2):Paint(GOLD):Soft(180), 0, -LONG + 1.4, 0)
-	local pieces =
-		make.Craft.toon(tidy(out), { unit = 7, line = 0.22, strokes = 0, shine = false, shade = 0.2 })
-	pieces[1].shape:Add(face)
+	local pieces = make.Craft.toon(
+		tidy(out):Scale(GROW),
+		{ unit = 7 * GROW, line = 0.4, strokes = 0, shine = false, shade = 0.2 }
+	)
+	pieces[1].shape:Add(face:Scale(GROW))
 	return pieces
 end
 
@@ -157,7 +160,7 @@ local function plush(make: Any): Any
 	for _, side in { -1, 1 } do -- ears; nobody knows why
 		out:Add(Shape.ball(Vector3.new(1.9, 1.9, 1.2), 2):Paint(0xFF8FBA):Soft(180), side * 2.2, 0, 0.3)
 	end
-	return { make.Craft.piece(tidy(out), "SmoothPlastic", { tile = "plush" }) }
+	return { make.Craft.piece(tidy(out):Scale(GROW), "SmoothPlastic", { tile = "plush" }) }
 end
 
 -- Jelly: a drop with a light in it, that would like to be a jellyfish.
@@ -199,10 +202,48 @@ local function jelly(make: Any): Any
 		))
 	end
 	return {
-		make.Craft.piece(tidy(out), "SmoothPlastic", { reflectance = 0.06 }),
-		make.Craft.piece(glow, "Neon"),
-		make.Craft.piece(shell, "SmoothPlastic", { transparency = 0.35, reflectance = 0.1, tile = false }),
+		make.Craft.piece(tidy(out):Scale(GROW), "SmoothPlastic", { reflectance = 0.06 }),
+		make.Craft.piece(glow:Scale(GROW), "Neon"),
+		make.Craft.piece(
+			shell:Scale(GROW),
+			"SmoothPlastic",
+			{ transparency = 0.35, reflectance = 0.1, tile = false }
+		),
 	}
+end
+
+-- Whoever has pulled while the land still rests: her mitten stays there.
+local function hand(make: Any): Any
+	local Shape = make.Shape
+	local out = Shape.ball(Vector3.new(4.4, 3.6, 2.4), 3):Paint(0xFFF3E2):Soft(180)
+	for i = 0, 2 do -- fingers round the rope
+		out:Add(
+			Shape.ball(Vector3.new(2.2, 1.25, 2.6), 2, 3):Paint(0xFFF3E2):Soft(180):Turn(0, -30, 0),
+			2,
+			1.1 - i * 1.1,
+			-0.9
+		)
+	end
+	out:Add(Shape.ball(Vector3.new(1.4, 2.2, 1.6), 2):Paint(0xFFF3E2):Soft(180):Turn(0, 0, 24), -0.4, 2, -0.3)
+	out:Add(
+		Shape.lathe(
+			{ { 1.1, 0 }, { 1.6, 0.3 }, { 1.7, 1 }, { 1.4, 1.5 }, { 0.9, 1.4 } },
+			{ sides = 12, open = true, colour = 0xFF7DAE, soft = 180 }
+		):Turn(0, 0, 90),
+		-1.7,
+		0,
+		0
+	)
+	for _, side in { -1, 1 } do -- a heart on its back
+		out:Add(
+			Shape.ball(Vector3.new(0.85, 0.85, 0.4), 2):Paint(0xFF5C8A):Soft(180),
+			0.3 + side * 0.34,
+			0.35,
+			1.12
+		)
+	end
+	out:Add(Shape.ball(Vector3.new(0.85, 0.85, 0.4), 2):Paint(0xFF5C8A):Soft(180), 0.3, -0.05, 1.14)
+	return { make.Craft.piece(tidy(out):Turn(0, 0, 14), "SmoothPlastic") }
 end
 
 -- What a guest leaves: she was here.
@@ -265,5 +306,6 @@ return {
 	["cord/toon"] = toon,
 	["cord/plush"] = plush,
 	["cord/jelly"] = jelly,
+	["cord/hand"] = hand,
 	["cord/flower"] = flower,
 }

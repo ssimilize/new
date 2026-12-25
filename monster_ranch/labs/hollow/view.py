@@ -1,3 +1,4 @@
+import math
 """A Hollow drawn on the processor, in seconds and without a slot: form, colour, where things stand. Light only roughly; films say the rest.
 
     lune run labs/hollow/dump Hills bolster/,hollow/door,hollow/picture build/hollow.json
@@ -406,19 +407,22 @@ if __name__ == "__main__":
     elif what == "cord":
         s = Scene(data)
         for i, land in enumerate(("toon", "plush", "jelly")):
-            x = (i - 1) * 26
-            s.put("cord/" + land, (x, 19, 0))
+            x = (i - 1) * 40
+            s.put("cord/" + land, (x, 34, 0))
             for k in range(3):
-                s.put("cord/rope", (x, 19 + 12 * k, 0))
-            s.put("cord/knot", (x, 56, 0))
-            s.put("cord/flower", (x - 6, 0, 6))
-            s.put("cord/flower", (x + 7, 0, 4), turn(40))
-        lights = [((0, 40, 60), (0.9, 0.85, 0.75), 200)]
+                s.put("cord/rope", (x, 34 + 12 * k, 0))
+            for k in range(4):
+                a = k * 2.1
+                s.put("cord/hand", (x + 2.4 * math.sin(a), 37.5 + 3.4 * k, 2.4 * math.cos(a)), turn(math.degrees(a)))
+            s.put("cord/knot", (x, 72, 0))
+            s.put("cord/flower", (x - 12, 0, 8))
+            s.put("cord/flower", (x + 13, 0, 6), turn(40))
+        lights = [((0, 50, 90), (0.9, 0.85, 0.75), 300)]
         paste([
-            s.shot((0, 22, 80), (0, 26, 0), 56, lights, (0.55, 0.55, 0.62)),
-            s.shot((-20, 9, 24), (-26, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
-            s.shot((4, 9, 24), (0, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
-            s.shot((30, 9, 24), (26, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((0, 30, 110), (0, 36, 0), 56, lights, (0.55, 0.55, 0.62)),
+            s.shot((-30, 16, 48), (-40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
+            s.shot((8, 16, 48), (0, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
+            s.shot((46, 16, 48), (40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
         ], 2, out)
     elif what == "sketch":
         den = data[".den"]

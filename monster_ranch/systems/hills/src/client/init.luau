@@ -475,11 +475,15 @@ local function threads(now: number, dt: number)
 	local at, day = me(), Calendar.day(now)
 	for _, one in cords do
 		local land = one.row.land
+		local hands = ctx.Store:Get("global.Hills.hands." .. land) or {}
 		one:Step(now, dt, at, size(), {
 			full = Story ~= nil and Story:Hearts(land) >= Hearts.ENOUGH,
 			spent = ctx.Store:Get("profile.Hills.pulls." .. land) == day,
 			wonder = wonder,
 			flowers = ctx.Store:Get("global.Hills.flowers." .. land),
+			hands = hands,
+			mine = table.find(hands, ctx.Player.UserId) ~= nil,
+			free = ctx.Store:Get("global.Hills.cords." .. land),
 		})
 	end
 	if wonder and wonder.by and now < wonder.at and (not turned or turned.at ~= wonder.at) then
