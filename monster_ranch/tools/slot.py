@@ -25,7 +25,7 @@ that says so, the largest first. Run it again later or in smaller parts.
 import ctypes, msvcrt, os, re, shutil, subprocess, sys, tempfile, threading, time
 
 KINDS = {"test": 7, "shot": 4, "codex": 4, "heavy": 2, "draw": 4, "look": 3, "view": 4}
-NEEDS = {"test": 0.4, "shot": 1.1, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
+NEEDS = {"test": 0.4, "shot": 0.8, "codex": 0.4, "heavy": 1.6, "draw": 0.7, "look": 1.5, "view": 0.35}  # GB; a test run needs this for each of its jobs
 # heavy: 2.5 until 24 Dec 2026, but the largest since that morning took 1.40, and the pet builds stood still for it. A Blender build of 3 GB is known by
 # its words after its first run
 KEEP = 1.8  # GB that stay free when everything that runs has grown to its size
