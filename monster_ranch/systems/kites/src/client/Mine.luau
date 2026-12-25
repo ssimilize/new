@@ -91,7 +91,7 @@ function Mine:_film(dt: number): any
 	if kite.size == 3 then
 		half = 30
 	end
-	local back = if kite.size == 3 then 24 else 15.5
+	local back = if kite.size == 3 then 20 else 15.5 -- the washing line hangs 24 behind her
 	local eye = her - air.way * back + air.right * 4.5 + UP * (7.4 + 0.05 * max(0, at.Y - her.Y))
 	self.eye = if self.eye then self.eye:Lerp(eye, 1 - exp(-dt * 7)) else eye
 	eye = self.eye

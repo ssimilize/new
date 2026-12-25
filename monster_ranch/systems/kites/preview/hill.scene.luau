@@ -1,16 +1,13 @@
--- The four pictures: ropes into the clouds from afar, a long tail before a storm, two that touch noses, the hay; and the line at the end.
+-- The hill as pictures; she and her kite are in every one: ropes into the clouds, the tail, a gust the trees announce, torn, the hay.
 -- python tools/shot.py kites/hill --size 1136x640
 return function(s)
 	local w = require("./Set")(s, { hour = 16.5, seed = 7 })
-	w.Puts(150, 330)
-	w.Live(6)
-	w.Eye(Vector3.new(60, 26, 560), Vector3.new(0, 130, 0), 62)
-	w.Shot("from afar")
-	w.Puts(0, -4)
-	w.Live(3)
 	w.Hold(1)
-	w.Live(26, "good")
-	w.Eye(Vector3.new(-26, 7, -20), Vector3.new(4, 17, 26), 62)
+	w.Live(9, "good")
+	w.Eye(Vector3.new(44, 15, -52), Vector3.new(-6, 62, 70), 74)
+	w.Shot("ropes into the clouds")
+	w.Live(20, "good")
+	w.Eye(Vector3.new(-26, 7, -20), Vector3.new(-6, 17, 26), 60)
 	w.Shot("the tail grows")
 	w.Eye(nil)
 	-- too small for the next gust
@@ -22,7 +19,10 @@ return function(s)
 	w.Shot("the trees say it")
 	w.Live(1.35)
 	w.Shot("torn")
-	w.Live(1.7)
-	w.Eye(Vector3.new(14, 8, 38), Vector3.new(0, 8, 66), 56)
+	w.Live(1.5)
+	w.Shot("in the hay, as she sees it")
+	-- from beyond the heap: the legs kick in front, she laughs behind
+	w.Eye(Vector3.new(17, 17, 86), Vector3.new(-3, 6, 34), 56)
+	w.Live(0.1)
 	w.Shot("in the hay")
 end

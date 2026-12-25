@@ -239,7 +239,7 @@ function Kite:Step(dt: number, now: number, size: number?, at: number?)
 		pitch, roll, name = 30 + lost * 420, lost * 200, "kite"
 	elseif lost < S.sails + S.hay then
 		-- Head first in the heap; what one sees kicks.
-		mid = V3(mid.X, ground + 8 + studs * 0.22, mid.Z)
+		mid = V3(mid.X, ground + 9.7 + studs * 0.2 + 0.25 * sin(self.time * 11), mid.Z)
 		pitch, roll, name = -112, 10 * sin(self.time * 9), "stuck"
 	else
 		pitch, roll, name = 10 * sin(lost * 9), 0, nil

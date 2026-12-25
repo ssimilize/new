@@ -116,7 +116,7 @@ return {
 	GRACE = 0.5, -- so long a rope bears what is too much ..
 	TAILED = 0.035, -- .. and so much longer for each thing on the tail
 	LAG = 0.25, -- the server waits so much longer than the picture says: the way from thumb to server
-	SNAPS = { sails = 1.5, hay = 1, back = 1.2 }, -- away in a bow, headlong into the heap, and back on its own legs
+	SNAPS = { sails = 1.5, hay = 1.4, back = 1.2 }, -- away in a bow, headlong into the heap, and back on its own legs
 	HAY = { { -40, 58 }, { 0, 66 }, { 40, 58 } }, -- heaps: to the side, ahead
 	FAR = 10, -- so far she walks to either side of her place
 

@@ -289,7 +289,7 @@ function Hill:Dive(kite: any)
 	Stage.Sound:Play("rustle", { at = kite.at, pitch = 0.8 })
 	Stage.Sound:Play("poof", { at = kite.at })
 	Stage.Fx:Burst("feathers", kite.at + UP * 3, { size = 5, colour = Color3.fromRGB(255, 212, 92) })
-	Stage.Fx:Burst("poof", kite.at, { size = 4, colour = Color3.fromRGB(255, 226, 140) })
+	Stage.Fx:Burst("poof", kite.at, { size = 2.4, colour = Color3.fromRGB(255, 226, 140) })
 	Stage.Buzz("light")
 end
 

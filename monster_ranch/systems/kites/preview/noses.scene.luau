@@ -26,7 +26,7 @@ return function(s)
 		end
 	end
 	w.Live(0.2)
-	w.Eye(Vector3.new(8, 14, 6), Vector3.new(8, 21, 34), 52)
+	w.Eye(Vector3.new(20, 7, -20), Vector3.new(6, 18, 24), 56)
 	w.Shot(if met then "noses" else "NOT MET")
 	w.Eye(nil)
 	w.Shot("as she sees it")

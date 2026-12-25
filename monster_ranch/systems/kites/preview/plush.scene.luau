@@ -6,6 +6,6 @@ return function(s)
 	w.Shot("as she sees it")
 	w.Eye(Vector3.new(-34, 9, -34), Vector3.new(6, 15, 20), 62)
 	w.Shot("the hill")
-	w.Eye(Vector3.new(30, 6, -16), Vector3.new(-2, 9, 4), 50)
+	w.Eye(Vector3.new(16, 5, -17), Vector3.new(-1, 15, 18), 60)
 	w.Shot("she and her rope")
 end

@@ -7,7 +7,7 @@ the wind, a house sinks and pulls her over the grass, a hill sits down and she f
 - In: stand on a reel. Out: pull the thumb back for a moment, walk over the edge, the ribbon, or anything that takes her away.
 - One thumb: the size ladder. Left and right walks ten studs along the hill and steers.
 - What touches hangs on as the tail; the longer the tail, the calmer it flies and the later the rope tears.
-- Trees and grass bow one second before a gust: a small one needs a horse, a great one a house. Too small: the rope tears, away into the hay, back in 3.7 s.
+- Trees and grass bow one second before a gust: a small one needs a horse, a great one a house. Too small: the rope tears, away into the hay, back in 4.1 s.
 - A sheep has to be set down by way of the horse; from the kitten's height straight to the house it bounces.
 - At the end the ropes run out, everybody goes up to the clouds, and the tail hangs on the line until sunrise.
 - Pays 130 stars for each minute in which something was caught, four minutes a day of the land on each hill, then a tenth.
