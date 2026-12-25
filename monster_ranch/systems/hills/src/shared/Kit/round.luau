@@ -77,7 +77,7 @@ local function head(land: string)
 			out:Add(
 				Shape.tube({ { x, -0.6, z }, { x, 7.8, z } }, 0.42, { sides = 5, colour = wood, soft = 180 })
 			)
-			small:Add(bulb(Shape, Vector3.new(2.3, 0.9, 2.3), 7):Paint(edge):Soft(180), x, 10.6, z)
+			small:Add(bulb(Shape, Vector3.new(2.3, 0.9, 2.3), 6):Paint(edge):Soft(180), x, 10.6, z)
 			lamps:Add(bulb(Shape, 2.7):Paint(light):Soft(180), x, 9.2, z)
 			small:Add(
 				bulb(Shape, 2.2, 8):Paint(if i % 2 == 0 then one else two):Soft(180),
