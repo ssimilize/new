@@ -20,3 +20,5 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | toon | 0 | -72 | 14 | the small cold kitten; from -230 to -60 and 130 to each side only while she is a giant, 12 minutes | warm |
 | plush | -30 | -205 | 14 | the same; giant from -205 to -40, her back against the bed | warm |
 | jelly | 288 | 30 | 14 | the same; giant sits in the lagoon, x 120 to 288 | warm |
+| toon | -200 | -430 | 60 | kite hill: a post, a line and eight places on the top; haystacks 62 to the south | kites |
+| plush | -70 | 0 | 60 | kite hill on the belly: the same; heaps of cushions 62 to the east | kites |
