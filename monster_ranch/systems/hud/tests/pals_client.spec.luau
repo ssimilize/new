@@ -119,4 +119,50 @@ return function(t)
 		expect(math.abs(at.X - 560) < 2).toBe(true)
 		expect(c:Problems()).toEqual({})
 	end)
+
+	it("keeps clear of the flags of the team, and goes when she is beside me already", function()
+		local h, c, a, b, put = boot({ touch = true })
+		past(c)
+		local Hud = c.kernel:Get("Hud")
+		for count = 1, 3 do -- one flag leaves room beside it, three do not
+			local take = Hud:Put("team", function()
+				return Hud.Kit.Team({
+					Rows = function()
+						return table.move({
+							{ id = "a", line = "cometkit", size = 0 },
+							{ id = "b", line = "bubblin", size = 0 },
+							{ id = "c", line = "dawnling", size = 0 },
+						}, 1, count, 1, {})
+					end,
+				})
+			end)
+			c:Advance(2, FRAME)
+			put(a, -200, 60)
+			c.character.PrimaryPart.CFrame = t.Roblox.CFrame.new(-200, 0, 60)
+			h:Advance(14)
+			h:Call(b, "Hud.Call", {})
+			c:Advance(2, FRAME)
+			local card, flags = find(layer(c), "Pal"), 0
+			expect(card ~= nil and find(card, "PalYes") ~= nil).toBe(true)
+			local at, size = card.AbsolutePosition, card.AbsoluteSize
+			for _, flag in Hud:Find("team"):GetDescendants() do
+				if flag:IsA("GuiButton") and flag.Visible then
+					flags += 1
+					local corner = flag.AbsolutePosition + flag.AbsoluteSize
+					expect(at.X >= corner.X or at.Y >= corner.Y).toBe(true)
+				end
+			end
+			expect(flags >= count).toBe(true)
+			expect(at.X >= 0 and at.X + size.X <= 568).toBe(true)
+			Hud:Go(b.UserId) -- by another way than the card
+			local there = h:System("Mount"):Where(b)
+			c.character.PrimaryPart.CFrame = t.Roblox.CFrame.new(there.x, there.y, there.z) -- the client of mount is not here
+			c:Advance(2, FRAME)
+			expect(find(layer(c), "Pal")).toBeNil()
+			take()
+			c:Advance(1, FRAME)
+			h:Call(a, "Hud.Yes", { user = b.UserId }) -- or three calls without an answer would be enough
+		end
+		expect(c:Problems()).toEqual({})
+	end)
 end
