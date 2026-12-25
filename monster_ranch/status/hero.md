@@ -118,4 +118,7 @@ Newest last. A session that takes this lane over reads the tail first.
   8. Green, each run by itself: Wear 35, HeroRide 6, HeroSize 3, client_turns 3, client_lens, client_guests 7, client_everybody 2, client_one, client_soon 2, client_sings 4, client_memory 6.
   9. In the line, NOT looked at: the lead's ten seconds `hero/love`, `hero/wheel`, `hero/scarf`, `hero/fond`, `hero/tools`. Asked for on the bus: fight, ride, love, `heroes 1 60` (thirty
      heroes measured: memory and frame time in the engine are still open from the first order).
-  10. Waiting: my two hands into the lap (ring, #2603 and #2827: in `bus5_fight_2` the kitten sits in a white blob without fingers), `Mount:Aside` (body), viewer files of engine (#2583).
+  10. Waiting: my two hands into the lap: written as a finished file, `build/hold_hands/Lap.luau` and `lap.patch` (58 lines, nothing of ring's touched; hold's specs NOT run with it, no
+      picture of the whole lap yet), offered to ring (#2896); `Mount:Aside` (body), viewer files of engine (#2583), engine's shelf in `Make.luau` and `Worn.luau` (theirs, uncommitted, #2884).
+  Since then (01:42Z): `Hero:Hands(true)` says true when they are there (319b34c3, client_hands 2 of 2); on the lowest quality hair and cloth swing in every second of thirty pictures
+  (5ed9fb2a); the scene `heroes` measures with the new dealing (2d40db68); all 36 lines have their fur map and none has changed its shape since; balancing looked at (`totter2.png`): good.
