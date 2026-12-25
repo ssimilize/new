@@ -431,7 +431,7 @@ return function(t)
 						while not f.over do
 							Rules.step(f, { u = pick(me, foe, id), foe = pick(foe, me) })
 						end
-						won += if f.over == "us" then 1 else 0
+						won += if f.over == "us" then 1 elseif f.over == "both" then 0.5 else 0 -- both hit at once: a draw
 					end
 					local share = won / fights * 100
 					if math.abs(share - says) > 3.5 then
