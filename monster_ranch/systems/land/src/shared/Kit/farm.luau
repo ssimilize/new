@@ -72,25 +72,19 @@ local function carrot(Shape, size: number, seed: number): any
 	for i = 0, 3 do -- the green: stalks that lean apart, each ends in a fat drop
 		local a = i * 2.39996 + seed
 		local lean, tall = 0.45 + 0.16 * i, 2.9 - 0.32 * i
-		out:Add(
-			Shape.tube(
-				{
-					{ 0, 1.35, 0 },
-					{ cos(a) * lean * 0.6, 1.4 + tall * 0.5, sin(a) * lean * 0.6 },
-					{ cos(a) * lean * 1.9, 1.4 + tall, sin(a) * lean * 1.9 },
-				},
-				function(t)
-					return 0.12 + 0.36 * sin(math.clamp(t * 1.15 - 0.15, 0, 1) * math.pi) ^ 0.8
-				end,
-				{
-					sides = 4,
-					smooth = 0,
-					cap = "point",
-					colour = if i % 2 == 0 then 0x3DB548 else 0x7FDC4C,
-					soft = 180,
-				}
-			)
-		)
+		out:Add(Shape.tube({
+			{ 0, 1.35, 0 },
+			{ cos(a) * lean * 0.6, 1.4 + tall * 0.5, sin(a) * lean * 0.6 },
+			{ cos(a) * lean * 1.9, 1.4 + tall, sin(a) * lean * 1.9 },
+		}, function(t)
+			return 0.12 + 0.36 * sin(math.clamp(t * 1.15 - 0.15, 0, 1) * math.pi) ^ 0.8
+		end, {
+			sides = 4,
+			smooth = 0,
+			cap = "point",
+			colour = if i % 2 == 0 then 0x3DB548 else 0x7FDC4C,
+			soft = 180,
+		}))
 	end
 	return out:Scale(size, size, size)
 end
