@@ -32,6 +32,8 @@ local Dusk = {
 	},
 }
 
+local DEEP = -100 -- studs: lower than that nobody is beside him
+
 local ctx, Bag, Big, Hills, Land, Mount
 local visit: any = nil
 local last = 0
@@ -102,7 +104,9 @@ local function gather(): { any }
 	local list, Friends = {}, ctx:GetSystem("Friends")
 	for _, player in ctx:Players() do
 		local at, key = Mount:Where(player), Mount:Lead(player)
-		if at and key then
+		if at and at.y < DEEP then
+			places[player] = nil -- she rides in the train far below the meadow: that is nowhere, and coming up again is no running
+		elseif at and key then
 			local size, was = Big:Size(key), places[player] or { at.x, at.z }
 			table.insert(list, {
 				user = player.UserId,
