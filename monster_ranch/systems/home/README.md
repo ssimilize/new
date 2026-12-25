@@ -84,7 +84,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 33. **What a guest leaves** (`client/World/Left`, `client/World/Tuck`, spec `together`): at the gate one of her free lights, a lantern with her face. It burns till six
     in the morning of the land (four minutes at least), three at a gate, one for each guest, and that long the home has one light more (`RegisterLights("left")`);
     then what was made large with it sinks back. The owner finds it: treats for both, once a day for each pair. She takes it home with a touch. Her hand is one
-    light shorter meanwhile as soon as `Big:Leave` exists; until then it costs her nothing.
+    light shorter meanwhile (`Big:Leave`). Should she run so short that Big sends it home early, the lantern burns on till six: nobody loses anything by it.
     Over a friend who sleeps at home she pulls a blanket with her face; whoever lies under it sleeps on until the owner takes it off and hears whose it was (saved).
 34. **An invitation taken back** (`shared/Undo`) sets back what the guest did in the last ten minutes, the newest first: moved, put down, put away, resized. What
     somebody else has touched since stays, and so does what finds its place taken. Only as long as the server lives.
@@ -94,6 +94,11 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 36. **A first hill by a friend's light** (NUMBERS 22.13): when she becomes a hill for the first time and a friend's light is in her hand (`Big:Givers`, asked of body), a
     click on both phones, and a picture with both faces hangs over the last window of both houses (`World/Nights`, save `hill`, `pairs`). A hill alone hangs nothing, a
     round does not count. Without `Big:Givers` nothing happens and nothing is lost.
+37. **The lawn** (`shared/Lawn`, `client/World/Lawn`, spec `lawn`, scene `lawn`): clover and her two own flowers along the wreath and round the well, high grass in
+    corners, daisies and clover here and there, one molehill; the way from the gate stays mown. Drawn from 85 studs on, 45 to 150 plants by quality. What she puts
+    down makes them duck into the ground, and they come back when it is gone. The mown stripes are paint in the ground (land, asked #2621).
+38. **What stands before the lens goes aside**: the gate fades while the lens is under it (`Place:_veil`); a visitor stops beside her, never between her and the
+    lens (`Folk` `beside`).
 
 ## Decided here
 

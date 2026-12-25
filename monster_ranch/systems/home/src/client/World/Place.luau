@@ -600,6 +600,33 @@ function Place:Moved()
 	end
 end
 
+-- When she stands on the lawn and looks across it, the lens is right under the gate: it is gone from the picture so long.
+function Place:_veil(dt: number, at: Vector3)
+	local gate, camera = self.pieces.gate, workspace.CurrentCamera
+	if not gate or not camera then
+		return
+	end
+	local flat = V(1, 0, 1)
+	local lens = ((gate.At.Position - camera.CFrame.Position) * flat).Magnitude
+	local hers = ((gate.At.Position - at) * flat).Magnitude
+	local want = if lens < gate.Size * 1.5 and hers > gate.Size then 1 else 0
+	local now = self.veil or 0
+	if now == want and self.veiled == gate then
+		return
+	end
+	now = if self.veiled ~= gate then want else now + math.clamp(want - now, -dt * 6, dt * 6)
+	self.veil, self.veiled = now, gate
+	for _, part in gate.order do
+		for _, one in part.list do
+			one.part.LocalTransparencyModifier = now
+		end
+	end
+	local lamp = self.lamps.gate
+	if lamp then
+		lamp.bead.LocalTransparencyModifier = now
+	end
+end
+
 function Place:_walk(at: Vector3)
 	for _, name in { "gate", "town", "eye" } do
 		local piece = self.pieces[name]
@@ -661,6 +688,9 @@ function Place:Step(dt: number, beat: number, parts: any, places: any)
 	if self.smoke <= 0 then
 		self.smoke = 1.7
 		self:_chimney()
+	end
+	if at then
+		self:_veil(dt, at)
 	end
 	if self.pieces.eye then
 		self:_blink(dt)
