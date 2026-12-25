@@ -51,7 +51,7 @@ function Fetching:_cart(player: any): (boolean, any)
 	if save.cart and now < save.cart then
 		return false, "It is already hitched."
 	elseif not tools.Mount:Lead(player) or tools.Mount:Afoot(player) or tools.Mount:Busy(player) then
-		return false, "Ride the one who shall pull it."
+		return false, "Ride the one who will pull it."
 	elseif not tools.Use(player, "cart") then
 		return false, "Not just now."
 	end

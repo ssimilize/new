@@ -232,9 +232,9 @@ return function(t)
 			expect(made(w, p, 1)).toEqual({ { id = "cart", uses = 3 } })
 			local room, treats = Bag:Room(p, "thing"), Bag:Room(p, "treat")
 			w.ridden = false
-			expect(use(w, p, "cart").err).toBe("Ride the one who shall pull it.")
+			expect(use(w, p, "cart").err).toBe("Ride the one who will pull it.")
 			w.ridden, w.afoot = true, true
-			expect(use(w, p, "cart").err).toBe("Ride the one who shall pull it.")
+			expect(use(w, p, "cart").err).toBe("Ride the one who will pull it.")
 			w.afoot = false
 			expect({ Work:Line(p).cart, Bag:Room(p, "thing") }).toEqual({ 3, room })
 			expect(use(w, p, "cart").ok).toBe(true)

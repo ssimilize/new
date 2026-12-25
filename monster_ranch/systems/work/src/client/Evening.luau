@@ -169,12 +169,12 @@ function Evening:Open()
 		return
 	end
 	local ctx, yard = self.ctx, self.yard
+	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
+	if Mount and Mount:Take("evening") == false then
+		return
+	end
 	self.On = true
 	yard:Quiet(true)
-	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
-	if Mount then
-		Mount:Take("evening")
-	end
 	ctx.UI.Hud:Only("evening", {})
 	self.tray = self:_tray()
 	self.hour = if Land and Land.Hour then Land:Hour() else DUSK

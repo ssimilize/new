@@ -56,6 +56,10 @@ function Morning:Play(news: any)
 		return
 	end
 	local ctx = self.ctx
+	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
+	if Mount and Mount:Take("morning") == false then
+		return
+	end
 	self.On, self.clock, self.done = true, 0, {}
 	self.great = self:_great(news.works)
 	self.plan = table.clone(if news.short then SHORT else LONG)
@@ -64,10 +68,6 @@ function Morning:Play(news: any)
 		self.plan.line -= self.plan.run
 		self.plan.arms -= self.plan.run
 		self.plan.top, self.plan.run = 0, 0
-	end
-	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
-	if Mount then
-		Mount:Take("morning")
 	end
 	self.hour = if Land and Land.Hour then Land:Hour() else 12
 	ctx.UI.Hud:Only("morning", {})

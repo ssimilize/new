@@ -193,6 +193,9 @@ function Rounds:Start(place: string): (boolean, any)
 	end
 	local ctx = self.ctx
 	local Mount = ctx:Get("Mount")
+	if Mount and Mount:Busy() then
+		return false, "Not just now." -- a fight was quicker than the answer
+	end
 	self.On, self.piece, self.worker = place, piece, worker
 	self.clock, self.n, self.good, self.wait, self.over = 0, 0, 0, BEGIN, nil
 	self.pose, self.air, self.fall, self.walk = nil, nil, nil, nil -- nothing of the last round
