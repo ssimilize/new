@@ -218,7 +218,7 @@ function Sleeper:_firm(near: boolean)
 	end)
 	for _, one in self.walls do
 		local key = string.format("umble_%s_%s", self.yard.site and self.yard.site.id or "", one.id)
-		local drawn = self.body.things[one.id]
+		local drawn = self.body.things[one.piece]
 		Mount:Solid(
 			key,
 			one.recipe,

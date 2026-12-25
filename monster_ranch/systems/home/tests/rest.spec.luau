@@ -28,11 +28,21 @@ return function(t)
 		}
 	end
 
+	-- In him, and three studs of him on every side of her: his walls are upright and his pieces are tilted, so at the rim a stud or two may differ.
+	local DEEP = 3
+	local function deep(walls, x, y, z): string?
+		local id = Rest.within(walls, x, y, z)
+		for _, way in { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } } do
+			id = id and Rest.within(walls, x + way[1] * DEEP, y + way[2] * DEEP, z + way[3] * DEEP)
+		end
+		return id
+	end
+
 	describe("Home, his walls while he sleeps", function()
 		it("has them where he lies: head, neck, both paws, three haunches, three pieces of tail", function()
 			for _, step in Config.STEPS do
 				local walls = Rest.walls(step.edge, flat)
-				expect(#walls).toBe(10)
+				expect(#walls).toBe(11) -- the neck has two
 				for _, one in walls do
 					expect({ one.id, one.foot.Y < 2 }).toEqual({ one.id, true }) -- none hangs in the air: one would walk in under it
 				end
@@ -69,7 +79,7 @@ return function(t)
 									press = how == 2 and frame % 40 == 0,
 									hold = how == 2 and frame % 40 < 20,
 								}, DT, world)
-								local id = Rest.within(walls, me.x, me.y + me.tall * 0.5, me.z)
+								local id = deep(walls, me.x, me.y + me.tall * 0.5, me.z)
 								if id then
 									local key = id .. " step " .. step .. " how " .. how
 									found[key] = (found[key] or 0) + 1
@@ -94,7 +104,7 @@ return function(t)
 						for _ = 1, 60 * 3 do
 							Motion.step(me, { x = 0, z = 0, hold = false }, DT, world)
 						end
-						if Rest.within(walls, me.x, me.y + me.tall * 0.5, me.z) then
+						if deep(walls, me.x, me.y + me.tall * 0.5, me.z) then
 							table.insert(stuck, one.id .. " size " .. size .. " step " .. step)
 						end
 					end
