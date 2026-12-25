@@ -12,3 +12,9 @@
 10. Bag, building and dream doors are built by their lanes with the kit; who wants a new part asks here.
 11. 24 Dec 23:55Z: `Hud:Goal` (pointer to the story's goal when out of sight; story calls it), a size without its lights no longer shines, the dark hole shows what would fill it (`shared/Fits`, `dark` scene). Not seen in the game. Open: games asks for a two-paw pin on every "For two" game while `#Hud:Pals() > 0` (`Tasks.Rules.two(land)`).
 12. 25 Dec 00:35Z: `Hud:Grow` (the story's finger on her second body is a hint with limits, `shared/Grow`), at home the ladder folds to her own body after 8 quiet s. Specs green (grow 3, hud 34, goal 5); not seen in the game or a film.
+13. 25 Dec 01:10Z: a place gives back what a newer thing covered (`places.spec`); under the map one patch per Hill of the tapped
+    land (`client/HillRows`, `hills_map.spec`); 'One moment!' and 'Go a little closer.' (ring's lane still has its own five lines).
+14. 25 Dec 01:50Z, D166 committed (`people.spec`): `Hud.Hid { by, who, on }` (user ids), 300 hidden then 'full', one face
+    shown again from a row (Settings, crossed speaker), Nobody stops call and coming, one 10 s clock for the cards. 'down' at a
+    rider's face is in folk's Beside (Mount:Down). Open: an answer within 10 s of her own card is dropped without a word; map
+    patches end 2 points above the phone's lower edge and their paws are tiny.

@@ -7,3 +7,8 @@
 - Weak: on the tablet the three cards of the first choice are small. Never seen: tailors of Plush and Jelly, Chester, wardrobe in cloth, the new two buttons in the game.
 - Asked: wear (nine pieces of the champions; American spelling; Take Two twice), folk (turned1..3), hero (steps and idle while riding), land (spots for the shops).
 - Next: film of the tailor (`previews/wild/studio_tailor.mp4`), wish to engine (creator, five choices, back on the monster), show and photo studio in the new look, portraits for others.
+- 25 Dec 01:10Z: saved outfit codes are read for ever (one reader per version, kept codes in `look.spec`), places filled on
+  joining; clothes' colour parts are dots of their colour (no words: they did not fit); cards sew with `far = "card"` (near hair,
+  lane hero's change in `packages/wear`); 'That is not a hero code.'
+- 25 Dec 01:50Z: Dragon to Go (was Pocket Dragon), title on pictures from `content/Release.Title`, sets and design agree
+  (`sets.spec` reads the land pages' headings). Not looked at yet: the colour dots in a picture (`studio_paint` waited in the queue).
