@@ -255,12 +255,6 @@ function Rules.peg(place: number): Vector3
 	return Vector3.new(u * rope.wide / 2, rope.high - rope.sag * (1 - u * u), 0)
 end
 
--- Where the lamps of the collar hang, below his eye.
-function Rules.lamp(index: number, most: number): Vector3
-	local a = math.rad(-86 + 172 * (index - 1) / (most - 1))
-	return Vector3.new(math.sin(a) * 5.1, 0.35, math.cos(a) * 3.3)
-end
-
 function Rules.share(step: number): (number, number, number)
 	local row = Config.STEPS[step]
 	local kinds = math.min(row.kinds, #Rules.lands())
