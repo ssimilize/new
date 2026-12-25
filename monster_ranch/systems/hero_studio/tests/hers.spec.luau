@@ -19,13 +19,22 @@ return function(t)
 			end
 		end
 		local m = { owned = owned, owns = owns, other = other }
-		local hat, top = other("hat"), other("top")
-		owned[hat.path], owned[top.path] = true, true
+		-- A hat of her own, and two pieces in colours of her own (hats stand on the hair page: they take no paint). No set has
+		-- free wings, so hers stay whatever set she looks at.
+		local function painted(slot)
+			for _, row in Rows.Slot[slot] do
+				if not owns(row.path) and table.find(row.channels, "main") then
+					return row
+				end
+			end
+		end
+		local hat, top, wings = other("hat"), painted("top"), painted("wings")
+		owned[hat.path], owned[top.path], owned[wings.path] = true, true, true
 		m.look = Look.first(1)
-		m.look.wear.hat, m.look.wear.top = hat.id, top.id
-		m.look.paint = { hat = {}, top = {} }
+		m.look.wear.hat, m.look.wear.top, m.look.wear.wings = hat.id, top.id, wings.id
+		m.look.paint = { top = {}, wings = {} }
 		for i, part in Look.PAINT do
-			m.look.paint.hat[part], m.look.paint.top[part] = i, i + 2
+			m.look.paint.top[part], m.look.paint.wings[part] = i, i + 2
 		end
 		m.look = Look.clean(m.look, owns)
 		m.mine, m.start = m.look, Look.code(m.look)
@@ -77,7 +86,8 @@ return function(t)
 			end
 			local kept = m.closed()
 			expect(kept.wear.hat).toBe(m.mine.wear.hat)
-			expect(kept.paint.hat ~= nil).toBe(true)
+			expect(kept.wear.wings).toBe(m.mine.wear.wings)
+			expect(kept.paint.wings ~= nil).toBe(true)
 			for slot, name in Look.read(m.start).wear do
 				if kept.wear[slot] ~= name then
 					expect(m.owns(slot .. "/" .. kept.wear[slot])).toBe(true) -- a piece of the set that is free for all
