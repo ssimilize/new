@@ -130,12 +130,13 @@ return {
 				local x = Move.spring(own, "x" .. i, goal.X, quick, 0.24, dt)
 				local y = Move.spring(own, "y" .. i, goal.Y, quick, 0.24, dt)
 				local z = Move.spring(own, "z" .. i, goal.Z, quick, 0.24, dt)
-				-- It turns to and fro on its string and leans away from where it is drawn; in the air its face looks back.
+				-- It turns to and fro on its string and leans away from where it is drawn; in the air it stands
+				-- upright behind her, though she lies, and its face looks at whoever follows.
 				local look = (13 * sin(t * 0.55) + 6 * sin(t * 1.3)) * (1 - 0.5 * s.flat)
 				local lean = one.lean * (0.6 + 0.4 * sin(t * 0.8)) - (x - goal.X) * 24
 				-- (It turns about its own middle: what is told here begins at its point.)
 				return CFrame.new(V(x, y, z) - points[i])
-					* Move.turn(-38 * flat * (1 - dive) - 60 * dive, look, lean)
+					* Move.turn(56 * flat * (1 - dive) + 74 * dive, look, lean)
 			end,
 		})
 		local home = w.Figure.bind("waist"):Inverse()
