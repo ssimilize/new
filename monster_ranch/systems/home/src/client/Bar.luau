@@ -15,6 +15,7 @@ local Rows = require(script.Parent.World.Rows)
 
 local WIDE = 484
 local SIZES = { 24, 34, 45, 58 } -- pixels of the four pictures
+local THUMB = 44 -- and a button is at least so large, however small the picture in it
 
 -- What a Live value is just now, without hearing of its changes.
 local function peek(live: any): any
@@ -51,7 +52,10 @@ return function(ctx: any, build: any, o: any)
 		p.Size, p.Tone, p.Kind = 52, p.Kind or "soft", nil
 		return Kit.Button(p)
 	end
+	-- Art = how large it looks, when a thumb needs more than that
 	local function card(p: any): any
+		local look = p.Art or p.Size
+		p.Art = nil
 		if not Kit then
 			return UI.Card(p)
 		end
@@ -66,7 +70,7 @@ return function(ctx: any, build: any, o: any)
 					return if kind == "main" then "main" else "bit"
 				end,
 				Round = 14,
-				Size = p.Size,
+				Size = look,
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
 				Children = {
@@ -189,12 +193,14 @@ return function(ctx: any, build: any, o: any)
 					end
 					local x = 0
 					for size = 0, 3 do
-						local wide = SIZES[size + 1] + 10
+						local seen = SIZES[size + 1] + 10
+						local wide = math.max(seen, THUMB)
 						local cell = card({
 							Name = "HomeSize" .. size,
 							Pad = 5,
-							Size = UDim2.fromOffset(wide, SIZES[size + 1] + 10),
-							Position = UDim2.fromOffset(x, 70 - SIZES[size + 1] - 10),
+							Size = UDim2.fromOffset(wide, wide),
+							Art = UDim2.fromOffset(seen, seen),
+							Position = UDim2.fromOffset(x, 70 - wide),
 							Kind = function()
 								local chosen = build.Chosen()
 								return if chosen and chosen.size == size then "main" else "card"

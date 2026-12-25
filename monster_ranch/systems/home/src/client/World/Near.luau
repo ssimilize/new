@@ -53,6 +53,8 @@ local function unpick(one: any)
 	local list = one.piece.order[1].list
 	for index = #list, 1, -1 do
 		if list[index].near == one then
+			local mesh = list[index].part -- back to the Kit as it came: a room may have hidden it, and the next one gets the same mesh
+			mesh.LocalTransparencyModifier, mesh.CastShadow = 0, false
 			table.remove(list, index)
 		end
 	end

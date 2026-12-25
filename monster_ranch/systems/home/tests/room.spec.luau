@@ -166,6 +166,61 @@ return function(t)
 			stand(0, 30)
 			table.clear(worlds)
 			worlds[1], worlds[2] = true, false
+			-- Slow pictures: she stands before the door and the house is whole, until its room has floor and walls.
+			c:Advance(1, FRAME)
+			local kit = home:Yard().ctx.World.Kit
+			local expect_, missing = kit.Expect, { "toon/home_wall_", "toon/home_roof_" }
+			kit.Expect = function(self, names, ...)
+				local here = expect_(self, names, ...)
+				for _, name in if type(names) == "string" then { names } else names do
+					for _, late in missing do
+						if string.sub(name, 1, #late) == late then
+							return false
+						end
+					end
+				end
+				return here
+			end
+			local function whole(): boolean
+				local own = home:Yard().pieces[slot]
+				for _, part in own.order do
+					for _, one in part.list or {} do
+						if one.part.LocalTransparencyModifier ~= 0 then
+							return false
+						end
+					end
+				end
+				return true
+			end
+			table.clear(worlds)
+			stand(0, 15)
+			c:Advance(8, FRAME)
+			expect(#worlds).toBe(0)
+			expect(home:Yard().open).toBeNil()
+			expect(whole()).toBe(true)
+			missing = { "toon/home_roof_" } -- the walls have come, the roof has not: she has waited long enough
+			c:Advance(1, FRAME)
+			expect(#worlds).toBe(1)
+			expect(home:Yard().open).toBe(slot)
+			expect(whole()).toBe(false)
+			kit.Expect = nil
+			stand(0, 30)
+			expect(whole()).toBe(true)
+			-- She falls asleep in her room, is far away in a dream, and wakes where she lay: the room is there again.
+			c:Advance(1, FRAME)
+			stand(0, 15)
+			stand(0, 10)
+			expect(home:Yard().open).toBe(slot)
+			stand(7000, 0)
+			expect(home:Yard().open).toBeNil()
+			c:Advance(3, FRAME)
+			stand(0, 10)
+			c:Advance(2, FRAME)
+			expect(home:Yard().open).toBe(slot)
+			stand(0, 30)
+			expect(home:Yard().open).toBeNil()
+			table.clear(worlds)
+			worlds[1], worlds[2] = true, false
 			-- It grows while I am in it: out I pop.
 			c:Advance(1, FRAME)
 			stand(0, 15)

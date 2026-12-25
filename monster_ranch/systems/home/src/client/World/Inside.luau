@@ -24,11 +24,11 @@ Inside.__index = Inside
 local LOOK = 0.1 -- seconds between two looks at the doors
 local WAIT = 0.6 -- after coming out; and that very door opens again only for who has stepped away from it
 local ROOM = { "roof", "trim", "floor", "comfort", "wall", "coat" } -- what every room is made of
+local BARE = { "floor", "wall" } -- without these nobody goes in, however long it takes
 local AHEAD = 30 -- studs from a house: its room is asked for
-local FADE = 0.3 -- seconds until the shell is gone from around the room
-local PATIENT = 1.2 -- seconds before the door until it opens as it is
+local PATIENT = 4 -- seconds before the door until it opens with floor and walls alone
+local ASLEEP = 200 -- studs: so far away she has not walked out, a dream has taken her
 local TILT = math.rad(-38)
-local UP = 0.3 -- the floor lies over the grass
 local LAMP = Vector3.new(-4.4, 13.2, -5) -- in a room of twenty studs: aside, so that no window is behind it
 local PAPER: { [string]: number } = { -- the wallpaper of each land
 	toon = 0x9ED8FF,
@@ -126,18 +126,35 @@ function Inside:_near(): { any }
 	return list
 end
 
--- much: how far it has faded, 1 = all of it
-local function veil(piece: any, on: boolean, much: number?)
+-- There or not, never half: its skin and its ink are one mesh, and what is half seen through shows the ink of its back, a black house.
+local function veil(piece: any, on: boolean)
 	for _, part in piece.order do
 		for _, one in part.list or {} do
-			one.part.LocalTransparencyModifier = if on then much or 1 else 0
-			one.part.CastShadow = not on
+			one.part.LocalTransparencyModifier = if on then 1 else 0
+			if on and one.cast == nil then
+				one.cast = one.part.CastShadow
+				one.part.CastShadow = false
+			elseif not on and one.cast ~= nil then
+				one.part.CastShadow, one.cast = one.cast, nil
+			end
+		end
+	end
+end
+
+-- How much of a thing out of the Kit one sees. It goes back whole: the Kit hands the same meshes out again.
+local function show(thing: any, seen: number)
+	-- One mesh is a part itself, several are a model; they may have arrived only now.
+	local parts = thing:GetDescendants()
+	table.insert(parts, thing)
+	for _, part in parts do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = 1 - seen
 		end
 	end
 end
 
 function Inside:_frame(piece: any): CFrame
-	return piece.At * CFrame.new(0, UP, 0)
+	return piece.At * CFrame.new(0, Stack.FLOOR, 0)
 end
 
 -- Over the windows, from the back wall on: a front looks to -z, so into the room.
@@ -152,10 +169,10 @@ function Inside:_hooks(): { CFrame }
 end
 
 -- The room is behind the front before the front goes: what it is made of is asked for as soon as she comes near, and whoever knocks
--- waits for it, at most so long.
-function Inside:_ready(recipe: string): boolean
+-- waits for it. `late`: she has waited long enough, floor and walls will do.
+function Inside:_ready(recipe: string, late: boolean?): boolean
 	local shape, names = Rooms.shape(recipe), {}
-	for index, name in ROOM do
+	for index, name in if late then BARE else ROOM do
 		names[index] = "toon/home_" .. name .. "_" .. shape
 	end
 	return self.ctx.World.Kit:Expect(names, 20)
@@ -245,15 +262,18 @@ function Inside:_open(slot: string, piece: any)
 	self.lamp = lamp
 	self:_furnish({})
 	self:_cut(math.huge)
-	self.fade = 0
-	veil(piece, true, 0)
+	veil(piece, true)
 	self.veiled = self:_near()
+	for _, one in self.veiled do
+		veil(one, true)
+	end
 	local Land = ctx:Get("Land")
 	if Land and Land.Roof then -- no grass through the floor, no rain in the room
 		local at, room = frame.Position, Stack.ROOMS[spot.size + 1]
 		self.roof = "home_" .. (yard.user or 0)
 		Land:Roof(self.roof, { x = at.X, z = at.Z, r = room[1] / 2, low = at.Y - 1, high = at.Y + room[2] })
 	end
+	piece:Burst("dust", Vector3.new(0, 0.4, 0), { size = piece.Size / 3 }) -- the walls go in a puff
 	ctx.Stage.Sound:Play("whoosh", { pitch = 0.8, volume = 0.5, at = frame.Position })
 end
 
@@ -335,6 +355,7 @@ function Inside:_strip()
 		if nook.stop then
 			nook.stop()
 		else
+			show(nook.thing, 1)
 			self.ctx.World.Kit:Drop(nook.thing)
 		end
 	end
@@ -378,14 +399,7 @@ function Inside:_cut(dt: number)
 		wall.seen += math.clamp(want - wall.seen, -dt * 6, dt * 6)
 		for _, list in { wall.things, wall.hung } do
 			for _, thing in list do
-				-- One mesh is a part itself, several are a model; they may have arrived only now.
-				local parts = thing:GetDescendants()
-				table.insert(parts, thing)
-				for _, part in parts do
-					if part:IsA("BasePart") then
-						part.LocalTransparencyModifier = 1 - wall.seen
-					end
-				end
+				show(thing, wall.seen)
 			end
 		end
 		if wall.board then
@@ -417,6 +431,7 @@ function Inside:_close()
 	end
 	for _, wall in self.walls do
 		for _, one in wall.things do
+			show(one, 1)
 			self.ctx.World.Kit:Drop(one)
 		end
 	end
@@ -703,6 +718,10 @@ end
 
 function Inside:_leave()
 	if self.here then
+		local me = self.yard.me()
+		if me and (me - self.frame.Position).Magnitude > ASLEEP then
+			self.away = { slot = self.slot, size = self.size, till = nil }
+		end
 		self.here = false
 		self.shut = self.yard.clock + WAIT
 		self.left = self.slot
@@ -714,6 +733,32 @@ function Inside:_leave()
 		end
 	end
 	self:_close()
+end
+
+-- She fell asleep in this room and wakes in it: the walls are there again, no door in between. -> is it still about that?
+function Inside:_wakes(me: Vector3): boolean
+	local yard, away = self.yard, self.away
+	local spot, piece = yard.want[away.slot], yard.pieces[away.slot]
+	if not spot or spot.size ~= away.size then
+		self.away = nil
+		return false
+	elseif yard:Far(me) > ASLEEP then
+		return true -- dreams on
+	elseif not piece then
+		return true -- the ranch comes back piece by piece
+	end
+	local at, half = self:_frame(piece):PointToObjectSpace(me), Stack.ROOMS[away.size + 1][1] / 2
+	if math.abs(at.X) > half + 0.8 or math.abs(at.Z) > half + 0.8 then
+		self.away = nil -- she woke somewhere else
+		return false
+	end
+	away.till = away.till or yard.clock + PATIENT
+	if self:_ready(spot.recipe, yard.clock > away.till) then
+		self.away = nil
+		self:_enter(away.slot, piece)
+		self.deep = true
+	end
+	return true
 end
 
 function Inside:Look(slot: string?)
@@ -735,11 +780,10 @@ function Inside:Step(dt: number)
 			self:_leave() -- it was put away, or grew, or shrank with me in it: out one pops
 			return
 		end
-		self.fade = math.min(1, self.fade + dt / FADE)
-		veil(self.piece, true, self.fade) -- its meshes may have arrived only now
+		veil(self.piece, true) -- its meshes may have arrived only now
 		for _, one in self.veiled do
 			if not one.gone then
-				veil(one, true, self.fade)
+				veil(one, true)
 			end
 		end
 		self:_cut(dt)
@@ -790,6 +834,9 @@ function Inside:Step(dt: number)
 	end
 	self.look = LOOK
 	local me = yard.me()
+	if me and self.away and self:_wakes(me) then
+		return
+	end
 	if me and not yard.player.ride then
 		self:_ahead(me)
 		local slot, piece = self:_door(me, self.past or me)
@@ -807,8 +854,11 @@ function Inside:Step(dt: number)
 			if not knock or knock.piece ~= piece then
 				knock = { piece = piece, till = yard.clock + PATIENT }
 				self.knock = knock
+				if not self:_ready(yard.want[slot].recipe) then
+					piece:Kick("all", "fat", 0.1) -- it has heard her
+				end
 			end
-			if self:_ready(yard.want[slot].recipe) or yard.clock > knock.till then
+			if self:_ready(yard.want[slot].recipe, yard.clock > knock.till) then
 				self.knock = nil
 				self:_enter(slot, piece)
 			end

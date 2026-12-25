@@ -38,11 +38,14 @@ end
 
 function Wake:_begin(tells: { any })
 	local ctx, Mount = self.ctx, self.ctx:Get("Mount")
+	if Mount and Mount:Take("home", function()
+		self:_end(true)
+	end) == false then
+		self.seen = nil
+		return -- something holds her fast: once more in the next frame
+	end
 	self.On, self.clock, self.tells, self.told = true, 0, tells, 0
 	self.stop = YARD + #tells * EACH + LAST
-	if Mount then
-		Mount:Take("home")
-	end
 	if self.second then -- she is awake already
 		self.clock, self.from, self.looked = YARD, YARD, true
 	else
@@ -64,7 +67,9 @@ function Wake:_begin(tells: { any })
 			if t >= YARD and tell then
 				return self:_at(tell), 4
 			elseif t < UP then
-				return self.yard.me() + V(0, tall * 0.4, 0), tall, Mount and Mount.Body and Mount:Body()
+				return (self.yard.me() or self.yard.plot.Position) + V(0, tall * 0.4, 0),
+					tall,
+					Mount and Mount.Body and Mount:Body()
 			end
 			return self.yard.plot.Position + V(0, 3, 0), 6
 		end,
@@ -130,7 +135,7 @@ function Wake:_light(tell: any)
 	table.insert(self.lights, { part = bead, tell = tell })
 end
 
-function Wake:_end()
+function Wake:_end(lost: boolean?)
 	if not self.On then
 		return
 	end
@@ -143,7 +148,7 @@ function Wake:_end()
 	self.camera, self.glass = nil, nil
 	self.ctx.UI.Hud:Only("wake", nil)
 	local Mount = self.ctx:Get("Mount")
-	if Mount then
+	if Mount and not lost then
 		Mount:Give("home")
 	end
 end

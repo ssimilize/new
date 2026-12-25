@@ -45,7 +45,7 @@ return {
 		["This is somebody's home. Ask for an invitation."] = "Esta es la casa de alguien. Pide una invitación.",
 		["Somebody has to find this one."] = "Este solo se encuentra por ahí.",
 		["This one stays here."] = "Este se queda aquí.",
-		["Your basket is empty."] = "Tu cesta está vacía.",
+		["Your basket is empty."] = "Tu canasta está vacía.",
 	},
 	pt = {
 		["You and %s: the picture hangs at home."] = "Você e %s: a foto está pendurada em casa.",

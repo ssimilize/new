@@ -1182,9 +1182,9 @@ for shape, square in { square = true, round = false } do
 	Kit["toon/home_floor_" .. shape] = function(make)
 		local Shape = make.Shape
 		local floor = if square
-			then Shape.box(V(2 * WALL, 0.4, 2 * WALL), { colour = 0xD9A066 }):Move(0, -0.2, 0)
+			then Shape.box(V(2 * WALL, 3, 2 * WALL), { colour = 0xD9A066 }):Move(0, -1.5, 0) -- its foot is in the ground
 			else Shape.lathe(
-				{ { 0, 0 }, { WALL, 0 }, { WALL, -0.4 }, { 0, -0.4 } },
+				{ { 0, 0 }, { WALL, 0 }, { WALL, -3 }, { 0, -3 } },
 				{ sides = 24, colour = 0xD9A066 }
 			)
 		for index = 1, 7 do -- planks, one straight cut after the other

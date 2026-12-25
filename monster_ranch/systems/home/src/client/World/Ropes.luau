@@ -133,6 +133,7 @@ function Ropes:Climb(root: string)
 		seconds,
 		{
 			act = "stand",
+			fits = true, -- a tower of small houses is measured small, she is not (TALL)
 			out = piece:In(off),
 			done = function(cut)
 				if not cut then

@@ -106,7 +106,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
     in each frame.
 41. **A Hill she knows** (helped or beaten) has told its family's young about her: when she comes by, one looks up and murmurs, the next answers
     (`Folk:_murmur`, at most two, once a minute).
-42. **The room before the front**: its meshes are asked for from 30 studs on, the front fades in 0.3 s and only when they are here (at most 1.2 s at the door).
+42. **The room before the front**: its meshes are asked for from 30 studs on, the front goes in one puff when they are all here (after 4 s at the
+    door floor and walls will do; without them nobody goes in). Never half seen through: skin and ink are one mesh, that makes a black house. The floor lies 0.8 over the numbers of the ground (`Stack.FLOOR`).
 43. **A suitcase from an older game** gives back everything the game still knows, also when the thing it stood on is gone (spec `save_home`).
 
 ## Decided here

@@ -73,6 +73,13 @@ function Build:Open(yard: any, step: () -> number)
 	if not me then
 		return -- she fights, dreams or flies just now
 	end
+	yard.player:Free() -- off the swing first: what carries her gives her back
+	local Mount = ctx:Get("Mount")
+	if Mount and Mount:Take("home", function()
+		self:Close(true)
+	end) == false then
+		return
+	end
 	self.yard, self.step = yard, step
 	self.past, self.alias, self.beads = {}, {}, {}
 	self.Past(false)
@@ -82,10 +89,6 @@ function Build:Open(yard: any, step: () -> number)
 	self.seen, self.zoom, self.tall = self.look, 1, 5
 	self.On(true)
 	yard:Quiet(true)
-	local Mount = ctx:Get("Mount")
-	if Mount then
-		Mount:Take("home")
-	end
 	ctx.UI.Hud:Only("home", { "home_bar" })
 	self.camera = ctx.Stage.Camera:Take({
 		name = "Home.Build",
@@ -161,7 +164,8 @@ function Build:_far(chosen: any): (number, number)
 	return far, tall
 end
 
-function Build:Close()
+-- lost: somebody else has her already
+function Build:Close(lost: boolean?)
 	if not self.On() then
 		return
 	end
@@ -175,7 +179,7 @@ function Build:Close()
 	self.On(false)
 	self.yard:Quiet(false)
 	local Mount = self.ctx:Get("Mount")
-	if Mount then
+	if Mount and not lost then
 		Mount:Give("home")
 	end
 	self.ctx.UI.Hud:Only("home", nil)

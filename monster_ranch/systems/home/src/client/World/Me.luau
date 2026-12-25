@@ -48,7 +48,8 @@ local function carry(self: any, ride: any, at: CFrame)
 	Mount:Carry(ride.carry)
 end
 
-local function off(self: any, cut: boolean)
+-- lost: somebody else has her already (a fight, a hand): nothing to give back.
+local function off(self: any, cut: boolean, lost: boolean?)
 	local ride = self.ride
 	if not ride then
 		return
@@ -57,7 +58,7 @@ local function off(self: any, cut: boolean)
 	ride.stop()
 	local Mount = mount(self)
 	self.stage.pose(nil)
-	if ride.held then
+	if ride.held and not lost then
 		Mount:Give("home")
 		if not cut then
 			Mount:Fling(DOWN)
@@ -94,10 +95,18 @@ function Me:Ride(fn: (number, number) -> CFrame, seconds: number, options: any?)
 		out = o.out and piece:Out(o.out),
 		held = true,
 	}
-	self.ride = ride
 	local from = feet(self)
+	if
+		Mount:Take("home", function()
+			if self.ride == ride then
+				off(self, true, true)
+			end
+		end) == false
+	then
+		return -- something holds her fast just now
+	end
+	self.ride = ride
 	self.stage.pose(o.act or "sit")
-	Mount:Take("home")
 	-- Getting off is part of the way: the last moment goes from the seat to where she gets off.
 	local long = seconds + (if ride.out then HOP else 0)
 	ride.stop = piece:Run(long, function(_, t)

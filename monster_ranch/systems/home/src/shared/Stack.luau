@@ -48,6 +48,7 @@ local Stack = {
 	EDGE = 2, -- cells to each side of the middle of a top
 	SHELVES = 8,
 	CORNERS = 4,
+	FLOOR = 0.8, -- studs: a room lies so high over the ground, more than the lawn and the terrain are off their numbers
 	ROOMS = { false, { 6, 4.5 }, { 20, 15 }, { 52, 40 } } :: { any },
 }
 
@@ -302,13 +303,13 @@ function Stack.hold(piece: Piece, carrier: Piece, scale: number): (number, numbe
 	end
 	local room = Stack.ROOMS[carrier.size + 1]
 	if not room or at == "heart" then
-		return 0, 0.3, 0
+		return 0, Stack.FLOOR, 0
 	end
 	-- Shelves run round the wall and leave the door (towards the gate) free, corners stand between them.
 	local n = piece.n or 1
 	local turn = if at == "shelf" then math.rad(30 + n * 300 / (Stack.SHELVES + 1)) else math.rad(n * 90 - 45)
 	local far = room[1] * (if at == "shelf" then 0.42 else 0.34)
-	return math.sin(turn) * far, 0.3, math.cos(turn) * far
+	return math.sin(turn) * far, Stack.FLOOR, math.cos(turn) * far
 end
 
 function Stack.spot(pieces: Pieces, slot: string, live: ((string) -> number?)?): any
