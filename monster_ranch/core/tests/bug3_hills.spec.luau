@@ -37,31 +37,41 @@ return function(t)
 		end
 	end
 
+	-- He books his time twenty minutes ahead, so the wonder that was to come just before him waits until he has gone.
 	local function evening(land: string)
 		local slot, due = dusk(land)
 		local h = t.TestKernel.new({ startTime = slot - 400, systems = with("dusk") })
-		h:Join()
+		require("../../systems/hills/tests/Known")(h, h:Join())
 		local root = h.kernel.State:GlobalRoot("Hills")
-		h:Advance(330)
-		expect(root.wonder and root.wonder.land).toBe(land)
-		h:Advance(due + 130 - h.kernel.Clock.Unix()) -- he asks for his time until two minutes after it
-		return root.next - h.kernel.Clock.Unix(), h
+		h:Advance(due + 30 - h.kernel.Clock.Unix())
+		expect(h:System("Dusk"):Now() and h:System("Dusk"):Now().at < due + 60).toBe(true) -- he keeps his sunset
+		h:Advance(100)
+		local away = root.next - h.kernel.Clock.Unix()
+		if away > 2 * HOUR then
+			error("the next gong is " .. math.floor(away / HOUR * 10) / 10 .. " hours away")
+		end
+		local waits = 0
+		while not (root.wonder and root.wonder.land == land) and waits < HOUR do
+			h:Advance(10)
+			waits += 10
+		end
+		if waits >= HOUR then
+			error("the wonder that had to wait for him never comes")
+		end
+		expect(root.wonder.at >= due + t.Shared("Dusk", "Config").LONG).toBe(true)
 	end
 
 	describe("Hills and dusk", function()
-		it("1: a dusk that finds no room leaves the gongs of the next hour alone", function()
-			local away = evening("toon")
-			if away > 2 * HOUR then
-				error("the next gong is " .. math.floor(away / HOUR * 10) / 10 .. " hours away")
-			end
-		end)
-
 		it(
-			"1, control: behind a short wonder the giant finds room, and the gong comes within the hour",
+			"1: the giant keeps his sunset, the long wonder comes behind him, and the gong within two hours",
 			function()
-				expect((evening("jelly")) < 2 * HOUR).toBe(true)
+				evening("toon")
 			end
 		)
+
+		it("1, control: the same with a short one", function()
+			evening("jelly")
+		end)
 	end)
 
 	-- One who plays the storm as a house, and others who only stand beside it as kittens.
