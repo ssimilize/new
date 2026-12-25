@@ -11,7 +11,7 @@ A giant swims on his back through the Jelly Lagoon, hat over his eyes, and one l
 
 - He comes when `content/Opening` says so (row `raft`); the server asks twice a second, so nobody has to start it again on the day. Until then there is no way, no ground, no leaf and no islet, and the client draws nothing. Specs and pictures open the row for themselves.
 - He goes there and back along a horseshoe and never crosses Medusa's bell; there and back takes about twelve minutes.
-- Who is heavy draws him off his lane to her side, up to 16 studs, and less the nearer something is there. She cannot turn him across any more: he is 140 studs long, stood wedged between the islets for minutes and pushed up to nine studs into them, so that whoever sat on an islet was taken along.
+- Who is heavy draws him off his lane to her side, up to 16 studs, and less the nearer something is there. She cannot turn him across any more: he is 140 studs long, stood wedged between the islets for minutes and his body reached up to nine studs over their edge (measured; whether anybody sitting there was ever taken along was never tried).
 - The tail goes in by itself after a second of standing still at his rim. A hop pulls it out. Missing costs nothing, the next one comes.
 - Kitten: button, letter, fish. Horse: boot, teapot. House: the whale if none came in the last four minutes, else an armchair. Hill: the moon.
 - What is caught lies round his navel until the game day is over, four at most.
