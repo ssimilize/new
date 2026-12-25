@@ -632,11 +632,11 @@ return function(Poses: any): any
 			move = function(t, add)
 				local much = clamp(0.35 + t * 0.09, 0, 1)
 				local s, c = sin(t * (1.6 + 0.16 * clamp(t, 0, 10))), sin(t * 5.3)
-				add("waist", 0, 0, 13 * much * s)
-				add("neck", 0, 0, -9 * much * s)
+				add("waist", 0, 0, 18 * much * s)
+				add("neck", 0, 0, -13 * much * s)
 				-- the one goes up as the other goes down, and both paddle a little
-				add("leftshoulder", 9 * much * c, 0, -26 * much * s)
-				add("rightshoulder", -9 * much * c, 0, -26 * much * s)
+				add("leftshoulder", 14 * much * c, 0, -40 * much * s)
+				add("rightshoulder", -14 * much * c, 0, -40 * much * s)
 			end,
 		}),
 		arms = "both",

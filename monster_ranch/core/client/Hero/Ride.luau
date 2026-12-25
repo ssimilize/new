@@ -179,9 +179,25 @@ function Ride:_throw(now: Any, up: boolean)
 end
 
 -- Up on it from her own feet: a leap that ends in the saddle, however it moves meanwhile.
+local LEAPS: { [Any]: { Any } } = {} -- [rows of Feet.ON] = those of Rides.UP
+
+local function leaps(rows: Any): { Any }
+	local list = LEAPS[rows]
+	if not list then
+		list = {}
+		for _, way in Rides.UP do
+			if rows[way.row] then
+				table.insert(list, way)
+			end
+		end
+		LEAPS[rows] = list
+	end
+	return list
+end
+
 function Ride:Leap(now: Any, from: CFrame)
 	local how = Poses.Feet.ON[now.size + 1]
-	local way = how.way or self:_pick(Rides.UP)
+	local way = how.way or self:_pick(leaps(how.rows))
 	self.Flying = {
 		way = way,
 		up = true,

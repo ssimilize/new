@@ -1,6 +1,6 @@
 -- Ten seconds, one take, in the real world: she goes a few steps, turns round and calls her monster with her hand; it comes; two noses;
 -- she strokes it; it grows under her hand to a house, and she goes on. Nobody poses her: Hero:Do("fond") and a tap on the ladder.
--- python tools/shot.py hero/love --strip 6 --gif --size 640x360
+-- python tools/shot.py hero/love --strip 6 --gif --size 640x360 --scale 1 --limit 1800
 return function(s)
 	local names = { "big", "land", "friends", "mount", "bag", "hero", "hero_studio" }
 	local clients = { "big", "land", "friends", "mount", "hud", "hero", "hero_studio" }
@@ -44,9 +44,10 @@ return function(s)
 
 	-- One camera beside the two, a little nearer when it is quiet and far back for the house.
 	local eye, look, field = nil, nil, 40
+	local RATE = 10 -- pictures a second
 	local function film(seconds: number, side: number, away: number, up: number)
-		for _ = 1, math.ceil(seconds * 12) do
-			s:Step(1 / 12)
+		for _ = 1, math.ceil(seconds * RATE) do
+			s:Step(1 / RATE)
 			local critter = Mount:Body()
 			local her = walker.Hero:Feet().Position + Vector3.new(0, 2.8, 0)
 			local it = critter.place.Position + Vector3.new(0, math.min(critter.height, 26) * 0.45, 0)
@@ -54,8 +55,8 @@ return function(s)
 			local way = (it - her) * Vector3.new(1, 0, 1)
 			way = if way.Magnitude > 0.1 then way.Unit else Vector3.new(0, 0, -1)
 			local want = middle + (CFrame.Angles(0, math.rad(side), 0) * way) * away + Vector3.new(0, up, 0)
-			eye = if eye then eye:Lerp(want, 0.16) else want
-			look = if look then look:Lerp(middle, 0.22) else middle
+			eye = if eye then eye:Lerp(want, 0.19) else want
+			look = if look then look:Lerp(middle, 0.26) else middle
 			s:Camera(CFrame.lookAt(eye, look), field)
 			s:Shot(string.format("%s, %s", walker._gesture or walker.Doing, walker.Hero:Deeds() or ""))
 		end

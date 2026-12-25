@@ -4,8 +4,8 @@
 	all others; when and where is core/client/Hero/Feet, the way up is a flight of Hero/Ride.
 
 		Feet.OFF[size + 1] = { long, left, right }     seconds; { from, row } in shares of them, for the side she gets off at
-		Feet.ON[size + 1] = { long, high, press?, way? }     a leap: how high over the straight line in her studs; way = like those of
-		                                               Rides.UP, nil = any of them
+		Feet.ON[size + 1] = { long, high, way | rows }     a leap: how high over the straight line in her studs; way = like those of
+		                                               Rides.UP, rows = { [row of Rides.UP] = true }: one of these
 		Feet.GLIDE[by] = { still, turn?, dive, hangs }       by = "wings" "cape" "umbrella" "leaf"; hangs = upright below it, she swings
 ]]
 
@@ -356,11 +356,13 @@ return function(Poses: any): any
 		end
 		off.left = left
 	end
+	-- By herself, from the ground: only what has a push in it. To sit in the air is for whoever is thrown.
+	local LEAPS = { popstar = true, poptuck = true, poptwirl = true }
 	Feet.ON = {
 		{ long = 0.46, high = 1.9, way = { row = "ondive" } },
 		{ long = 0.52, high = 2.2, way = { row = "onvault" } },
-		{ long = 0.85, high = 3.4 },
-		{ long = 1.25, high = 6 },
+		{ long = 0.85, high = 3.4, rows = LEAPS },
+		{ long = 1.25, high = 6, rows = LEAPS },
 	}
 	Feet.GLIDE = {
 		wings = { still = "glidewings", turn = "glidebeat", dive = "glidedive" },
