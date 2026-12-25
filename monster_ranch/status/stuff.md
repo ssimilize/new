@@ -1,12 +1,8 @@
-# Lane stuff: running note (24 December 2026, 22:05Z, computer on battery at 8 %)
+# Lane stuff: running note (25 December 2026, 01:00Z)
 
-1. Everything of this lane is committed; last: `b946cb51` (stuffs), `00871e51` (LIFT.clay), `2fd7cb46` (ring). Nothing of mine is running. Again: `python tools/line.py stuff` in the background (11 runs kept, `--show`).
-2. **Now:** ink, plush, jelly on every family. Mended today: gold no longer burnt (line follows the size of the piece), nobody's drawn lines taken for a colour, noses, ornaments and arm tips keep their colour, no ink stripes on a face, the skin round a mouth is the same stuff as she is, jelly has no hole behind the mouth.
-3. **Looked at in the painter, form 3:** Budling, Cometkit, Inklet good in ink, plush, jelly; Staticat and Mossbun seen before the last two mends. The other 31 families and forms 1, 2, 4 NOT looked at since. The sheets of 16:45 (form 2) are from before the mends.
-4. **NOT run since the mends:** CrittersStuffs, CrittersWorn (no result after 230 s on battery, stopped), CrittersUnpack (LIFT.clay). All files compile, selene and stylua clean.
-5. **Faces checker** (`lune run labs/stuffsheet/faces -- ink plush jelly --form 3 --line x`): findings before the mends at Budling, Inklet, Cometkit (hair or cheek over mouths and shut eyes, 5 to 39 %); run again first.
-6. **LIFT.clay 1.25:** reckoned on the game picture of Pebblet, Mudpuff, Castlet, Scarabit beside their sheets, brightest place 243 of 255; not shot in the game yet (`critters_four_bodies` stands in the line). Cindlet is fluff.
-7. **Ring:** spells_b judged and mended (only bolt and updraft stay in the next beat); spells_a and the new strip of nine stuffs not seen. `ring/stuffs` gave up after 420 s on battery: put it in with `--limit 1200`.
-8. **Waits for a picture:** nine cats near and far, ten weather looks (coats), bath, things of another stuff.
-9. **Waits for Studio (engine's bus):** powers and nine cats, `labs/play/scenes/stuffs.luau`.
-10. **After that:** the other six stuffs on every family; ring under 300 instances; bath leaves no memory yet (GAPS 68).
+1. **Green tonight:** CrittersStuffs 8, CrittersCoat 5, CrittersUnpack 4, CrittersWorn 13; world_jelly client 4, dusk 2, crowd 2, sight 2, way 3; land 6, client 1, feet 2; KitNear, KitLife. Kit.spec 15 of 16: toon and some of the jelly face's recipes over the limit, not of this lane.
+2. **Golden coat** (831bfa6a): each keeps its pattern in three golds, a sheen wanders, the sun shows only when it shows off, wakes or wins, four-pointed sparkles in place of cubes, none within three studs of the camera. `previews/reports/golden_before_after.jpg`.
+3. **Ink:** a face stands in even light (dd89e2b9); a hidden collar no longer paints rays over Lodebug's face. A tiny streak below its mouth stays.
+4. **Jelly land** (873530c0): deep heart, bright rim, bubbles, six flavours, glow at night (`dusk` in a recipe, `Kit:Lit`). Costs one part more for each deep thing; WorldJelly 60,393 of 70,000 triangles. `previews/reports/jelly_land_before_after.jpg`. The bay's water and floor belong to another system and are unchanged.
+5. **Looked at, all 36 families, ink, plush, jelly:** forms 1, 3, 4. Sheets: `lune run labs/stuffsheet/dump`, then `labs/stuffsheet/sheet.py`.
+6. **Open:** ring under 300 instances; bath leaves no memory yet (GAPS 68); the bubble of the ring shows as a white disc in the picture tool; powers and nine cats in Studio (`labs/play/scenes/stuffs.luau`).
