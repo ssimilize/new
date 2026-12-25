@@ -23,6 +23,7 @@ local TableUtil = require(Packages.TableUtil)
 local Bus = require(script.Parent.Bus)
 local Context = require(script.Parent.Context)
 local Data = require(script.Parent.Data)
+local Handover = require(script.Parent.Handover)
 local Net = require(script.Parent.Net)
 local Scheduler = require(script.Parent.Scheduler)
 local State = require(script.Parent.State)
@@ -58,6 +59,7 @@ function Kernel.new(options)
 	self.Data = Data.new(self, adapters.DataStore, adapters)
 	self.State = State.new(self, adapters.Transport)
 	self.Net = Net.new(self, adapters.Transport)
+	self.Handover = Handover.new(self)
 	self.Log = function(scope: string, fmt: string, ...: any)
 		if self.Verbose then
 			print(string.format("[%s] " .. fmt, scope, ...))
@@ -216,6 +218,7 @@ function Kernel:Start()
 	self.Scheduler:Every(Kernel.AutosaveSeconds, function()
 		self:SaveAll(false)
 	end, "Kernel.Autosave")
+	self.Handover:Start()
 
 	local adapters = self.Adapters
 	adapters.Players.OnAdded(function(player)
@@ -379,6 +382,7 @@ function Kernel:_onPlayerAdded(player)
 	self.State:SendSnapshot(player)
 	self.Bus:Publish("Kernel.PlayerReady", player, info)
 	self.Analytics.Custom(player, "Session_Start", info.awaySeconds, { firstJoin = tostring(info.firstJoin) })
+	self.Handover:Settle(player)
 end
 
 function Kernel:_beforeSave(player)
@@ -427,6 +431,21 @@ function Kernel:_leave(player, record)
 	self.State:Forget(player)
 	self.Net:Forget(player)
 	self.Data:Forget(player)
+end
+
+-- Saves her profile now and waits. False when that failed or she is gone.
+function Kernel:SaveNow(player): boolean
+	for _ = 1, 100 do
+		if not self.Data._saving[player] then
+			break
+		end
+		self.Adapters.Wait(0.1)
+	end
+	if not self:IsReady(player) then
+		return false
+	end
+	self:_beforeSave(player)
+	return self.Data:Save(player, false) == true
 end
 
 function Kernel:SaveAll(release: boolean)

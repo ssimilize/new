@@ -4,6 +4,8 @@
 	and every outward call is recorded so tests can assert on it.
 ]]
 
+local Storable = require("../../core/server/Storable")
+
 local MockAdapters = {}
 
 local function deepCopy(v)
@@ -273,6 +275,10 @@ function MockAdapters.new(options: { startTime: number?, network: any? }?)
 			end
 			local current = deepCopy(a.store[key])
 			local result = transform(current)
+			local refused = result ~= nil and Storable.refuses(result) -- as the real one: nothing of it is written
+			if refused then
+				return false, "104: Cannot store " .. refused
+			end
 			if result ~= nil then
 				a.store[key] = deepCopy(result)
 			end

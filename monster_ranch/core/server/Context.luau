@@ -79,6 +79,19 @@ function Context.new(kernel, entry)
 			end)
 		end,
 	}
+	-- What passes from one player to another, once and whole: see Handover
+	self.Handover = {
+		Kind = function(_, kind: string, fns)
+			self:_note(nil, kernel.Handover:Kind(name .. "." .. kind, fns))
+		end,
+		Give = function(_, kind: string, from, ref, to): (any, string?)
+			local got, _, why = kernel.Handover:Pass(name .. "." .. kind, from, ref, to, nil)
+			return got, why
+		end,
+		Swap = function(_, kind: string, a, refA, b, refB): (any, any, string?)
+			return kernel.Handover:Pass(name .. "." .. kind, a, refA, b, refB)
+		end,
+	}
 	return self
 end
 
@@ -193,18 +206,7 @@ end
 -- after the external write, the saved profile already records what was intended.
 -- Returns false when the save failed or the player is gone.
 function Context:SaveNow(player: any): boolean
-	local kernel = self._kernel
-	for _ = 1, 100 do
-		if not kernel.Data._saving[player] then
-			break
-		end
-		kernel.Adapters.Wait(0.1)
-	end
-	if not kernel:IsReady(player) then
-		return false
-	end
-	kernel:_beforeSave(player)
-	return kernel.Data:Save(player, false) == true
+	return self._kernel:SaveNow(player)
 end
 
 -- Saves the player's profile soon (use after purchases and trades, never every frame).

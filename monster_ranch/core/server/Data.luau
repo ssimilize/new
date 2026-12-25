@@ -14,10 +14,16 @@
 	One user is on this server only once: who comes back while her last save is still on its way waits for
 	it in Load, so an old copy never gets over a newer one.
 
+	What a store cannot keep (Storable) never reaches it: each such place is written as the store has it, or left out, and said
+	once with its section and path. Everything else of that save goes through.
+
 	Profile layout:
+	  data._hand = what is on its way between two players (Handover)
 	  data._meta = { created, lastSeen, joins, playSeconds, versions = { [System] = n } }
 	  data.<SystemName> = that system's section (its Profile, ARCHITECTURE.md section 4)
 ]]
+
+local Storable = require(script.Parent.Storable)
 
 local Data = {}
 Data.__index = Data
@@ -41,6 +47,7 @@ function Data.new(kernel, store, adapters)
 		_profiles = {}, -- [player] = data
 		_saving = {}, -- [player] = true while a save is running
 		_again = {}, -- [player] = true when another was asked for meanwhile
+		_told = {}, -- [player] = { [path] = true }: what could not be stored and was said
 		_holds = {}, -- [userId] = the player whose copy is on this server, from Load until it is forgotten
 		_awaited = {}, -- [userId] = how many wait for that copy to be gone
 		Closing = false, -- the server closes: last saves hurry
@@ -123,6 +130,24 @@ function Data:Load(player: any): (any?, string?)
 	return nil, "Your data could not be loaded. Please rejoin."
 end
 
+function Data:_storable(player: any, data: any, good: any): any
+	return Storable.fit(data, good, function(path, why)
+		local told = self._told[player] or {}
+		self._told[player] = told
+		if not told[path] then
+			told[path] = true
+			warn(
+				string.format(
+					"[Data] save of %d: %s %s; that is not written, the rest is",
+					player.UserId,
+					path,
+					why
+				)
+			)
+		end
+	end)
+end
+
 -- Writes the profile once. "lost": another server took the lock (and may have given it back), so nothing was written.
 function Data:_write(player: any, release: boolean?): "saved" | "lost" | "failed"
 	local data = self._profiles[player]
@@ -138,7 +163,7 @@ function Data:_write(player: any, release: boolean?): "saved" | "lost" | "failed
 			return nil
 		end
 		old = old or { v = 1 }
-		old.data = data
+		old.data = self:_storable(player, data, old.data)
 		old.lock = if release then nil else { job = jobId, at = now }
 		return old
 	end)
@@ -235,6 +260,7 @@ function Data:Forget(player: any)
 	self._profiles[player] = nil
 	self._saving[player] = nil
 	self._again[player] = nil
+	self._told[player] = nil
 	if self._holds[player.UserId] == player then
 		self._holds[player.UserId] = nil
 	end

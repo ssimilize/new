@@ -416,6 +416,20 @@ return function(t)
 					stdio.write("\n")
 				end
 
+				-- The check of every save (Storable.fit): below 2 ms on the largest.
+				local Storable, meter = t.Core("server", "Storable"), t.Quiet.Meter()
+				for _ = 1, 40 do
+					local began = os.clock()
+					local same = Storable.fit(row.data, nil, error)
+					meter:Add((os.clock() - began) * 1000)
+					meter:Look()
+					expect(same == row.data).toBe(true)
+				end
+				if process.env.SAVE_SIZES then
+					stdio.write(string.format("day %d the check takes %.2f ms\n", s.day, meter:Average()))
+				end
+				expect(meter:Average() < 2).toBe(true)
+
 				local text = json(row)
 				local other, store = start(serde.decode("json", text))
 				local before = serde.decode("json", text).data
@@ -471,7 +485,7 @@ return function(t)
 			end
 		end
 
-		known("in one section leaves the others their save", "expected nil to be 500", function()
+		it("in one section leaves the others their save", function()
 			local adapters = t.MockAdapters.new()
 			strict(adapters)
 			local h = t.TestKernel.new({ systems = { "bag", "settings" }, adapters = adapters })

@@ -13,7 +13,17 @@
 	GetRequestBudgetForRequestType.
 ]]
 
+local Storable = require(script.Parent.Storable)
+
 local MemoryStores = {}
+
+-- What the real one refuses is refused here, with its number.
+local function check(value)
+	local refused = Storable.refuses(value)
+	if refused then
+		error("104: Cannot store " .. refused, 0)
+	end
+end
 
 local function deepCopy(value)
 	if type(value) ~= "table" then
@@ -33,11 +43,13 @@ local function newStore()
 		return deepCopy(data[key])
 	end
 	function store:SetAsync(key: string, value)
+		check(value)
 		data[key] = deepCopy(value)
 	end
 	function store:UpdateAsync(key: string, transform)
 		local result = transform(deepCopy(data[key]))
 		if result ~= nil then
+			check(result)
 			data[key] = deepCopy(result)
 		end
 		return deepCopy(result)
