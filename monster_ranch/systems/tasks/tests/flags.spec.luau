@@ -18,7 +18,7 @@ return function(t)
 	local function race(w: any, p: any, place: any)
 		w:Go(p, place.x, place.z)
 		w.h:Advance(1)
-		expect((w.h:Call(p, "Tasks.Begin", { task = "round_dog" }))).toBe(true)
+		w.h:Call(p, "Tasks.Begin", { task = "round_dog" }) -- an error if it does not begin
 	end
 
 	describe("Three flags", function()

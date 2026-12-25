@@ -44,12 +44,13 @@ function Pair.make(seed: number, kind: string): { { number } }
 		-- first together, then one of them digs, and together again
 		return { { 1, 1 }, if rng:Chance(0.5) then { 0, 1 } else { 1, 0 }, { 1, 1 } }
 	end
-	local ways = { { 2, 1 }, { 1, 2 }, { 1, 1 } }
-	local last = 3 -- it never begins in the middle
+	-- a newcomer with three lights can hold each of them
+	local ways = { { 2, 0 }, { 0, 2 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }
+	local last = #ways -- it never begins in the middle
 	for n = 1, STEPS do
 		local way
 		repeat
-			way = 1 + math.floor(rng:Next() * 3)
+			way = 1 + math.floor(rng:Next() * #ways)
 		until way ~= last
 		steps[n], last = ways[way], way
 	end
@@ -91,7 +92,7 @@ function Pair.state(
 	end
 	local left, right = weigh(a), weigh(b)
 	local lean = left - right - Pair.load(want)
-	local level = lean == 0 and left > 0 and right > 0
+	local level = lean == 0 and here and left + right > 0 -- two kittens weigh nothing
 	return level, here, lean, level or table.find(a, want[1]) ~= nil, level or table.find(b, want[2]) ~= nil
 end
 

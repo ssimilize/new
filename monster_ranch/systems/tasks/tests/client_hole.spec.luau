@@ -6,11 +6,12 @@ return function(t)
 
 	describe("The mouse hole on a phone", function()
 		it("is a burrow below, room after room, and daylight again", function()
-			local r, c, _, p = phone(1, -300, -240)
+			local r, c, h, p = phone(1, -300, -262)
 			local ID = "drain"
 			r:Ask(ID)
 			c:Advance(1.2, FRAME)
 			local view, mount = r:View(ID), c.kernel:Get("Mount")
+			expect(h:Session(p, "Tasks").now ~= false).toBe(true)
 			expect(#view.rooms).toBe(3)
 			expect(math.abs(mount:Place().Position.Y + 240) < 1).toBe(true) -- on its floor
 			local stars = r:Stars()

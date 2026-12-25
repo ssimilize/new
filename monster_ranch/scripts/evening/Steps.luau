@@ -221,10 +221,11 @@ return function(bot, t)
 					bot:Stuck("friends", "this wants two, and she has only one")
 				end
 				if set ~= hint.x .. " " .. hint.z then
-					set = hint.x .. " " .. hint.z
 					bot:Try("Friends.Whistle", { id = pal })
 					bot:Be(0) -- what she rides holds lights as well
-					try("Friends.Set", { id = pal })
+					if try("Friends.Set", { id = pal }) then
+						set = hint.x .. " " .. hint.z
+					end
 				end
 				try("Big.Size", { key = Friends:Key(bot.player, pal), size = hint.size })
 			elseif hint and hint.size then

@@ -7,7 +7,7 @@ return function(t)
 	local Big = t.Content("Big")
 	local IDS = { zip = "stuck_zip", mould = "sliding_mould", turnip = "big_turnip" }
 
-	-- What she does with one light too many she cannot: four lights, slid as the hint says.
+	-- Slid as the hint says; what she has no light for is refused.
 	local function play(w: any, p: any, id: string): number
 		local pal = "m_" .. p.UserId .. "_2"
 		w.out[p] = {}
@@ -32,12 +32,12 @@ return function(t)
 	end
 
 	describe("Two at once", function()
-		it("asks for four lights at most, and never twice for the same", function()
+		it("asks for three lights at most, and never twice for the same", function()
 			for kind in IDS do
 				for seed = 1, 60 do
 					local last = {}
 					for _, want in Plan.make(seed, kind) do
-						expect(Big.cost(want[1]) + Big.cost(want[2]) <= 4).toBe(true)
+						expect(Big.cost(want[1]) + Big.cost(want[2]) <= 3).toBe(true)
 						expect(want[1] == last[1] and want[2] == last[2]).toBe(false)
 						expect((Plan.state(kind, want, { want[1] }, { want[2] }))).toBe(true)
 						expect((Plan.state(kind, want, { want[1] }, {}))).toBe(false)

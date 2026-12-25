@@ -86,7 +86,15 @@ return function(t)
 				w:Go(p, place.x, place.z + 90)
 				w.h:Advance(1)
 				expect(w:State(id).now).toBe(first)
-				expect({ id, w.Big:SetSize(p, key, 0) }).toEqual({ id, true })
+				local made = w.Big:SetSize(p, key, 0)
+				for _ = 1, 40 do -- the sleeper can only be made small while it breathes in
+					if made then
+						break
+					end
+					w.h:Advance(0.2)
+					made = w.Big:SetSize(p, key, 0)
+				end
+				expect({ id, made }).toEqual({ id, true })
 				w.h:Advance(0.6)
 				w:Go(p, place.x - 900, place.z)
 				w.h:Advance(1)
