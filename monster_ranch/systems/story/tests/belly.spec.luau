@@ -42,6 +42,33 @@ return function(t)
 			end
 		end)
 
+		it("has a tongue one sees from above", function()
+			local found = false
+			for _, entry in
+				t.Loader.get("Packages.Craft.Recipes").collect({
+					GetChildren = function()
+						return { t.Loader.game:GetService("ReplicatedStorage").Systems.Story }
+					end,
+				})
+			do
+				if entry.name == "jelly/whale_path" then
+					local shape = t.Loader.get("Packages.Craft.Recipes").compute(entry).pieces[1].shape
+					local up, all = 0, 0
+					for i = 1, #shape.f, 3 do
+						local a, b, c = shape.f[i], shape.f[i + 1], shape.f[i + 2]
+						local x, z = shape.x, shape.z
+						all += 1
+						up += if (z[b] - z[a]) * (x[c] - x[a]) - (x[b] - x[a]) * (z[c] - z[a]) > 0
+							then 1
+							else 0
+					end
+					expect(up / all).toBe(1)
+					found = true
+				end
+			end
+			expect(found).toBe(true)
+		end)
+
 		it("lies flat round the hole, and rises to the shore", function()
 			expect(Sand.height(Sand.HOLE.x, Sand.HOLE.z)).toBe(0)
 			expect(Sand.HOLE.z).toBe(C.HOLE.z - C.BAY.z)

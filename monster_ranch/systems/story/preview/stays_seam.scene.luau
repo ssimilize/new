@@ -25,6 +25,7 @@ return function(s)
 	local pet = s.Core.Critters.New({ line = "budling", form = 1, size = 11, stuff = "ink", still = true })
 	local function rides(at: Vector3, to: Vector3, seconds: number, up: number?, back: number?)
 		local way = V(to.X - at.X, 0, to.Z - at.Z).Unit
+		at = V(at.X, math.max(at.Y, g.floor.Height(at.X, at.Z)), at.Z)
 		pet:Place(CFrame.lookAlong(at, way))
 		g.look(at - way * (back or 26) + V(0, up or 15, 0), at + way * 30 + V(0, 8, 0), 62, seconds)
 	end

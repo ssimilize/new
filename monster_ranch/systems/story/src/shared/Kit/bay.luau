@@ -439,7 +439,7 @@ return {
 			colour = 0xFF6A9A,
 			at = function(u, v)
 				local z = 102 - 198 * v
-				local side = u * 2 - 1
+				local side = 1 - u * 2 -- this way round it looks up
 				local half = Belly.half(z) :: number
 				-- Plump, with a furrow along the middle, and it bends down over her lip.
 				local up = 0.9 * (1 - side ^ 6) - 0.9 * math.max(0, 1 - math.abs(side) * 5)
