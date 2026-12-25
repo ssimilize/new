@@ -74,7 +74,6 @@ return function(t)
 					stars = 0,
 					sunSize = 1,
 					sunGlow = 0.4,
-					rays = 0.03,
 					wash = 0,
 					dense = 0.2,
 					clear = 260,

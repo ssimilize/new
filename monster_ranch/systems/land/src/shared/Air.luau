@@ -99,7 +99,6 @@ local NIGHT: Hour = {
 	stars = 1,
 	sunSize = 1,
 	sunGlow = 0.55,
-	rays = 0,
 	tint = rgb(0xE8F2FF),
 	shade = rgb(0x7378B2),
 	shift = rgb(0xC4DCFF),
@@ -125,7 +124,6 @@ local DAWN: Hour = {
 	stars = 0.15,
 	sunSize = 1,
 	sunGlow = 0.9,
-	rays = 0.12,
 	tint = rgb(0xFFF0F0),
 	shade = rgb(0xB3A2E4),
 	shift = rgb(0xFFC7B0),
@@ -151,7 +149,6 @@ local GOLD: Hour = {
 	stars = 0,
 	sunSize = 1,
 	sunGlow = 0.8,
-	rays = 0.12,
 	tint = rgb(0xFFF5E6),
 	shade = rgb(0xC3B2E0),
 	shift = rgb(0xFFCE8C),
@@ -177,7 +174,6 @@ local DAY: Hour = {
 	stars = 0,
 	sunSize = 1,
 	sunGlow = 0.4,
-	rays = 0.03,
 	tint = Color3.new(1, 1, 1),
 	shade = GOLD.shade,
 	shift = GOLD.shift,
@@ -203,7 +199,6 @@ local DUSK: Hour = {
 	stars = 0.3,
 	sunSize = 1,
 	sunGlow = 1,
-	rays = 0.1,
 	tint = rgb(0xFFEDF0),
 	shade = rgb(0x9A86DE),
 	shift = rgb(0xFFA988),
@@ -324,7 +319,6 @@ local SKIES: { [string]: any } = {
 		sun = 1.1,
 		tint = rgb(0xFFEFCB),
 		sunGlow = 1,
-		rays = 0.14,
 		bloom = 1.6,
 		sunset = true,
 	},
@@ -374,7 +368,6 @@ local SKIES: { [string]: any } = {
 		sun = 1.05,
 		tint = rgb(0xFFF2FF),
 		sunGlow = 1,
-		rays = 0.1,
 		bloom = 1.5,
 	},
 }
@@ -424,7 +417,6 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 	now.stars = math.max(base.stars, at("stars"))
 	now.sunSize = base.sunSize * at("sunSize")
 	now.sunGlow = mix(base.sunGlow, at("sunGlow"), pull)
-	now.rays = mix(base.rays, at("rays"), pull)
 	now.tint = mix(base.tint, at("tint"), pull)
 	for _, key in { "shade", "indoor", "shift" } do
 		local own = if key == "shift" then base[key] else outdoors(base[key])
@@ -479,7 +471,7 @@ function Air.light(base: any, hour: number, coat: string?, share: number?): any
 			now.mirror = math.max(base.mirror, 0.92 * sky.wet * much)
 			now.glass = math.max(now.glass, 0.3 * sky.wet * much)
 		end
-		for _, key in { "sunSize", "sunGlow", "stars", "rays" } do
+		for _, key in { "sunSize", "sunGlow", "stars" } do
 			if sky[key] then
 				now[key] = mix(now[key], sky[key], much)
 			end
