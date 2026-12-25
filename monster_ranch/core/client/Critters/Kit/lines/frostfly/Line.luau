@@ -109,7 +109,7 @@ local function carry(y: number, nod: number): any
 	return all
 end
 return {
-	names = { "Frostfly", "Icewing", "Aurorawing" },
+	names = { "Frostfly", "Chillflap", "Aurorawing" },
 	world = "fluff",
 	look = "fluff",
 	order = { "frostfly_baby", "frostfly_teen", "frostfly_adult" },

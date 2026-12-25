@@ -6,7 +6,7 @@ local Moves = require(script and script.Parent.Moves or "./Moves") :: any
 local V: any = if Vector3 then Vector3.new else function() end -- only Studio asks for the places
 
 return {
-	names = { "Mossbun", "Clovermane", "Thornbuck" },
+	names = { "Mossbun", "Clovermane", "Cloverbuck" },
 	world = "painted",
 	look = "painted",
 	order = { "mossbun_baby", "mossbun_teen", "mossbun_adult" },

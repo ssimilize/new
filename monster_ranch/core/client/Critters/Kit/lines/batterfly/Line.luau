@@ -4,7 +4,7 @@
 --[[ Batterfly: a bat with the wings of a moth, in tails. It conducts an orchestra nobody can see, hangs upside down, and is sure that everybody else is the wrong way up. ]]
 local Moves = require(script and script.Parent.Moves or "./Moves") :: any
 return {
-	names = { "Batterfly", "Duskflutter", "Nightreaper" },
+	names = { "Batuki", "Duskflutter", "Maestrobat" },
 	world = "film",
 	look = "film",
 	order = { "batterfly_baby", "batterfly_teen", "batterfly_adult" },

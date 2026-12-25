@@ -50,7 +50,7 @@ end
 
 local List: { Line } = {
 	line("staticat", "toon", 1, "bolt", 0.55, 0xFFD93B, 0x7DF3FF, { "Staticat", "Sparkitty", "Voltpanther" }),
-	line("budling", "toon", 2, "updraft", 0.6, 0x7ED957, 0xFF9EC4, { "Budling", "Petalhop", "Bloomhare" }),
+	line("budling", "toon", 2, "updraft", 0.6, 0x7ED957, 0xFF9EC4, { "Tulibun", "Petalhop", "Bloomhare" }),
 	line("inklet", "toon", 3, "copy", 0.7, 0x5B3FA8, 0x3FE0C5, { "Inklet", "Murkling", "Inkraken" }),
 	line("cometkit", "toon", 4, "comet", 0.55, 0x4F7BFF, 0xFFB347, { "Cometkit", "Meteorlynx", "Supernova" }),
 	line(
@@ -115,7 +115,7 @@ local List: { Line } = {
 		0.7,
 		0x35508F,
 		0xBDEBFF,
-		{ "Pengling", "Floeglider", "Emperor Floe" }
+		{ "Flippolo", "Floeglider", "Emperor Floe" }
 	),
 	line("drizzlet", "plush", 3, "bloom", 0.8, 0x9DB7D5, 0x6FB7FF, { "Pitterpat", "Rainpuff", "Nimbuff" }),
 	line(
@@ -159,8 +159,17 @@ local List: { Line } = {
 		0xFFE08A,
 		{ "Lanternling", "Lanternwyrm", "Lantern Dragon" }
 	),
-	line("mossbun", "painted", 1, "bloom", 0.6, 0x6FA14A, 0xFFF3B5, { "Mossbun", "Clovermane", "Thornbuck" }),
-	line("silklet", "painted", 2, "float", 0.9, 0xF3EAD7, 0x76D6B0, { "Silklet", "Silkwing", "Jadelumen" }),
+	line(
+		"mossbun",
+		"painted",
+		1,
+		"bloom",
+		0.6,
+		0x6FA14A,
+		0xFFF3B5,
+		{ "Mossbun", "Clovermane", "Cloverbuck" }
+	),
+	line("silklet", "painted", 2, "float", 0.9, 0xF3EAD7, 0x76D6B0, { "Silklet", "Silkaboo", "Jadelumen" }),
 	line(
 		"prismite",
 		"painted",
@@ -172,16 +181,7 @@ local List: { Line } = {
 		{ "Glintpip", "Crystallum", "Radiolith" }
 	),
 	line("aurowl", "painted", 4, "copy", 0.8, 0x3FB6A8, 0xB695FF, { "Aurowl", "Glimmerowl", "Aurora Sage" }),
-	line(
-		"batterfly",
-		"film",
-		1,
-		"echo",
-		0.75,
-		0x5A4B8A,
-		0xFF5C7A,
-		{ "Batterfly", "Duskflutter", "Nightreaper" }
-	),
+	line("batterfly", "film", 1, "echo", 0.75, 0x5A4B8A, 0xFF5C7A, { "Batuki", "Duskflutter", "Maestrobat" }),
 	line("boolet", "film", 2, "bubble", 0.9, 0xF1F0FF, 0xA8FFE0, { "Hushling", "Hauntlet", "Moonhaunt" }),
 	line("wyrmlet", "film", 3, "slam", 0.65, 0x6C6470, 0xFF7A45, { "Wyrmlet", "Ashwyrm", "Umbral Wyrm" }),
 	line(
@@ -194,7 +194,16 @@ local List: { Line } = {
 		0xFFC94D,
 		{ "Eclipsette", "Umbravolt", "Eclipsior" }
 	),
-	line("cindlet", "fluff", 1, "updraft", 0.55, 0xFF7A3D, 0xFFD566, { "Cindlet", "Kindlefox", "Blazefang" }),
+	line(
+		"cindlet",
+		"fluff",
+		1,
+		"updraft",
+		0.55,
+		0xFF7A3D,
+		0xFFD566,
+		{ "Sizzlino", "Kindlefox", "Blazefang" }
+	),
 	line(
 		"yetikit",
 		"fluff",
@@ -205,7 +214,7 @@ local List: { Line } = {
 		0x84C5FF,
 		{ "Yetikit", "Snowbrute", "Avalanche Yeti" }
 	),
-	line("frostfly", "fluff", 3, "cloud", 0.8, 0xA8E4FF, 0xD4B8FF, { "Frostfly", "Icewing", "Aurorawing" }),
+	line("frostfly", "fluff", 3, "cloud", 0.8, 0xA8E4FF, 0xD4B8FF, { "Frostfly", "Chillflap", "Aurorawing" }),
 	line(
 		"floelet",
 		"fluff",

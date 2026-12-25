@@ -27,7 +27,7 @@ local GLOW = { -- glad: light comes out of its fur
 	sleep = { ember = { 0, -0.55, 1.6, -0.1, 3.6, -0.55 }, brush = { 0, -0.15, 1.6, 0, 3.6, -0.15 } },
 }
 return {
-	names = { "Cindlet", "Kindlefox", "Blazefang" },
+	names = { "Sizzlino", "Kindlefox", "Blazefang" },
 	world = "fluff",
 	look = "fluff",
 	order = { "cindlet_baby", "cindlet_teen", "cindlet_adult" },

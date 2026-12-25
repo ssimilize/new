@@ -1,7 +1,7 @@
 -- What is shouted in the Star Academy, in Spanish and Portuguese. The English text is the key.
 return {
 	es = {
-		["Star Academy"] = "Academia de Estrellas",
+		["Night-Owl School"] = "Escuela de los Búhos",
 		["SHHH!"] = "¡CHIST!",
 		["ZZZ..."] = "ZZZ...",
 		["WHO?!"] = "¡¿QUIÉN?!",
@@ -10,7 +10,7 @@ return {
 		["DON'T WAKE HIM!"] = "¡NO LO DESPIERTES!",
 	},
 	pt = {
-		["Star Academy"] = "Academia das Estrelas",
+		["Night-Owl School"] = "Escola das Corujas",
 		["SHHH!"] = "PSIU!",
 		["ZZZ..."] = "ZZZ...",
 		["WHO?!"] = "QUEM?!",

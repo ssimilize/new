@@ -141,7 +141,7 @@ return {
 		["Pirate Sky"] = "Cielo Pirata",
 		["Pixel Land"] = "Tierra Píxel",
 		["Block Meadow"] = "Prado de Bloques",
-		["Star Academy"] = "Academia Estelar",
+		["Night-Owl School"] = "Escuela de los Búhos",
 		["Midnight Sea"] = "Mar de Medianoche",
 
 		-- Foods
@@ -600,7 +600,7 @@ return {
 		["Pirate Sky"] = "Céu Pirata",
 		["Pixel Land"] = "Terra Pixel",
 		["Block Meadow"] = "Campo de Blocos",
-		["Star Academy"] = "Academia Estelar",
+		["Night-Owl School"] = "Escola das Corujas",
 		["Midnight Sea"] = "Mar da Meia-Noite",
 
 		-- Foods

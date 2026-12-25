@@ -759,7 +759,7 @@ local All: { Dream } = {
 	},
 	{
 		id = "academy",
-		name = "Star Academy",
+		name = "Night-Owl School",
 		craft = "clay",
 		song = "painted",
 		set = "moonwitch",

@@ -6,7 +6,7 @@ local Moves = require(script and script.Parent.Moves or "./Moves") :: any
 
 local GLOW = { night = { 0, 0, 0.3, 0.8, 1.0, 0.8, 1.4, 0 } } -- light falls through its wings
 return {
-	names = { "Silklet", "Silkwing", "Jadelumen" },
+	names = { "Silklet", "Silkaboo", "Jadelumen" },
 	world = "painted",
 	look = "painted",
 	order = { "silklet_baby", "silklet_teen", "silklet_adult" },
