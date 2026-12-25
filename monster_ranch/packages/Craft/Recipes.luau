@@ -27,6 +27,7 @@ local Content = Packages.Parent.Content
 local Craft = require(script.Parent)
 local Rng = require(Packages.Rng)
 local Shape = require(Packages.Shape)
+local Shelf = require(Packages.Shelf)
 local Stuffs = require(Content.Stuffs)
 local Worlds = require(Content.Worlds)
 
@@ -75,14 +76,18 @@ local function rank(world: string): number
 	return 1 -- the ranch and everything else that is on the ground: straight after Toon Meadows
 end
 
--- The recipes of a file nobody has read yet: the first thing that is made of it reads it.
-local function later(module: Any, names: { [string]: boolean }): { [string]: Any }
+-- The recipes of a file nobody has read yet: the first thing that is made of it reads it, and gets it from its shelf when it lies on one.
+local function later(folder: Any, file: string, names: { [string]: boolean }): { [string]: Any }
 	local out = {}
 	for name, landmark in names do
 		out[name] = {
 			landmark = landmark,
 			make = function(...)
-				local recipe = (require :: any)(module)[name]
+				local all = Shelf.load(folder, file)
+				if not all then
+					error(name .. ": its recipe did not come", 0)
+				end
+				local recipe = all[name]
 				return (if type(recipe) == "table" then recipe.make else recipe)(...)
 			end,
 		}
@@ -94,30 +99,29 @@ function Recipes.collect(systems: Any): ({ Any }, { string })
 	local list, problems, seen = {}, {}, {}
 	for _, system in systems:GetChildren() do
 		local kit = system:FindFirstChild("Kit")
-		if not kit then
-			continue
+		local files = {} -- { its folder, its name }: some lie on a shelf
+		if if kit then kit:IsA("ModuleScript") else Shelf.has(system, "Kit") then
+			table.insert(files, { system, "Kit" })
 		end
-		local modules = {}
-		if kit:IsA("ModuleScript") then
-			table.insert(modules, kit)
-		end
-		for _, child in kit:GetChildren() do
-			if child:IsA("ModuleScript") then
-				table.insert(modules, child)
+		for _, name in if kit then Shelf.names(kit) else {} do
+			local child = kit:FindFirstChild(name)
+			if not child or child:IsA("ModuleScript") then
+				table.insert(files, { kit, name })
 			end
 		end
 		local known = Recipes.Index and Recipes.Index[system.Name]
-		for _, module in modules do
-			local ok, recipes = true, known and known[module.Name] :: Any
+		for _, file in files do
+			local folder: Any, called: string = file[1], file[2]
+			local ok, recipes = true, known and known[called] :: Any
 			if recipes then
-				recipes = later(module, recipes)
+				recipes = later(folder, called, recipes)
 			else
-				ok, recipes = pcall(require, module)
+				ok, recipes = pcall(Shelf.load, folder, called)
 			end
 			if not ok or type(recipes) ~= "table" then
 				table.insert(
 					problems,
-					string.format("%s: %s does not load: %s", system.Name, module.Name, tostring(recipes))
+					string.format("%s: %s does not load: %s", system.Name, called, tostring(recipes))
 				)
 				continue
 			end

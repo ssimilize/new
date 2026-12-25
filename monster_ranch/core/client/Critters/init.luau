@@ -77,6 +77,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Laws = require(ReplicatedStorage.Content.Laws)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Release = require(ReplicatedStorage.Content.Release)
 local Bin = require(ReplicatedStorage.Packages.Bin)
 local Pool = require(ReplicatedStorage.Packages.Pool)
@@ -84,6 +85,7 @@ local Rng = require(ReplicatedStorage.Packages.Rng)
 
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Critter = require(script.Critter)
+local Here = require(script.Here)
 local Pose = require(script.Pose)
 local Inside = require(script.Inside)
 local Picture = require(script.Picture)
@@ -102,6 +104,7 @@ local Critters = {}
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
 local RANK_EVERY = 0.25
+local QUIET = 20 -- seconds after the start in which only those monsters are sent for that are seen
 local TIDY = 10 -- seconds between two looks at what nobody wears
 -- A body from the workshop costs about eight times what an old one does (its solver), so small ones move at a lower rate
 -- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
@@ -533,6 +536,12 @@ end
 
 -- Who may have a full body, who a light one, and how often each is posed.
 function World:_rank()
+	-- The lines that were not sent at joining come one after the other while she looks round, before she meets one of them.
+	local next = Lines.List[(self.fetched or 0) + 1]
+	if next and self.now > QUIET + (self.fetched or 0) then
+		self.fetched = (self.fetched or 0) + 1
+		Here.of(next.id)
+	end
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
@@ -543,6 +552,9 @@ function World:_rank()
 	local focal = camera.ViewportSize.Y / 2 / math.tan(math.rad(camera.FieldOfView) / 2)
 	local list = table.clone(self.list)
 	for _, critter in list do
+		if critter.waiting then
+			critter:_arrive()
+		end
 		local to = critter.place.Position + Vector3.new(0, critter.height / 2, 0) - self.eye
 		local away = to.Magnitude
 		local size = critter.height
@@ -624,6 +636,7 @@ function World:_rank()
 			else 1 / 8
 		if
 			critter.puppet
+			and not critter.waiting
 			and critter.own
 			and critter.form < 4
 			and level == "full"
@@ -1017,7 +1030,7 @@ function Critters.List()
 end
 
 function Critters.Preload(line: string, form: number, stuff: string?)
-	if world then
+	if world and Here.of(line) then
 		local name = Rig.formOf(line, form)
 		world.meshes:Get(name, false, nil, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil)
 	end
@@ -1028,7 +1041,9 @@ local function four(whose: string, line: string?, stuff: string?, form: number?)
 		return false
 	end
 	local list = {}
-	if line then
+	if line and not Here.of(line) then
+		return false
+	elseif line then
 		local first = form or 1
 		for i = 0, 3 do
 			local name = Rig.formOf(line, (first - 1 + i) % 4 + 1)

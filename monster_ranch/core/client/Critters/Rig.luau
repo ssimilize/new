@@ -16,6 +16,7 @@
 ]]
 
 local Lines = require(game:GetService("ReplicatedStorage").Content.Lines)
+local Here = require(script.Parent.Here)
 local Puppet = require(script.Parent.Puppet)
 local Shapes = require(script.Parent.Shapes)
 
@@ -366,6 +367,7 @@ function Rig.formOf(line: string, form: number): string
 	local row = Lines.ById[line]
 	assert(row, "Critters: there is no line called " .. tostring(line))
 	form = math.clamp(form, 1, 4)
+	line = if Here.of(line) then line else Here.STAND
 	-- A line of the workshop without a mega of its own shows its adult there, not the old body.
 	for _, own in if form == 4 then { 4, 3 } else { form } do
 		if Shapes.rig(line, tostring(own)) then

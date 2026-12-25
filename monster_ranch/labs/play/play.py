@@ -39,6 +39,8 @@ def committed():
         tar.extractall(TREE, members=[m for m in tar.getmembers() if m.name.split("/")[0] in KEEP or "/" not in m.name], filter="data")
     subprocess.run(["lune", "run", "scripts/project"], cwd=TREE, check=True)
     subprocess.run(["lune", "run", "scripts/kits", "--", "packages/Craft/Index.luau"], cwd=TREE, check=True)
+    if "--shelves" in sys.argv:  # what a player is not sent at joining (packages/Shelf); for every build once scene `shelves` has shown it in the engine
+        subprocess.run(["lune", "run", "scripts/shelves", "--", "core/server/ShelfIndex.luau"], cwd=TREE, check=True)
     head = subprocess.run(["git", "log", "-1", "--format=%h %s"], cwd=ROOT, capture_output=True, text=True, encoding="utf8").stdout
     print("from", head.strip()[:100])
 

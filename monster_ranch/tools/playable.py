@@ -3,6 +3,7 @@
     python tools/playable.py play2                         build/studio/play2.rbxl from HEAD
     python tools/playable.py play2 core/client/UI a.luau   the same, with these files and folders as they are now
     python tools/playable.py play2 --now                   the whole folder as it is now
+    python tools/playable.py play2 --shelves               and a player is not sent at joining what she needs later or never (packages/Shelf)
 
 Never build over a place that is open in Studio: take a new name each time.
 """
@@ -53,6 +54,8 @@ def main():
     print(run(["lune", "run", "scripts/project"], TREE))
     if os.path.isfile(os.path.join(TREE, "scripts", "kits.luau")):  # with it a phone reads a recipe only when its first thing is made
         run(["lune", "run", "scripts/kits", "--", "packages/Craft/Index.luau"], TREE)
+    if "--shelves" in sys.argv:
+        print(run(["lune", "run", "scripts/shelves", "--", "core/server/ShelfIndex.luau"], TREE))
     run(["rojo", "build", "-o", out], TREE)
     if os.path.isfile(os.path.join(TREE, "scripts", "pack.luau")):  # 80 MB become 57, every block compared with what it was
         print(run(["lune", "run", "scripts/pack", "--", out], TREE))

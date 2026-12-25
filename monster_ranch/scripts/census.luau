@@ -11,6 +11,8 @@
 	  script_bytes_client  the part of script_bytes the client receives: sources under ReplicatedStorage,
 	                  ReplicatedFirst, StarterPlayer, StarterGui, StarterPack (script_bytes counts a shared
 	                  module once per mirror it is in, so script_bytes minus this is mostly the server mirror)
+	  script_bytes_joining  of that what a player gets at joining; the rest lies on shelves until she needs it (packages/Shelf).
+	                  shelves_built false: this very place sends all; the number is that of a release build (scripts/shelves)
 	  gui_objects     GuiObject       lights  Light   sounds  Sound (unique_sounds: distinct SoundId)
 	  post_effects    Bloom, Blur, ColorCorrection, DepthOfField and SunRays effects
 	  atmospheres  clouds  skies       shadow_lights  Lights with Shadows on
@@ -106,6 +108,7 @@ end
 
 local bytes = fs.readFile(placePath)
 local place = roblox.deserializePlace(bytes)
+local shelved, shelvesBuilt = require("./lib/shelved")(place)
 
 local byClass: { [string]: number } = {}
 local textures, meshes, sounds = {}, {}, {}
@@ -126,6 +129,7 @@ local c = {
 	scripts = 0,
 	script_bytes = 0,
 	script_bytes_client = 0,
+	script_bytes_joining = 0,
 	gui_objects = 0,
 	lights = 0,
 	particle_emitters = 0,
@@ -225,6 +229,7 @@ for _, inst: any in place:GetDescendants() do
 			c.script_bytes += #source
 			if clientSees(inst) then
 				c.script_bytes_client += #source
+				c.script_bytes_joining += if shelved(inst:GetFullName()) then 0 else #source
 			end
 			if underEngine(inst) then
 				c.engine_script_bytes += #source
@@ -311,6 +316,8 @@ local result = Json.object({
 	scripts = c.scripts,
 	script_bytes = c.script_bytes,
 	script_bytes_client = c.script_bytes_client,
+	script_bytes_joining = c.script_bytes_joining,
+	shelves_built = shelvesBuilt,
 	gui_objects = c.gui_objects,
 	lights = c.lights,
 	particle_emitters = c.particle_emitters,

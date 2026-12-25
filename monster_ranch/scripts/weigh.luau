@@ -3,6 +3,8 @@
 	What the scripts of a place really are for a player: source, compiled, compressed, and which systems weigh most.
 	The budget `script_bytes` counts source text; what is sent is compiled and compressed, about a third of it.
 
+	First what a player gets at joining, then everything she could ever ask for; what lies between them is on the shelves (packages/Shelf).
+
 		lune run scripts/weigh                       build/game.rbxl
 		lune run scripts/weigh -- build/other.rbxl
 ]]
@@ -21,9 +23,12 @@ for _, word in process.args do
 end
 
 local players, server = { n = 0, source = 0, code = 0 }, { n = 0, source = 0, code = 0 }
+local joining = { n = 0, source = 0, code = 0 }
 local groups: { [string]: { number } } = {}
-local compiled = {}
-for _, one: any in roblox.deserializePlace(fs.readFile(path)):GetDescendants() do
+local compiled, first = {}, {}
+local place = roblox.deserializePlace(fs.readFile(path))
+local shelved, built = require("./lib/shelved")(place)
+for _, one: any in place:GetDescendants() do
 	if one:IsA("LuaSourceContainer") then
 		local name = one:GetFullName()
 		local ok, code = pcall(luau.compile, one.Source, { optimizationLevel = 1, debugLevel = 1 })
@@ -37,6 +42,13 @@ for _, one: any in roblox.deserializePlace(fs.readFile(path)):GetDescendants() d
 		into.code += #code
 		if into == players then
 			table.insert(compiled, code)
+			if shelved(name) then
+				continue
+			end
+			table.insert(first, code)
+			joining.n += 1
+			joining.source += #one.Source
+			joining.code += #code
 			local key = table.concat({ table.unpack(string.split(name, "."), 1, 3) }, ".")
 			local row = groups[key] or { 0, 0 }
 			groups[key] = row
@@ -47,9 +59,20 @@ for _, one: any in roblox.deserializePlace(fs.readFile(path)):GetDescendants() d
 end
 
 local text = "%s: %d scripts, source %.2f MB, compiled %.2f MB"
-print(string.format(text, "sent to players", players.n, players.source / 1e6, players.code / 1e6))
+local function packed(codes: { string }): number
+	return #serde.compress("zstd", table.concat(codes)) / 1e6
+end
+if not built then
+	print(
+		"this place has no shelves yet: at joining it sends everything; with them (scripts/shelves, a release build):"
+	)
+end
+print(string.format(text, "sent at joining", joining.n, joining.source / 1e6, joining.code / 1e6))
+print(string.format("compressed (zstd): %.2f MB", packed(first)))
+print(string.format(text, "sent in all, when asked for", players.n, players.source / 1e6, players.code / 1e6))
 print(string.format(text, "server only", server.n, server.source / 1e6, server.code / 1e6))
-print(string.format("compressed (zstd): %.2f MB", #serde.compress("zstd", table.concat(compiled)) / 1e6))
+print(string.format("compressed (zstd): %.2f MB", packed(compiled)))
+print("at joining, the heaviest:")
 local list = {}
 for key, row in groups do
 	table.insert(list, { key = key, source = row[1], code = row[2] })

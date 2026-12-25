@@ -19,6 +19,7 @@ local Spring = require(ReplicatedStorage.Packages.Spring)
 
 local Acts = require(script.Parent.Acts)
 local Handle = require(script.Parent.Handle)
+local Here = require(script.Parent.Here)
 local Looks = require(script.Parent.Looks)
 local Moves = require(script.Parent.Moves)
 local Pose = require(script.Parent.Pose)
@@ -181,6 +182,7 @@ end
 -- Everything that belongs to a form: the rig and room for its bones.
 function Critter:_wearForm(form: number)
 	self.form = form
+	self.waiting = not Here.of(self.line) -- her own bones are on their way: until then she is a blob (_arrive)
 	self.name = Rig.formOf(self.line, form)
 	local rig = Rig.get(self.name)
 	self.rig = rig
@@ -215,6 +217,22 @@ function Critter:_wearForm(form: number)
 		self.walkSpeed, self.runSpeed = rig.speeds[1], rig.speeds[2]
 	else
 		self.walkSpeed, self.runSpeed = Moves.speeds(rig)
+	end
+end
+
+-- The files of her line may have come (World:_rank asks): now she gets her own bones, and hatches as soon as her body is made.
+function Critter:_arrive()
+	if not Here.of(self.line) then
+		return
+	end
+	self:_wearForm(self.form)
+	self.hitK = nil
+	self:_scale()
+	for _, act in self.acts do
+		act.stopping, act.w = true, 0
+	end
+	if self.level ~= "off" then
+		self:_fetch()
 	end
 end
 
@@ -318,6 +336,10 @@ function Critter:_drop()
 end
 
 function Critter:_fetch()
+	if self.waiting then
+		self.egg = self.egg or Wear.egg(self)
+		return
+	end
 	local name, light, dress = self.name, self.level == "light", self.dress
 	local meshes = self.world.meshes
 	-- standIn: the light copy, shown near until the full one is there.

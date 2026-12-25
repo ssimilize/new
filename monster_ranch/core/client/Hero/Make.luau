@@ -30,6 +30,7 @@ local Packages = ReplicatedStorage.Packages
 
 local Fill = require(Packages.Wear.Fill)
 local Live = require(script.Parent.Live)
+local Shelf = require(Packages.Shelf)
 local Slices = require(script.Parent.Slices)
 local Wear = require(Packages.Wear)
 
@@ -37,24 +38,51 @@ type Any = any
 
 local Make = {}
 
--- A piece by its path, "hair/spark": a file of any system whose name begins with Hero.
+-- A piece by its path, "hair/spark": a file of any system whose name begins with Hero. Most lie on a shelf until somebody wears
+-- them (packages/Shelf): the first time Make.piece waits, and Make.here only sends for it and says nil.
 local found: { [string]: Any } = {}
-function Make.piece(path: string): Any
-	if found[path] then
-		return found[path]
-	end
+local function placeOf(path: string): (Any, string)
 	local slot, id = string.match(path, "^(%w+)/(%w+)$")
 	assert(slot, "no piece is called " .. path)
 	for _, system in ReplicatedStorage.Systems:GetChildren() do
 		local folder = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")
 		local place = folder and folder:FindFirstChild(slot)
-		local file = place and place:FindFirstChild(id)
-		if file then
-			found[path] = (require :: any)(file)
-			return found[path]
+		if place and Shelf.has(place, id :: string) then
+			return place, id :: string
 		end
 	end
 	error("there is no piece " .. path, 0)
+end
+
+function Make.piece(path: string): Any
+	if not found[path] then
+		local place, id = placeOf(path)
+		found[path] = Shelf.load(place, id) or error("it did not come: " .. path, 0)
+	end
+	return found[path]
+end
+
+function Make.here(path: string): Any
+	if not found[path] then
+		local place, id = placeOf(path)
+		Shelf.soon(place, { id })
+		if not place:FindFirstChild(id) then
+			return nil
+		end
+	end
+	return Make.piece(path)
+end
+
+-- Sends for all that a look wears, in one go.
+local function ahead(look: Any)
+	for _, paths in { look.pieces or {}, look.effects or {} } do
+		for _, path in paths do
+			local fine, place, id = pcall(placeOf, path)
+			if fine then
+				Shelf.soon(place, { id })
+			end
+		end
+	end
 end
 
 local known: { [Any]: Any } = {}
@@ -230,8 +258,10 @@ function Make.shape(look: Any): Any
 end
 
 function Make.get(look: Any, rest: () -> (), options: Any?): Any
-	look = Make.shape(look)
+	ahead(look)
 	local o: Any = options or {}
+	local entrance = if o.live and not o.far then look.effects and look.effects.entrance else nil
+	look = Make.shape(look)
 	local key = (
 		if o.crowd then "crowd" elseif o.far == "card" then "card" elseif o.far then "far" else "near"
 	) .. (if o.live then "Live" else "")
@@ -259,6 +289,12 @@ function Make.get(look: Any, rest: () -> (), options: Any?): Any
 	local fine, problem = pcall(function()
 		local side = o.side or 1024
 		local hero = Wear.dress(look, Make.piece, o.far, side, rest)
+		if entrance then -- she comes in with it as soon as she is ready (Worn.Arrive)
+			local fine, place, id = pcall(placeOf, entrance)
+			if fine then
+				Shelf.need(place, id)
+			end
+		end
 		for _, why in hero.failed do
 			warn("Hero: a piece is left out: " .. why)
 		end

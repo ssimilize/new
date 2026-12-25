@@ -54,7 +54,7 @@ local function find(path: string?): Any
 	if not path then
 		return nil
 	end
-	local fine, piece = pcall(Make.piece, path)
+	local fine, piece = pcall(Make.here, path) -- nil while it is on its way: asked again in the next step
 	return if fine then piece else nil
 end
 

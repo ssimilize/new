@@ -28,6 +28,7 @@ local Packages = game:GetService("ReplicatedStorage").Packages
 local Release = require(game:GetService("ReplicatedStorage").Content.Release)
 local Ease = require(Packages.Ease)
 local Rng = require(Packages.Rng)
+local Shelf = require(Packages.Shelf)
 
 local Cover = require(script.Parent.Parent.Cover)
 local Picture = require(script.Parent.Picture)
@@ -57,9 +58,9 @@ local FAR = 1500 -- studs to the wash
 local HIGH = FAR * math.pi -- its gradient: from straight down to straight up, one stud an arc
 local WIDE = FAR * 5
 
+-- It may lie on a shelf until its sky is wanted (packages/Shelf); if it never comes, the sky is a plain gradient.
 local function painterOf(look: any): any
-	local module = script.Painters:FindFirstChild(string.match(look.id, "^%a+") or "")
-	return if module then require(module) else nil
+	return Shelf.load(script.Painters, string.match(look.id, "^%a+") or "")
 end
 
 function Sky.Paint(look: any, side: number, pause: (() -> ())?): any

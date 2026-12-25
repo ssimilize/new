@@ -21,6 +21,7 @@
 	A stud of the map is a stud of a rider of that size: 1/8 of a kitten or a horse, 1/26 of a house, 1/96 of a hill.
 ]]
 
+local Shelf = require(game:GetService("ReplicatedStorage").Packages.Shelf)
 local Pose = require(script.Parent.Parent.Critters.Pose)
 
 type Any = any
@@ -43,6 +44,9 @@ function Fur.of(line: string, form: number): Any
 	local all = known[line]
 	if all == nil then
 		local module = script:FindFirstChild(line)
+		if not module and Shelf.has(script, line) then
+			return nil -- it comes with her own body (Critters.Here)
+		end
 		all = if module then require(module) :: any else false
 		known[line] = all
 	end

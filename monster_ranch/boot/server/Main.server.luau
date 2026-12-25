@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Core = ServerScriptService.Core
+require(Core.Shelves).Start() -- first of all, before anybody can be here: what no player needs at joining leaves the tree
 local Adapters = require(Core.Adapters)
 local Contracts = require(ReplicatedStorage.Packages.Contracts)
 local Kernel = require(Core.Kernel)

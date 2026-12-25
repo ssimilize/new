@@ -32,6 +32,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Release = require(ReplicatedStorage.Content.Release)
 local Wardrobe = require(ReplicatedStorage.Content.Wardrobe)
+local Shelf = require(ReplicatedStorage.Packages.Shelf)
 local Wear = require(ReplicatedStorage.Packages.Wear)
 local Fabrics = require(script.Parent.Fabrics)
 local Index = require(script.Parent.Index) :: any
@@ -87,8 +88,8 @@ local function add(slot: string, id: string, from: Any)
 	table.insert(Rows.List, row)
 end
 
-function Rows.files(): { [string]: ModuleScript }
-	local out = {}
+function Rows.files(): { [string]: ModuleScript | false } -- false: on a shelf (packages/Shelf)
+	local out: { [string]: ModuleScript | false } = {}
 	for _, system in ReplicatedStorage.Systems:GetChildren() do
 		local folder = string.sub(system.Name, 1, 4) == "Hero" and system:FindFirstChild("Wear")
 		for _, slot in if folder then folder:GetChildren() else {} do
@@ -96,11 +97,12 @@ function Rows.files(): { [string]: ModuleScript }
 				warn("[HeroStudio] nobody knows the slot " .. slot.Name)
 				continue
 			end
-			for _, file in slot:GetChildren() do
-				if file:IsA("ModuleScript") then
-					local path = slot.Name .. "/" .. file.Name
-					assert(not out[path], "two pieces are called " .. path)
-					out[path] = file
+			for _, name in Shelf.names(slot) do -- most lie on a shelf until somebody wears them; they are all in the index
+				local file = slot:FindFirstChild(name)
+				if not file or file:IsA("ModuleScript") then
+					local path = slot.Name .. "/" .. name
+					assert(out[path] == nil, "two pieces are called " .. path)
+					out[path] = file or false
 				end
 			end
 		end
@@ -135,7 +137,7 @@ for path, file in Rows.files() do
 		end
 	end
 	if piece and not piece.hidden then -- hidden: it comes by itself (aura/glitter)
-		add(string.match(path, "^%w+") :: any, file.Name, piece)
+		add(string.match(path, "^%w+") :: any, string.match(path, "/(.+)$") :: any, piece)
 	end
 end
 -- What the face is painted with: rows of packages/Wear/Face, as soon as they are there.

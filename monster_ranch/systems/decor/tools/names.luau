@@ -14,6 +14,7 @@ Loader.init(ROOT)
 local HEAD = [[
 -- Written by `lune run systems/decor/tools/names`, never by hand: the names of the recipes in Works/<world>.luau.
 -- true = a landmark. The file of a world is read when somebody makes one of its things, not before.
+local Shelf = require(game:GetService("ReplicatedStorage").Packages.Shelf)
 local Works = script.Parent.Parent.Works
 
 local NAMES: { [string]: { [string]: boolean } } = {
@@ -27,7 +28,7 @@ for world, names in NAMES do
 		Kit[name] = {
 			landmark = landmark,
 			make = function(make)
-				local recipe = require(Works:FindFirstChild(world) :: any)[name]
+				local recipe = (Shelf.load(Works, world) or error(name .. ": its recipe did not come", 0))[name]
 				return if type(recipe) == "table" then recipe.make(make) else recipe(make)
 			end,
 		}

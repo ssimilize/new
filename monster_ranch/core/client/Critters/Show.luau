@@ -34,6 +34,9 @@ end
 
 -- Is there something for her to burst into? nil: nothing, false: only the light copy, true: the one she needs.
 local function dressed(critter, form: number): boolean?
+	if critter.waiting then
+		return nil
+	end
 	local meshes, name = critter.world.meshes, Rig.formOf(critter.line, form)
 	local light = critter.level == "light"
 	local dress = critter:Clothe(form)
