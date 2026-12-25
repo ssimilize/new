@@ -11,7 +11,7 @@ local Pack = require(Build.Pack)
 local Toon = require(Build.Toon)
 
 local V = Vector3.new
-local sin, exp, min, floor, abs = math.sin, math.exp, math.min, math.floor, math.abs
+local sin, exp, min, abs = math.sin, math.exp, math.min, math.abs
 local at, soft, into, pop, hop = Ease.at, Ease.soft, Ease.into, Ease.pop, Ease.hop
 
 -- Where the flowers stand: right, near, their size.
