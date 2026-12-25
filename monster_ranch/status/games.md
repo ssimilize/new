@@ -1,4 +1,4 @@
-# Lane games (tasks, burrow, work, dew, made, made_more): 25 Dec 2026, 00:35 local; handed over (100M limit)
+# Lane games (tasks, burrow, work, dew, made, made_more): 25 Dec 2026, 00:26 local; handed over (100M limit)
 
 1. **The lead played the mouse hole in Studio: all green below, all black after the red X.** Cause found and mended in 56a3af43 (the camera's guard asked the meadow for the ground; she came out with the eye in the mound); `client_hole_eye.spec`, every system started, has not run yet. No new activity has been played in Studio, so none is done.
 2. How it is built, a row for every kind: `systems/tasks/README.md`; contract: `design/wild/CONTRACTS.md`, tasks. New Toon shapes lie in `systems/burrow` (54,300 of 60,000 triangles; Tasks itself is full).
