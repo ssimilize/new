@@ -928,6 +928,21 @@ function Show:_says(voice: string)
 	)
 end
 
+-- Between two clashes nobody only stands there: as soon as the question is asked both dance on their toes like boxers, in turns, and
+-- whoever has answered can hardly wait.
+function Show:_dances()
+	local plan = self.plans[self.beat]
+	local on = self.phase == "wait" and plan and plan.turned and not self.row.hush and not self.enters
+	local step = if plan
+		then (self.now - (plan.at or self.now)) / (Config.beat(math.max(self.mine, self.its)) / 4)
+		else 0
+	self.it.eager, self.it.toes = if on then (if self.answer then 0.9 else 0.45) else nil, step + 0.5
+	for uid, person in self.people do
+		local ready = if uid == self.uid then self.answer else person.done
+		person.fighter.eager, person.fighter.toes = if on then (if ready then 1 else 0.3) else nil, step
+	end
+end
+
 -- It has better things to do: up, a grin into the lens, and off to its side; mine waves after it. Nobody has lost anything.
 function Show:_trot()
 	self.phase, self.over, self.trots = "over", "both", 0
@@ -1530,6 +1545,7 @@ function Show:Step(dt: number, now: number): any
 	self.stand:Step(dt)
 
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
+	self:_dances()
 	for _, person in self.people do
 		person.fighter.lens = self.lens.at
 		person.fighter:Step(dt, eye)

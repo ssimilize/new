@@ -11,6 +11,7 @@
 		fighter:Act(name, seconds)                 an act of its body      fighter:Jolt()      a hiccup
 		fighter.hint = 0.7 | nil                   pressed flat (or stretched) as long as it stands at home: it gives itself away
 		fighter.lift = studs                       it hangs so high over its place (nil, 0 = it stands)
+		fighter.eager = 0 to 1 | nil               it dances on its toes like a boxer until they run; fighter.toes = the step it is at, in beats
 		fighter.near = 0.3 | nil                   it stands so much nearer to the lens than its place
 		fighter:Ghost(colour, see, was?) -> model | nil    its outline as it is now (or `was`), for whoever takes it: place and destroy it
 		fighter.keeps = true                       its body of now is kept in fighter.before when it pops
@@ -33,6 +34,7 @@ local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 local SKIN = 0.18 -- seconds the old outline hangs in the air
+local TOES = { 0.1, 0.06, 0.032, 0.013 } -- how high it dances, of its height: a kitten hops, a hill only sways
 local TOP = 0.93 -- of the half picture: so high reaches a head at most while it grows
 local PATCH = {
 	own = Color3.fromRGB(255, 196, 40),
@@ -48,6 +50,7 @@ Fighter.SETTLE = 0.44
 
 function Fighter.new(ctx, stand, options)
 	local self = setmetatable({
+		dance = 0,
 		ctx = ctx,
 		stand = stand,
 		own = options.own,
@@ -451,6 +454,15 @@ function Fighter:Step(dt: number, eye: Vector3)
 	if pose.run then
 		body.speed = pose.run
 	end
+	local lean = 0
+	local eager = if self.pose or self.pop or self.hint or self.lift then 0 else self.eager or 0
+	self.dance += (eager - self.dance) * (1 - math.exp(-dt * 8))
+	if self.dance > 0.01 and not self.pose and not self.pop then
+		local up = math.abs(sin(pi * (self.toes or 0)))
+		place += V(0, TOES[self.size + 1] * tall * self.dance * up, 0)
+		body.press *= 1 - 0.075 * self.dance * (1 - up) ^ 2 + 0.02 * self.dance * up
+		lean = -3.5 * self.dance
+	end
 	if self.jolt then
 		self.jolt += dt
 		body.press *= at(self.jolt, { 0, 1, "out", 0.05, 0.8, 0.13, 1.2, "in", 0.27, 0.86, 0.36, 1 })
@@ -460,9 +472,10 @@ function Fighter:Step(dt: number, eye: Vector3)
 		end
 	end
 	local tilt = CFrame.identity
-	if (pose.pitch or 0) ~= 0 or (pose.roll or 0) ~= 0 then
-		local mid = tall * (pose.mid or 0.45)
-		tilt = C(0, mid, 0) * A(rad(pose.pitch or 0), 0, rad(pose.roll or 0)) * C(0, -mid, 0)
+	local pitch = (pose.pitch or 0) + lean
+	if pitch ~= 0 or (pose.roll or 0) ~= 0 then
+		local mid = tall * (if lean ~= 0 then 0 else pose.mid or 0.45)
+		tilt = C(0, mid, 0) * A(rad(pitch), 0, rad(pose.roll or 0)) * C(0, -mid, 0)
 	end
 	body:Place(stand:Frame(C(place) * A(0, rad(pose.turn) + pi, 0) * tilt * C(0, 0, self.face.back * tall)))
 	body.now = true
