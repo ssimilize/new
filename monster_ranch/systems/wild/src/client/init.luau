@@ -160,7 +160,7 @@ local function drop(row)
 		row.bowed = false
 		ctx.Cue:Publish("Rested", { key = row.key })
 	end
-	rows[row.id] = nil
+	rows[row.id], asked[row.id] = nil, nil
 	local i = table.find(list, row)
 	if i then
 		list[i] = list[#list]
@@ -256,11 +256,22 @@ end
 
 -- A great weather dresses the wild ones: its front runs over the land, and whoever it has passed wears it, one after the other. Both
 -- sides work it out from the front (Land:WeatherAt), nothing is sent. In a fight or in somebody's hands it stays as it was.
+local skies: { [string]: string } = {}
 local function dress()
 	local now = ctx:Now()
+	table.clear(skies)
 	for _, row in list do
 		if row.line and not row.coat and row.act ~= HELD then
-			local sky = Land:WeatherAt(row.x, row.z)
+			-- One look at the weather of a land for all who are in it. Its front is asked for only by who has not got its look yet.
+			local land = Lands.at(row.x, row.z)
+			local sky = skies[land]
+			if not sky then
+				sky = Land:Weather(land)
+				skies[land] = sky
+			end
+			if sky ~= "clear" and sky ~= row.sky then
+				sky = Land:WeatherAt(row.x, row.z)
+			end
 			local want = if sky ~= "clear" then sky else nil
 			if want == row.sky then
 				row.turns = nil
@@ -305,6 +316,7 @@ local function embody()
 	if row and not row.body and rows[row.id] == row then
 		bodies += 1
 		row.body = Body.new(ctx, row)
+		row.calm = false
 	end
 end
 
@@ -379,6 +391,7 @@ local function rank()
 			pixels = 0
 		end
 		row.pixels = pixels
+		row.calm = false
 	end
 	table.sort(list, function(a, b)
 		if a.pixels == b.pixels then
@@ -470,6 +483,11 @@ end
 -- The one she may fight next: its bodies come right after her own, so that no egg steps into the ring.
 local foeKey: any = nil
 local function foe()
+	local Ring = ctx:Get("Ring")
+	if Ring and Ring.Fight and Ring:Fight() ~= nil then
+		foeKey = nil
+		return -- the ring has its own rival ready
+	end
 	local camera = Workspace.CurrentCamera
 	local character = ctx.Player.Character
 	local root = character and character.PrimaryPart
@@ -496,12 +514,20 @@ local function foe()
 	end
 end
 
+local function calm(row, moved: boolean): boolean
+	return not moved and row.stands and not row.body and not row.guest and not row.aloft and row.act ~= BOW
+end
+
 local function step(dt: number)
 	local began = os.clock()
 	local now = ctx:Now()
 	for _, row in list do
 		local x, z, r, act, speed, turn = row.track:At(now)
 		local moved = x ~= row.x or z ~= row.z
+		if row.calm and not moved and r == row.r and act == row.act then
+			continue -- far away and standing: nothing to do until it moves or `rank` has looked again
+		end
+		row.calm = false
 		row.x, row.z, row.r, row.act = x, z, r, act
 		if not row.line then
 			continue
@@ -576,10 +602,11 @@ local function step(dt: number)
 			tuft:Show(row, x, y, z, r, speed, now)
 		elseif row.pixels > 3 then
 			tuft:Hide(row)
-			far:Show(row, x, y, z, r, act, speed, now)
+			row.calm = far:Show(row, x, y, z, r, act, speed, now) and calm(row, moved)
 		else
 			far:Hide(row)
 			tuft:Hide(row)
+			row.calm = calm(row, moved)
 		end
 	end
 	tuft:Step(now)

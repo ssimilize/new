@@ -150,6 +150,8 @@ function Blanket.start(ctx: any): any
 		ctx = ctx,
 		lumps = {} :: { [string]: any },
 		flying = {} :: { [string]: any }, -- [line] = { lump, at = when the wool flies, x, z }
+		fresh = -1,
+		known = {},
 	}, Blanket)
 
 	local function list(): any
@@ -255,7 +257,12 @@ function Blanket:Hides(line: string): boolean
 	if fly then
 		return self.ctx:Now() < fly.at
 	end
-	return self.list()[line] ~= nil
+	-- Asked for every guest in every picture; a blanket is laid out in the morning.
+	local now = self.ctx:Now()
+	if now > self.fresh then
+		self.fresh, self.known = now + 0.25, self.list()
+	end
+	return self.known[line] ~= nil
 end
 
 -- Not every one at once: the kittens first, so one sees them roll out one after the other.

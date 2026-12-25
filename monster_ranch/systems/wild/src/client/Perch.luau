@@ -475,10 +475,17 @@ function Perch:_sew()
 			local far = math.sqrt((pocket.x - eye.X) ^ 2 + (pocket.z - eye.Z) ^ 2) / pocket.studs
 			local there = self.pockets[pocket]
 			if not there and far < 60 then
-				local y = self.Land:Height(pocket.x, pocket.z)
+				-- It lies on the slope with its whole width, or one end of it would hang in the air.
+				local wide = 2.3 * pocket.studs
+				local sx, sz = math.cos(pocket.r) * wide, -sin(pocket.r) * wide
+				local right = self.Land:Height(pocket.x + sx, pocket.z + sz)
+				local left = self.Land:Height(pocket.x - sx, pocket.z - sz)
+				local y = math.min(self.Land:Height(pocket.x, pocket.z), (left + right) / 2)
 				self.pockets[pocket] = self.ctx.World.Kit:Put(
 					"wild/pocket",
-					CFrame.new(pocket.x, y, pocket.z) * CFrame.Angles(0, pocket.r, 0),
+					CFrame.new(pocket.x, y, pocket.z)
+						* CFrame.Angles(0, pocket.r, 0)
+						* CFrame.Angles(0, 0, clamp(math.atan2(right - left, 2 * wide), -0.4, 0.4)),
 					{ scale = pocket.studs, parent = Workspace, shadow = true }
 				)
 			elseif there and far > 75 then

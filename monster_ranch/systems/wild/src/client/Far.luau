@@ -87,12 +87,21 @@ local function dress(shape, line: string, coat: string?)
 	end
 end
 
-function Far:Show(row, x: number, y: number, z: number, r: number, act: number, speed: number, now: number)
+function Far:Show(
+	row,
+	x: number,
+	y: number,
+	z: number,
+	r: number,
+	act: number,
+	speed: number,
+	now: number
+): boolean
 	local shape = row.shape
 	if not shape then
 		shape = self.pool:Acquire()
 		if not shape then
-			return
+			return false
 		end
 		row.shape = shape
 		shape.scale, shape.from = 0, if row.seen then now - GROW else now
@@ -126,7 +135,7 @@ function Far:Show(row, x: number, y: number, z: number, r: number, act: number, 
 		hop = math.abs(math.sin((now + row.id * 0.7) * pace * math.pi * 0.5)) * 0.16 * s
 		lean = -math.min(0.25, speed / row.studs * 0.05)
 	elseif shape.x == x and shape.y == y and shape.z == z and shape.r == r and shape.flat == flat then
-		return -- it stands: nothing to write
+		return grown == 1 and math.abs(want - s) < 0.02 * s -- it stands: nothing to write; true = nothing will come either
 	end
 	shape.x, shape.y, shape.z, shape.r, shape.flat = x, y, z, r, flat
 	local place = CFrame.new(x, y + hop, z) * CFrame.fromOrientation(lean, r, 0)
@@ -138,6 +147,7 @@ function Far:Show(row, x: number, y: number, z: number, r: number, act: number, 
 		frames[count] = place * CFrame.new(at.X * s, at.Y * s * flat, at.Z * s)
 	end
 	self.count = count
+	return false
 end
 
 function Far:Hide(row)
