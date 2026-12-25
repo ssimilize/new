@@ -4,7 +4,7 @@
 
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
 	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge), Fetching.luau (egg
-	          cap, cart): each with its own save
+	          cap, cart), Dye.luau (colour, war paint, paint fountain, the hill's colour): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
@@ -28,6 +28,7 @@ local Config = require(replicated.Systems.Work.Config)
 local Rounds = require(replicated.Systems.Work.Rounds)
 local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
+local Dye = require(script.Dye)
 local Fetching = require(script.Fetching)
 local Party = require(script.Party)
 local Press = require(script.Press)
@@ -68,9 +69,11 @@ local uses: any
 local party: any
 local press: any
 local fetching: any
+local dye: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 local OF_FETCH = { cap = true, cart = true }
+local OF_DYE = { dye = true, paint = true, fountain = true, hillcolour = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -291,11 +294,28 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	dye = Dye.new(ctx, {
+		Mount = Mount,
+		Friends = Friends,
+		Home = Home,
+		Big = ctx:GetSystem("Big"),
+		Wild = function()
+			return ctx:GetSystem("Wild")
+		end,
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
 	function day.Fresh(player, work)
 		if work == "party" then
 			party:Fresh(player)
 		elseif work == "bridge" then
 			press:Fresh(player)
+		elseif work == "hillcolour" then
+			dye:Fresh(player)
 		end
 	end
 	ctx:Global().out = {}
@@ -321,6 +341,8 @@ function Work.Init(context)
 			ok, news = press:Do(player, args.what)
 		elseif OF_FETCH[args.what] then
 			ok, news = fetching:Do(player, args.what, args.key)
+		elseif OF_DYE[args.what] then
+			ok, news = dye:Do(player, args.what)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -348,6 +370,7 @@ function Work.Init(context)
 		party:Step()
 		press:Step()
 		fetching:Step()
+		dye:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -447,6 +470,7 @@ function Work.PlayerAdded(player)
 	day:Come(player)
 	press:Come(player)
 	fetching:Come(player)
+	dye:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -456,6 +480,7 @@ function Work.PlayerRemoving(player)
 	party:Go(player)
 	press:Go(player)
 	fetching:Go(player)
+	dye:Go(player)
 end
 
 return Work

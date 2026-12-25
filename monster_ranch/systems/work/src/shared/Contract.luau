@@ -20,7 +20,9 @@ return function(T, Content)
 			Tonight = { args = T.struct({ place = place, size = T.integer(0, 3) }), rate = 5 },
 			-- Something from the line: buns for a herd, the flower on her side, a biscuit for this wild one, leaves in the air; out of the press:
 			-- the medal onto what she rides, dominoes in a row on her ranch, the bridge from her feet the way she looks, the egg cap onto the
-			-- egg on her back or (key) one in her nests, the cart behind what she rides -> { n, key?, till? }
+			-- egg on her back or (key) one in her nests, the cart behind what she rides; out of the dye tub: the pot of dye onto what she
+			-- rides at the washing line, war paint near a wild one, the paint fountain she runs through, the hill's colour at the great
+			-- one -> { n, key?, till?, coat? }
 			Use = {
 				args = T.struct({
 					what = T.key({
@@ -33,6 +35,10 @@ return function(T, Content)
 						bridge = true,
 						cap = true,
 						cart = true,
+						dye = true,
+						paint = true,
+						fountain = true,
+						hillcolour = true,
 					}),
 					key = T.optional(T.id),
 				}),
@@ -59,7 +65,7 @@ return function(T, Content)
 		},
 		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, name, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
-		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }
+		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye)
 		State = { profile = true, session = true, global = true },
 	}
 end

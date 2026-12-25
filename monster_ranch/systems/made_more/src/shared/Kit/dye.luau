@@ -1,4 +1,5 @@
 -- What the dye tub makes (content/Works): a pot of dye, war paint for three, the paint fountain and the new colour for the hill.
+-- At the end what is seen once one of them is used (system work): war paint on a face, and the new colour growing on a ranch.
 -- Things for the hand are drawn 2 to 3 studs high, great ones about 8; all look to +z and stand on 0.
 local Bits = require(game:GetService("ReplicatedStorage").Systems.Decor.Bits)
 
@@ -62,7 +63,7 @@ local function spill(Shape, into, radius: number, y: number, colour: number, dro
 	into:Add(hem, 0, y, 0)
 end
 
-return {
+local shapes = {
 	-- A plump blue pot heaped with pink, a paw print on its belly (somebody dipped in first), the brush leaning on it.
 	["toon/made_dye"] = function(make)
 		local Shape = make.Shape
@@ -366,3 +367,46 @@ return {
 		return toon(make, hill, small, 6, 0.15, true)
 	end),
 }
+
+-- Three strokes on each cheek, bent back with the face. The middle is the mouth; the monster wears it over that.
+shapes["toon/dyed_face"] = function(make)
+	local Shape = make.Shape
+	local stripes = Shape.new()
+	for _, side in { -1, 1 } do
+		for i, colour in { RED, WHITE, BLUE } do
+			local y = 0.75 - (i - 1) * 0.42
+			stripes:Add(
+				Shape.tube(
+					{ { side * 0.6, y, 0.12 }, { side * 1.65, y + 0.32, -0.34 } },
+					0.14,
+					{ sides = 5, cap = "round", colour = colour }
+				)
+			)
+		end
+	end
+	return toon(make, stripes, nil, 1.5, 0.05, true)
+end
+
+-- The hill's new colour: a patch of meadow and a tree in each of the three (Work Config.DYE.hill.looks).
+for look, colours in { pink = { PINK, TURQUOISE }, lilac = { 0xB58CFF, GOLD }, orange = { 0xFF8A3D, BLUE } } do
+	local meadow, crown = colours[1], colours[2]
+	shapes["toon/dyed_" .. look] = function(make)
+		local Shape = make.Shape
+		-- a low mound of the colour: what is still seen from far away
+		local patch = Shape.lathe({ { 2.3, 0 }, { 1.5, 0.3 }, { 0, 0.42 } }, { sides = 9, colour = meadow })
+		for i, at in { { 0, 0 }, { 1.5, 0.6 }, { -1.3, 0.9 } } do
+			patch:Add(Bits.tuft(Shape, 1.2, meadow, 5, i), at[1], 0, at[2])
+		end
+		patch:Add(Bits.flower(Shape, 0.8, WHITE, crown), 0.4, 0.05, 1.2)
+		return toon(make, patch, nil, 2, 0.06, true)
+	end
+	shapes["toon/dyed_" .. look .. "_tree"] = function(make)
+		local Shape = make.Shape
+		local tree = Shape.tube({ { 0, 0, 0 }, { 0.1, 2.6, 0 } }, 0.34, { sides = 6, colour = BARK })
+		tree:Add(ball(Shape, 3, 2.7, 3, crown, 2), 0.1, 3.5, 0)
+		tree:Add(ball(Shape, 1.7, 1.5, 1.7, meadow, 1), 0.9, 4.5, 0.4)
+		return toon(make, tree, nil, 3, 0.09)
+	end
+end
+
+return shapes

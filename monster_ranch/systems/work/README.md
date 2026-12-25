@@ -65,15 +65,34 @@ It stacks bales for the press, and its four works are these (`server/Fetching`, 
 - Next, first: read `build/line/games/*fetch*` and `*made_made*` and mend what is red; then look at the cart, the hammock and the island.
 - Mount has the shape of the island since 24 Dec; seats in the cart are not in the first release.
 
+## The dye tub (open)
+
+It takes bales, and its four works are these (`server/Dye`, `client/Dye`, rules `shared/Dye`, numbers `Config.DYE`). All of it is looks:
+nothing is earned and no collection counts it.
+
+- **Pot of dye** (kitten): at the washing line, riding, a drop over her: the monster wears a colour (a look of `content/Coats`, one after the
+  other) for a game day, ridden, running along or at work.
+- **War paint for three** (horse): near a wild one: her monster wears stripes and struts, the wild one starts. Everybody sees it.
+- **Paint fountain** (house): a piece of the yard. Whoever runs through, on any ranch, wears its colours for a game day and leaves a trail.
+- **The hill's colour** (hill): a tap at the great one in her yard: meadows and trees of the colour grow along her fence and petals fall. It
+  stays until the next; the great one becomes small and its maker gets up.
+
+What the page asks for and no system offers yet, so it is not there:
+
+- colour of hair and scarf: system hero_studio, e.g. `HeroStudio:Tint(player, "hair" | "scarf", colour, till)`; of a saddle: system mount;
+- a coat for good, counted in the book: system friends, `Friends:Dye(player, id, coat)`;
+- war paint in the ring (the other shows its next body early): system ring, e.g. `Ring:Peek(player) -> boolean`;
+- grass and sky of the hill themselves (now only what grows on it is coloured): systems home and land.
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven and press can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, fetching post, oven, press and dye tub can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
-`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch`; pictures: `python tools/shot.py work/evening
+`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

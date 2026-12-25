@@ -36,7 +36,7 @@ end
 return {
 	List = List, -- in the order in which goods run
 	ById = ById,
-	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true }, -- their four works are there: no other can be built yet
+	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true, dye = true }, -- their four works are there: no other can be built yet
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
@@ -55,6 +55,17 @@ return {
 		dynamo = 500,
 		copier = 550,
 		tower = 600,
+	},
+	-- The washing line, in the frame of a ranch: beside the gate (Home Config.GATE). near = studs at which one is at it.
+	LINE = { x = -23, z = 46, near = 16 },
+	-- What comes out of the dye tub (shared/Dye, server/Dye).
+	DYE = {
+		coats = { "candy", "rainbow", "frost", "ember", "aurora" }, -- one pot after the other: looks of content/Coats, for a while
+		seconds = 1440, -- a game day: so long a colour stays
+		face = { near = 40, seconds = 30 }, -- war paint: so near the wild one, so long it stays on
+		-- wide = half its width as it was drawn; beyond = studs past its footprint the server still believes; again = seconds
+		fountain = { coat = "rainbow", wide = 4.6, beyond = 8, again = 10 },
+		hill = { looks = { "pink", "lilac", "orange" }, beyond = 12 }, -- one new colour after the other
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

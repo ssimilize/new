@@ -381,6 +381,15 @@ local ACTS: { [string]: any } = {
 			Places.swing(p)
 		end,
 	},
+	fountain = {
+		idle = { body = { breathe = 0.02, period = 1.6 } },
+		touch = function(p)
+			p:Busy(1)
+			p:Kick("body", "fat", 0.12)
+			p:Burst("splash", V(0, 9, 0), { size = 2 })
+			p:Sound("splash", 0.9, 0.7)
+		end,
+	},
 	island = {
 		idle = {},
 		touch = function(p)

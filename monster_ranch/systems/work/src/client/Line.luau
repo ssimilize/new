@@ -9,7 +9,7 @@
 		line:Middle() -> Vector3
 ]]
 local replicated = game:GetService("ReplicatedStorage")
-local HomeConfig = require(replicated.Systems.Home.Config)
+local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Works = require(replicated.Content.Works)
 local Picture = require(script.Parent.Picture)
@@ -29,8 +29,9 @@ function Line.new(ctx: any, yard: any): any
 end
 
 function Line:_frame(): CFrame
-	local gate = HomeConfig.GATE
-	local flat = self.yard.plot * CFrame.new(gate.x - 23, 0, gate.z) * CFrame.Angles(0, math.rad(-18), 0)
+	local flat = self.yard.plot
+		* CFrame.new(Config.LINE.x, 0, Config.LINE.z)
+		* CFrame.Angles(0, math.rad(-18), 0)
 	local Land, at = self.ctx:Get("Land"), flat.Position
 	return flat.Rotation + Vector3.new(at.X, if Land then Land:Height(at.X, at.Z) else 0, at.Z)
 end

@@ -15,6 +15,7 @@
 	  Work:Evening() -> Evening | nil      Work:Morning() -> Morning | nil      Work:Lines(user?) -> Line | nil
 	  Work:Uses() -> Uses                  Work:Rounds() -> Rounds | nil
 	  Work:Press() -> Press                medals, the offers out of the press, springs and laid bridges (Press.luau)
+	  Work:Dye() -> Dye                    colours, war paint, the paint fountain and the hill's colour (Dye.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -23,6 +24,7 @@ local HomeConfig = require(replicated.Systems.Home.Config)
 local Config = require(replicated.Systems.Work.Config)
 local Places = require(replicated.Systems.Work.Places)
 local Crew = require(script.Crew)
+local Dye = require(script.Dye)
 local Evening = require(script.Evening)
 local Fetching = require(script.Fetching)
 local Line = require(script.Line)
@@ -44,6 +46,7 @@ local evening: any, morning: any, rounds: any = nil, nil, nil -- of my own ranch
 local uses: any = nil
 local press: any = nil
 local fetching: any = nil
+local dye: any = nil
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
@@ -108,6 +111,10 @@ end
 
 function Work:Press(): any
 	return press
+end
+
+function Work:Dye(): any
+	return dye
 end
 
 local function ranches(): { any }
@@ -475,9 +482,13 @@ function Work.Start()
 		fetching = Fetching.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		dye = Dye.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
 			press:Step(dt)
 			fetching:Step(dt)
+			dye:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
 			uses:Step(dt)
@@ -494,6 +505,7 @@ function Work.Start()
 			uses:Look(at)
 			press:Look(if dusk then nil else at)
 			fetching:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			dye:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -518,6 +530,7 @@ function Work.Start()
 			uses:Destroy()
 			press:Destroy()
 			fetching:Destroy()
+			dye:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

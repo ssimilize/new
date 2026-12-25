@@ -12,6 +12,9 @@
 		local press = Press.new(ctx, ranches = fn() -> { { user, yard, crew } }, line = fn() -> my Line | nil)
 		press:Look(at)      four times a second: medals, springs, bridges, what could be done here
 		press:Step(dt)      every frame: the spring, and stepping off a bridge     press:Destroy()
+
+		Press.bodies(ctx, ranches, fn(critter, body key))      every monster in sight: ridden, running along, at work (Dye too)
+		Press.hang(ctx, critter, recipe, anchor, scale, at) -> off()      a made thing worn by one
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -58,19 +61,24 @@ end
 
 -- ─── Medals ──────────────────────────────────────────────────────────────────────────
 
--- On the chest: a little under the neck and in front of it. A critter looks along -z, a made thing along +z.
-local function hang(ctx: any, critter: any): () -> ()
-	local Kit, high = ctx.World.Kit, critter.height
-	local scale = math.max(0.1, high * 0.12)
-	local thing = Kit:Put(MEDAL, critter.place, { scale = scale, parent = critter.model, shadow = false })
-	local at = CFrame.new(0, -0.1 * high - scale, -0.36 * high) * CFrame.Angles(0, math.pi, 0)
-	local letGo = critter:Attach(thing, "neck", at)
+-- A critter looks along -z, a made thing along +z: `at` turns it round.
+function Press.hang(
+	ctx: any,
+	critter: any,
+	recipe: string,
+	anchor: string,
+	scale: number,
+	at: CFrame
+): () -> ()
+	local Kit = ctx.World.Kit
+	local thing = Kit:Put(recipe, critter.place, { scale = scale, parent = critter.model, shadow = false })
+	local letGo = critter:Attach(thing, anchor, at)
 	-- The real one has other parts than the plain one that stood in for it.
 	local stop = Kit:Watch(thing, function(over)
 		if not over and not critter.gone then
 			letGo()
 			thing:PivotTo(critter.place)
-			letGo = critter:Attach(thing, "neck", at)
+			letGo = critter:Attach(thing, anchor, at)
 		end
 	end)
 	return function()
@@ -82,29 +90,37 @@ local function hang(ctx: any, critter: any): () -> ()
 	end
 end
 
--- Every body in sight that wears one: [critter] = { key, picture }
-function Press:_wearers(): { [any]: any }
-	local ctx, list = self.ctx, {}
-	local medals = ctx.Store:Get("global.Work.medals")
-	if not medals or next(medals) == nil then
-		return list
-	end
+-- keys: those that may also be running along somewhere, { [body key] = anything }
+function Press.bodies(ctx: any, ranches: () -> { any }, keys: { [string]: any }, fn: (any, string) -> ())
 	local Mount, Friends = ctx:Get("Mount"), ctx:Get("Friends")
 	local function add(critter: any, key: string)
-		if critter and not critter.gone and medals[key] then
-			list[critter] = { key = key, picture = medals[key] }
+		if critter and not critter.gone then
+			fn(critter, key)
 		end
 	end
 	for _, rider in ctx.Store:Get("global.Mount.riders") or {} do
 		add(Mount and Mount:Body(rider.user), rider.key)
 	end
-	for key in medals do
+	for key in keys do
 		add(Friends and Friends:Body(key), key)
 	end
-	for _, one in self.ranches() do
+	for _, one in ranches() do
 		for _, worker in if one.crew then one.crew.workers else {} do
 			add(worker.critter, "m_" .. one.user .. "_" .. string.sub(worker.row.id, 2))
 		end
+	end
+end
+
+-- Every body in sight that wears a medal: [critter] = { key, picture }
+function Press:_wearers(): { [any]: any }
+	local list = {}
+	local medals = self.ctx.Store:Get("global.Work.medals")
+	if medals and next(medals) ~= nil then
+		Press.bodies(self.ctx, self.ranches, medals, function(critter, key)
+			if medals[key] then
+				list[critter] = { key = key, picture = medals[key] }
+			end
+		end)
 	end
 	return list
 end
@@ -121,7 +137,12 @@ function Press:_medals(wearers: { [any]: any })
 	end
 	for critter in wearers do
 		if not self.hung[critter] then
-			self.hung[critter] = { off = hang(self.ctx, critter), high = critter.height }
+			-- on the chest: a little under the neck and in front of it
+			local high = critter.height
+			local scale = math.max(0.1, high * 0.12)
+			local at = CFrame.new(0, -0.1 * high - scale, -0.36 * high) * CFrame.Angles(0, math.pi, 0)
+			local off = Press.hang(self.ctx, critter, MEDAL, "neck", scale, at)
+			self.hung[critter] = { off = off, high = high }
 		end
 	end
 end
