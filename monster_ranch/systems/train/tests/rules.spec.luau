@@ -265,7 +265,7 @@ return function(t)
 				me.size, me.z = 1, 12
 				live(0.2)
 				expect(state.n).toBe(1)
-				live(3.4) -- he flies, aims, and she stays large in his way
+				live(4.3) -- he flies, aims, and she stays large in his way
 				expect(state.slips).toBe(1)
 				expect(table.concat(seen, " ")).toBe("aims runs dizzy push flies aims runs slip laughs")
 				expect(state.open).toBe(false)

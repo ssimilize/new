@@ -9,7 +9,7 @@
 
 	API
 	  Train:Now() -> see | nil              Train:Inside(player) -> boolean
-	  Train:Come(land?, at?, kinds?) -> see    scenes and specs; otherwise he comes by himself (Visit.due). Hills:Claim keeps great things apart
+	  Train:Come(land?, at?, kinds?, n?) -> see    scenes and specs; otherwise he comes by himself (Visit.due). Hills:Claim keeps great things apart
 	  Train:Hint(player) -> { x, z, size?, key?, to?, cast? } | nil     what she could do next in there, in the world
 
 	Cheat     nobody sends that anything is done. Where she is and how large she is says the server; a door that is shut is one also for whoever
@@ -45,6 +45,9 @@ local Train = {
 local ctx, Bag, Big, Hills, Land, Mount
 local see: any = nil
 local coming: any = nil -- { at, n } the time is claimed
+local missed = 0 -- the number of the visit he leaves out, because it would have been too late
+local booked = 0 -- so long the Hills keep the time free for him
+local sizes: { [number]: any } = {} -- [user] = { size, was, at }: see bodies()
 local weighed = 0
 local held: { [number]: number } = {} -- [user] = seconds he has stood in the way
 local pushed = 0 -- seconds somebody has been holding without a break
@@ -86,8 +89,10 @@ local function houses(land: string): { any }
 	return list
 end
 
-function Train:Come(land: string?, at: number?, kinds: { string }?): any
+-- nth = the number that was booked: the clock may have put it off so far that the next one is due already
+function Train:Come(land: string?, at: number?, kinds: { string }?, nth: number?): any
 	local due, n = Visit.due(ctx:Exact())
+	n = nth or n
 	local open = {}
 	for _, row in Lands.List do
 		if Lands.open(row.id) and Config.Villages[row.id] then
@@ -117,19 +122,34 @@ end
 local function clock(now: number)
 	local due, n = Visit.due(now)
 	if coming and coming.at - Config.TOLD <= now then
-		local at = coming.at
+		local at, nth = coming.at, coming.n
 		coming = nil
-		Train:Come(nil, at)
-	elseif not coming and due - now < 3 * Config.TOLD and Opening.open("train", due) then
+		booked = at + Config.LONG + 60
+		Train:Come(nil, at, nil, nth)
+	elseif not coming and n ~= missed and due - now < 3 * Config.TOLD and Opening.open("train", due) then
 		-- Not into a gong or a wonder; when that would make him very late he does not come this time.
 		local at = Hills:Claim(due, Config.LONG + 60, "train")
 		if at - due < 900 then
 			coming = { at = at, n = n }
 		else
-			coming = { at = due + 1e6, n = n }
+			missed = n
+			Hills:Claim(due, 0, "train") -- gives the time back
 		end
-	elseif coming and coming.n ~= n and coming.at > due then
-		coming = nil
+	end
+end
+
+-- He is away, popped or home: gongs and wonders may have the rest of his time.
+local function over()
+	see, booked = nil, 0
+	Hills:Claim(ctx:Exact(), 0, "train")
+	tell()
+end
+
+-- With somebody in there, or in his way, he stays longer than he had said: the time goes on being his.
+local function keep(now: number)
+	if booked > 0 and booked - now < 30 and now < see.at + Config.OVER then
+		Hills:Claim(now, 90, "train")
+		booked = now + 90
 	end
 end
 
@@ -168,6 +188,10 @@ local function weigh(now: number, dt: number)
 				lights += n
 			end
 		end
+	end
+	-- Nobody holds him for ever, least of all a friend who has been forgotten there: in the end he pushes everybody along.
+	if now > see.at + Config.OVER - way.long / Config.FAST - 15 then
+		lights = 0
 	end
 	-- Whoever holds him is not alone for long: every five seconds somebody of the village comes and pushes along.
 	pushed = if lights > 0 then pushed + dt else 0
@@ -282,12 +306,19 @@ local function bodies(): { any }
 			leave(player, true) -- home, asleep, somewhere else
 		else
 			local x, z = Room.into(see.land, at.x, at.z)
+			-- Her size is here at once, her place only five times a second: for half a second both sizes are right.
+			local size, last = Big:Size(key), sizes[player.UserId]
+			if not last or last.size ~= size then
+				last = { size = size, was = last and last.size or size, at = ctx:Exact() }
+				sizes[player.UserId] = last
+			end
 			table.insert(list, {
 				id = "u" .. player.UserId,
 				user = player.UserId,
 				x = x,
 				z = z,
-				size = Big:Size(key),
+				size = size,
+				was = if ctx:Exact() - last.at < 0.5 then last.was else nil,
 				player = player,
 			})
 		end
@@ -378,9 +409,12 @@ local function free(now: number)
 			local side = if i % 2 == 1 then 1 else -1
 			local at = Visit.place(see, now, (i - 1) // 2 * 46 + 6) * CFrame.new(side * 42, 0, 0)
 			local x, z = at.X, at.Z
+			local here = Mount:Where(player)
 			leave(player, true)
-			local away = at.RightVector * -side
-			Mount:Put(player, x, Land:Height(x, z), z, "train", math.atan2(-away.X, -away.Z))
+			if here and here.y < Config.LAND and Mount:Busy(player) ~= "dream" then -- or she has just gone home by herself
+				local away = at.RightVector * -side
+				Mount:Put(player, x, Land:Height(x, z), z, "train", math.atan2(-away.X, -away.Z))
+			end
 			Big:Shine(player, 8, "train", Config.SHINE)
 			local key = Mount:Lead(player)
 			if key then
@@ -419,8 +453,7 @@ local function popped(now: number)
 		end
 	end
 	if t >= Config.GONE then
-		see = nil
-		tell()
+		over()
 	elseif not see.lost and see.freed then
 		see.lost = true
 		local at = Visit.place(see, now, 0) * CFrame.new(16, 0, 0)
@@ -513,8 +546,7 @@ local function step()
 		return
 	elseif see.phase == "away" then
 		if now - see.since > 14 then
-			see = nil
-			tell()
+			over()
 		end
 		return
 	end
@@ -527,8 +559,12 @@ local function step()
 	if see.inside then
 		ride(now)
 	end
-	if see.lights == 0 and (Visit.leaves(see, now) and #crowd() == 0 or now > see.at + Config.OVER) then
+	if see.phase ~= "rides" then
+		return
+	elseif now > see.at + Config.OVER or see.lights == 0 and Visit.leaves(see, now) and #crowd() == 0 then
 		away(now)
+	else
+		keep(now)
 	end
 end
 
@@ -555,7 +591,8 @@ function Train.Init(context)
 		ctx:GetSystem("Hills"),
 		ctx:GetSystem("Land"),
 		ctx:GetSystem("Mount")
-	see, coming = nil, nil
+	see, coming, missed, booked = nil, nil, 0, 0
+	table.clear(sizes)
 	table.clear(held)
 	table.clear(natural)
 	table.clear(out)
@@ -622,6 +659,7 @@ end
 function Train.PlayerRemoving(player)
 	leave(player, true)
 	held[player.UserId] = nil
+	sizes[player.UserId] = nil
 end
 
 return Train

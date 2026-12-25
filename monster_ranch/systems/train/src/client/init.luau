@@ -69,7 +69,7 @@ local function signs(on: boolean, see: any, at: Vector3?, far: number, now: numb
 				return here and Visit.place(here, ctx:Now(), 0).Position or nil
 			end,
 			up = 40,
-			till = see.at + Config.LONG,
+			till = see.at + Config.OVER, -- held, he stays longer than he wanted; `signs` takes it away
 			order = 5,
 		})
 	elseif mark and not on then

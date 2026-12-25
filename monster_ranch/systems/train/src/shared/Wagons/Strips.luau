@@ -3,6 +3,7 @@
 	Strips: a floor (or a ceiling) in pieces, each of which bears only one size. Whoever is on one in another size has to begin that piece again;
 	who has crossed all of them in the right size opens the door. The rule of `sleep` and of `upside`.
 
+		body.was = the size she had half a second ago, if it was another: that one is right too
 		state = { strips = { { from, to, size } }, past = { [who] = so many crossed }, off = { [who] = true: back to the beginning of the piece first }, slips, last = { who, strip, at } | false, open }
 		Strips.step(state, bodies, now) -> { { what = "slip", who, strip, back = ahead } }
 ]]
@@ -27,7 +28,7 @@ function Strips.step(state: any, bodies: { any }, now: number): { any }
 			end
 			for n, strip in state.strips do
 				if not turned and body.z > strip.from and n > past then
-					if n > past + 1 or body.size ~= strip.size then
+					if n > past + 1 or body.size ~= strip.size and body.was ~= strip.size then
 						-- the wrong foot, or one that has not crossed what lies before
 						local first = state.strips[past + 1]
 						state.slips += 1

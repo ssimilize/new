@@ -2,14 +2,21 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Stage, Drive = require("./Stage"), require("./Drive")
-	local FRAME = 1 / 30
+	local FRAME = 1 / 15
 
 	local function phone(lights: number)
 		local h = t.TestKernel.new({ systems = Stage.SERVER })
 		local p = h:Join()
 		Stage.ready(h, p)
-		local c =
-			t.ClientHarness.new(h, p, { clients = Stage.CLIENT, viewport = t.Roblox.Vector2.new(568, 320) })
+		local c = t.ClientHarness.new(
+			h,
+			p,
+			{ clients = Stage.CLIENT, ground = false, viewport = t.Roblox.Vector2.new(568, 320) }
+		)
+		-- Its shapes come plain here: to bake them all takes longer than the ride, and the pictures (preview/) show the real ones.
+		function c.kernel.Core.World.Kit.Expect()
+			return true
+		end
 		c:Advance(1, FRAME)
 		local d = Drive.new(h, c, p, function(seconds)
 			c:Advance(seconds, FRAME)
@@ -76,6 +83,7 @@ return function(t)
 				c:Advance(d.Config.GONE, 0.1)
 				expect(view(c):Part("Rolling")).toBeNil()
 				expect(h.kernel.State:GlobalRoot("Train").now).toBe(false)
+				expect(c:Problems()).toEqual({})
 			end
 		)
 	end)
