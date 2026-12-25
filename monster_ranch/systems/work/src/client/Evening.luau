@@ -16,6 +16,8 @@ local replicated = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local HomeConfig = require(replicated.Systems.Home.Config)
 
+local REACH = 9 -- studs from the lantern at which it has the button
+
 local Evening = {}
 Evening.__index = Evening
 
@@ -89,12 +91,39 @@ function Evening:_put()
 		Icon = "moon",
 		Name = "WorkLantern",
 		On = function()
-			return not self.On and not self.yard.quiet and not self:_has() and next(self.crew.rows) ~= nil
+			return self:_may()
 		end,
 		Do = function()
 			self:Open()
 		end,
 	})
+end
+
+function Evening:_may(): boolean
+	return not self.On and not self.yard.quiet and not self:_has() and next(self.crew.rows) ~= nil
+end
+
+-- A finger may touch the lantern from afar. Pad and keys have a prompt as with everything else: only right before it.
+function Evening:_offers()
+	local Hud = self.ctx:Get("Hud")
+	local may = Hud ~= nil and Hud.Offer ~= nil and self.post ~= nil and self:_may()
+	if may and not self.offer then
+		local at = (self.at * GLASS) :: Vector3
+		self.offer = Hud:Offer("work.lantern", {
+			icon = "moon",
+			x = at.X,
+			y = at.Y + 2,
+			z = at.Z,
+			reach = REACH,
+			order = 2.5,
+			fn = function()
+				self:Open()
+			end,
+		})
+	elseif not may and self.offer then
+		self.offer()
+		self.offer = nil
+	end
 end
 
 function Evening:_has(): string?
@@ -108,6 +137,7 @@ function Evening:_clear()
 		self.ctx.World.Kit:Drop(self.post)
 		self.ctx.World.Kit:Drop(self.moon)
 		self.post, self.moon = nil, nil
+		self:_offers()
 	end
 end
 
@@ -474,6 +504,7 @@ function Evening:Step(dt: number)
 	else
 		self:_clear()
 	end
+	self:_offers()
 end
 
 function Evening:Destroy()

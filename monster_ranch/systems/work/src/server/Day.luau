@@ -46,6 +46,23 @@ local SOON = 20 -- seconds
 local MORNINGS = 3 -- so often it takes its time
 local TRICK = 2 -- notes for the one the place is made for
 
+local function same(a: any, b: any): boolean
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	for key, value in a do
+		if not same(value, b[key]) then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
 local powers: { [string]: string } = {} -- [place] = power
 for _, power in Powers.List do
 	powers[power.work] = power.id
@@ -301,17 +318,23 @@ function Day:_tell(player: any)
 	for place, size in save.left or {} do
 		heaps["left_" .. place] = size
 	end
-	ctx:Global().crews[name], ctx:Global().heaps[name] = list, heaps
+	self:_show("crews", name, list)
+	self:_show("heaps", name, heaps)
 	self:Line(player)
-	ctx:DirtyGlobal("crews", name)
-	ctx:DirtyGlobal("heaps", name)
+end
+
+-- To everybody on the server, but only what is new: this is asked every 20 seconds for each of them, and mostly nothing is.
+function Day:_show(kind: string, name: string, value: any)
+	local global = self.ctx:Global()
+	if not same(global[kind][name], value) then
+		global[kind][name] = value
+		self.ctx:DirtyGlobal(kind, name)
+	end
 end
 
 -- Everybody sees what hangs there.
 function Day:Line(player: any)
-	local name = "u" .. player.UserId
-	self.ctx:Global().lines[name] = table.clone(self.ctx:Section(player).line)
-	self.ctx:DirtyGlobal("lines", name)
+	self:_show("lines", "u" .. player.UserId, table.clone(self.ctx:Section(player).line))
 end
 
 function Day:Again(player: any)
