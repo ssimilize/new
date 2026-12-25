@@ -94,6 +94,17 @@ function Boats:_bank(n: number): CFrame
 	return CF(x, self.shelf.Ground(x, z), z) * TURN(0, -math.pi / 2, 0)
 end
 
+function Boats:_crew(size: number, at: CFrame): any
+	local crew, Kit = CREW[size + 1], self.shelf.Kit
+	return {
+		size = size,
+		crew = crew,
+		born = self.time,
+		boat = Kit:Put("toon/task_boat", at, { scale = crew[4] }),
+		who = Kit:Put(crew[1], at, { scale = crew[2] }),
+	} :: any
+end
+
 function Boats:Show(state: any)
 	local now, stage = state.now, self.shelf.Stage
 	if self.seed ~= now.seed or self.now and self.now.since and not now.since then
@@ -107,6 +118,14 @@ function Boats:Show(state: any)
 		self.ends[i] = what
 		local one = self.afloat[i]
 		if not one then
+			if what == "caught" then
+				-- fetched before I came: it sits on the bank already
+				local row = now.run[i]
+				one = self:_crew(self.plan.boats[row[1]], CF(0, -50, 0))
+				table.insert(self.ashore, one)
+				one.to = self:_bank(#self.ashore)
+				one.from, one.since, one.landed = one.to, self.time - FLIES, true
+			end
 			continue
 		end
 		local at = one.at.Position
@@ -173,15 +192,7 @@ function Boats:Step(dt: number)
 			and (not self.ends[i] or self.ends[i] == "by")
 			and not self.done
 		then
-			local size = self.plan.boats[row[1]]
-			local crew = CREW[size + 1]
-			one = {
-				size = size,
-				crew = crew,
-				born = time,
-				boat = shelf.Kit:Put("toon/task_boat", CF(0, -50, 0), { scale = crew[4] }),
-				who = shelf.Kit:Put(crew[1], CF(0, -50, 0), { scale = crew[2] }),
-			}
+			one = self:_crew(self.plan.boats[row[1]], CF(0, -50, 0))
 			self.afloat[i] = one
 		end
 		if one then

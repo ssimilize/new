@@ -202,8 +202,8 @@ function Party:_beats(slot: string?, middle: Vector3, loud: boolean)
 		Stage.Fx:Burst("crumbs", middle + Vector3.new(0, 5, 0), { size = 1.4 })
 	end
 	if loud and beat >= self.band then
-		self.band, self.loud = beat + BARS * 4 - 2, true
 		Stage.Band:Drop({ now = not self.loud })
+		self.band, self.loud = beat + BARS * 4 - 2, true
 		Stage.Band:Energy(1)
 	end
 end
@@ -233,7 +233,10 @@ function Party:Step(dt: number)
 	end
 	local at = self:_me()
 	local far = if at then ((at - middle) * Vector3.new(1, 0, 1)).Magnitude else math.huge
-	self:_beats(slot, middle, far < Config.PARTY.hear)
+	-- not into a fight or a show that has her: the band would send its guest away
+	local Mount = self.ctx:Get("Mount")
+	local free = not (Mount and Mount.Busy and Mount:Busy())
+	self:_beats(slot, middle, free and far < Config.PARTY.hear)
 	if self.loud and far > Config.PARTY.hear * 1.3 then
 		self.loud, self.band = false, 0
 		self.ctx.Stage.Band:Resume()

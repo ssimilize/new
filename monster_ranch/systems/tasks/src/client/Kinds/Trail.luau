@@ -124,7 +124,7 @@ function Trail:Step(dt: number)
 	local time = self.time
 	for n, one in self.prints do
 		-- it breathes light; one that has been opened goes out
-		local up = if n == self.n then 0.06 + 0.1 * math.sin(time * 2.6) else -0.4
+		local up = if n == self.n and not self.done then 0.06 + 0.1 * math.sin(time * 2.6) else -0.4
 		one.glow:PivotTo(one.at * CF(0, up, 0))
 	end
 	for _, step in self.steps do
@@ -138,7 +138,7 @@ function Trail:Step(dt: number)
 	local me = self.shelf.Mount:Place().Position
 	local far = math.sqrt((me.X - print.x) ^ 2 + (me.Z - print.z) ^ 2)
 	-- the column shows from afar and is gone when one stands before the print: then its size has to be read
-	local seen = math.clamp((far - 40) / 60, 0, 1) * math.min(1, time - self.since)
+	local seen = if self.done then 0 else math.clamp((far - 40) / 60, 0, 1) * math.min(1, time - self.since)
 	local wide = 2 + Plan.wide(print.size) * 0.25
 	self.column.Size = V(COLUMN, wide, wide)
 	self.column.CFrame = CF(print.x, self.shelf.Ground(print.x, print.z) + COLUMN / 2, print.z)

@@ -63,7 +63,7 @@ function Bedtime:Show(state: any)
 		self:_clear()
 		self.seed = state.seed
 		local plan = Plan.make(now.seed, self.place)
-		self.plan, self.at, self.size = plan, now.at, nil
+		self.plan, self.at, self.size, self.sleeps = plan, now.at, nil, nil
 		self.thing = Thing.new(
 			shelf,
 			{ line = plan.line, form = 3, size = Big.SIZES[3].studs, own = false, still = true },
@@ -224,7 +224,7 @@ function Bedtime:Destroy()
 		self.unmark()
 	end
 	if self.ghost then
-		self.ghost:Hide()
+		self.ghost:Destroy()
 	end
 	self:_clear()
 	self.bubble:Destroy()

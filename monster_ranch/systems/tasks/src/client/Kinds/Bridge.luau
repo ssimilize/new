@@ -459,6 +459,12 @@ function Bridge:Destroy()
 	end
 	table.clear(self.walkers)
 	table.clear(self.things)
+	if self.pose then
+		self.pose:Stop() -- else a friend who has lain here lies wherever I meet her
+	end
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return Bridge

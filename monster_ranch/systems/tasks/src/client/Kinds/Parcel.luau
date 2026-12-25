@@ -106,7 +106,7 @@ end
 
 function Parcel:_think(at: CFrame, band: number?)
 	local wish = self.plan.wishes[self.now.n]
-	if self.done or self.now.throw and self.landed then
+	if self.done or self.now.throw and self.landed == self.now.throw.at then
 		if self.wish then
 			self.shelf.Kit:Drop(self.wish)
 			self.wish, self.wished = nil, nil
@@ -137,8 +137,9 @@ function Parcel:Step(dt: number)
 	-- the plank: the parcel's end lies down, until somebody lands on the other
 	local t = if throw then clock - throw.at - Plan.HOP else -1
 	local goal = if t >= 0 and (throw.band > 0) then LEAN elseif t >= 0 then LEAN * 0.2 else -LEAN
-	if self.thrown ~= throw and t >= 0 and throw then
-		self.thrown = throw
+	-- by its time: every news of the server brings the same throw as another table
+	if throw and t >= 0 and self.thrown ~= throw.at then
+		self.thrown = throw.at
 		stage.Sound:Play(
 			if throw.band > 0 then "bounce" else "thud",
 			{ at = self:_pad(), pitch = 1.3 - throw.own * 0.25 }
@@ -168,8 +169,8 @@ function Parcel:Step(dt: number)
 	self.aside = (self.aside or 0) + ((if now.mate then 5.5 else 0) - (self.aside or 0)) * math.min(1, dt * 6)
 	local spot = self:_on(self.aside, z)
 	local since = if throw then clock - Plan.lands(throw) else -1
-	if throw and since >= 0 and self.landed ~= throw then
-		self.landed = throw
+	if throw and since >= 0 and self.landed ~= throw.at then
+		self.landed = throw.at
 		self:_lands(throw, spot)
 	end
 	local run = if band then 0 else math.abs(math.sin(time * 11)) * 1.1

@@ -305,6 +305,9 @@ function Picture:Destroy()
 	for _, name in { "camera", "lid", "easel" } do
 		self.shelf.Kit:Drop(self[name])
 	end
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return Picture

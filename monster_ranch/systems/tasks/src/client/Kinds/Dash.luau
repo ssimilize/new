@@ -77,6 +77,7 @@ function Dash:Show(state: any)
 	if self.seed ~= now.seed then
 		self.seed, self.plan, self.left, self.n = now.seed, Plan.make(now.seed, self.place), now.left, nil
 	end
+	local was = self.done
 	self.now, self.done = now, state.till ~= false
 	if now.left < self.left then
 		self:_falls(self.plan.things[Plan.THINGS - now.left])
@@ -89,6 +90,8 @@ function Dash:Show(state: any)
 		if now.n > 0 then
 			self.shelf.Stage.Sound:Play("jump", { at = V(now.x, 4, now.z), pitch = 1.3 })
 		end
+	elseif was ~= self.done then
+		self:_mark() -- the last thing may have been shaken out by somebody else
 	end
 end
 

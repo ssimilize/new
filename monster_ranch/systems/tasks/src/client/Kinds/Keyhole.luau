@@ -109,7 +109,7 @@ function Keyhole:Show(state: any)
 	end
 	for n, row in self.rows do
 		local now = state.now.things["a" .. n]
-		if row.at and row.at ~= now.at then
+		if row.at and row.at ~= now.at and row.thing.cframe then
 			self:_went(row, now.at)
 		end
 		row.at, row.user, row.x, row.z, row.key = now.at, now.user, now.x, now.z, now.key
@@ -256,7 +256,7 @@ end
 function Keyhole:Destroy()
 	self:_clear()
 	if self.ghost then
-		self.ghost:Hide()
+		self.ghost:Destroy()
 	end
 	self.shelf.ctx:Get("Land"):Roof("task_" .. self.place.id, nil)
 	self.shelf.Kit:Drop(self.den)

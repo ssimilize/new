@@ -447,6 +447,9 @@ function Cork:Destroy()
 	self.thing:Destroy()
 	self.shelf.Kit:Drop(self.hill)
 	self.shelf.Kit:Drop(self.snout)
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return Cork

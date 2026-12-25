@@ -67,7 +67,7 @@ end
 function Night:Show(state: any)
 	local now = state.now
 	if self.seed ~= state.seed then
-		self.seed, self.plan = state.seed, Plan.make(now.seed)
+		self.seed, self.plan, self.glad = state.seed, Plan.make(now.seed), nil
 		self:_clear()
 		for n in Plan.LANES do
 			self.caps[n] = Thing.new(self.shelf, "toon/task_glowcap", 8, now.keys[n], 0)
@@ -212,7 +212,7 @@ end
 function Night:Destroy()
 	self:_clear()
 	if self.ghost then
-		self.ghost:Hide()
+		self.ghost:Destroy()
 	end
 	self.shelf.Kit:Drop(self.nest)
 	for _, round in self.rounds do

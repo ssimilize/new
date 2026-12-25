@@ -320,6 +320,9 @@ end
 
 function Organ:Destroy()
 	self:_clear()
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return Organ

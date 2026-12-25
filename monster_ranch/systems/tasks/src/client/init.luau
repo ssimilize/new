@@ -90,14 +90,17 @@ function shelf.Size(): number
 end
 
 function shelf.Begin(task: string)
-	local ok, why = ctx.Net:Request("Begin", { task = task })
-	if not ok and type(why) == "string" then
+	local ok, why = ctx.Net:RequestOnce("Begin", { task = task })
+	local now = Tasks:Now()
+	-- children tap twice: whoever is in it already need not hear that it does not work
+	if not ok and type(why) == "string" and why ~= "Busy" and not (now and now.task == task) then
 		ctx.UI.Toast(why)
 	end
 end
 
-function shelf.Act(task: string, what: string, n: number?)
-	ctx.Net:Request("Act", { task = task, what = what, n = n })
+-- Waits for the answer: a Step spawns it.
+function shelf.Act(task: string, what: string, n: number?): boolean
+	return (ctx.Net:Request("Act", { task = task, what = what, n = n }))
 end
 
 -- What is far or behind her back moves in fewer frames, with the time added up; what she plays in every one.
@@ -248,10 +251,17 @@ function Tasks.Init(context)
 		for task, state in open or {} do
 			follow(task, state)
 		end
+		local broken: string? = nil
 		for task, view in views do
 			if open and open[task] then
-				view:Show(open[task])
+				local ok, why = pcall(view.Show, view, open[task])
+				if not ok then
+					broken = broken or `{task}: {why}`
+				end
 			end
+		end
+		if broken then
+			error(broken, 0)
 		end
 	end)
 	ctx.Store:Watch("profile.Caps", function()

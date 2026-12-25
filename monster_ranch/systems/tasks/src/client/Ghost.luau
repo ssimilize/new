@@ -6,6 +6,7 @@
 		                             lift: goes up and stays there
 		    where() -> Vector2?      in pixels of the whole glass; nil: nothing to point at now
 		ghost:Hide()   ghost:Step(dt)
+		ghost:Destroy()              gives the hand back: the next Ghost.new takes it (a view comes and goes, its hand must not stay)
 		Ghost.control(gui) -> fn     the middle of a button          Ghost.world(fn) -> fn     a place of the world
 ]]
 
@@ -21,9 +22,15 @@ local AT = Vector2.new(0.76, 0.36) -- where it touches a button: over the pictur
 local Ghost = {}
 Ghost.__index = Ghost
 
+local free: { [any]: { any } } = setmetatable({}, { __mode = "k" }) :: any -- [ctx] = hands that nobody uses now
+
 function Ghost.new(ctx: any)
+	local old = free[ctx] and table.remove(free[ctx])
+	if old then
+		return old
+	end
 	local UI = ctx.UI
-	local self = setmetatable({ time = 0, seen = 0, kind = nil, where = nil }, Ghost) :: any
+	local self = setmetatable({ ctx = ctx, time = 0, seen = 0, kind = nil, where = nil }, Ghost) :: any
 	local gui = ctx.Bin:Add(Instance.new("ScreenGui"))
 	gui.Name = "TaskGhost"
 	gui.DisplayOrder = 28
@@ -89,6 +96,14 @@ end
 function Ghost:Hide()
 	self.kind, self.where, self.seen = nil, nil, 0
 	self.gui.Enabled = false
+end
+
+-- Once only: whoever has given it back does not touch it any more.
+function Ghost:Destroy()
+	self:Hide()
+	local list = free[self.ctx] or {}
+	free[self.ctx] = list
+	table.insert(list, self)
 end
 
 function Ghost:Shown(): boolean

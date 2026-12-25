@@ -92,7 +92,7 @@ function Race:Step(dt: number)
 	self.racer:Step(time, self.now.gates, this)
 	if gate ~= self.gate then
 		local before = self.gate and self.hoops[self.gate]
-		if before and (not gate or gate > self.gate) then
+		if before and gate and gate > self.gate then
 			before.done = time
 			chime(stage, before.at.Position + V(0, 5 * before.scale, 0), self.gate)
 		end
@@ -114,11 +114,15 @@ function Race:Step(dt: number)
 				self:_drop(n)
 				continue
 			end
-			at = hoop.at
-				* CF(0, math.sin(t * math.pi) * 3 * hoop.scale, 0)
-				* TURN(0, Ease.outCubic(t) * math.pi * 2, 0)
+			at = if hoop.lost
+				then hoop.at * CF(0, -12 * hoop.scale * Ease.inQuad(t), 0) -- given up: it goes where it came from
+				else hoop.at * CF(0, math.sin(t * math.pi) * 3 * hoop.scale, 0) * TURN(
+					0,
+					Ease.outCubic(t) * math.pi * 2,
+					0
+				)
 		elseif not gate then
-			hoop.done = time -- the race is over
+			hoop.done, hoop.lost = time, true -- the race is over; what she has won comes with Feast
 		elseif n == gate then
 			local beat = math.abs(math.sin(time * 4))
 			at = at * CF(0, beat * 0.7 * hoop.scale, 0)
@@ -147,7 +151,12 @@ function Race:Prompt(): string?
 end
 
 function Race:Feast(_stars: number)
-	local last = self.now.gates[#self.now.gates]
+	local count = #self.now.gates
+	local last, hoop = self.now.gates[count], self.hoops[count]
+	if hoop then
+		hoop.done, hoop.lost = self.time, nil
+		chime(self.shelf.Stage, hoop.at.Position + V(0, 5 * hoop.scale, 0), count)
+	end
 	local at = V(last.x, self.shelf.Ground(last.x, last.z) + 8, last.z)
 	self.shelf.Stage.Moment("bullseye", at)
 	self.shelf.Stage.Fx:Burst("confetti", at, { size = 3 })

@@ -193,6 +193,20 @@ function LookOut:_find(n: number)
 	table.insert(self.tells, n)
 end
 
+-- A find goes to the server and stays in the list until it is counted there: one that came too early is sent again.
+function LookOut:_tell(this: any, n: number)
+	local tells = self.tells
+	if this.found["s" .. n] then
+		table.remove(tells, 1)
+		return
+	end
+	task.spawn(function()
+		if self.shelf.Act(self.place.id, "find", n) and tells[1] == n then
+			table.remove(tells, 1)
+		end
+	end)
+end
+
 -- The bubble that says what it is.
 function LookOut:_name(one: any)
 	if self.named == one then
@@ -259,7 +273,7 @@ function LookOut:Step(dt: number)
 		end
 		if self.tells[1] and time - self.told > TELL then
 			self.told = time
-			self.shelf.Act(self.place.id, "find", table.remove(self.tells, 1))
+			self:_tell(this, self.tells[1])
 		end
 		self:_name(self:_nearest())
 		local view = Workspace.CurrentCamera.ViewportSize
@@ -320,6 +334,9 @@ function LookOut:Destroy()
 		self.shelf.Kit:Drop(thing)
 	end
 	table.clear(self.things)
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return LookOut

@@ -364,6 +364,9 @@ function Hole:Destroy()
 	end
 	self.shelf.Kit:Drop(self.hill)
 	self.blink:Destroy()
+	if self.ghost then
+		self.ghost:Destroy()
+	end
 end
 
 return Hole
