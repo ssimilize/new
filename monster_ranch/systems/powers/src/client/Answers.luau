@@ -77,9 +77,13 @@ function Answers:Wake(key: string, power: string, options: any)
 		much = ({ it = 1, neck = 0.35, me = 0.08 })[Rules.moves(options.mine or 0, options.theirs or 0)],
 		colour = options.colour,
 		to = options.to,
+		-- It is awake already: all that was measured where it really stands goes on, and that it is away from there just now.
 		base = old and old.base,
 		root = old and old.root,
 		high = old and old.high,
+		low = old and old.low,
+		feet = old and old.feet,
+		moved = old and old.moved,
 		seed = (#key * 1.7 + (string.byte(key, #key) :: number)) % 7,
 	}
 	if
