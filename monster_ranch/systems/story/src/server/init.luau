@@ -12,6 +12,7 @@
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Session   hands = { what her hands did last, before that }: a word each (shared/Pull)
 	          first = { { id, x, z } }: rows of content/Firsts she could do now, the nearest first (Ahead)
+	          pour = true: the one on the bridge has just come along, and all her light may go into it (Pour)
 	Hears     Clouds.Made, Leap.Landed, Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
 
@@ -493,6 +494,11 @@ local function listen()
 	on("Friends.Joined", function(player, what)
 		if what.way == "mama" then
 			return
+		end
+		-- The one on the bridge has come along: now, and only now, all her light may go into it (Pour).
+		local foe = foes[player]
+		if foe and foe.won and not Story:Did(player, "friend") then
+			pours:Open(player)
 		end
 		did(player, "friend")
 		Big:Grant(player, "friend")

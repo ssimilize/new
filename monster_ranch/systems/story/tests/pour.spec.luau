@@ -18,6 +18,9 @@ return function(t)
 		Friends:Join(w.p, { line = "budling", stuff = "ink", way = "giveBack" })
 		w.busy[w.p] = nil
 		w.h:Advance(1)
+		w.open = function()
+			w.h:Session(w.p, "Story").pour = true -- as when the one on the bridge has just come along
+		end
 		return w
 	end
 
@@ -27,6 +30,7 @@ return function(t)
 			function()
 				local w = world()
 				local h, p = w.h, w.p
+				w.open()
 				expect(h:System("Big"):Pool(p)).toBe(3)
 				expect(h:Call(p, "Big.Size", { key = "m_" .. p.UserId .. "_1", size = 2 })).toBeTruthy()
 				expect(w.size(1)).toBe(2)
@@ -45,9 +49,22 @@ return function(t)
 			end
 		)
 
+		it("never begins by itself with a friend from elsewhere, nor after her first mouse hole", function()
+			local w = world()
+			local h, p = w.h, w.p
+			expect(h:Session(p, "Story").pour).toBeNil()
+			h:Reject(p, "Story.Pour")
+			w.open()
+			h:Section(p, "Story").seen.hole = true
+			h:Advance(1.2)
+			h:Reject(p, "Story.Pour")
+			expect(w.lead()).toBe("m1")
+		end)
+
 		it("gives nothing without a friend, and leaves alone whoever has said herself who leads", function()
 			local w = world()
 			local h, p = w.h, w.p
+			w.open()
 			w.busy[p] = "ring"
 			h:Reject(p, "Story.Pour")
 			w.busy[p] = nil

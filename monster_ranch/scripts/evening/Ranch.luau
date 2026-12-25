@@ -164,7 +164,10 @@ return function(bot, t)
 					up.land
 				)
 			)
-			bot.diary:New(bot:Now(), "cap " .. up.id, true)
+			-- The endless row hangs over things she may know: they count as new when they are (a page, a friend, a wonder), not as a cap.
+			if not string.find(up.id, "^news ") then
+				bot.diary:New(bot:Now(), "cap " .. up.id, true)
+			end
 			for _, one in bot:Sys("Tasks"):Open(Lands.at(up.x, up.z)) do
 				if one.kind == up.id and bot:Far(one.x, one.z) < 120 then
 					bot.hands.solve(one)

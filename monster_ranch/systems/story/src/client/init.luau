@@ -575,7 +575,7 @@ local function sentence(dt: number, free: boolean, at: Vector3?)
 	local Friends = ctx:Get("Friends")
 	if
 		pour == nil
-		and Story:Did("friend")
+		and ctx.Store:Get("session.Story.pour") == true -- the one on the bridge has just come along
 		and not Story:Did("hole")
 		and not save(".poured")
 		and Friends

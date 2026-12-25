@@ -7,6 +7,7 @@ return function(s)
 		save = function(h, p)
 			h:Call(p, "Story.Seen", { step = "mama" })
 			h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
+			h:Session(p, "Story").pour = true -- the one on the bridge has just come along
 		end,
 	})
 	local h, c = s.h, s.c

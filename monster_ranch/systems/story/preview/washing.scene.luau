@@ -15,18 +15,18 @@ return function(s)
 	g.look(over(-342, 5, -309), over(-358, 1, -325), 50, 0.6)
 	g.shot("the snail with a peg for a hat")
 	-- Below the cloth: evening at noon, and heads that hang.
-	g.look(over(-326, 5, -282), over(-352, 8, -262), 62, 2.5)
+	g.look(over(-326, 4, -282), over(-352, 13, -262), 62, 2.5)
 	g.shot("evening at noon below it")
 	for _, id in { "mole", "snail", "rope" } do
 		Story:Turn(player, "toon", 0, id)
 	end
 	g.look(V(-235, 22, -240), V(-330, 62, -300), 62, 1.6)
 	g.shot("one rope left")
-	g.look(over(-342, 4, -290), over(-372, 9, -290), 66, 2)
+	g.look(over(-342, 4, -290), over(-372, 14, -290), 66, 2)
 	Story:Turn(player, "toon", 4, "wind")
-	g.look(over(-342, 4, -290), over(-372, 9, -290), 66, 2.4)
+	g.look(over(-342, 4, -290), over(-372, 14, -290), 66, 2.4)
 	g.shot("one after the other they lift their heads")
-	g.look(over(-338, 4, -282), over(-352, 9, -262), 66, 3)
+	g.look(over(-342, 4.5, -287), over(-356, 13, -267), 66, 3) -- on the road, not over its inked edge
 	g.shot("the day is back")
 	g.look(V(-150, 70, -170), V(-330, 90, -300), 55, 4)
 	g.shot("like a balloon")

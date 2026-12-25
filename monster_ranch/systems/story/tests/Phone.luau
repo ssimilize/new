@@ -6,8 +6,9 @@
 		phone:Tap()          the prompt that is shown now, with E
 		phone.story, .mount, .big                  the systems of this machine
 	Phone.seen(h, p): she has had the first minute already.
-	Phone.start(t, { x, z, friend?, fresh?, all?, unfold?, also?, poured? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
+	Phone.start(t, { x, z, friend?, fresh?, all?, unfold?, also?, poured?, pour? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
 	                     come; friend = the one from the bridge is with her; all = with ring, hold and home as well;
+	                     pour = the one on the bridge has just come along: all her light goes into the friend (server/Pour)
 	                     poured = her light went into that friend long ago (server/Pour): else it takes the lead in the middle of a spec;
 	                     also = { id } more systems, on both sides;
 	                     unfold = also the lands that are still folded up in this build
@@ -54,6 +55,9 @@ function Phone.start(t: any, options: any): any
 	h:Advance(1)
 	if not o.fresh then
 		Phone.seen(h, p)
+	end
+	if o.pour then
+		h:Session(p, "Story").pour = true
 	end
 	if o.poured then
 		h:Section(p, "Story").poured = true

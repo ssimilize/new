@@ -6,7 +6,7 @@ return function(t)
 
 	describe("The sentence of the game on a phone", function()
 		it("Mama grows by herself, one tap on the small one, and it carries her", function()
-			local phone = Phone.start(t, { x = Config.BANK.x, z = Config.BANK.z, friend = true })
+			local phone = Phone.start(t, { x = Config.BANK.x, z = Config.BANK.z, friend = true, pour = true })
 			local h, p, c = phone.h, phone.p, phone.c
 			local Friends, Big = h:System("Friends"), h:System("Big")
 			local mama, new = Friends:Key(p, "m1"), Friends:Key(p, "m2")
@@ -42,7 +42,7 @@ return function(t)
 		end)
 
 		it("does it by itself for who taps nothing", function()
-			local phone = Phone.start(t, { x = Config.BANK.x, z = Config.BANK.z, friend = true })
+			local phone = Phone.start(t, { x = Config.BANK.x, z = Config.BANK.z, friend = true, pour = true })
 			expect(phone:Until(22, function()
 				return phone.h:System("Friends"):Lead(phone.p) == "m2"
 			end) ~= nil).toBe(true)
