@@ -5,4 +5,4 @@ minutes of each land as notes and counts how often a phrase comes back; it also 
 loudness of the rendered phrases (`score ground <land>`, `render.py ground_<land>`).
 
 24 Dec 2026, before: two phrases in turn, each seven or eight times in ten minutes; the night 1.5 to 2.7 dB softer than the day, and brighter.
-After: eight phrases by day and by night, none again within five minutes; the numbers of the night stand in `status/sound.md`.
+After: eight phrases by day and by night, one comes back after about five minutes, never before 3.5 (in a yard six phrases, never before 2.6); the numbers of the night stand in `status/sound.md`.

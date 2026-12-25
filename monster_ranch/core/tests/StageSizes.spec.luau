@@ -274,7 +274,7 @@ return function(t)
 			expect(on(40)).toBe(true)
 		end)
 
-		it("does not play the same phrase again for five minutes, by day, at night, at home", function()
+		it("plays every other phrase before one comes back, by day, at night, at home", function()
 			local c = client()
 			local Music, Land, Songs = load(c, "Music"), load(c, "Land"), load(c, "Songs")
 			for _, id in { "toon", "plush", "jelly" } do
@@ -283,6 +283,7 @@ return function(t)
 				do
 					local land = Land.new(Music.new(Songs), id)
 					land:Set(way)
+					-- A phrase and the shortest rest are 13 bars: 8 phrases come back after 3.5 minutes at the very least, 6 after 2.6.
 					local at, words, text, begun = {}, 0, {}, nil
 					for step = 0, 300 * 16 - 1 do -- ten minutes
 						if step % 360 == 0 and step > 0 then
@@ -296,7 +297,7 @@ return function(t)
 						end
 						if begun and not land.Playing then
 							local word = table.concat(text, " ")
-							if at[word] and begun - at[word] < (if way.home then 100 else 130) then
+							if at[word] and begun - at[word] < (if way.home then 6 * 13 else 8 * 13) then
 								error(string.format("%s: again after %d bars", id, begun - at[word]))
 							end
 							words += if at[word] then 0 else 1

@@ -19,7 +19,7 @@ Newest last. A session that takes this lane over reads the tail first.
 10. Callers: hills, home, mount, ring, hold and chain play the sounds, story those of minute one, ring the fight music, jelly the clock of the land; `Stage.Listen` see `grep`: without it nobody hears the music of the ground.
 
 ## Where it stands (25 Dec, 00:15Z)
-- Songs of Toon, Plush, Jelly on the ground: before, two phrases in turn, 7 or 8 times each in ten minutes; now eight, none again within about five (`labs/tenminutes`). The night was 1.5 to 2.7 dB softer than the day and brighter; now at half the gain, first measurement 4 to 7 dB softer. Fights: eight beginnings, the great lift only when it is hot or in every fourth bar.
+- Songs of Toon, Plush, Jelly on the ground: before, two phrases in turn, 7 or 8 times each in ten minutes; now eight; one comes back after about five, and never before 3.5; in a yard six, never before 2.6 (`labs/tenminutes`). The night was 1.5 to 2.7 dB softer than the day and brighter; now at half the gain, first measurement 4 to 7 dB softer. Fights: eight beginnings, the great lift only when it is hot or in every fourth bar.
 - `Stage.AtHome(true/false)`: the quiet pages of the song in a yard. Told lane home; nobody calls it yet, so at home the ground music of the land goes on.
 - StageMusic 26 of 26. It was red because new sounds were missing on `tools/listen.md`, and out of time on an overloaded PC (90 s when it gets its turn).
 - StageSizes 15 of 16: the spec counted three beginnings of a fight instead of eight, mended in 2f7f8016, repeat stands in the queue.
