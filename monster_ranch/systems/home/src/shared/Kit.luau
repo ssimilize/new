@@ -460,8 +460,8 @@ local Kit: { [string]: any } = {
 	["toon/home_present"] = function(make)
 		local Shape = make.Shape
 		local box = Shape.box(V(1.5, 1.1, 1.5), { round = 0.16, steps = 1, colour = PINK }):Move(0, 0.55, 0)
-		box:Add(Shape.box(V(1.62, 0.3, 1.62), { round = 0.1, steps = 1, colour = RED }), 0, 1.08, 0)
-		box:Add(Shape.box(V(0.34, 1.26, 1.66), { round = 0.04, steps = 1, colour = GOLD }), 0, 0.62, 0)
+		box:Add(Shape.box(V(1.62, 0.3, 1.62), { colour = RED }), 0, 1.08, 0)
+		box:Add(Shape.box(V(0.34, 1.26, 1.66), { colour = GOLD }), 0, 0.62, 0)
 		box:Add(Bits.bow(Shape, 1.3, GOLD), 0, 1.4, 0)
 		return toon(make, box, nil, { line = 0.07 })
 	end,
@@ -869,8 +869,8 @@ Kit["toon/home_prank_mound"] = function(make)
 		EARTH,
 		18
 	)
-	mound:Add(Bits.pot(Shape, { { 0, 0.02 }, { 1.45, 0.02 }, { 1.45, 0.1 }, { 0, 0.1 } }, 0x4A2E20, 14))
-	for index = 1, 7 do
+	mound:Add(Bits.pot(Shape, { { 1.45, 0.02 }, { 1.45, 0.1 }, { 0, 0.1 } }, 0x4A2E20, 14))
+	for index = 1, 5 do
 		local a, far = index * 2.4, 2.9 + index % 3 * 0.8
 		mound:Add(
 			Bits.pebble(Shape, 0.5 + index % 3 * 0.25, if index % 2 == 0 then EARTH else 0xA87448, index),
@@ -924,7 +924,7 @@ Kit["toon/home_prank_doll"] = function(make)
 			16
 		)
 	)
-	doll:Add(Bits.pot(Shape, { { 0, 0 }, { 1.3, 0 }, { 0.9, 0.5 }, { 0, 0.5 } }, STONE, 12))
+	doll:Add(Bits.pot(Shape, { { 1.3, 0 }, { 0.9, 0.5 }, { 0, 0.5 } }, STONE, 10))
 	for _, side in { -1, 1 } do
 		doll:Add(Shape.ball(V(0.9, 0.9, 0.9), 1):Soft(180):Paint(RED), side * 2.8, 5.5, 0)
 	end
@@ -982,7 +982,7 @@ end
 Kit["toon/home_prank_paint"] = function(make)
 	local Shape = make.Shape
 	local bucket = open(Shape, { { 1.05, 0 }, { 1.45, 2.3 }, { 1.3, 2.3 } }, STONE, 16)
-	bucket:Add(Bits.pot(Shape, { { 0, 0 }, { 1.05, 0 }, { 1.05, 0.2 }, { 0, 0.2 } }, STONE, 16))
+	bucket:Add(Bits.pot(Shape, { { 0, 0 }, { 1.05, 0 }, { 1.05, 0.2 }, { 0, 0.2 } }, STONE, 12))
 	bucket:Turn(0, 0, 97):Move(-1.2, 1.35, -0.6)
 	local pool = Shape.new()
 	for _, one in
@@ -991,9 +991,9 @@ Kit["toon/home_prank_paint"] = function(make)
 		pool:Add(
 			Bits.pot(
 				Shape,
-				{ { 0, 0.02 }, { one[3] / 2, 0.02 }, { one[3] / 2 * 0.9, 0.16 }, { 0, 0.18 } },
+				{ { one[3] / 2, 0.02 }, { one[3] / 2 * 0.9, 0.16 }, { 0, 0.18 } }, -- open below: it lies on the lawn
 				0x4FB4FF,
-				14
+				12
 			),
 			one[1],
 			0,
