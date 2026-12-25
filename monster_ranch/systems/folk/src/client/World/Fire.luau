@@ -214,6 +214,9 @@ function Fire:_sit()
 		self._seats[index] = seat
 		self._bodies[index] = critter
 	end
+	if self._to then
+		self._bodies[1]:LookAt(self._to)
+	end
 end
 
 function Fire:Jar(on: boolean)
