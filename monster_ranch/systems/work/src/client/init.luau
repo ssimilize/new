@@ -17,6 +17,7 @@
 	  Work:Press() -> Press                medals, the offers out of the press, springs and laid bridges (Press.luau)
 	  Work:Dye() -> Dye                    colours, war paint, the paint fountain and the hill's colour (Dye.luau)
 	  Work:Tower() -> Tower                the lullaby shell, fanfares, the dinner bell and the horn (Tower.luau)
+	  Work:Post() -> Post                  the invitation, parcels, the flying chest and the camp (Post.luau)
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -32,6 +33,7 @@ local Line = require(script.Line)
 local Morning = require(script.Morning)
 local Party = require(script.Party)
 local Pinwheel = require(script.Pinwheel)
+local Post = require(script.Post)
 local Press = require(script.Press)
 local Rounds = require(script.Rounds)
 local Thoughts = require(script.Thoughts)
@@ -50,6 +52,7 @@ local press: any = nil
 local fetching: any = nil
 local dye: any = nil
 local tower: any = nil
+local post: any = nil
 local owners: { [any]: number } = {} -- [yard] = user id
 local offer: any = nil -- { place, stop }
 local look, busy, fetched = 0, false, -99
@@ -122,6 +125,10 @@ end
 
 function Work:Tower(): any
 	return tower
+end
+
+function Work:Post(): any
+	return post
 end
 
 local function ranches(): { any }
@@ -495,11 +502,15 @@ function Work.Start()
 		tower = Tower.new(ctx, ranches, function()
 			return Work:Lines()
 		end)
+		post = Post.new(ctx, ranches, function()
+			return Work:Lines()
+		end)
 		ctx:OnStep(function(dt)
 			press:Step(dt)
 			fetching:Step(dt)
 			dye:Step(dt)
 			tower:Step(dt)
+			post:Step(dt)
 			thoughts:Step(dt)
 			pinwheel:Step(dt)
 			uses:Step(dt)
@@ -518,6 +529,7 @@ function Work.Start()
 			fetching:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			dye:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			tower:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
+			post:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			if rounds then
 				rounds:Look(if dusk or ctx:Get("Home"):Placing() then nil else at)
 			end
@@ -544,6 +556,7 @@ function Work.Start()
 			fetching:Destroy()
 			dye:Destroy()
 			tower:Destroy()
+			post:Destroy()
 			ctx.Stage.Works:Set({})
 		end)
 	end)

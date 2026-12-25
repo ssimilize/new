@@ -37,7 +37,16 @@ return {
 	List = List, -- in the order in which goods run
 	ById = ById,
 	-- their four works are there: no other can be built yet
-	OPEN = { garden = true, mill = true, fetch = true, oven = true, press = true, dye = true, tower = true },
+	OPEN = {
+		garden = true,
+		mill = true,
+		fetch = true,
+		oven = true,
+		press = true,
+		dye = true,
+		tower = true,
+		post = true,
+	},
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
 	PARTY = { seconds = 300, near = 46, hear = 80 }, -- so long, so near one is part of it, and so far one hears it
@@ -75,6 +84,14 @@ return {
 		song = { near = 40, armed = 60, long = 120, beat = 0.25 },
 		bell = { beyond = 12, seconds = 90 }, -- so long the way to the gate stays on a friend's screen
 		horn = { beyond = 12 },
+	},
+	-- What goes out of the post (shared/Post, server/Post). A day = a game day in seconds
+	POST = {
+		-- out = studs from the middle of her ranch, past the gate, where the invited one waits; mark = seconds the way is shown
+		invitation = { faces = 3, seconds = 1440, out = 72, mark = 90 },
+		-- room = things more in the bag; full = so many she carries before the chest is offered far from home
+		chest = { seconds = 1440, room = 6, full = 12, beyond = 12 },
+		camp = { seconds = 1440, near = 14, scale = 2.5, mark = 120 },
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

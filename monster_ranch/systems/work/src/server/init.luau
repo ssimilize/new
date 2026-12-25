@@ -32,6 +32,7 @@ local Day = require(script.Day)
 local Dye = require(script.Dye)
 local Fetching = require(script.Fetching)
 local Party = require(script.Party)
+local Post = require(script.Post)
 local Press = require(script.Press)
 local Tower = require(script.Tower)
 local Uses = require(script.Uses)
@@ -73,11 +74,13 @@ local press: any
 local fetching: any
 local dye: any
 local tower: any
+local post: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 local OF_FETCH = { cap = true, cart = true }
 local OF_DYE = { dye = true, paint = true, fountain = true, hillcolour = true }
 local OF_TOWER = { shell = true, fanfares = true, dinnerbell = true, horn = true }
+local OF_POST = { invitation = true, parcels = true, chest = true, camp = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -335,6 +338,20 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	post = Post.new(ctx, {
+		Mount = Mount,
+		Friends = Friends,
+		Home = Home,
+		Bag = Bag,
+		Big = ctx:GetSystem("Big"),
+		Wild = other("Wild"),
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
 	-- Heard only if there is a ring: it may start after us, so nothing is asked of it here.
 	ctx.Bus:Subscribe("Ring.Began", function(player)
 		tower:Fight(player)
@@ -351,6 +368,7 @@ function Work.Init(context)
 			dye:Fresh(player)
 		else
 			tower:Fresh(player, work)
+			post:Fresh(player, work)
 		end
 	end
 	ctx:Global().out = {}
@@ -380,6 +398,8 @@ function Work.Init(context)
 			ok, news = dye:Do(player, args.what)
 		elseif OF_TOWER[args.what] then
 			ok, news = tower:Do(player, args.what, args.key)
+		elseif OF_POST[args.what] then
+			ok, news = post:Do(player, args.what, args.key)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -409,6 +429,7 @@ function Work.Init(context)
 		fetching:Step()
 		dye:Step()
 		tower:Step()
+		post:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -500,7 +521,7 @@ function Work.Start()
 		return Work:Pay(player, n)
 	end)
 	Bag:RegisterRoom("Work", function(player, kind)
-		return fetching:Room(player, kind)
+		return fetching:Room(player, kind) + post:Room(player, kind)
 	end)
 end
 
@@ -510,6 +531,7 @@ function Work.PlayerAdded(player)
 	fetching:Come(player)
 	dye:Come(player)
 	tower:Come(player)
+	post:Come(player)
 	ctx:Dirty(player)
 end
 
@@ -521,6 +543,7 @@ function Work.PlayerRemoving(player)
 	fetching:Go(player)
 	dye:Go(player)
 	tower:Go(player)
+	post:Go(player)
 end
 
 return Work

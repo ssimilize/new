@@ -377,6 +377,31 @@ end
 
 -- What a great one does in the yard. An island keeps still: whatever home has put on it does not move with its breath.
 local ACTS: { [string]: any } = {
+	chest = {
+		idle = { lid = { swing = 3, period = 4.2 } },
+		touch = function(p) -- it is a beast: it snaps
+			p:Busy(1)
+			p:Run(1, function(share)
+				p:Shift(
+					"lid",
+					CFrame.Angles(-0.7 * math.abs(math.sin(share * TAU * 1.5)) * (1 - share), 0, 0)
+				)
+			end, function()
+				p:Shift("lid", nil)
+			end)
+			p:Burst("stars", V(0, 5, 2), { size = 1.2 })
+			p:Sound("gulp", 0.8, 0.8)
+		end,
+	},
+	camp = {
+		idle = { body = { breathe = 0.015, period = 5 } },
+		touch = function(p)
+			p:Busy(1)
+			nod(p, 1)
+			p:Burst("dust", V(0, 1, 0), { size = 2 })
+			p:Sound("pop", 0.7, 0.7)
+		end,
+	},
 	dinnerbell = {
 		idle = { clapper = { swing = 7, period = 3.6 } },
 		touch = function(p)

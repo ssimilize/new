@@ -105,15 +105,38 @@ What the page asks for and no system offers yet, so it is not there:
 - each beat of this fight a quarter second longer: `Ring:Slow(player, seconds)` (already called if it is there);
 - the Hill waking in front of her gate: `Hills:Come(player, x, z)` (already asked for first if it is there).
 
+## The post (open)
+
+Its four works are these (`server/Post`, `client/Post`, rules `shared/Post`, numbers `Config.POST`). One tap each; the invitation takes two
+(the thing, then a face).
+
+- **Invitation** (kitten): at the washing line, up to three of those she has met (her book, who trusts her, who is a guest): the chosen one
+  comes to her gate and only she sees it, with a mark for the way. **It is a wild one outside the gate, not yet a guest of the home.**
+- **Three parcels** (horse): at the washing line, a friend on this server who has had none today gets one treat (the one she has most of) and
+  one of another kind comes back. With no friend, no treat or a full basket over there nothing is spent. **Friends who are away get
+  nothing, and there is no picture yet.**
+- **Flying chest** (house): whistled at the great one in her yard, or anywhere once she carries twelve things: it flies beside her for a game
+  day and six things more find room. It stays in the yard. **It does not snap at hats; it snaps when tapped in the yard.**
+- **Camp in the air** (hill): out in the land, standing still, a tap: a house stands there for a game day, friends here get a mark, and at it
+  a tap takes her home. Then the great one is small again. **No bed or table yet, and it does not follow her.**
+
+What the page asks for and no system offers yet, so it is not there:
+
+- the invited one as the next guest: `Home:Expect(player, line, stuff) -> boolean` (already asked for first if it is there);
+- a parcel to a friend who is not here, with a picture: a mailbox across servers (systems friends or home);
+- the chest snapping at hats: system hero_studio or folk;
+- bed, table and door in the camp: system home, e.g. `Home:Camp(player, at)`.
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven, press, dye tub and call tower can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, fetching post, oven, press, dye tub, call tower and post can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
-`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower`; pictures: `python tools/shot.py work/evening
+`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
+work/tests/post`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

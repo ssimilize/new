@@ -23,7 +23,8 @@ return function(T, Content)
 			-- egg on her back or (key) one in her nests, the cart behind what she rides; out of the dye tub: the pot of dye onto what she
 			-- rides at the washing line, war paint near a wild one, the paint fountain she runs through, the hill's colour at the great
 			-- one; out of the call tower: the lullaby shell with one of three pictures (key = the wish) at the washing line, fanfares near a wild
-			-- one (spent when the fight begins), the dinner bell and the horn at the great one in her yard -> { n, key?, till?, coat? }
+			-- one (spent when the fight begins), the dinner bell and the horn at the great one in her yard; out of the post: the invitation (key = the family of one she has met) and parcels at the washing line, the flying chest
+			-- and the camp of a great one of hers -> { n, key?, till?, coat?, x?, z?, id?, user? }
 			Use = {
 				args = T.struct({
 					what = T.key({
@@ -44,6 +45,10 @@ return function(T, Content)
 						fanfares = true,
 						dinnerbell = true,
 						horn = true,
+						invitation = true,
+						parcels = true,
+						chest = true,
+						camp = true,
 					}),
 					key = T.optional(T.id),
 				}),
@@ -64,6 +69,8 @@ return function(T, Content)
 			"Waved", -- { user }: somebody new has crossed my bridge
 			"Rung", -- { user, x, z }: a friend has rung the great dinner bell; so lies the way to the gate
 			"Blown", -- { user }: somebody has blown the great horn
+			"Parcel", -- { user, id }: a friend has sent a treat
+			"Camped", -- { user, x, z }: a friend has set up camp there
 		},
 		Topics = {
 			"Shown", -- player, { place, id }
@@ -72,7 +79,7 @@ return function(T, Content)
 		},
 		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
-		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye), lullabies, songs (server/Tower)
+		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye), lullabies, songs (server/Tower), chests, camps (server/Post)
 		State = { profile = true, session = true, global = true },
 	}
 end
