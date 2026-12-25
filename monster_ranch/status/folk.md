@@ -20,9 +20,10 @@ Systems: `nests`, `folk`, `village`, `stowaway`. Newest last. A session that tak
 - 2026-12-24T20:10:38Z doing: folk: comeback 2 and 5, memory cup, Opening for the cups, mornings committed; specs and three pictures in the line
 - 24 Dec, evening (lead's order 1 to 5): from fire to fire `5f0c5542`, one prompt over a player and one ask at a time `f03065cb`, Baron Most in three lands `0e4f79c7`, words of the review `84a4ebd6`; the egg on her back calls when it is warm, a full nest lays none, the hatching film says its subject.
 - Last whole run (before these steps): 96 green, 2 red in folk/client, both waited too short for what is built over several frames; mended, not run again yet.
+- **Handed over at 03:00Z** to a helper of the lead: `~/.claude/handoffs/2026-12-25-0300-folk.md` (what is true, unread runs, what is open in order). At 02:56Z no spec had begun yet.
 - **25 Dec, 02:35Z, true now.** Everything is committed; nothing has been played in Studio yet. Before this last commit all specs of the four systems were
-  green. **The last commit has been linted only, no spec of it has run** (the PC belonged to the film): the line holds all four systems, core/tests/bug3_*,
-  TooEarly, Blind and Words. First thing: read `build/line/folk/2116*` and later, mend reds.
+  green. **The last commit has been linted only, no spec of it has run** (the PC belonged to the film): the line holds all four systems; core/tests/bug3_*,
+  TooEarly, Blind, Words and all pictures but folk_seen_toon were taken out before they began and have to be put in again. First thing: read `build/line/folk/2116*` and later, mend reds.
   In it: a swap is one step (`Friends:Swap`, so no loss when somebody leaves), first five minutes of two friends as a spec, hiding ends swap and question, three no = quiet
   for the day, given names never shown to the other one; nests: Ring, Tasks, Wild asked in Start, a lost egg gets its tail back, a full bag keeps the bed;
   village: things instead of stars, shops ask content/Opening, `lent` forgotten on leaving, a tenth of the ranches every 0.1 s; stowaway rests before it gives;
