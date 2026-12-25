@@ -25,16 +25,56 @@ local function colour(n: number): Color3
 	return Color3.fromHex(string.format("%06x", n))
 end
 
-local function coin(UI: any, tint: Color3, at: UDim2): any
+local INK, EMPTY = Color3.fromRGB(45, 32, 60), Color3.fromRGB(232, 222, 204)
+local TALL = 44
+
+-- A stripe of the stuff of one land, filled from below. says: nil = enough of it, a check; mark: this one is what is missing.
+local function stripe(UI: any, row: any): any
+	local children = {
+		UI.Make("UICorner", { CornerRadius = UDim.new(0, 8) }),
+		UI.Make("UIStroke", {
+			Color = if row.mark then Color3.fromRGB(226, 60, 60) else INK,
+			Thickness = if row.mark then 4 else 3,
+		}),
+		UI.Make("Frame", {
+			BackgroundColor3 = row.tint,
+			BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			Size = UDim2.fromScale(1, math.clamp(row.share, 0, 1)),
+			Children = { UI.Make("UICorner", { CornerRadius = UDim.new(0, 8) }) },
+		}),
+	}
+	if not row.says then
+		table.insert(
+			children,
+			UI.Icon(
+				"check",
+				{ Size = 24, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
+			)
+		)
+	elseif row.says ~= "" then
+		table.insert(
+			children,
+			UI.Text({
+				Text = row.says,
+				Raw = true,
+				Style = "head",
+				On = "paper",
+				Wrap = false,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(60, 28),
+			})
+		)
+	end
 	return UI.Make("Frame", {
-		BackgroundColor3 = tint,
+		Name = if row.mark then "Short" else "Stripe",
+		BackgroundColor3 = EMPTY,
 		BorderSizePixel = 0,
-		Position = at,
-		Size = UDim2.fromOffset(26, 26),
-		Children = {
-			UI.Make("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			UI.Make("UIStroke", { Color = Color3.fromRGB(45, 32, 60), Thickness = 3 }),
-		},
+		Position = UDim2.fromOffset(row.left, if row.mark then 82 else 86),
+		Size = UDim2.fromOffset(row.wide, TALL),
+		Children = children,
 	})
 end
 
@@ -105,20 +145,27 @@ function Sign:_sheet(plate: any)
 				table.sort(rows, function(a, b)
 					return if a.n ~= b.n then a.n > b.n else a.land < b.land
 				end)
+				-- One stripe of cloth for each open land, full when enough of it is there; the first short one is marked and says how many are missing.
 				local spare = (laid() or 0) * Config.STONE -- the stones of her press lie down where something is missing
+				local wide, marked = 214 / math.max(1, kinds), false
 				for index = 1, kinds do
 					local row = rows[index]
-					local left, top = 8 + (index - 1) % 3 * 74, 88 + (index - 1) // 3 * 26
 					local short = math.max(0, each - row.n)
 					local filled = math.min(short, spare)
 					short, spare = short - filled, spare - filled
-					local tint = if row.n > 0
-						then colour(Config.HUE[row.land])
-						else Color3.fromRGB(190, 184, 176)
-					table.insert(list, coin(UI, tint, UDim2.fromOffset(left, top)))
+					local tint = colour(Config.HUE[row.land])
+					local mark = short > 0 and not marked
+					marked = marked or mark
 					table.insert(
 						list,
-						word(UI, tostring(short), UDim2.fromOffset(left + 32, top), 42, short == 0)
+						stripe(UI, {
+							left = 8 + (index - 1) * wide,
+							wide = wide - 5,
+							tint = tint,
+							share = if each > 0 then 1 - short / each else 1,
+							mark = mark,
+							says = if mark then tostring(short) elseif short > 0 then "" else nil,
+						})
 					)
 				end
 				local mine = (star() or {}).all or 0

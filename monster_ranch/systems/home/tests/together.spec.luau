@@ -285,12 +285,16 @@ return function(t)
 			go(b, a, 0, 0)
 			h:Call(a, "Home.Invite", { user = b.UserId, on = true })
 			h:Advance(1)
-			h:Call(b, "Home.Move", { slot = moved, x = 20, z = -10, turn = 5 })
+			local x, z = Rules.near(Home:Pieces(a), Home:Step(a), "toon/cottage", 16, -8, was.size, moved)
+			h:Call(b, "Home.Move", { slot = moved, x = x, z = z, turn = 5 })
 			h:Call(b, "Home.Away", { slot = away })
-			local gift = h:Call(b, "Home.Place", { recipe = "toon/sheep", x = 0, z = -30, turn = 0 }).slot
-			h:Call(b, "Home.Move", { slot = again, x = -30, z = -20, turn = 0 })
+			x, z = Rules.near(Home:Pieces(a), Home:Step(a), "toon/sheep", 0, -20, 0)
+			local gift = h:Call(b, "Home.Place", { recipe = "toon/sheep", x = x, z = z, turn = 0 }).slot
+			x, z = Rules.near(Home:Pieces(a), Home:Step(a), "toon/sheep", -24, -10, 0, again)
+			h:Call(b, "Home.Move", { slot = again, x = x, z = z, turn = 0 })
 			h:Advance(2)
-			h:Call(a, "Home.Move", { slot = again, x = -26, z = -24, turn = 0 }) -- the owner likes it better here
+			x, z = Rules.near(Home:Pieces(a), Home:Step(a), "toon/sheep", -14, 14, 0, again)
+			h:Call(a, "Home.Move", { slot = again, x = x, z = z, turn = 0 }) -- the owner likes it better here
 			h:Call(b, "Big.Size", { key = Rules.key(a.UserId, moved), size = 1 })
 			h:Advance(2)
 			local news = h:Call(a, "Home.Invite", { user = b.UserId, on = false })
@@ -302,7 +306,7 @@ return function(t)
 			expect(pieces[moved].size).toBe(was.size)
 			expect(pieces[gift]).toBeNil()
 			expect(Bag:Count(b, "thing", "toon/sheep")).toBe(1)
-			expect(pieces[again].x).toBe(-26)
+			expect(pieces[again].x).toBe(x)
 			local _, back = Home:Find(a, "toon/sunflower")
 			expect(back.x).toBe(old.x)
 			expect(back.z).toBe(old.z)
@@ -329,9 +333,17 @@ return function(t)
 				end)
 				return got
 			end
-			expect(inside(function()
+			local toast = yard.ctx.UI.Toast
+			local said = {}
+			yard.ctx.UI.Toast = function(what)
+				table.insert(said, tostring(what.Text))
+				return toast(what)
+			end
+			if not inside(function()
 				return left:Light(true)
-			end)).toBe(true)
+			end) then
+				error("no light: " .. table.concat(said, " / "))
+			end
 			c:Advance(1.5, FRAME)
 			expect(left.all[b.UserId] ~= nil).toBe(true)
 			expect(yard.extras.folk.all.m2 ~= nil).toBe(true)

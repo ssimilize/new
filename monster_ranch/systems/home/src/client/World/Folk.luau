@@ -97,7 +97,7 @@ function Folk:_enter(name: string, row: any, index: number)
 	if row.gift then
 		one.present = self.ctx.World.Kit:Put("toon/home_present", CFrame.new(at), {
 			parent = self.yard.folder,
-			scale = math.clamp(studs / STUDS * 0.7, 1, 4),
+			scale = math.clamp(studs / STUDS * 0.5, 0.6, 2.6),
 		})
 	end
 	self.all[name] = one
@@ -235,6 +235,25 @@ function Folk:_play(one: any, slot: string)
 	piece:Touch(one.guest, "pet")
 end
 
+-- Where somebody stops who runs to her: on its own side of her, but never between her and the lens, or its head is all she sees.
+-- The second answer: it stands right there now.
+local function beside(at: Vector3, from: Vector3): (Vector3, boolean)
+	local flat = Vector3.new(1, 0, 1)
+	local way = (from - at) * flat
+	way = if way.Magnitude > 0.1 then way.Unit else Vector3.xAxis
+	local camera = workspace.CurrentCamera
+	local lens = if camera then (camera.CFrame.Position - at) * flat else Vector3.zero
+	if lens.Magnitude < 1 then
+		return way, false
+	end
+	lens = lens.Unit
+	if way:Dot(lens) < 0.1 then
+		return way, false
+	end
+	local side = Vector3.new(lens.Z, 0, -lens.X)
+	return (side * (if side:Dot(way) < 0 then -1 else 1) - lens * 0.35).Unit, way:Dot(lens) > 0.6
+end
+
 function Folk:_idle(one: any, at: Vector3)
 	local yard, critter = self.yard, one.critter
 	if one.cover then -- tucked in (Tuck): it sleeps until somebody takes the blanket off
@@ -254,8 +273,9 @@ function Folk:_idle(one: any, at: Vector3)
 	local meets = one.called or one.row.gift or one.row.size and not one.met
 	if meets and yard.own and one.size < 2 and me.Magnitude < COME and not self.ctx:Get("Home"):Placing() then
 		one.asleep = false
-		if me.Magnitude > 5 + one.studs then
-			run(one, yard:Room(one.name, at - me.Unit * (2 + one.studs), one.studs), self.clock, function()
+		local side, before = beside(at, here)
+		if me.Magnitude > 5 + one.studs or before then
+			run(one, yard:Room(one.name, at + side * (2.5 + one.studs), one.studs), self.clock, function()
 				one.state, one.next = "looks", self.clock + 1.5
 				critter:Face(at)
 				critter:Do("hop")
@@ -462,7 +482,7 @@ function Folk:Step(dt: number)
 	for _, one in self.all do
 		if one.present then
 			local critter = one.critter
-			one.present:PivotTo(critter.place * CFrame.new(0, critter.height * 1.04, 0))
+			one.present:PivotTo(critter.place * CFrame.new(0, critter.height * 1.02, critter.height * 0.14)) -- on the back of the head
 		end
 		if one.guest and self.clock > one.back then
 			one.guest:Free()

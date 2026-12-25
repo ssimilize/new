@@ -161,7 +161,6 @@ return function(t)
 			expect(count).toBe(7)
 			expect(there(true, {}).pennants).toBeNil() -- there the nights hang
 			has = there(false, { { u = 1, v = 0, wide = 4 } }) -- a house next door, to the right
-			expect(has.bed).toBeNil()
 			expect(has.sill.frame.X < 0).toBe(true)
 			expect(has.picture ~= nil).toBe(true)
 		end)

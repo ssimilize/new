@@ -87,7 +87,7 @@ return function(t)
 					piece.Id .. " answers"
 				)
 				c.world:Run(function()
-					piece:Touch(yard:_me(), "pet")
+					piece:Touch(yard.player, "pet")
 				end)
 			end
 			c:Advance(3.5, FRAME)

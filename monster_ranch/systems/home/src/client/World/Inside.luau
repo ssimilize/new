@@ -583,6 +583,7 @@ function Inside:Climb(slot: string, up: boolean)
 		math.clamp(math.abs(to.Y - from.Y) / (if up then 26 else 44), 0.6, 4),
 		{
 			act = "stand",
+			fits = true,
 			out = piece:In(off),
 			done = function()
 				ctx.Stage.Sound:Play("land", { pitch = 1.2 })

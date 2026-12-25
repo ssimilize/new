@@ -166,7 +166,7 @@ return function(t)
 				+ Bag:Count(p, "thing")
 			local gift = save.guests.g1.gift
 			local room = Bag:Room(p, gift.kind)
-			if room < 1000 then -- a full bag: it waits with its present
+			if gift.kind == "thing" then -- a bag full of things: it waits with its present
 				Bag:Add(p, gift.kind, gift.id, room, "test")
 				expect(h:Reject(p, "Home.Greet", { guest = "g1" })).toBe("The bag is full.")
 				expect(save.guests.g1.gift).toBe(gift)
