@@ -30,16 +30,10 @@ local function stump(make)
 	wood:Turn(18, 0, 0)
 	for n, at in { { -4.6, 3.6 }, { 5.2, 2.2 }, { 1.4, 5.8 } } do
 		for i = -1, 1 do
-			wood:Add(
-				Shape.tube(
-					{
-						{ at[1] + i * 0.3, -0.4, at[2] },
-						{ at[1] + i * 0.9, 1.1 + (n + i) % 2 * 0.4, at[2] + 0.2 },
-					},
-					0.28,
-					{ sides = 4, smooth = 0, colour = MOSS }
-				)
-			)
+			wood:Add(Shape.tube({
+				{ at[1] + i * 0.3, -0.4, at[2] },
+				{ at[1] + i * 0.9, 1.1 + (n + i) % 2 * 0.4, at[2] + 0.2 },
+			}, 0.28, { sides = 4, smooth = 0, colour = MOSS }))
 		end
 	end
 	wood:Add(Shape.ball(V(1.1, 0.8, 1.1), 1, 2):Paint(0xFF7FA6), -3.4, 0.7, 4.8)
