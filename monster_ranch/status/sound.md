@@ -18,15 +18,15 @@ Newest last. A session that takes this lane over reads the tail first.
 9. Page for the owner: `score ten`, then `python audio/studio/open.py` -> `build/listen/open`. The lead sends it.
 10. Callers: hills, home, mount, ring, hold and chain play the sounds, story those of minute one, ring the fight music, jelly the clock of the land; `Stage.Listen` see `grep`: without it nobody hears the music of the ground.
 
-## Where it stands (25 Dec, 00:15Z)
-- Songs of Toon, Plush, Jelly on the ground: before, two phrases in turn, 7 or 8 times each in ten minutes; now eight; one comes back after about five, and never before 3.5; in a yard six, never before 2.6 (`labs/tenminutes`). The night was 1.5 to 2.7 dB softer than the day and brighter; now at half the gain, first measurement 4 to 7 dB softer. Fights: eight beginnings, the great lift only when it is hot or in every fourth bar.
-- `Stage.AtHome(true/false)`: the quiet pages of the song in a yard. Told lane home; nobody calls it yet, so at home the ground music of the land goes on.
+## Where it stands (25 Dec, 05:35Z)
+- Songs of Toon, Plush, Jelly on the ground: before, two phrases in turn, 7 or 8 times each in ten minutes; now eight; one comes back after about five, and never before 3.5; in a yard six, never before 2.6 (`labs/tenminutes`). The night was 1.5 to 2.7 dB softer than the day and brighter; now every one of the eight phrases is softer than the same one by day: Toon 4.2 to 7.6 dB (mean 6.3), Plush 6.1 to 6.8 (6.4), Jelly 4.0 to 6.9 (5.6); on a phone the mean is 4.9 to 6.3, the least 2.8 (Jelly, second phrase). Four of eight are still brighter than by day: the music box itself. The owner has kept the nights: leave them. Fights: eight beginnings, the great lift only when it is hot or in every fourth bar.
+- `Stage.AtHome(true/false)`: the quiet pages of the song in a yard, 2.8 to 4 dB softer than outside, by night 5 to 6 more. Lane home calls it (`systems/home/src/client/init.luau`).
 - StageMusic 26 of 26. It was red because new sounds were missing on `tools/listen.md`, and out of time on an overloaded PC (90 s when it gets its turn).
-- StageSizes 15 of 16: the spec counted three beginnings of a fight instead of eight, mended in 2f7f8016, repeat stands in the queue.
+- StageSizes 16 of 16 (25 Dec, 01:57Z), with eight different beginnings of a fight.
 - 263 sounds of `wilds` have their loudness (each within 1.5 dB), none shrill, none lost on a phone. Four have a voice at its limit: poke/3/paint, ring.power/float, ring.stuff/ink, ring.stuff/paint.
 - Film with sound: `build/heard/powers.mp4` (27 s, twelve powers and the light; needs no Studio). Page for the owner's ears: `build/listen/hear` (`audio/studio/hear.py`, 16 sounds, 2 min 15 s, one question): sent and answered. Later pages in the same way.
 - What a machine cannot judge: whether a tune is pretty, stays in the head, or gets on one's nerves; whether the night feels like night.
-- In the queue: StageSizes, then `build/sound/lands.sh` (the three lands and their fights as wav, day against night in numbers).
+- Rendered to listen to: `build/listen/ground_<land>.wav` and `ring_<land>.wav` for the three lands (`build/` is not in git; score and render make them again, one land at a time: five at once take 9 GB).
 
 ## The old game: what exists (24 Dec 2026)
 - 48 own sounds: `trick.<line>` (36) and `finale.<name>` (12) in `core/client/Stage/Jokes.luau`; the flight's Tricks and Duets play them. Helpers in `Phrase.luau`.
