@@ -1,10 +1,11 @@
 --[[
 	Eye: how the first evening ends (lands/toon.md 8, 43:00). Everybody sleeps, the hum goes on from below, and the hill under the
-	ranch opens an eye beside the gate, as large as the door. It looks at you, and at your shoulder. Content; it shuts, and the hill
-	takes one step to the west. The eye itself belongs to the ranch (home, World/Place); this is only the moment.
+	ranch opens an eye beside the gate, as large as the door. It looks at you, and then at your shoulder: it knows that light. Glad; it
+	shuts, and the hill takes one step to the west. The eye itself belongs to the ranch (home, World/Place); this is only the moment.
 
-		local eye = Eye.new(ctx, place, glow, done)     place = { At = cframe of the eye, front +z; Look = fn(seconds) };
-		                                                glow() lets the light on the shoulder flare; done() when it was seen
+		local eye = Eye.new(ctx, place, glow, done)     place = { At = cframe of the eye, front +z; wide = studs of it / 4.4;
+		                                                Look = fn(seconds, face?) }; glow() lets the light on the shoulder flare;
+		                                                done() when it was seen
 		eye:Step(dt) -> over: boolean
 		eye:Destroy()
 	The hands are taken for HOLDS seconds, not longer (BUILD.md: six at most). While the ground hums something else may have begun, a
@@ -15,7 +16,7 @@
 local HUM = 2.6 -- seconds in which one still walks about and wonders what that is
 local HOLDS = 5.6
 local PATIENT = 8
-local OPENS, SEES, SHUTS = 0.9, 2.5, 4.3 -- within these
+local OPENS, SEES, GLAD, SHUTS = 0.9, 2.3, 3.2, 4.6 -- within these
 
 local Eye = {}
 Eye.__index = Eye
@@ -36,8 +37,9 @@ function Eye:_camera(): CFrame
 	local at = self.place.At
 	local k = (self.time - HUM) / HOLDS
 	-- From where one stands before a large animal: a little below its eye, and closer with every breath.
-	local from = at * CFrame.new(4.5 - 2 * k, 4.4 - 0.8 * k, 19 - 5 * k)
-	return CFrame.lookAt(from.Position, (at * CFrame.new(0, 2.3, 0)).Position)
+	local wide = (self.place.wide or 1) / 2
+	local from = at * CFrame.new((4.5 - 2 * k) * wide, (4.4 - 0.8 * k) * wide, (19 - 5 * k) * wide)
+	return CFrame.lookAt(from.Position, at.Position)
 end
 
 -- false: somebody else has her.
@@ -62,8 +64,8 @@ function Eye:_take(): boolean
 			return self:_camera()
 		end,
 		fov = 46,
-		subject = (self.place.At * CFrame.new(0, 2.3, 0)).Position,
-		size = 5,
+		subject = self.place.At.Position,
+		size = 2.5 * (self.place.wide or 1),
 		film = true,
 	})
 	return true
@@ -104,15 +106,18 @@ function Eye:Step(dt: number): boolean
 			return self.waits > PATIENT
 		end
 	elseif on(HUM + OPENS) then
-		self.place.Look(SHUTS - OPENS)
+		self.place.Look(SEES - OPENS + 0.3)
 		Stage.Sound:Play("giant.look", { at = at })
-		Stage.Fx:Burst("dust", at + Vector3.new(0, 3, 0), { size = 3 })
+		Stage.Fx:Burst("dust", at + Vector3.new(0, -4, 0), { size = 3 })
 	elseif on(HUM + SEES) then
 		self.glow()
+		self.place.Look(GLAD - SEES + 0.3, "wow")
 		Stage.Sound:Play("ready", {})
+	elseif on(HUM + GLAD) then
+		self.place.Look(SHUTS - GLAD, "glad")
 	elseif on(HUM + SHUTS) then
 		Stage.Sound:Play("giant.breath", { at = at })
-		Stage.Fx:Burst("hearts", at + Vector3.new(0, 5, 0), { size = 2 })
+		Stage.Fx:Burst("hearts", at + Vector3.new(0, 9, 0), { size = 3 })
 	elseif on(HUM + HOLDS) then
 		self:_give()
 		self.done()

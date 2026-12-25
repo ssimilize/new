@@ -290,8 +290,9 @@ local function look()
 	end
 	eye = Eye.new(ctx, {
 		At = piece.At,
-		Look = function(seconds: number)
-			place:Look(seconds)
+		wide = piece.WIDE,
+		Look = function(seconds: number, face: string?)
+			place:Look(seconds, face)
 		end,
 	}, function()
 		spark:Glow()
