@@ -4,7 +4,10 @@
 	  toon/print_glass     the water of the heel, 172 x 100; origin in its middle at the surface
 	  toon/print_toe       the water of one toe, 44 across; it lights up
 	  toon/print_body      somebody, lying on the water: feet at -z, 118 long; without a head
-	  toon/print_head      the head, 74 across with its ears; origin at the neck, the top towards +z
+	  toon/print_head      the head, 76 across, 72 high with its ears; origin at the neck, the top towards +z. It has no eyes:
+	  toon/print_look      two large dark eyes, origin between them: 24 above the neck; squashed along z they blink
+	  toon/print_glad      the same two when it is happy: two arcs (client/Face puts them on)
+	  toon/print_lean      neck and shoulders of somebody who leans in, 96 across, 34 deep; origin at the neck, the top towards +z
 	  plush/print_quilt    what somebody hides under: 112 wide, 150 long, its top towards +z, origin in the middle of its lower hem
 	  clay/print_puddle    a puddle 20 across with a wet rim; origin in its middle
 	  foil/print_frame     a door frame without a door, 44 wide inside, 106 high, with a tub of rain before it; origin = its threshold
@@ -19,6 +22,7 @@ local replicated = game:GetService("ReplicatedStorage")
 local Ink = require(replicated.Systems.WorldToon.Ink)
 
 local GLASS, GHOST, WARM = 0x8FE6FF, 0xFFF4D2, 0xFFD98A
+local RIM, SHADE, CLEAR, BROWN = 0xC48F56, 0xF9DFA6, 0xFFFDF4, 0x5A3520
 local sin, cos, pi = math.sin, math.cos, math.pi
 
 -- A flat pool with a soft edge.
@@ -53,6 +57,44 @@ local function oval(Shape: any, wide: number, tall: number, colour: number): any
 	return Ink.disc(Shape, wide, tall, colour, 22)
 end
 
+-- A flat face of these points around its middle.
+local function flat(Shape: any, line: { { number } }, colour: number): any
+	local out, tint = Shape.new(), Shape.Colour.of(colour)
+	local x, y = 0, 0
+	for _, p in line do
+		x += p[1] / #line
+		y += p[2] / #line
+	end
+	local middle = out:Vertex(x, y, 0)
+	for _, p in line do
+		out:Vertex(p[1], p[2], 0)
+	end
+	for i = 1, #line do
+		out:Triangle(middle, middle + i, middle + i % #line + 1, tint, -1, 0)
+	end
+	return out:Calm(0.95)
+end
+
+local function teeth(u: number, count: number): number
+	return if u <= 0 or u >= 1 then 0 else 1 - math.abs((u * count) % 1 * 2 - 1)
+end
+
+-- Its head: round, full cheeks with fur that stands off, three hairs on top. grow = so much larger all around.
+local function skull(grow: number): { { number } }
+	local line = {}
+	for i = 0, 95 do
+		local a = i / 96 * 2 * pi
+		local x, y = cos(a), sin(a)
+		local down = math.deg(math.atan2(-y, math.abs(x))) -- 0 at the side, 90 below
+		local fur = 3.4 * teeth((down + 4) / 54, 3)
+		local up = math.deg(math.atan2(y, x)) - 90
+		fur += (if math.abs(up) < 5 then 6.5 else 4) * teeth((up + 15) / 30, 3)
+		local r = 1 + (grow + fur) / 33
+		table.insert(line, { x * (36 + 2.5 * math.max(0, -y)) * r, y * 29 * r })
+	end
+	return line
+end
+
 return {
 	["toon/print_glass"] = function(make)
 		return { make.Craft.piece(pool(make.Shape, 172, 100, GLASS, 40), "SmoothPlastic") }
@@ -62,41 +104,140 @@ return {
 	end,
 	["toon/print_body"] = function(make)
 		local Shape = make.Shape
-		-- The belly is a real slab: it is what far away machines draw as a plain part.
-		local out = pool(Shape, 74, 92, GHOST, 22):Turn(90, 0, 0):Move(0, 52, 0)
-		for _, side in { -1, 1 } do
-			out:Add(oval(Shape, 30, 40, GHOST):Turn(0, 0, side * 8), side * 20, 14, 0)
-			out:Add(oval(Shape, 34, 15, WARM), side * 21, 1, 0.3) -- the soles that made all these lakes
-			out:Add(oval(Shape, 21, 60, GHOST):Turn(0, 0, side * 24), side * 41, 58, 0)
+		-- First the edge of all of it, then all of it: so it is one figure and not many discs.
+		local out = Shape.new()
+		for layer = 0, 1 do
+			local grow, tint, z =
+				if layer == 0 then 3.4 else 0, if layer == 0 then RIM else GHOST, layer * 0.25 - 0.5
+			for _, side in { -1, 1 } do
+				out:Add(oval(Shape, 30 + grow, 40 + grow, tint):Turn(0, 0, side * 8), side * 20, 14, z)
+				out:Add(oval(Shape, 21 + grow, 60 + grow, tint):Turn(0, 0, side * 24), side * 41, 58, z)
+				out:Add(
+					oval(Shape, 34 + grow, 15 + grow, if layer == 0 then RIM else WARM),
+					side * 21,
+					1,
+					z + 0.5
+				)
+			end
+			if layer == 0 then
+				out:Add(oval(Shape, 74 + grow, 92 + grow, RIM), 0, 52, z)
+			end
 		end
-		out:Add(oval(Shape, 44, 56, WARM), 0, 48, 0.35)
+		-- The belly is a real slab: it is what far away machines draw as a plain part.
+		out:Add(pool(Shape, 74, 92, GHOST, 22):Turn(90, 0, 0):Move(0, 52, 0))
+		out:Add(oval(Shape, 48, 60, SHADE), 0, 46, 0.3)
+		out:Add(oval(Shape, 44, 54, CLEAR), 0, 48, 0.4)
+		for _, side in { -1, 1 } do -- the soles that made all these lakes
+			for toe = -1, 1 do
+				out:Add(oval(Shape, 5.4, 3.6, 0xFFC2A6), side * 21 + toe * 8, 4.4 - math.abs(toe), 0.45)
+			end
+			out:Add(oval(Shape, 13, 5, 0xFFC2A6), side * 21, -1.4, 0.45)
+		end
 		return lay(make, out)
 	end,
 	["toon/print_head"] = function(make)
 		local Shape = make.Shape
-		local out = oval(Shape, 72, 58, GHOST):Move(0, 24, 0)
-		for _, side in { -1, 1 } do
-			out:Add(oval(Shape, 25, 36, GHOST):Turn(0, 0, side * -24), side * 24, 49, 0)
-			out:Add(oval(Shape, 13, 21, WARM):Turn(0, 0, side * -24), side * 24, 49, 0.35)
-			-- Two eyes that are glad to see somebody.
-			local eye = Shape.tube(
-				{ { -6, -1.5, 0 }, { -3.4, 1.8, 0 }, { 0, 3, 0 }, { 3.4, 1.8, 0 }, { 6, -1.5, 0 } },
-				1.05,
-				{ sides = 5, smooth = 1, colour = 0x8A5A2B }
-			)
-			out:Add(eye, side * 15, 24, 0.5)
-			out:Add(oval(Shape, 11, 7, 0xFFB7A8), side * 24, 15, 0.45)
+		local out = Shape.new()
+		for layer = 0, 1 do
+			local grow = if layer == 0 then 3.6 else 0
+			for _, side in { -1, 1 } do
+				local ear = oval(Shape, 25 + grow, 35 + grow, if layer == 0 then RIM else GHOST)
+				out:Add(ear:Turn(0, 0, side * -24), side * 24, 48, layer * 0.12)
+			end
+			out:Add(flat(Shape, skull(grow * 0.55), if layer == 0 then RIM else GHOST), 0, 24, layer * 0.18)
 		end
+		for _, side in { -1, 1 } do
+			local function on(thing: any, x: number, y: number, z: number)
+				out:Add(thing, side * x, y, z)
+			end
+			on(oval(Shape, 14, 21, WARM):Turn(0, 0, side * -24), 24.6, 49.4, 0.14)
+			on(oval(Shape, 8, 13, 0xFFC2A6):Turn(0, 0, side * -24), 24.8, 48.6, 0.16)
+			on(oval(Shape, 13, 8, 0xFFAFA2), 25.5, 13.5, 0.3)
+			on(oval(Shape, 8.5, 4, CLEAR):Turn(0, 0, side * -14), 14.5, 41, 0.3) -- brows
+			for hair = 0, 1 do -- whiskers
+				on(
+					Shape.tube(
+						{ { 0, 0, 0 }, { side * 6, 0.6, 0 }, { side * 12, 0.2 - hair, 0 } },
+						0.42,
+						{ sides = 4, smooth = 1, colour = RIM }
+					):Turn(0, 0, side * (8 - hair * 16)),
+					30,
+					10.5 - hair * 3.4,
+					0.4
+				)
+			end
+		end
+		-- Under the chin it is a little darker; the muzzle is the lightest of it.
+		out:Add(oval(Shape, 47, 13, SHADE), 0, 1.8, 0.24)
+		out:Add(oval(Shape, 31, 21, CLEAR), 0, 10.5, 0.3)
+		out:Add(oval(Shape, 9.6, 6.6, 0xE77F7A), 0, 16, 0.4)
+		out:Add(oval(Shape, 3.4, 1.7, 0xFFD2C9), -1.4, 17.4, 0.45)
 		out:Add(
-			Shape.tube(
-				{ { -5, 1.6, 0 }, { -2.4, -0.6, 0 }, { 0, 0.8, 0 }, { 2.4, -0.6, 0 }, { 5, 1.6, 0 } },
-				0.8,
-				{ sides = 5, smooth = 1, colour = 0x8A5A2B }
-			),
+			Shape.tube({
+				{ -7.4, 1.6, 0 },
+				{ -4.6, -1.5, 0 },
+				{ -1.4, -1, 0 },
+				{ 0, 1.8, 0 },
+				{ 1.4, -1, 0 },
+				{ 4.6, -1.5, 0 },
+				{ 7.4, 1.6, 0 },
+			}, 0.72, { sides = 5, smooth = 2, colour = BROWN }),
 			0,
-			13,
-			0.5
+			9.6,
+			0.45
 		)
+		return lay(make, out)
+	end,
+	["toon/print_look"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, side in { -1, 1 } do
+			local function on(thing: any, x: number, y: number, z: number)
+				out:Add(thing, side * 14.5 + x, y, z)
+			end
+			on(oval(Shape, 15.6, 19.4, CLEAR), 0, -0.4, 0.46)
+			on(oval(Shape, 14, 18, 0x3A2116), 0, 0, 0.5)
+			on(oval(Shape, 11, 10.5, 0x8A5328), 0, -2.8, 0.54)
+			on(oval(Shape, 7, 5.4, 0xD8933F), 0, -4.4, 0.58)
+			on(oval(Shape, 7.6, 10, 0x24130D), 0, 0.4, 0.62)
+			on(oval(Shape, 5.2, 6, 0xFFFFFF), 2.7, 4.2, 0.68)
+			on(oval(Shape, 2.4, 2.6, 0xFFFFFF), -2.8, -4.2, 0.68)
+		end
+		return lay(make, out)
+	end,
+	["toon/print_glad"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, side in { -1, 1 } do
+			out:Add(
+				Shape.tube(
+					{ { -7, -2.4, 0 }, { -4, 1.8, 0 }, { 0, 3.4, 0 }, { 4, 1.8, 0 }, { 7, -2.4, 0 } },
+					1.25,
+					{ sides = 5, smooth = 2, colour = BROWN }
+				),
+				side * 14.5,
+				-0.5,
+				0.5
+			)
+		end
+		return lay(make, out)
+	end,
+	["toon/print_lean"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for layer = 0, 1 do
+			local line, grow = {}, if layer == 0 then 2 else 0
+			for i = 0, 40 do -- from one side over both shoulders to the other, and back below
+				local u = i / 40 * 2 - 1
+				table.insert(line, { u * (46 + grow), 6 + grow - 27 * math.abs(u) ^ 3.2 })
+			end
+			for i = 0, 20 do
+				local u = 1 - i / 20 * 2
+				table.insert(line, { u * (46 + grow), -21 - 9 * (1 - u * u) })
+			end
+			out:Add(flat(Shape, line, if layer == 0 then RIM else GHOST), 0, 0, layer * 0.14 - 0.4)
+		end
+		out:Add(oval(Shape, 40, 14, SHADE), 0, -3, -0.2)
 		return lay(make, out)
 	end,
 	["plush/print_quilt"] = function(make)

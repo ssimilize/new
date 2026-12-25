@@ -4,7 +4,7 @@
 	somebody in it who is not there. Then the toes ring, and a light runs south. The player keeps his hands all the time.
 
 		local print = Print.new(ctx, parent, Story, function() return hearts end, spark)
-		print:Step(dt, from)
+		print:Step(dt, from)      where she is
 		print:Play()              once more (pictures)
 		print:Destroy()
 ]]
@@ -12,7 +12,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local Face = require(script.Parent.Face)
+local Giant = require(script.Parent.Giant)
 local Thing = require(script.Parent.Minute.Thing)
+
+local SIZES = require(ReplicatedStorage.Content.Big).SIZES
 
 local V = Vector3.new
 local LAND = "toon"
@@ -21,6 +25,10 @@ local TOES = { V(-88, 0.3, 72), V(-32, 0.3, 104), V(32, 0.3, 104), V(88, 0.3, 72
 local SOUTH = { V(20, 1, 205), V(10, 1, 250), V(15, 1, 305), V(-10, 1, 352), V(-36, 1, 430), V(-32, 4, 620) } -- the brook
 local SEEN = 700
 local STANDS, TOE, RUNS, LONG = 6.4, 0.75, 10.5, 16 -- seconds: he is there; from one toe to the next; the light leaves; all of it
+local BLINKS, GLAD = 4.1, 5.05 -- seconds into it: a slow blink, and two glad arcs
+local LARGE, LONGER = 0.62, 1.28 -- its size, 1 = 76 studs across; so much longer, because one looks at it aslant
+local DRIFTS = { ["toon/lily"] = true, ["toon/duck"] = true } -- what makes room for it,
+local DRIFT, RIM = 2.6, V(80, 0, 45) -- in so many seconds, to this rim
 local NIGHT = { 19, 6 }
 local PITCH = { 0, 4, 7, 12 } -- the four toes, in half tones
 
@@ -73,39 +81,116 @@ function Print:Play()
 	self.play = { t = 0, way = if flat.Magnitude > 0.05 then flat.Unit else V(0, 0, -1), toes = 0 }
 end
 
--- He stands behind her, beyond the lake and up to the clouds; the water shows him upside down, the head towards the eye.
-function Print:_somebody(t: number, from: Vector3?)
-	local there = smooth(t / 1.6) * (1 - smooth((t - STANDS + 1.2) / 1.2))
+-- A slow blink: 1 = open.
+local function blink(t: number): number
+	return 1 - smooth(t / 0.32) + smooth((t - 0.46) / 0.42)
+end
+
+-- It leans in from behind her, over her shoulder, as large as the lake: so the water shows it upright beyond her, as it would show herself.
+-- It opens its eyes, looks to the side, down to her, at what sits on her shoulder; it blinks, slowly, and is glad.
+function Print:_somebody(t: number, from: Vector3?, tall: number)
+	local there = smooth(t / 1.4) * (1 - smooth((t - STANDS + 1) / 1))
 	if there <= 0.01 then
-		self:_drop("body")
-		self:_drop("head")
+		self:_leaves()
 		return
 	end
 	local way = self.play.way
-	-- The feet at the far shore; he bends down once he has seen what sits there.
-	local bends = smooth((t - 2.2) / 1.5)
-	local wave = 0.8 * math.sin(self.time * 1.7)
-	local feet = HEEL + way * 46 + V(0, 0.3, 0)
-	local lies = CFrame.lookAt(feet, feet + way) -- -z of the pieces are the feet: the head comes towards the eye
-	local body = self:_put("body", "toon/print_body")
-	body:At(lies, 0.62, V(1, 1, 1 - 0.1 * bends))
-	body:Veil(1 - 0.72 * there)
-	local side = 0
-	if from then
-		local to = from - feet
-		side = math.clamp(to:Dot(lies.RightVector) / 40, -1, 1)
+	local she = from or HEEL
+	-- Before her, but wholly on the water; it follows her softly.
+	local to = she + way * (28 + tall * 0.4) - HEEL
+	local far = math.sqrt((to.X / 60) ^ 2 + (to.Z / 22) ^ 2)
+	to = V(to.X, 0, to.Z) / math.max(1, far)
+	self.middle = if self.middle then self.middle:Lerp(to, 0.04) else to
+	local neck = HEEL
+		+ self.middle
+		- way * (30 * LARGE * LONGER + 18 * (1 - smooth(t / 1.6)))
+		+ V(0, 0.3 + 0.1 * math.sin(self.time * 1.7), 0)
+	local lies = Giant.lying(neck, way) * CFrame.Angles(0, math.rad(2.5) * math.sin(self.time * 0.9), 0)
+	self.face = self.face or Face.new(self.ctx, self.parent)
+	local eyes: any = { glad = true, tall = LONGER }
+	if t < GLAD then
+		local side = smooth((t - 1.7) / 0.3) * (1 - smooth((t - 2.4) / 0.3))
+		eyes = {
+			open = smooth((t - 1) / 0.7) * (if t > BLINKS then blink(t - BLINKS) else 1),
+			x = -0.9 * side + 0.5 * smooth((t - 3.4) / 0.3),
+			y = -smooth((t - 2.5) / 0.35),
+			tall = LONGER,
+		}
 	end
-	local head = self:_put("head", "toon/print_head")
-	head:At(
-		lies
-			* CFrame.new(side * 9 * bends, 0.12, 57 - 7 * bends + wave)
-			* CFrame.Angles(0, math.rad(-16) * side * bends + math.rad(2) * math.sin(self.time * 0.9), 0),
-		0.62 * (1 + 0.14 * bends)
-	)
-	head:Veil(1 - 0.8 * there)
+	self.face:At(lies, LARGE, eyes)
+	self.face:Veil(1 - 0.86 * there)
+	local lean = self:_put("lean", "toon/print_lean")
+	lean:At(lies * CFrame.new(0, -0.05, 0), LARGE, V(1, 1, LONGER))
+	lean:Veil(1 - 0.8 * there)
 end
 
-function Print:_sequence(dt: number, from: Vector3?)
+function Print:_leaves()
+	self:_drop("lean")
+	if self.face then
+		self.face:Destroy()
+		self.face, self.middle = nil, nil
+	end
+end
+
+-- From the saddle the water is a narrow stripe. The eye goes up behind her and looks down with her; she goes on riding as before.
+function Print:_rises(from: Vector3?, tall: number)
+	if self.camera or not from or tall > 40 then
+		return -- on a hill she looks down from high above anyway
+	end
+	self.camera = self.ctx.Stage.Camera:Take({
+		name = "Print",
+		priority = 20,
+		blend = 1.1,
+		fov = 58,
+		subject = function()
+			return self.at, self.tall, nil
+		end,
+		step = function()
+			local way = self.play and self.play.way or V(0, 0, -1)
+			local over = math.max(40, self.tall * 2)
+			local eye = self.at - way * over * 0.72 + V(0, over, 0)
+			return self.ctx.Stage.Camera.look(eye, self.at + way * 20), 58
+		end,
+	})
+end
+
+function Print:_sinks(seconds: number)
+	if self.camera then
+		self.camera:Release(seconds)
+		self.camera = nil
+	end
+end
+
+-- The leaves and the ducks drift to the rim when the water becomes glass, and come back afterwards.
+function Print:_clears(dt: number, open: boolean)
+	local Land = self.ctx:Get("Land")
+	self.open = math.clamp((self.open or 0) + (if open then dt else -dt) / DRIFT, 0, 1)
+	if open and not self.pads then
+		self.pads = {}
+		for _, row in Land:Things(HEEL.X, HEEL.Z, 62) do
+			if DRIFTS[row.recipe] then
+				local x, z = row.x - HEEL.X, row.z - HEEL.Z
+				local a = math.atan2(z, x) + (if row.recipe == "toon/duck" then 0.33 else 0)
+				table.insert(self.pads, {
+					row = row,
+					by = V(math.cos(a) * RIM.X - x, 0, math.sin(a) * RIM.Z - z),
+					late = (#self.pads * 7 % 9) / 30,
+				})
+			end
+		end
+	end
+	if self.pads then
+		for _, pad in self.pads do
+			local k = smooth((self.open - pad.late) / 0.7)
+			Land:Lay(pad.row, if k > 0 then CFrame.new(pad.by * k) else nil)
+		end
+		if self.open == 0 then
+			self.pads = nil
+		end
+	end
+end
+
+function Print:_sequence(dt: number, from: Vector3?, tall: number)
 	local play, Stage = self.play, self.ctx.Stage
 	local was = play.t
 	play.t += dt
@@ -113,14 +198,20 @@ function Print:_sequence(dt: number, from: Vector3?)
 	local function at(moment: number): boolean
 		return was < moment and t >= moment
 	end
-	self:_somebody(t, from)
+	self:_somebody(t, from, tall)
 	if at(0.05) then
+		self:_rises(from, tall)
 		Stage.Sound:Play("breath", { pitch = 0.5 })
 		Stage.Fx:Wave(HEEL, { size = 10 })
 	elseif at(3.4) then
 		-- And there it is, the light nobody has ever noticed.
 		self.spark:Glow()
 		Stage.Sound:Play("ready", {})
+	elseif at(GLAD) then
+		Stage.Sound:Play("giggle", { pitch = 0.6, volume = 0.7 })
+		Stage.Fx:Wave(HEEL + (self.middle or V(0, 0, 0)), { size = 8 })
+	elseif at(STANDS - 0.5) then
+		self:_sinks(1.2)
 	end
 	for i, toe in TOES do
 		local moment = STANDS + (i - 1) * TOE
@@ -169,6 +260,8 @@ Print.HEEL = HEEL
 
 function Print:Step(dt: number, from: Vector3?)
 	self.time += dt
+	local Mount = self.ctx:Get("Mount")
+	self.at, self.tall = from or self.at or HEEL, SIZES[(if Mount then Mount:Size() else 0) + 1].studs
 	local found = self:_found()
 	local eye = Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.Position or Vector3.zero
 	local far = (eye - HEEL).Magnitude
@@ -178,7 +271,7 @@ function Print:Step(dt: number, from: Vector3?)
 	self.found = found
 	local ready = not found and self.hearts() >= Config.PRINT
 	if self.play then
-		self:_sequence(dt, from)
+		self:_sequence(dt, from, self.tall)
 	end
 	local glass = (ready or self.play ~= nil) and far < SEEN
 	if glass then
@@ -187,6 +280,9 @@ function Print:Step(dt: number, from: Vector3?)
 		pane:Veil(0.42, 0.35)
 	else
 		self:_drop("glass")
+	end
+	if glass or self.pads then
+		self:_clears(dt, glass)
 	end
 	-- The toes: one after the other in the film, and at night for whoever has found it.
 	local hour = 12
@@ -211,6 +307,11 @@ function Print:Destroy()
 	if self.play and self.play.runner then
 		self.play.runner.trail:Stop()
 		self.play.runner.part:Destroy()
+	end
+	self:_sinks(0.3)
+	self:_leaves()
+	for _, pad in self.pads or {} do
+		self.ctx:Get("Land"):Lay(pad.row, nil)
 	end
 	for name in table.clone(self.things) do
 		self:_drop(name)

@@ -9,6 +9,7 @@
 ]]
 
 local Workspace = game:GetService("Workspace")
+local Face = require(script.Parent.Face)
 local Giant = require(script.Parent.Giant)
 local Lights = require(script.Parent.Lights)
 local Thing = require(script.Parent.Minute.Thing)
@@ -101,7 +102,7 @@ function Puddle:_looks(dt: number)
 	-- What it sees: first a little, then all of itself.
 	local seen = smooth((t - BOWED) / 1.2) * (1 - smooth((t - DROPS - 0.7) / 0.5))
 	if seen > 0.02 then
-		self.face = self.face or Thing.new(self.ctx.World.Kit, "toon/print_head", self.parent)
+		self.face = self.face or Face.new(self.ctx, self.parent)
 		local neck = self.heel - play.way * 6 + V(0, 0.2, 0)
 		self.face:At(
 			Giant.lying(neck, play.way) * CFrame.Angles(0, math.rad(glad * -6), 0),

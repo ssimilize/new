@@ -4,13 +4,15 @@
 
 		local giant = Giant.new(ctx, parent, tint?)       tint = somebody else of its kind
 		giant:Stand(feet, toward, scale, veil, pose?)      1 = 166 tall; toward = a point it faces; veil 0..1 = how much one sees through;
-		                                                   pose { lean, nod, turn, bow, squash } in degrees, squash 1 = as it is
+		                                                   pose { lean, nod, turn, bow, squash } in degrees, squash 1 = as it is;
+		                                                   eyes = what Face:At calls how, nil: glad
 		Giant.upright(feet, toward) -> CFrame              for whatever is drawn lying (top +z, face +y) and shall stand and face that
 		Giant.lying(neck, way) -> CFrame                   the same lying on water, its top the way it points
 		giant:Heart() -> Vector3                           where its lights come from
 		giant:Away()                                       gone, until the next Stand
 ]]
 
+local Face = require(script.Parent.Face)
 local Thing = require(script.Parent.Minute.Thing)
 
 local V = Vector3.new
@@ -40,7 +42,7 @@ function Giant:Stand(feet: Vector3, toward: Vector3, scale: number, veil: number
 	if not self.body then
 		local options = { colour = self.tint }
 		self.body = Thing.new(self.ctx.World.Kit, "toon/print_body", self.parent, options)
-		self.head = Thing.new(self.ctx.World.Kit, "toon/print_head", self.parent, options)
+		self.head = Face.new(self.ctx, self.parent, self.tint)
 	end
 	-- The pieces are drawn lying: their top is +z, their face +y.
 	local upright = Giant.upright(feet, toward)
@@ -54,7 +56,8 @@ function Giant:Stand(feet: Vector3, toward: Vector3, scale: number, veil: number
 	self.body:At(stands, scale, V(1 / math.sqrt(tall), 1, tall))
 	self.head:At(
 		stands * CFrame.new(0, 0.8 * scale, NECK * scale * tall) * CFrame.Angles(0, math.rad(p.nod or 0), 0),
-		scale
+		scale,
+		p.eyes
 	)
 	self.body:Veil(veil)
 	self.head:Veil(veil * 0.9)
