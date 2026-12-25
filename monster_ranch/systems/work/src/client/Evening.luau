@@ -208,10 +208,11 @@ function Evening:_look(): (CFrame, number, Vector3)
 	local way = (to.Position - middle) * Vector3.new(1, 0, 1)
 	way = if way.Magnitude > 1 then way.Unit else self.yard.plot.LookVector
 	local side = Vector3.new(way.Z, 0, -way.X)
-	local far = 8 + tall * 1.15
+	local far = 6 + tall * 1.35
 	local turn = 0.35 + 0.16 * math.sin(self.time * 0.16)
 	local from = middle + (side * math.sin(turn) - way * math.cos(turn)) * far + Vector3.new(0, far * 0.52, 0)
-	return CFrame.lookAt(from, middle + way * 1.2), 48, middle
+	-- they lie in the upper half: under it stand the line and the buttons
+	return CFrame.lookAt(from, middle - Vector3.new(0, 1.6 + far * 0.07, 0)), 48, middle
 end
 
 function Evening:_film(name: string, step: (number) -> (CFrame, number, Vector3?))
@@ -272,10 +273,10 @@ function Evening:_tray()
 			button("WorkGoodNight", -36, night, { Icon = "moon", Tone = "main" })
 			button("WorkUp", 30, up, { Text = "Get up", Width = 130, Tone = "soft" })
 		elseif next(self.crew.rows) then
-			button("WorkUp", -165, up, { Text = "Get up", Width = 130 })
-			button("WorkTonight", -25, function()
+			button("WorkUp", -200, up, { Text = "Get up", Width = 130 })
+			button("WorkTonight", -60, function()
 				self:Open()
-			end, { Text = "Who works tonight?", Width = 190, Tone = "soft" })
+			end, { Text = "Who works tonight?", Width = 260, Tone = "soft" })
 		else
 			button("WorkUp", -65, up, { Text = "Get up", Width = 130 })
 		end
