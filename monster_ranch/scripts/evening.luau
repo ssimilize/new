@@ -5,6 +5,7 @@
 		lune run scripts/evening -- --brief           only the table
 		lune run scripts/evening -- --nonsense 60     before each step 60 seconds of a player who taps everything and walks off
 		lune run scripts/evening -- --players 3       so many newcomers on one server, each at her own pace: a table of who came when, and what stopped whom
+		lune run scripts/evening -- --pair 10         two friends for ten minutes: for each minute what they did together (evening/Pair)
 		lune run scripts/evening -- --from hill --to giant     only these steps; it goes on from what the step before left in
 		                                              build/evening/<step>.json (every run writes it after every step)
 		lune run scripts/evening -- --phone --from gap --to gap       with the real client beside it (evening/Thumb): the bot presses what
@@ -113,7 +114,9 @@ local ok, err = xpcall(function()
 	local bot = Bot.new(t, options)
 	bot.trace = options.trace
 	local text
-	if options.players > 1 then
+	if options.pair then
+		text = require("./evening/Pair").play(bot, t, options)
+	elseif options.players > 1 then
 		text = Bot.crowd(
 			Bot.together(bot, options.players, function(one)
 				return { bot = one, rows = Bot.play(one, plan(one), options) }
@@ -138,6 +141,7 @@ local ok, err = xpcall(function()
 	end
 	if
 		options.players == 1
+		and not options.pair
 		and options.day == 1
 		and not options.from
 		and not options.phone
