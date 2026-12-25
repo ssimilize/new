@@ -53,7 +53,18 @@ return function(t)
 				waited += 0.1
 			end
 			local kite = w.Client:Mine()
-			expect(kite ~= nil).toBe(true)
+			if not kite then
+				local why = {}
+				for i, problem in c:Problems() do
+					why[i] = string.sub(tostring(problem), 1, 300)
+				end
+				error(
+					"no kite; the server says "
+						.. tostring(w.Mount:Busy(p))
+						.. "; "
+						.. table.concat(why, " | ", 1, math.min(4, #why))
+				)
+			end
 			expect(waited < 1.6).toBe(true) -- she stands there, and has it
 			-- The answer to the thumb: within a tenth of a second it moves.
 			c:Advance(1.5, FRAME)

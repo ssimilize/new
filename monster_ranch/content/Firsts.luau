@@ -398,6 +398,14 @@ local List: { Row } = {
 		cap = { 0x35CFC2, 0xFFF1DC, "anchors" },
 	},
 	{
+		id = "kites",
+		name = "The kite that giggles",
+		when = "Kites.Flown",
+		opens = "kites",
+		built = false,
+		cap = { 0x5AB8F5, 0xFF7FA8, "kites" },
+	},
+	{
 		id = "bell",
 		name = "The bell nobody reaches",
 		when = "Tasks.Done",

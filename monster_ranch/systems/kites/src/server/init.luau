@@ -18,7 +18,8 @@
 	  Kites:Of(player) -> kite, hill | nil           Kites:Now(hill) -> wind | nil       Kites:Lines(hill) -> { sun, things }
 
 	Cheats    A client says where she stands, 10 studs to either side at most. Size, touch, rope and sheep are the server's. Whoever holds a rope and
-	          does nothing gets no star: a minute counts only when something has hung on in it, FULL of them a day on each hill,
+	          does nothing gets no star: a minute counts only when something has hung on in it and she herself has changed her size or walked
+	          in it (a horse left alone hangs in the middle lane, and things touch it by themselves). FULL of them a day on each hill,
 	          every further one a tenth (Config.AFTER).
 ]]
 
@@ -38,6 +39,7 @@ local NEAR = 520 -- studs: with nobody so near the children stay at home
 local Kites = {
 	Name = "Kites",
 	Dependencies = { "Bag", "Big", "Land", "Mount" },
+	OptionalDependencies = { "Caps", "Hud" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -47,7 +49,7 @@ local Kites = {
 }
 
 local ctx: any, Bag: any, Big: any, Land: any, Mount: any
--- [hill] = { gusts, long, kites = { [key] = { flight, items, at = next item, player?, size, minutes, sheeps, tick, hill = when it sat down } }, blew = day,
+-- [hill] = { gusts, long, kites = { [key] = { flight, items, at = next item, player?, size, minutes, does, sheeps, tick, hill = when it sat down } }, blew = day,
 --            rest = when the next one may come, stood = { [player] = since }, left = { [player] = true }, met = { [pair] = when } }
 local winds: { [string]: any } = {}
 local holds: { [any]: { hill: string, key: string } } = {}
@@ -170,7 +172,8 @@ local function add(id: string, key: string, place: number, more: any): any
 		items = Wind.stream(see.seed, place, wind.gusts, wind.long),
 		at = 1,
 		size = kite.size,
-		minutes = {},
+		minutes = {}, -- [minute] = true: something has hung on
+		does = {}, -- [minute] = true: she did something
 		sheeps = 0,
 	}
 	dirty(id, key)
@@ -191,6 +194,8 @@ function Kites:Hold(player: any, id: string?, place: number?): boolean
 	local see = row(hill)
 	if not see or holds[player] or not Mount:Lead(player) or see.till - ctx:Exact() < 8 then
 		return false
+	elseif not Big:Givers(player) then
+		return false -- a round of something else has her lights: a peg does not take her out of it
 	end
 	local n = place
 	if not n then
@@ -244,8 +249,8 @@ local function pay(player: any, id: string, live: any): number
 		save.days[id] = day
 	end
 	local count = 0
-	for _ in live.minutes do
-		count += 1
+	for minute in live.minutes do
+		count += if live.does[minute] then 1 else 0
 	end
 	if count == 0 then
 		return 0
@@ -375,6 +380,7 @@ local function fly(id: string, key: string, live: any, t: number, dt: number)
 	end
 	if size ~= kite.size then
 		kite.size = size -- the others see her fly with it
+		live.does[math.floor(t / 60)] = true
 		dirty(id, key, "size")
 	end
 	live.size = size
@@ -399,14 +405,24 @@ local function fly(id: string, key: string, live: any, t: number, dt: number)
 	end
 end
 
+-- What the hill makes of her size is not her doing.
+local function made(id: string, key: string, live: any)
+	local kite, size = row(id).kites[key], Big:Size(Mount:Lead(live.player))
+	if kite.size ~= size then
+		kite.size = size
+		dirty(id, key, "size")
+	end
+end
+
 -- There is room for one mountain on a mountain, and not for long.
 local function mountains(id: string, now: number)
 	local sits = nil
-	for _, live in winds[id].kites do
+	for key, live in winds[id].kites do
 		if live.player and live.size == 3 then
 			live.sat = live.sat or now
 			if now - live.sat > Config.SITS then
 				Big:SetSize(live.player, Mount:Lead(live.player), 2)
+				made(id, key, live)
 				live.sat = nil
 			else
 				sits = live
@@ -415,13 +431,20 @@ local function mountains(id: string, now: number)
 			live.sat = nil
 		end
 	end
-	for _, live in winds[id].kites do
+	for key, live in winds[id].kites do
 		local lights = if sits and sits ~= live then Config.LESS else Config.LIGHTS
 		if live.player and live.lights ~= lights then
 			live.lights = lights
 			Big:Play(live.player, lights, WHY)
+			made(id, key, live)
 		end
 	end
+end
+
+-- Two who have hidden each other do not meet.
+local function apart(a: any, b: any): boolean
+	local Hud = ctx:GetSystem("Hud")
+	return a.player ~= nil and b.player ~= nil and Hud ~= nil and Hud:Hidden(a.player, b.player)
 end
 
 local function noses(id: string, now: number)
@@ -443,7 +466,11 @@ local function noses(id: string, now: number)
 			local one, two = a.live.flight, b.live.flight
 			local far = math.sqrt((a.x - b.x) ^ 2 + (one.y - two.y) ^ 2 + (one.out - two.out) ^ 2)
 			local pair = if a.key < b.key then a.key .. b.key else b.key .. a.key
-			if far < math.min(reach, Config.CLOSEST) and now - (wind.met[pair] or -1e9) > Config.NOSES then
+			if
+				far < math.min(reach, Config.CLOSEST)
+				and now - (wind.met[pair] or -1e9) > Config.NOSES
+				and not apart(a.live, b.live)
+			then
 				wind.met[pair] = now
 				for _, both in { { a, b }, { b, a } } do
 					local me, other = both[1], both[2]
@@ -559,11 +586,28 @@ function Kites.Init(context)
 		local x = math.clamp(math.round(args.x * 2) / 2, -Config.FAR, Config.FAR)
 		if x ~= kite.x and x == x then
 			kite.x = x
+			local live = winds[id :: string].kites["u" .. player.UserId]
+			live.does[math.floor((ctx:Exact() - row(id :: string).from) / 60)] = true
 			dirty(id :: string, "u" .. player.UserId, "x")
 		end
 		return {}
 	end)
 	ctx:Every(TICK, step)
+end
+
+-- Her cap hangs over the hill on which the wind blows just now.
+function Kites.Start()
+	local Caps = ctx:GetSystem("Caps")
+	if Caps then
+		Caps:Register("kites", function(_player, land)
+			for id, hill in Config.HILLS do
+				if row(id) and (not land or hill.land == land) then
+					return { x = hill.x, z = hill.z }
+				end
+			end
+			return nil
+		end)
+	end
 end
 
 function Kites.PlayerRemoving(player)

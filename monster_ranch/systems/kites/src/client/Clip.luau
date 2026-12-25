@@ -98,21 +98,25 @@ local Clip = {}
 
 function Clip.wear(critter: any, name: string?)
 	local puppet = critter.puppet
+	local player = puppet and puppet.player
+	if player then
+		for each, clip in CLIPS do
+			player.clips[each] = player.clips[each] or clip -- a body of another form has a library of its own
+		end
+	end
 	local act = critter.kiteAct
-	if act and (act.stopping or act.own ~= name) then
+	if act and (act.stopping or act.own ~= name or critter.kitePuppet ~= puppet) then
 		if not act.stopping then
 			act.handle:Stop()
 		end
 		critter.kiteAct, act = nil, nil
 	end
-	if not name or act or not puppet or not puppet.player then
+	if not name or act or not player then
 		return
 	end
-	local clips = puppet.player.clips
-	clips[name] = clips[name] or CLIPS[name]
-	local new = critter:_begin("fly", {})
+	local new = critter:_begin("own", {})
 	new.own = name
-	critter.kiteAct = new
+	critter.kiteAct, critter.kitePuppet = new, puppet
 end
 
 return Clip
