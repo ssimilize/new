@@ -46,7 +46,7 @@ State when it begins: 45 to 60 minutes played, Toon only, home step 2, three lig
 ## 3. If she comes back after three hours, or after three weeks
 
 - **The same day again:** no morning. She stands where she lives, and the light on her shoulder goes to what is nearest to being finished.
-- **After weeks:** the same morning, never a reproach, never a pile: at most four things say something by themselves (`NUMBERS.md` 20.11); everything else waits in its place. New lands that opened meanwhile come one by one, never two within seven days (20.2).
+- **After weeks:** the same morning, never a reproach, never a pile: **one** thing tells, up to four others only glow, and nothing begins before she has taken a step of her own (`NUMBERS.md` 20.11, D168); everything else waits in its place. From three days away the one thing is that somebody has missed her; from two weeks on somebody has kept something for her. New lands that opened meanwhile come one by one, never two within seven days (20.2).
 
 ## 4. What the bot measures
 

@@ -51,7 +51,7 @@ She comes shortly before dusk (18:24 in the lands). Night falls at minute 2, the
 
 ## 4. Somebody comes back after two weeks: the same evening
 
-- She wakes at her own gate, never in the middle of a land. **At most four things say something**; the rest waits in its place without a number on it.
+- She wakes at her own gate, never in the middle of a land. **One thing tells, and that one is somebody who has kept something for her; up to four others only glow** (`NUMBERS.md` 20.11, D168); the rest waits in its place without a number on it.
 - Her eggs did not wait: one hatched each morning beside the largest sleeper. A row of little ones who have only heard of her stands at the cradles.
 - The bell in the yard is the one new thing at home, and it trembles until she has rung it once. First night: nobody can lose it.
 - Nothing was lost: no light, no friend, no heart, no row. The champions can be won again, the flag in the yard is still up, the sunrises she slept through are simply over; the first cap flies when she rides out.
