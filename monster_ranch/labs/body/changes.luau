@@ -132,7 +132,7 @@ for _, line in lines do
 						if step > jump then
 							jump, at_ = step, since
 						end
-						if ONLY and FROM and TO and since % 4 == 1 then
+						if ONLY and FROM and TO and since % 4 == 1 or ONLY and FROM and TO and since < 26 then
 							print(
 								string.format(
 									"%s %3d tall %5.1f y %5.1f eye off %6.1f %6.1f %6.1f focus y %5.1f near %.2f over %.0f share %.2f%s",

@@ -65,6 +65,10 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
   way in one frame. Whoever stands around her, or comes too fast, is not drawn at all for half a second: skin and black line are one mesh, so half a
   body would be torn ink. The one she rides is always drawn; the eye goes over her wings on its way to the hero on her head.
   Proof: `lune run labs/body/eyes` (fifty places, large ones walk by, grow, she shrinks beside them).
+- **Another size keeps her in the middle.** Only the way she goes is followed softly; how high her head is counts at once. A hill becomes a kitten in a
+  quarter of a second, the picture swoops down behind her and the world shoots up around it. From the whole hill to the seat behind the hero the eye
+  flies an arc over wings, lanterns and castle, looked for before it sets off (`Eye:_arc`). Proof: `lune run labs/body/changes [line] [from] [to]`.
+- **`Mount:Pace(name, fn)`** makes her slower (0.2 to 1.2 of her size) for a round. The server need not know: slower is always believed.
 - **No eye behind a black line.** Around the dog and all else that lies on the ground of Toon is a line up to two studs off the skin; an eye in between
   sees black. `shared/Ink` says how low an eye may go there, as if a ball as thick as the line rolled over the skin; the guard of every camera asks it
   (`Camera:Ink`). Proof: `lune run labs/body/rides` (over the dog, his tongue, the pond's rim, between the trees, four sizes) and `... rides stands`.
