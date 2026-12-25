@@ -43,7 +43,10 @@ return function(s)
 		return d:See().inside.rooms.r3.phase == "dizzy"
 	end, 20)
 	s:Step(0.6)
+	-- Behind her: he has run past her into the wall. From the middle of the wagon, looking back.
+	f:At((s.CFrame or CFrame).new(d.Mount:Where(d.p).x, Config.UNDER, 0), { 6, 9, -148 }, { -1, 5, -119 }, 60)
 	s:Shot("6 stars")
+	f:Eyes()
 	d:Follow(function()
 		return d:See().inside.rooms.r3.phase == "flies"
 	end, 20)

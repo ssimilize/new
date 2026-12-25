@@ -291,7 +291,7 @@ kit["train/in_sky"] = function(make)
 	local out = Shape.sheet(230, 70, {
 		cells = { 23, 14 },
 		at = function(u, v)
-			return 0, 35 - v * 70, (u - 0.5) * 230
+			return 0, 35 - v * 70, (0.5 - u) * 230 -- its painted side looks to +x
 		end,
 	})
 	out:Paint(function(_, y)

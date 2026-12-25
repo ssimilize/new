@@ -1,4 +1,4 @@
-"""Draws the shots of dry.spec: python systems/train/tools/draw.py story [part of a label]. The painter is the glance of the land."""
+"""Draws the shots of dry.spec: python systems/train/tools/draw.py story [part of a label: that one alone, large]. The painter is the glance of the land."""
 import json, re, subprocess, sys
 from pathlib import Path
 name, only = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""
@@ -20,4 +20,4 @@ s = Path("systems/land/tools/glance/glance.py").read_text(encoding="utf8").repla
 s = s.replace("for name, at, scale, colour in v[\"things\"]:", "for name, at, scale, colour, *form in v[\"things\"]:").replace("p = (V * scale) @ R.T", "p = (V * scale * np.array(form[0] if form else (1, 1, 1), np.float32)) @ R.T")
 s = s.replace("img = np.where(hit[..., None], img * (1 - fog)", "img = np.where(hit[..., None], img * (1 - fog)")
 (D / "glance_dry.py").write_text(s, encoding="utf8")
-print(run(sys.executable, str(D / "glance_dry.py"), "x", "--keep", "--size", "800x450", "--out", str(D / f"{name}.jpg")).stdout.strip().splitlines()[-1])
+print(run(sys.executable, str(D / "glance_dry.py"), "x", "--keep", "--size", "1600x900" if only else "800x450", "--out", str(D / f"{name}{only}.jpg")).stdout.strip().splitlines()[-1])
