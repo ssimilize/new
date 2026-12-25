@@ -3,7 +3,8 @@
 
 		Kit.Slide{ Value = Live 0 to 1, Width, Steps = 10, Changed }      a button on a thread: sewn as far as it is
 		Kit.Switch{ Value = Live yes or no, Changed }                     a button beside its hole, or through it
-		Kit.Pick{ Value = Live id, Width, Rows = { { id, text, raw? } }, Changed }   patches in a row; the chosen one is sewn on
+		Kit.Pick{ Value = Live id, Width, Rows = { { id, text, raw?, colour? } }, Changed }   patches in a row; the chosen one is sewn
+		    on. colour (a Color3 or a function): a dot of it stands there instead of the word, for what needs no reading
 
 	Value is written here. All three work with a finger, a mouse, keys and a pad (A goes on by one step).
 ]]
@@ -221,18 +222,36 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 								Size = UDim2.fromOffset(wide, 36),
 							})
 						end,
-						Kit.Letters({
-							Text = row.text,
-							Raw = row.raw,
-							Tall = 12,
-							On = function()
-								return if chosen() then "main" else "page"
-							end,
-							Most = wide - 18,
-							AnchorPoint = CENTRE,
-							Position = UDim2.fromScale(0.5, 0.5),
-							ZIndex = 3,
-						}),
+						if row.colour
+							then Make("Frame", {
+								Name = "Dot",
+								Size = UDim2.fromOffset(22, 22),
+								AnchorPoint = CENTRE,
+								Position = UDim2.fromScale(0.5, 0.5),
+								BackgroundColor3 = row.colour,
+								ZIndex = 3,
+								Children = {
+									Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+									Make("UIStroke", {
+										Color = function()
+											return Kit.Stuff().page.text
+										end,
+										Thickness = 2.5,
+									}),
+								},
+							})
+							else Kit.Letters({
+								Text = row.text,
+								Raw = row.raw,
+								Tall = 12,
+								On = function()
+									return if chosen() then "main" else "page"
+								end,
+								Most = wide - 18,
+								AnchorPoint = CENTRE,
+								Position = UDim2.fromScale(0.5, 0.5),
+								ZIndex = 3,
+							}),
 					},
 				})
 				return Make("TextButton", {

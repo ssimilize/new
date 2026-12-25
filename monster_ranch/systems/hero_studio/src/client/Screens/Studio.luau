@@ -38,7 +38,7 @@ local TIERS = { 0x9FB0C8, 0x54B9FF, 0xA06BFF, 0xFF9A2E, 0xFF5FA8 }
 local WALLS = { 0xDCE6F2, 0xBFE4FF, 0xDCC8FF, 0xFFDDA8, 0xFFC4DE }
 
 local PAINTS = {
-	face = { { "skin", "Skin" }, { "eye", "Eyes" }, { "eye2", "Glow in them" }, { "brow", "Brows" } },
+	face = { { "skin", "Skin" }, { "eye", "Eyes" }, { "eye2", "Glow" }, { "brow", "Brows" } },
 	hair = { { "hair", "Hair" }, { "tip", "Tips" }, { "brow", "Brows" } },
 	outfit = {
 		{ "main", "First" },
@@ -927,7 +927,15 @@ return {
 						Tabs = (function()
 							local list = {}
 							for i, channel in channels do
-								list[i] = { id = channel[1], text = channel[2] }
+								local which = channel[1]
+								-- On her clothes a part is known by the colour it has: "TERCEIRA" does not fit a phone's button.
+								list[i] = {
+									id = which,
+									text = channel[2],
+									colour = channels == PAINTS.outfit and function()
+										return colour(state:Shade(which), which)
+									end or nil,
+								}
 							end
 							return list
 						end)(),

@@ -76,7 +76,7 @@ local function sew(ctx: any, Kit: any): any
 	function UI.Tabs(props: any): any
 		local rows = {}
 		for i, tab in props.Tabs do
-			rows[i] = { id = tab.id, text = tab.text }
+			rows[i] = { id = tab.id, text = tab.text, colour = tab.colour }
 		end
 		return Kit.Pick(place(props, { Value = props.Value, Width = props.Wide or 300, Rows = rows }))
 	end
