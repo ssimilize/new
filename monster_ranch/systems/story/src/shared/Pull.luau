@@ -15,7 +15,7 @@
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
 		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
-		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn,
+		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn, up = the key of the one who is up,
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
@@ -374,7 +374,7 @@ local function stones(state: any, land: string): any
 	local C, Event = require(Hills.Config) :: any, require(Hills.Event) :: any
 	for _, row in C.Rows do
 		if row.land == land and row.friend then
-			if table.find(state.heard or {}, row.key) then
+			if state.up == row.key or table.find(state.heard or {}, row.key) then
 				return nil -- somebody has called him, he only waits for his turn
 			end
 			local x, z = Event.world(row, C.STONES[2][1], C.STONES[2][2])
@@ -604,7 +604,9 @@ local STILL: { [string]: (any, any) -> (boolean?, any) } = {
 		return nil, state.waits and state.site or nil
 	end,
 	stones = function(state, goal)
-		return (state.friends or {})[goal.land] == true or table.find(state.heard or {}, goal.key) ~= nil,
+		return (state.friends or {})[goal.land] == true
+			or state.up == goal.key -- she sees the ground rise
+			or table.find(state.heard or {}, goal.key) ~= nil,
 			goal
 	end,
 	cord = function(state, goal)

@@ -187,6 +187,7 @@ function Guide:State(at: Vector3): any
 		friends = Store:Get("profile.Hills.friends"),
 		pulled = Store:Get("profile.Hills.pulls"),
 		heard = Store:Get("global.Hills.waits") or {},
+		up = (Store:Get("global.Hills.awake") or {}).key,
 		shown = shown,
 		lamps = {
 			lit = Store:Get("session.Home.lights") or 0,

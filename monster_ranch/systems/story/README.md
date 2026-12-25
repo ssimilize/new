@@ -17,7 +17,12 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
   over by itself, and whoever taps while she rises (`shared/Over`) goes through a ring; the long one goes through a puddle.
 - **The bridge**: somebody large sits on it. A written fight that cannot be lost, then it comes along, whatever the ring or the hands answer.
 - **Nobody is told where to go.** When she stands for ten seconds the gold light on her shoulder flies a little way ahead and comes back
-  (`client/Spark`). Where to is `shared/Pull`: the awake hill first, then the next thing of the evening, then whatever is near.
+  (`client/Spark`). Where to is `shared/Pull`: the awake hill first, then the next thing of the evening, then whatever is near. It
+  holds on to that one goal (`shared/Lead`) until she is there, stands over it, shows the body or the spot with a finger, and dances
+  round her when it is done. What she has stood before for more than a minute does not call again today.
+- **Who has something to settle with her sees her first** (`server/Greet`): it turns, hops, and the match begins when she walks up to it.
+- **All her light into the first friend** (`server/Pour`, `client/Pour`): Mama lands on its head as a kitten. A tap on a size is a size
+  and nothing else; Mama takes her up again once nobody has tapped for a while.
 - **Hearts are flowers**: ten beds in ten colours on the back of the sleeping dog (`client/Bloom`), so one counts them from anywhere.
 - **What the Baron did to a land**, one story each, and her own: the same mill is still small for the player beside her.
   - *Toon* (`server/Toon`, `client/Washing`): the biggest underpants of the world. Three ropes and one wind, then the lights back to the mill.
@@ -46,13 +51,15 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
   Painted dips a finger (`Plate`), Fluff cannot sleep because of a pea (`Pea`).
   In each of them somebody enormous gives a little of its Big away, and nobody says to whom.
 - **The first photo** is a memory of the whole team (cue `Hud.Photo`).
-- **The eye** (`client/Eye`): the hill opens one eye, looks at her, and goes one step west.
+- **The eye** (`client/Eye`): the hill opens its eyes, looks at her, then at the light on her shoulder, is glad, and goes one step west.
 
 ## Decided here
 
 - The story gives nothing itself. It counts what other systems tell it, and `Seen` is only for films.
 - A land's story is a module with `Do`, `Step` and `Gone`, and one action `Do { id }` that goes to the land she stands in.
 - A wrong body gets no answer: no red, no text. The prompt simply asks for the right one and changes her with the same tap.
+- Full hands empty themselves before a great moment (`server/Purse:Take`): the light in the story's things comes back to her first.
+- What she carries is known on both sides, also over a border: the thread and the tub slip out of her hand, and she hears it.
 - Nothing can be lost. Lambs she carries away are in the fur again; whoever gives up as the wind has its lights back.
 - A film that takes her hands away lasts 6 seconds at most; that is only the eye.
 
@@ -62,5 +69,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
 - The first minute on the real client with a phone's screen: `film_*`. `film_cover` starts under the cover of the game, `film_frames`
   looks whether what a cut is about is in its picture. The rest of the evening in the same way: `phone_*`.
 - Pictures: `preview/*.scene.luau`; `first` is the whole first minute, `models` what the story builds, near.
+- Behind the light only: `lune run scripts/evening -- --follow --minutes 45 --days 2`. Every goal has to end in something she sees; what
+  does not is listed with its reason.
 - The whole evening with the bot's diary: `lune run scripts/evening`. It keeps the player after every step, so a fault is tried again
   alone: `-- --from pocket --to place`.

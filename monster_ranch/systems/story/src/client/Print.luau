@@ -105,7 +105,7 @@ function Print:_somebody(t: number, from: Vector3?, tall: number)
 	local neck = HEEL
 		+ self.middle
 		- way * (30 * LARGE * LONGER + 18 * (1 - smooth(t / 1.6)))
-		+ V(0, 0.3 + 0.1 * math.sin(self.time * 1.7), 0)
+		+ V(0, 0.55 + 0.1 * math.sin(self.time * 1.7), 0)
 	local lies = Giant.lying(neck, way) * CFrame.Angles(0, math.rad(2.5) * math.sin(self.time * 0.9), 0)
 	self.face = self.face or Face.new(self.ctx, self.parent)
 	local eyes: any = { glad = true, tall = LONGER }
@@ -121,7 +121,7 @@ function Print:_somebody(t: number, from: Vector3?, tall: number)
 	self.face:At(lies, LARGE, eyes)
 	self.face:Veil(1 - 0.86 * there)
 	local lean = self:_put("lean", "toon/print_lean")
-	lean:At(lies * CFrame.new(0, -0.05, 0), LARGE, V(1, 1, LONGER))
+	lean:At(lies * CFrame.new(0, -0.15, 0), LARGE, V(1, 1, LONGER))
 	lean:Veil(1 - 0.8 * there)
 end
 

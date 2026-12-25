@@ -100,7 +100,12 @@ return {
 		return { make.Craft.piece(pool(make.Shape, 172, 100, GLASS, 40), "SmoothPlastic") }
 	end,
 	["toon/print_toe"] = function(make)
-		return { make.Craft.piece(pool(make.Shape, 44, 44, 0xFFE58A, 24), "Neon", { light = true }) }
+		-- Light in water is deepest in the middle: one flat tone would be a plate.
+		local out = pool(make.Shape, 44, 44, 0xFFA630, 24)
+		for i, tone in { 0xFFC04A, 0xFFD975, 0xFFF0B8 } do
+			out:Add(pool(make.Shape, 44 - i * 10, 44 - i * 10, tone, 22), 0, i * 0.12, 0)
+		end
+		return { make.Craft.piece(out, "Neon", { light = true }) }
 	end,
 	["toon/print_body"] = function(make)
 		local Shape = make.Shape
@@ -347,16 +352,22 @@ return {
 	},
 	["toon/print_hair"] = function(make)
 		local Shape = make.Shape
+		-- It lies on the water in one long wave, and its tip is a curl.
 		local line = {}
-		for i = 0, 10 do
-			local t = i / 10
+		for i = 0, 9 do
+			local t = i / 9
+			table.insert(line, { t * 74 - 48, 1 + 2.4 * sin(t * pi), 15 * sin(t * 5.2) })
+		end
+		local last = line[#line]
+		for i = 1, 7 do
+			local a, r = i * 0.82, 9 - i * 0.95
 			table.insert(
 				line,
-				{ (t - 0.5) * 96, 1.2 + 5 * sin(t * pi) * (0.6 + 0.4 * sin(t * 9)), 15 * sin(t * 5.2) }
+				{ last[1] + 9 + r * sin(a - 1.4), 1 + 0.5 * i, last[3] + 2 + r * -cos(a - 1.4) }
 			)
 		end
 		local hair = Shape.tube(line, function(t)
-			return 0.35 + 1.5 * sin(math.min(1, t * 1.15) * pi * 0.8)
+			return 0.22 + 0.75 * sin(math.min(1, t * 1.1) * pi * 0.85)
 		end, { sides = 6, smooth = 2, colour = Ink.GOLD, soft = 180 })
 		return { make.Craft.piece(hair, "Neon", { light = true }) }
 	end,

@@ -98,7 +98,12 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 	end
 	local has: { [string]: boolean } = {}
 	for _, row in if Wild and Friends.Has then Wild:Near(at.x, at.z, ROUND) else {} do -- the nearest first
-		if not row.only and not row.way and Big.cost(row.size) <= pool then
+		if
+			not row.only
+			and not row.way
+			and Big.cost(row.size) <= pool
+			and not (Wild.Waits and Wild:Waits(player, row.key)) -- it lies under a blanket for her
+		then
 			if has[row.line] == nil then
 				has[row.line] = Friends:Has(player, row.line)
 			end

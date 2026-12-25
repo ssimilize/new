@@ -283,6 +283,7 @@ return function(t)
 			local heard = state({ seen = all, sewn = rich, heard = { call.key } })
 			expect((Pull.still(heard, call))).toBe("done") -- he has heard it: the light need not stand there until he has his turn
 			expect(Pull.where(heard).id ~= "stones").toBe(true)
+			expect((Pull.still(state({ seen = all, sewn = rich, up = call.key }), call))).toBe("done") -- or he gets up at once
 			expect(go({ sewn = rich, need = 7 }).id).toBe("champion") -- six hearts: now Grandpa Bean gets up as well
 			expect(go({ sewn = rich, friends = { toon = true } }).id ~= "stones").toBe(true)
 		end)
