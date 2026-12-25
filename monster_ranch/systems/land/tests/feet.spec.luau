@@ -151,6 +151,62 @@ return function(t)
 			expect(duck.aside).toBe(nil)
 		end)
 
+		it("lays a thing down while it takes its size, and stands it up again where it was", function()
+			local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+			local Land, Mount = h:System("Land"), h:System("Mount")
+			local p = h:Join(15)
+			local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount" } })
+			c:Advance(0.5)
+			Mount:Put(p, 40, Land:Height(40, -60), -60, "spec")
+			c:Advance(5)
+			local stream, CFrame = c.kernel:Get("Land")._stream, c.globals.CFrame
+			local function pieces(thing: any): { any }
+				local list = {}
+				for _, part in thing:GetDescendants() do
+					if part:IsA("BasePart") then
+						table.insert(list, { at = part.CFrame.Position, size = part.Size, part = part })
+					end
+				end
+				return list
+			end
+			local one, was
+			for _, it in stream._all do
+				if not one and it.thing and not it.life and not it.row.on and it.thing:IsA("Model") then
+					was = pieces(it.thing)
+					one = if #was > 1 then it else nil
+				end
+			end
+			expect(one ~= nil).toBe(true)
+			c.world:Run(function()
+				stream:_again(one.row, one.factor * 0.5)
+			end)
+			c:Advance(0.1)
+			expect(one.swing ~= nil).toBe(true)
+			local down = CFrame.new(0, -300, 0)
+			c.world:Run(function()
+				stream:Lay(one.row, down)
+			end)
+			c:Advance(1.5)
+			expect(one.swing).toBeNil()
+			local function off(
+				by: number
+			): number -- the piece that is farthest from where it was, `by` studs lower
+				local most = 0
+				for i, now in pieces(one.thing) do
+					local up = now.at - was[i].at
+					most = math.max(most, math.abs(up.X), math.abs(up.Y + by), math.abs(up.Z))
+					most = math.max(most, (now.size - was[i].size).Magnitude)
+				end
+				return most
+			end
+			expect(off(300) < 0.02).toBe(true)
+			c.world:Run(function()
+				stream:Lay(one.row, nil)
+			end)
+			c:Advance(0.2)
+			expect(off(0) < 0.02).toBe(true)
+		end)
+
 		it(
 			"leaves no plate of a mushroom in a round of grass that lies: what is no plant is under the ground",
 			function()

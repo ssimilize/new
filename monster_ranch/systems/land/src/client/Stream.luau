@@ -40,6 +40,7 @@ local STAY = 1.12 -- shown until so much farther
 local BUCKETS = 6
 local LOOK = 160 -- studs in which going and coming is shown
 local SWING = 0.45 -- seconds in which a thing takes its new size
+local ENDS = 5 -- frames in which it has it before Life lets go: what is far off is drawn in every fourth only
 local ROOM = 3.5 -- studs between the eye and what swims by
 local SWIMS, HOMEWARD, ROUND = 34, 9, 1.6 -- studs: the tallest that goes aside; studs a second on its way home; radians a second round the eye
 local clamp, max, floor = math.clamp, math.max, math.floor
@@ -377,7 +378,7 @@ function Stream:_again(row: any, was: number?)
 			local from = (was or before) / it.factor
 			if math.abs(from - 1) > 0.01 then
 				it.swing = it.life or self._ctx.World.Life:Add(it.thing, {})
-				it.from, it.since = from, os.clock()
+				it.from, it.since, it.ends = from, os.clock(), nil
 				it.swing:Stretch(Vector3.one * from)
 				self._swings[it] = true
 			end
@@ -468,11 +469,18 @@ function Stream:Step()
 		local t = (clock - one.since) / SWING
 		if t >= 1 then
 			one.swing:Stretch(Vector3.one)
-			if one.swing ~= one.life then
-				one.swing:Stop()
+			one.ends = (one.ends or 0) + 1
+			if one.ends > ENDS then
+				if one.swing ~= one.life then
+					one.swing:Stop()
+					-- Life moves the pieces and not the pivot, and from now on it is moved by its pivot: it may have been laid meanwhile.
+					if one.thing:IsA("Model") then
+						one.thing.WorldPivot = placed(one) + off(one)
+					end
+				end
+				one.swing, one.ends = nil, nil
+				self._swings[one] = nil
 			end
-			one.swing = nil
-			self._swings[one] = nil
 		else
 			-- over the goal once and back
 			local k = 1 - math.exp(-5.5 * t) * math.cos(8 * t)
