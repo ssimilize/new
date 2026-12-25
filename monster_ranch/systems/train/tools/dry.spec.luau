@@ -30,9 +30,8 @@ return function(t)
 			function Kit.Expect()
 				return true
 			end
-			local Thing = c:require(
-				s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Folk.World.Thing
-			)
+			local Thing =
+				c:require(s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Folk.World.Thing)
 			local At = Thing.At
 			function Thing:At(cframe, scale, squash, again)
 				At(self, cframe, scale, squash, again)
@@ -70,9 +69,9 @@ return function(t)
 						{ cf:GetComponents() },
 						if own then own.scale else record.scale,
 						if colour
-							then math.round(colour.R * 255) * 65536 + math.round(colour.G * 255) * 256 + math.round(
-								colour.B * 255
-							)
+							then math.round(colour.R * 255) * 65536
+								+ math.round(colour.G * 255) * 256
+								+ math.round(colour.B * 255)
 							else -1,
 						if form then { form.X, form.Y, form.Z } else { 1, 1, 1 },
 					})
