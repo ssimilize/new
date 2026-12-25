@@ -63,7 +63,36 @@ return function(s, moments: { { any } })
 		end
 		s:Step(0.4)
 	end
-	-- { set, name, size 0-3, gallops, side one looks from for the near picture }
+	-- An entrance, or the short awakening one has in the flight, up there on its back: a picture at each of these seconds, as the player
+	-- sees it. What is told so far below must be large and simple.
+	local function play(set: string, effect: { any })
+		local hero = walker.Hero
+		local kind = effect[1]
+		local show, piece
+		if kind == "awakening" then
+			local Versions = require(s.game:GetService("ReplicatedStorage").Systems.HeroFx.Versions)
+			piece = hero.Make.piece("awakening/" .. set)
+			show = hero:Awaken(Versions.of(piece, "flight"))
+		else
+			piece = hero.Make.piece(kind .. "/" .. set)
+			show = hero:Effect(kind .. "/" .. set)
+		end
+		local clock = 0
+		for i = 2, #effect do
+			while clock < effect[i] - 0.001 do
+				local dt = math.min(1 / 30, effect[i] - clock)
+				s:Step(dt)
+				clock += dt
+			end
+			s:Shot(string.format("%s, %s %.1f", set, kind, clock))
+		end
+		s:Step(math.max(0, math.min(piece.seconds or 2, 4) - clock))
+		if show and show.Stop then
+			show:Stop()
+		end
+		s:Step(0.6)
+	end
+	-- { set, name, size 0-3, gallops, side one looks from for the near picture, { "entrance" | "awakening", seconds, ... }? }
 	for _, one in moments do
 		Big:Tap(one[3])
 		s:Step(2.6)
@@ -71,6 +100,10 @@ return function(s, moments: { { any } })
 		if one[4] then
 			thumb(0.15, -1)
 			s:Step(1.4)
+		end
+		if one[6] then
+			play(one[1], one[6])
+			continue
 		end
 		s:Shot(one[1] .. ", " .. one[2])
 		near(one[1] .. ", near", one[5])
