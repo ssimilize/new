@@ -359,7 +359,7 @@ function Folk:Greet(name: string): (boolean, any)
 	self.busy = true
 	local ok, news
 	if one.kept then
-		ok, news = ctx.Net:Request("Kept")
+		ok, news = ctx.Net:Request("Kept", {})
 		news = if ok then { likes = 3, gift = news.gift } else news
 	else
 		ok, news = ctx.Net:Request(if one.row.gift then "Greet" else "Feed", { guest = name })
