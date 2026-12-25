@@ -101,6 +101,16 @@ function Pair.play(first: any, t: any, options: any): string
 			me:Walk(at.x, at.z, studs)
 		end
 	end
+	-- Off the lawn, also when nobody plays there yet: a game that begins gives both of them its own sizes.
+	local function aside(me: any)
+		local at, off = me:At(), t.Shared("Plays", "Config").EDGE + 40
+		for _, lawn in t.Shared("Plays", "Rules").lawns() do
+			if me:Far(lawn.x, lawn.z) < off then
+				local a = math.atan2(at.x - lawn.x, at.z - lawn.z)
+				me:Walk(lawn.x + math.sin(a) * off, lawn.z + math.cos(a) * off, 6)
+			end
+		end
+	end
 	local function face(me: any, her: any)
 		local mine, at = me:At(), her:At()
 		me:Try(
@@ -133,7 +143,13 @@ function Pair.play(first: any, t: any, options: any): string
 		local at, best, least = me:At(), nil, math.huge
 		for _, row in me:Sys("Wild"):Near(at.x, at.z, 900) do
 			local away = me:Far(row.x, row.z)
-			if not row.only and row.size <= 2 and away < least then
+			-- one that lies under its blanket for her says "Not just now." to her
+			if
+				not row.only
+				and row.size <= 2
+				and away < least
+				and not me:Sys("Wild"):Waits(me.player, row.key)
+			then
 				best, least = row, away
 			end
 		end
@@ -293,6 +309,7 @@ function Pair.play(first: any, t: any, options: any): string
 			does = "their monsters touch noses: one light more for each",
 			one = function(me)
 				me.hands.free()
+				aside(me)
 				me:Be(1)
 				me:Wait(12)
 			end,
