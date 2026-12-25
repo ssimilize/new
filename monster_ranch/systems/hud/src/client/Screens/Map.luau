@@ -40,7 +40,7 @@ return {
 				0.5,
 				0,
 				0.5,
-				if ReplicatedStorage.Systems:FindFirstChild("Hills") then -14 else 12
+				if ReplicatedStorage.Systems:FindFirstChild("Hills") then -12 else 12
 			),
 		})
 		local stop: any
@@ -494,7 +494,7 @@ return {
 						end,
 						Tall = 12,
 						AnchorPoint = Vector2.new(0.5, 1),
-						Position = UDim2.fromScale(0.5, 0),
+						Position = UDim2.new(0.5, 0, 0, 7), -- over the edge of the quilt: on a phone it ends at the glass
 						ZIndex = 10,
 					})
 				)

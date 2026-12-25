@@ -4,6 +4,7 @@
 	Save      music, effects (0 to 1), buzz, motion, left, taps, gentle (yes or no), quality (0 = by itself, 1 to 3), language.
 	          A key that is missing was never changed: the device decides.
 	Actions   Set
+	API       Settings:Gentle(player) -> boolean     she wants more time: who judges a window of time here makes it wider for her
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,6 +34,10 @@ function Settings.Init(context)
 		end
 		return table.clone(save)
 	end)
+end
+
+function Settings:Gentle(player: any): boolean
+	return ctx:IsReady(player) and ctx:Section(player).gentle == true
 end
 
 return Settings

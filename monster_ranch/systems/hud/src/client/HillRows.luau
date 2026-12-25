@@ -90,7 +90,7 @@ function HillRows.Build(ctx: any, said: any, wide: number): any
 			local line = families[i] and Lines.ById[families[i]]
 			local print =
 				paw(if line then "Paw_" .. line.id else "Empty" .. i, 12, line and line.colour or nil)
-			print.Position = UDim2.fromOffset(46 + (i - 1) % 4 * 14, 9 + (i - 1) // 4 * 15)
+			print.Position = UDim2.fromOffset(43 + (i - 1) % 4 * 13.5, 9 + (i - 1) // 4 * 15)
 			table.insert(prints, print)
 		end
 		local gold = #families > 0 and paw("GoldPaw", 14, GOLD) or nil

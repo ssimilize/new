@@ -25,11 +25,13 @@
 
 ## Open
 - `Sides.luau` (Roblox's stick on the right for the left hand) was never on a touch device. Studio, device emulator, before anyone relies on it.
-- `Prefs.Taps` works on every kit button that is held; `Prefs.Gentle` is read by nobody yet: each play has to ask for it.
+- `Prefs.Taps` works on every kit button that is held; `Prefs.Gentle` (on the server `Settings:Gentle(player)`) is read by nobody yet: each play
+  has to ask for it, games will.
 - Sizes and lights cannot be judged on a sheet: watch a child in the first evening.
 - `bug4_hud`: "control: the camera of who sits behind a friend" is red without any hud code in it (the ride is shorter than the case wants, or
   mount's camera); so the case of the photo behind a friend proves nothing yet. The settings count (147 to 168) did not come again in a
   run of its own with one player: 50 openings, nothing left.
-- The patches of the Hills under the map (larger paws, 8 points higher) are not seen in a picture yet: the scene `hud/map` is in the line.
+- hud, hands, hills_map, goal and settings/server have not run since 46dd5271 and what came after it (no memory): they are in the line
+  (`python tools/line.py hud --show`, results in `build/line/hud/`). Last green on c3ac6c6b: hud 38, hands 8, goal 6.
 - Two-paw pin on "For two" games while `#Hud:Pals() > 0` (games asked). The evening strip: `previews/reports/hud_evening.jpg`, a real play
   from before these mends.

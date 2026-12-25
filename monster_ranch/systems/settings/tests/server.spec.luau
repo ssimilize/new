@@ -20,6 +20,16 @@ return function(t)
 			expect(h:Client(p).profile.Settings).toEqual({ music = 0.33, left = false, quality = 0 })
 		end)
 
+		it("tells the other systems who wants more time", function()
+			local h, p = world()
+			local Settings = h:System("Settings")
+			expect(Settings:Gentle(p)).toBe(false)
+			h:Call(p, "Settings.Set", { gentle = true })
+			expect(Settings:Gentle(p)).toBe(true)
+			p = h:Rejoin(p, 60)
+			expect(Settings:Gentle(p)).toBe(true)
+		end)
+
 		it("refuses what is no setting", function()
 			local h, p = world()
 			for _, bad in
