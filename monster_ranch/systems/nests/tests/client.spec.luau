@@ -150,16 +150,14 @@ return function(t)
 			expect(#heard).toBe(3)
 			c:Advance(12)
 			expect(heard[4]).toBe(1)
-			-- the finger finds the egg itself
-			local camera = c.world.workspace.CurrentCamera
-			local at = camera:WorldToViewportPoint(egg.Host.Position)
-			if at.Z > 0 then
-				local finger = c:Finger(Vector2.new(at.X, at.Y))
-				expect(finger.Button and finger.Button.Name).toBe("NestBack")
-				finger:Up()
-				c:Advance(1)
-				expect(c.kernel:Get("Nests"):Back()).toBeNil()
-			end
+			-- the finger finds the egg itself: where it is seen, under the bar that Roblox keeps at the top
+			local button = c.playerGui:FindFirstChild("NestBack", true)
+			expect(button ~= nil and button.Visible).toBe(true)
+			local finger = c:Finger(button.AbsolutePosition + button.AbsoluteSize / 2)
+			expect(finger.Button and finger.Button.Name).toBe("NestBack")
+			finger:Up()
+			c:Advance(1)
+			expect(c.kernel:Get("Nests"):Back()).toBeNil()
 			expect(c:Problems()).toEqual({})
 		end)
 
