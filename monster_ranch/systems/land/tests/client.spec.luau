@@ -56,6 +56,7 @@ return function(t)
 				local Plan, V3 = t.Shared("Land", "Drawn"), t.Roblox.Vector3
 				local drawn
 				c.world:Run(function()
+					c.world.workspace:SetAttribute("DrawFar", true)
 					drawn = Drawn.new({
 						Prefs = {
 							Quality = function()
@@ -71,26 +72,24 @@ return function(t)
 						self._busy = { grain, cx, cz }
 					end
 				end)
-				local Folder = c.world.game:GetService("Workspace"):FindFirstChild("DrawnLand")
+				local folder = drawn._folder
 				local function made()
 					local one = drawn._busy
 					drawn._busy = false
 					if one then
-						local size, part = Plan.SIZE * one[1], nil
+						local part
 						c.world:Run(function()
-							part = c.world.env.Instance.new("Folder")
+							part = c.world:InstanceLibrary().new("Folder")
 						end)
 						drawn:_keep(one[1], one[2], one[3], part, nil)
-						return size
 					end
-					return nil
 				end
 				local function covered(x: number, z: number): number
 					local n = 0
 					for _, tile in drawn._tiles do
 						local size = Plan.SIZE * tile.grain
 						if
-							tile.part.Parent == Folder
+							tile.part.Parent == folder
 							and x >= tile.x
 							and x < tile.x + size
 							and z >= tile.z

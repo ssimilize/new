@@ -8,6 +8,7 @@ return function(s)
 	if ALL then
 		require(RS.Content.Lands).choose()
 	end
+	s.workspace:SetAttribute("DrawFar", true)
 	s:Play({ systems = { "big", "land" }, clients = CLIENTS }, function() end)
 	local Dog = require(RS.Systems.Land.Dog)
 	local Ground = require(RS.Systems.Land.Ground)
@@ -61,9 +62,9 @@ return function(s)
 		end
 		s:Camera(CFrame.lookAt(eye, goal), n[7] or 60)
 		s:Step(if Dog.Force then 2.4 else 0.4) -- all things are looked at once; the server lays out what was lost under him
-		for _ = 1, 150 do
+		for _ = 1, 400 do
 			s:Step(0.1)
-			if Land:Settled() then
+			if Land:Settled(true) then
 				break
 			end
 		end

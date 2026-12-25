@@ -9,7 +9,8 @@
 	  Land:Touch(key) -> boolean            I touch a thing with a golden rim: it does its act (shared/Golden), for everybody near it. A toy
 	                                        without one plays as on a ranch (client/Toys), only for me. false: it is scenery
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
-	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
+	  Land:Settled(far?) -> boolean         all that is to be seen from here stands (pictures, the cover); far: the coarse ground of the
+	                                        distance too
 	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: that of a place with its own (Over), else clear until the front
 	                                        has passed (shared/Front), then that of the land
 	  Land:Over(name, fn(x, z) -> coat | "clear" | nil | false)      a place with a weather of its own (shared/Over): whoever looks from
@@ -125,13 +126,13 @@ function Land:Express(index: number): any
 	return express and express:Car(index)
 end
 
-function Land:Settled(): boolean
+function Land:Settled(far: boolean?): boolean
 	local all, shown = stream:Count()
-	local _, wanted = 0, 1
+	local _, wanted, coarse = 0, 1, 1
 	if drawn then
-		_, wanted = drawn:Count()
+		_, wanted, coarse = drawn:Count()
 	end
-	return all > 0 and shown > 0 and stream:Waiting() == 0 and wanted == 0
+	return all > 0 and shown > 0 and stream:Waiting() == 0 and wanted == 0 and (coarse == 0 or not far)
 end
 
 -- How the weather of a land came in: { x, z, at } | nil; shared/Front says how far it is.

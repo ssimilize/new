@@ -13,6 +13,7 @@
 	only its material and colour change, so nothing is made at dusk.
 
 		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Destroy()
+		      In pictures and specs without an engine the coarse ones come only where the workspace has the attribute DrawFar.
 		drawn:Count() -> tiles that lie, fine ones still wanted, coarse ones still wanted
 		drawn:Night(dark)            a few times a second; dark = 0..1 as the lamps know it: the seams light up one square after the other
 ]]
@@ -218,7 +219,8 @@ function Drawn:Step(eye: Vector3)
 	local high = min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), Config.RISE[quality] or 80) -- from high up one sees farther
 	local near = (Config.DRAWN[quality] or Config.DRAWN[2]) + high
 	local coarse = Config.COARSE[quality] or Config.COARSE[2]
-	local middle, far = coarse[1] + high, coarse[2]
+	local middle, far =
+		coarse[1] + high, if self._ground or workspace:GetAttribute("DrawFar") then coarse[2] else 0
 	local now = os.clock()
 	local flat = Vector3.new(eye.X, 0, eye.Z)
 	if self._eye and (flat - self._eye).Magnitude > Config.HASTE * (now - self._seen) then
