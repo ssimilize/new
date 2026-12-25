@@ -28,8 +28,7 @@ local Unpack = luau.load(source, {
 	codegenEnabled = true,
 })()
 
-local round = math.round
-local function pack(name, list, size)
+local function pack(name, list)
 	local b = buffer.create(#list * 4)
 	for i, v in list do
 		buffer.writef32(b, i * 4 - 4, v)
@@ -37,7 +36,6 @@ local function pack(name, list, size)
 	fs.writeFile("build/labs/stuck/" .. name, b)
 end
 local SHOWN = { openL = true, openR = true, irisL = true, irisR = true, mSmile = true }
-local rows = {}
 for _, line in fs.readDir("content/pets") do
 	local rigs = luau.load(fs.readFile("content/pets/" .. line .. "/Rigs.luau"))()
 	for stage = 1, 4 do
