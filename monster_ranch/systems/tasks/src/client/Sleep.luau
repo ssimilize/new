@@ -6,10 +6,14 @@
 		Sleep.still(shelf, kind) -> boolean
 		local nap = Sleep.new(shelf, place, view, state)
 		nap:Step(dt) -> dt for the view, or nil: it is awake now, and the nap over (it has cleaned up)
-		nap:Ask()       my tap         nap:Snore()     the answer to a body that is too small
+		nap:May() -> boolean      could I wake it now: am I a house, have I the lights to be one, or does somebody else stand there? Without
+		                that there is no prompt: a button that only snores is worse than none
+		nap:Ask()       my tap         nap:Snore()     the answer to a body that is too small: three z, each higher and larger, over any grass
 		nap:Wake()      nap:Destroy()
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Big = require(ReplicatedStorage.Content.Big)
 local Ease = require(ReplicatedStorage.Packages.Ease)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Config = require(ReplicatedStorage.Systems.Tasks.Config)
@@ -20,6 +24,7 @@ local OFF = 0.8 -- seconds a cap flies off a head
 local BREATH = 3.2 -- seconds from one z to the next
 local HEAD = 0.21 -- how large a cap is on a monster, by its height
 local NEAR = 120 -- studs in which one hears it snore
+local ZS, RISE = 3, 0.35 -- the answer: so many z, seconds between two of them
 
 local KINDS = Firsts.kinds()
 
@@ -175,8 +180,8 @@ function Sleep:Step(dt: number): number?
 			cap:At(one.at * CF(0, up, 0) * TURN(0, off * 9, off * 2), one.scale * (1 - Ease.inCubic(off)))
 		else
 			local swell = math.sin(time * 2 * math.pi / BREATH + n) * 0.03
-			local turned = math.max(0, 1 - (time - self.turned) / 0.7)
-			cap:At(one.at * TURN(0, 0, math.sin(time * 26) * 0.22 * turned), one.scale * (1 + swell))
+			local turned = math.max(0, 1 - (time - self.turned) / 1.2)
+			cap:At(one.at * TURN(0, 0, math.sin(time * 16) * 0.5 * turned), one.scale * (1 + swell))
 			if one.critter and one.critter:Doing() ~= "sleep" then
 				one.critter:Do("sleep")
 				one.critter:Mood("sleepy")
@@ -198,7 +203,27 @@ function Sleep:Step(dt: number): number?
 			)
 		end
 	end
+	if self.zs and not off and time >= self.turned + self.zs * RISE then
+		stage.Fx:Burst("zzz", middle + V(0, 3 + self.zs * 5, 0), { size = 2 + self.zs })
+		self.zs = if self.zs < ZS - 1 then self.zs + 1 else nil
+	end
 	return if off then dt else dt * DREAM
+end
+
+function Sleep:May(): boolean
+	local shelf = self.shelf
+	local size, need = shelf.Size(), Big.cost(Config.STAMP)
+	if size >= Config.STAMP or shelf.ctx:Get("Big"):Free() + Big.cost(size) >= need then
+		return true
+	end
+	for _, other in Players:GetPlayers() do -- she may be playing there, and whoever joins her is awake as well
+		local body = other.UserId ~= shelf.Me and shelf.Mount:Seen(other.UserId)
+		local at = body and body.at
+		if at and (at.X - self.x) ^ 2 + (at.Z - self.z) ^ 2 < Config.NEAR ^ 2 then
+			return true
+		end
+	end
+	return false
 end
 
 function Sleep:Ask()
@@ -213,8 +238,8 @@ end
 function Sleep:Snore()
 	local stage, at = self.shelf.Stage, self:_middle()
 	self.turned = self.time
+	self.zs = 0
 	stage.Sound:Play("snore", { at = at })
-	stage.Fx:Burst("zzz", at + V(0, 1.5, 0), { size = 2 })
 	self.shelf.ctx:Get("Hud"):Lit(Config.STAMP)
 end
 

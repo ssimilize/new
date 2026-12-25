@@ -194,7 +194,7 @@ local function prompts()
 	for task, view in views do
 		local icon = view.Prompt and view:Prompt() or nil
 		if naps[task] then
-			icon = if naps[task].off then nil else "moon"
+			icon = if not naps[task].off and naps[task]:May() then "moon" else nil
 		end
 		local offer = offers[task]
 		if offer and offer.icon ~= icon then
