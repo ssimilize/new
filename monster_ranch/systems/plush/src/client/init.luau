@@ -48,6 +48,7 @@ local places: { [string]: Vector3 } = {}
 local mine: any = nil -- { id, state (Pull), full }
 local offer: any = nil -- { id, stop }
 local ride: any = nil
+local lent = 0 -- until then somebody else has her, and no ride begins
 local duck: any = nil -- { id, body, at, own = the swaps that hide the land's }
 local lies: { [string]: any } = {} -- [cord] = swaps
 local dark = false
@@ -587,10 +588,15 @@ local function step(dt: number)
 	if ride then
 		-- It ends with the word of the server, as soon as it is flown to its end.
 		ride.known = ride.known or has == ride.why
+		if ride.gone then
+			lent = now + 2
+		end
 		if not ride:Step(dt, now) or (ride.known and has ~= ride.why and ride:Flown()) then
 			ride:Destroy()
 			ride = nil
 		end
+	elseif now < lent then
+		ride = nil -- she is in somebody else's hands just now: no new ride over it
 	elseif has == "wash" and wash and Wash.phase(wash, now) ~= "over" then
 		ride = Rides.wash(ctx, wash, size, ground)
 	elseif has == "sledge" and ctx.Store:Get("global.Plush.sledges.u" .. ctx.Player.UserId) then
@@ -659,6 +665,7 @@ function Plush.Init(context)
 	ctx = context
 	mine, offer, ride, duck, walking, dark, wait = nil, nil, nil, nil, nil, false, 0
 	inland, away = false, 0
+	lent = 0
 	table.clear(drawn)
 	table.clear(places)
 	wave, last = Wave.new(ctx), 0

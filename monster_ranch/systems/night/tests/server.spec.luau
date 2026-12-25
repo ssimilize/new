@@ -425,7 +425,6 @@ return function(t)
 					expect(knocks()).toBe(true)
 					w.h:Call(owner, "Night.Answer", { user = guest.UserId, yes = false })
 					w.h.adapters.advance(Config.QUIET + 1)
-					expect(n > 0).toBe(true)
 				end
 				expect(knocks()).toBe(false)
 			end

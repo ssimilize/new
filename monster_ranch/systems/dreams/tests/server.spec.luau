@@ -237,6 +237,24 @@ return function(t)
 	local IDS = { ids = { "m1", "m2", "m3" } }
 
 	describe("Dreams, server", function()
+		it("dreams once of what was sung to one of them, and says no to a wish that is none", function()
+			local w = world()
+			local p = w.join(3)
+			local Dreams = w.h:System("Dreams")
+			expect(Dreams:Wish(p, "m1", "treasure")).toBe(false)
+			expect(Dreams:Wish(p, "m99", "moon")).toBe(false)
+			for _, wish in { "moon", "choir", "party" } do
+				expect(Dreams:Wish(p, "m1", wish)).toBe(true)
+				w.h:Advance(2)
+				w.h:Call(p, "Dreams.Begin", IDS)
+				expect(w.row(p).wish).toBe(wish)
+				expect(w.h:Section(p, "Dreams").lullaby).toBe(nil)
+				w.h:Advance(2)
+				w.h:Call(p, "Dreams.Wake")
+				w.h:Advance(2)
+			end
+		end)
+
 		it("goes from bed through three floors to the morning, and keeps everything", function()
 			local w = world()
 			local p = w.join(2)

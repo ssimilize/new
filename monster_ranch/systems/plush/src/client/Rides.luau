@@ -28,6 +28,10 @@ local Rides = {}
 Rides.__index = Rides
 
 local function carry(self: any, body: CFrame, pose: string)
+	if self.gone then
+		self.carry.body = body -- the picture still wants to know where she would be
+		return
+	end
 	local pet = self.Mount:Body()
 	self.carry.body, self.carry.pose = body, pose
 	self.carry.hero = pet and pet:Local("back") or body
@@ -36,8 +40,12 @@ end
 
 local function new(ctx: any, why: string, size: number): any
 	local Mount = ctx:Get("Mount")
-	Mount:Take(why)
-	return setmetatable({
+	local self
+	local free = Mount:Take(why, function()
+		self.gone = true -- somebody else has taken her (a film, a dream): the ride ends with that, and touches nothing of theirs
+	end)
+	self = setmetatable({
+		gone = not free,
 		ctx = ctx,
 		Mount = Mount,
 		why = why,
@@ -46,6 +54,7 @@ local function new(ctx: any, why: string, size: number): any
 		round = 0,
 		carry = { hero = nil, pose = "ride", body = nil, studs = Big.SIZES[size + 1].studs },
 	}, Rides)
+	return self
 end
 
 -- The pictures are about her, wherever the land carries her.
@@ -308,6 +317,9 @@ end
 
 function Rides:Step(dt: number, now: number): boolean
 	self.t += dt
+	if self.gone then
+		return false
+	end
 	if self.run then
 		return self:_sledge(now)
 	end
@@ -396,8 +408,10 @@ function Rides:Destroy()
 		self.hint()
 	end
 	self.film:Release(0.6)
-	self.Mount:Carry(nil)
-	self.Mount:Give(self.why)
+	if not self.gone then
+		self.Mount:Carry(nil)
+		self.Mount:Give(self.why)
+	end
 end
 
 return Rides

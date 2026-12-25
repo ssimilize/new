@@ -6,6 +6,7 @@
 	          week = { id = Calendar.week, depth } | nil: how deep she got in the dream of the week (shared/Weekly)
 	          sewed = real day on which a dream last sewed a quarter of a heart
 	          woken = { day, by = { [<owner>_<monster>] = true } }: whose wish has already brought her its presents on this real day
+	          lullaby = { id, wish } | nil: what this monster dreams of next, sung to it from outside (Dreams:Wish); the dream takes it
 	Session   came = the real day she first came: content/Opening says when her own friends dream. In somebody else's dream she may come before
 	Global    open = { [d<n>] = { id, slot, seed, place, trouble, wish, week = false | n, first, floor, door = false | 0..3, allows, began, ends, users = { user id },
 	              kit = { lights, team = { { hold, stuff } } },               what the floor was made for (Make.floor)
@@ -16,6 +17,8 @@
 
 	API
 	  Dreams:Of(player) -> the row of open she is in, or nil
+	  Dreams:Wish(player, monster id, wish id) -> boolean      what that one dreams of next (shared/Wishes: moon, choir, party ..), whichever of the
+	                                                           three it is; false when it cannot: not hers, no such wish, hers do not dream yet
 	Cheats    a door from afar, of another size, before the rooms are done or within 20 s: refused. Standing about: stars only for done rooms,
 	          and only for whoever has come as far as the middle of a room on that floor. In and out of a dream whose wish came true: its
 	          presents only after a floor one has walked, and once a real day from each sleeper. Strangers do not get in, and the last
@@ -788,6 +791,15 @@ local function mayDream(player: any): boolean
 	return Opening.open("dreams", now, { day = Calendar.day(now) - ctx:Session(player).came })
 end
 
+function Dreams:Wish(player: any, id: string, wish: string): boolean
+	if not Wishes.ById[wish] or not Friends:Get(player, id) or not mayDream(player) then
+		return false
+	end
+	ctx:Section(player).lullaby = { id = id, wish = wish }
+	ctx:Dirty(player, "lullaby")
+	return true
+end
+
 -- The first dream of a real day that came to a door sews a quarter of a heart, at the patch of the land where she had lain down.
 sew = function(player: any, back: any)
 	local Story, save, today = ctx:GetSystem("Story"), ctx:Section(player), Calendar.day(ctx:Now())
@@ -910,6 +922,8 @@ local function begin(player: any, args: any): any
 			}
 		end
 	end
+	local sung = ctx:Section(player).lullaby
+	sung = if sung and not week and seen[sung.id] and Wishes.ById[sung.wish] then sung else nil
 	-- One or two sleepers dream the rest as well.
 	local first, second, third = sleepers[1], sleepers[2] or sleepers[1], sleepers[3] or sleepers[1]
 	local x, z = Config.slot(slot)
@@ -922,7 +936,7 @@ local function begin(player: any, args: any): any
 		seed = ctx.Rng:Int(1, 2 ^ 31 - 1),
 		place = Places.of(first.line).id,
 		trouble = Troubles.ById[Dreams.Trick(second.line)].id,
-		wish = Wishes.of(third.line).id,
+		wish = if sung then sung.wish else Wishes.of(third.line).id,
 		week = week,
 		first = if week
 			then 1
@@ -958,6 +972,10 @@ local function begin(player: any, args: any): any
 	if not enter(row, player) then
 		open()[id], live[id] = nil, nil
 		ctx:Fail("Not just now.")
+	end
+	if sung then
+		ctx:Section(player).lullaby = nil
+		ctx:Dirty(player, "lullaby")
 	end
 	lay(row, row.first, false)
 	return { dream = id }

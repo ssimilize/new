@@ -7,17 +7,40 @@ return function(s)
 	w.size(2)
 	w.put(row.x + 6, row.z)
 	w.Client:Grab("zip")
-	w.walk(-1, 0, 2.6)
+	local function open(): number
+		local zip = (w.h:Client(w.player).global.Plush.cords or {}).zip
+		return zip and zip.out or 0
+	end
+	for _ = 1, 80 do -- until it is as far open as a house gets it
+		w.walk(-1, 0, 0.1)
+		if open() > 0.48 then
+			break
+		end
+	end
+	assert(
+		open() > 0.48,
+		string.format("the zip is only %.2f open, she stands at %.0f", open(), w.at().X - C.LAND.x)
+	)
 	w.look({ -120, 50, 80 }, { -172, 16, -9 }, 62)
 	s:Shot("a house pulls, and the mouse believes it is he")
-	w.walk(-1, 0, 1)
 	w.Client:Let()
 	w.size(1)
 	w.put(-60, 40)
 	w.look({ -120, 60, 110 }, { -170, 4, -9 }, 64)
 	s:Shot("the zip is open")
-	w.put(-160, row.z)
-	w.walk(0, 0, 2)
+	local x0, x1 = require(s.game:GetService("ReplicatedStorage").Systems.Plush.Lining).mouth(open())
+	w.put((x0 + x1) / 2, row.z)
+	for _ = 1, 40 do
+		w.walk(0, 0, 0.1)
+		if w.h:Session(w.player, "Plush").lining then
+			break
+		end
+	end
+	assert(
+		w.h:Session(w.player, "Plush").lining,
+		string.format("she did not fall in: %.2f open, she stands at %.0f", open(), w.at().X - C.LAND.x)
+	)
+	w.walk(0, 0, 1.5)
 	w.size(0)
 	local function deep(from, to, wide)
 		local function point(p)
