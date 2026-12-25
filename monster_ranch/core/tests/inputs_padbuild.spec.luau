@@ -124,7 +124,9 @@ return function(t)
 			end
 			for _, name in { "DPadUp", "DPadLeft", "DPadRight", "DPadDown" } do
 				if by == "nothing" then
-					r.c:Press(name)
+					r.c:KeyDown(name) -- held: to the right (a short press there is the map, as everywhere)
+					r.c:Advance(0.5, FRAME)
+					r.c:KeyUp(name)
 					r.c:Advance(0.4, FRAME)
 					by = if build.On() then name else by
 					r.c:Press("ButtonB")

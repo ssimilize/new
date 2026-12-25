@@ -21,7 +21,9 @@
 ]]
 
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local replicated = game:GetService("ReplicatedStorage")
+local Env = require(Players.LocalPlayer.PlayerScripts:WaitForChild("Core").UI.Env) :: any
 local Decor = require(replicated.Content.Decor)
 local Lands = require(replicated.Content.Lands)
 local Live = require(replicated.Packages.Live)
@@ -42,6 +44,7 @@ local Gift = require(script.World.Gift)
 local Inside = require(script.World.Inside)
 local Moods = require(script.World.Moods)
 local Near = require(script.World.Near)
+local Pad = require(script.World.Pad)
 local Place = require(script.World.Place)
 local Pranks = require(script.World.Pranks)
 local Pocket = require(script.Pocket)
@@ -437,7 +440,28 @@ local function controls()
 		}
 		if Hud then
 			props.Size = 52
-			return Hud.Kit.Button(props)
+			local button = Hud.Kit.Button(props)
+			UI.Make.adopt(button, {
+				function() -- how it begins without a finger: the cross to the right, held, or the key B
+					local pad = Env.Pad()
+					if
+						not pad
+						and not (UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled)
+					then
+						return nil
+					end
+					return Hud.Kit.Label({
+						Name = "Key",
+						Text = if pad then ">" else "B",
+						Raw = true,
+						Tall = 11,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.86, 0.82),
+						ZIndex = 4,
+					})
+				end,
+			})
+			return button
 		end
 		return UI.Round(props)
 	end
@@ -465,6 +489,40 @@ local function controls()
 			make = make,
 		})
 	end
+	local letgo: any = nil
+	local function release()
+		if letgo then
+			letgo()
+			letgo = nil
+		end
+	end
+	local keys = Live.Effect(function()
+		local on = can()
+		Live.Untrack(function()
+			release()
+			if on then
+				letgo = Pad.begin(function()
+					local Mount = ctx:Get("Mount")
+					return ctx.Router:Current() == nil
+						and not (Mount and Mount.Busy and Mount:Busy())
+						and not ctx.Store:Get("session.Tasks.now")
+				end, function()
+					Home:Build()
+				end, function()
+					if Hud then
+						ctx.Router:Open("Hud.Map")
+					end
+				end)
+			end
+			return nil
+		end)
+	end)
+	ctx.Bin:Add(function()
+		if type(keys) == "function" then
+			keys()
+		end
+		release()
+	end)
 	if not Hud then
 		ctx.Bin:Add(UI.Hud:Add({
 			id = "home_build",

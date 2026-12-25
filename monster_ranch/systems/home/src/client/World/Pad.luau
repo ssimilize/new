@@ -1,13 +1,16 @@
 --[[
 	Pad: a gamepad while she builds (design/wild/HANDS.md 4). The right stick pushes the thing in front of her over the grid, the left one moves the
 	picture across the lawn. A sets it down, or picks up what lies in the middle; X turns, Y makes a second one, B puts it back into the bag, or, with
-	nothing in her hand, ends building; LB and RB go to the thing beside it. The cards on the tray are ordinary buttons: the cross walks over them.
+	nothing in her hand, ends building; LB and RB go to the thing beside it. The cross goes to the cards on the tray and walks over them, A takes
+	one, B goes back to the lawn. On her ranch the cross held to the right begins it (a short press is the map as everywhere), on keys it is B.
 
+		Pad.begin(free, build, map) -> stop    those two, for as long as the button with the house is there; map() = the short press
 		local pad = Pad.new(build)      Build does it on opening      pad:Step(dt)      pad:Press("X")      pad.push, pad.pan = Vector2      pad:Destroy()
 ]]
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 
 local replicated = game:GetService("ReplicatedStorage")
 local Rules = require(replicated.Systems.Home.Rules)
@@ -26,7 +29,57 @@ local KEYS: { [string]: string } = { -- by name: two of the same key are not alw
 	ButtonY = "Y",
 	ButtonL1 = "LB",
 	ButtonR1 = "RB",
+	DPadUp = "cross",
+	DPadDown = "cross",
+	DPadLeft = "cross",
+	DPadRight = "cross",
 }
+local HOLD = 0.35 -- seconds the cross is held to begin
+local LAST: { [string]: boolean } = { HomeMake = true, HomeAway = true, HomeDone = true, HomeBack = true } -- not the first one the cross goes to
+
+local function seen(gui: any, root: any): boolean
+	while gui and gui ~= root do
+		if gui:IsA("GuiObject") and not gui.Visible then
+			return false
+		end
+		gui = gui.Parent
+	end
+	return gui == root
+end
+
+-- free() = nothing else has her just now: no page, no film, no game.
+function Pad.begin(free: () -> boolean, build: () -> (), map: () -> ()): () -> ()
+	local held: any = nil
+	ContextActionService:BindActionAtPriority("HomeBegin", function(_, state, input)
+		local ends = state ~= Enum.UserInputState.Begin
+		if not held and (ends or GuiService.SelectedObject or not free()) then
+			return Enum.ContextActionResult.Pass
+		elseif input.KeyCode == Enum.KeyCode.B then
+			if not ends then
+				task.defer(build)
+			end
+		elseif ends then
+			held = nil
+			if state == Enum.UserInputState.End then
+				map()
+			end
+		else
+			local mine = {}
+			held = mine
+			task.delay(HOLD, function()
+				if held == mine then
+					held = nil
+					build()
+				end
+			end)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, FIRST, Enum.KeyCode.DPadRight, Enum.KeyCode.B)
+	return function()
+		held = nil
+		ContextActionService:UnbindAction("HomeBegin")
+	end
+end
 
 function Pad.new(build: any): any
 	local self = setmetatable({ build = build, push = Vector2.zero, pan = Vector2.zero, moving = nil }, Pad)
@@ -36,8 +89,13 @@ function Pad.new(build: any): any
 	end
 	ContextActionService:BindActionAtPriority("HomePad", function(_, state, input)
 		local name = KEYS[input.KeyCode.Name]
-		if name == "A" and GuiService.SelectedObject then
+		local card = GuiService.SelectedObject
+		if card and (name == "A" or name == "cross") then
 			return Enum.ContextActionResult.Pass -- the cross stands on a card
+		elseif card and name == "B" then
+			if state == Enum.UserInputState.Begin then
+				GuiService.SelectedObject = nil -- back to the lawn
+			end
 		elseif state == Enum.UserInputState.Begin then
 			self:Press(name)
 		end
@@ -51,7 +109,26 @@ function Pad.new(build: any): any
 		self[if input.KeyCode == Enum.KeyCode.Thumbstick2 then "push" else "pan"] = at
 		return Enum.ContextActionResult.Sink
 	end, false, FIRST, Enum.KeyCode.Thumbstick1, Enum.KeyCode.Thumbstick2)
+	self.gone = UserInputService.GamepadDisconnected:Connect(function()
+		self.push, self.pan = Vector2.zero, Vector2.zero -- of a stick that is gone the engine says nothing more
+	end)
 	return self
+end
+
+-- From the lawn to the tray: the first card, or the size it has now.
+function Pad:_cross()
+	local root, it = self.build.bar, self.build.it
+	local size = it and root and root:FindFirstChild("HomeSize" .. it.spot.size, true)
+	local best, least = if size and seen(size, root) then size else nil, math.huge
+	for _, gui in if root and not best then root:GetDescendants() else {} do
+		if gui:IsA("GuiButton") and gui.Selectable and seen(gui, root) then
+			local at = gui.AbsolutePosition.X + (if LAST[gui.Name] then 1e4 else 0)
+			if at < least then
+				best, least = gui, at
+			end
+		end
+	end
+	GuiService.SelectedObject = best
 end
 
 -- The thing that lies nearest: to the middle of the picture, or on one side of the chosen one (-1 left, 1 right).
@@ -83,7 +160,9 @@ function Pad:Press(name: string)
 	local build = self.build
 	local it = build.it
 	self:_rest()
-	if name == "A" then
+	if name == "cross" then
+		self:_cross()
+	elseif name == "A" then
 		build:Choose(if it then nil else self:_next())
 	elseif name == "B" then
 		if it then
@@ -108,6 +187,13 @@ end
 function Pad:Step(dt: number)
 	local build = self.build
 	local it = build.it
+	local card = GuiService.SelectedObject
+	if card then
+		local root = build.bar
+		if root and card:IsDescendantOf(root) and not seen(card, root) then
+			GuiService.SelectedObject = nil -- taken from the shelf: the thing is on the lawn now, and so is A
+		end
+	end
 	if self.pan.Magnitude > 0 then
 		build:_pan(Vector3.new(self.pan.X, 0, -self.pan.Y) * PAN * build.zoom * dt)
 	end
@@ -134,6 +220,7 @@ end
 
 function Pad:Destroy()
 	self:_rest()
+	self.gone:Disconnect()
 	ContextActionService:UnbindAction("HomePad")
 	ContextActionService:UnbindAction("HomePadSticks")
 end

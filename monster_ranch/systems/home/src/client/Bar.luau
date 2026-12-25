@@ -243,6 +243,9 @@ return function(ctx: any, build: any, o: any)
 		BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(WIDE, 80),
 		Visible = build.On,
+		Ref = function(frame)
+			build.bar = frame -- the cross of a pad walks on it (World/Pad)
+		end,
 		Children = {
 			UI.Make("Frame", {
 				Name = "Idle",
