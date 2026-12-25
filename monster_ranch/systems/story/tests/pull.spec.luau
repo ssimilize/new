@@ -503,6 +503,7 @@ return function(t)
 						wild = {
 							{ line = "budling", stuff = "ink", x = 5, z = 300, size = 0 }, -- in her book
 							{ line = "pengling", stuff = "ink", x = 6, z = 300, size = 0 }, -- a family she has not: once a day, elsewhere
+							{ line = "budling", stuff = "plush", x = 7, z = 300, size = 1, way = "yawn" }, -- of a chord: nobody can challenge it
 							{ line = "inklet", stuff = "ink", x = 90, z = 300, size = 1 },
 							{ line = "budling", stuff = "jelly", x = 60, z = 300, size = 1 },
 						},

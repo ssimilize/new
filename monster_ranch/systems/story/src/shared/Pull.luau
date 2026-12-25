@@ -10,7 +10,7 @@
 		              hands = { what her hands did last, before that } (Pull.after),
 		              sewn = profile.Story.sewn, need = hearts until the Hill of the land she is in may be called, friends = { [land] = true }
 		              whose Hill is her friend already, shown = { [id] = so often it was offered }: after LEAD.most it is something else's turn,
-		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, stuff, x, z, size } } near by, book = profile.Friends.book,
+		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, stuff, x, z, size, way } } near by, book = profile.Friends.book,
 		              waits = something waits at her ranch and she has not been there since? (the name of a guest: nothing but he),
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
@@ -205,6 +205,11 @@ local function done(state: any): { [string]: boolean }
 	return kinds
 end
 
+-- She can go up to it and it plays with her: not a Hill, nobody else's, and it does not belong to a chord or an errand (`way`: that has an end of its own).
+local function meets(row: any): boolean
+	return row.size <= 2 and not row.only and not row.way
+end
+
 local function families(state: any): { [string]: boolean }
 	local has = {}
 	for page in state.book or {} do
@@ -240,8 +245,7 @@ local function page(state: any): any
 			id
 			and has[row.line]
 			and not (state.book or {})[id]
-			and row.size <= 2
-			and not row.only
+			and meets(row)
 			and far < least
 			and fresh(state, "page " .. id)
 		then
@@ -283,8 +287,7 @@ function Pull.new(state: any): any
 		local what = "wild " .. row.line
 		if
 			not has[row.line]
-			and row.size <= 2
-			and not row.only
+			and meets(row)
 			and not (state.shown or {})["new " .. what]
 			and welcome(state, what)
 		then
@@ -443,7 +446,7 @@ function Pull.lamp(state: any): any
 	for _, row in state.wild or {} do
 		local line = Lines.ById[row.line]
 		local far = (row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2
-		if line and not has[row.line] and Lands.open(line.world) and row.size <= 2 and far < least then
+		if line and not has[row.line] and Lands.open(line.world) and meets(row) and far < least then
 			best, least = row, far
 		end
 	end
@@ -623,7 +626,7 @@ local function same(state: any, line: string, goal: any): any
 	for _, row in state.wild or {} do
 		local far = (row.x - goal.x) ^ 2 + (row.z - goal.z) ^ 2
 		local right = row.line == line and (not goal.stuff or row.stuff == goal.stuff)
-		if right and row.size <= 2 and not row.only and far < least then
+		if right and meets(row) and far < least then
 			best, least = row, far
 		end
 	end
