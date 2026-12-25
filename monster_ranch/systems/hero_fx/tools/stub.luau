@@ -257,6 +257,19 @@ return function(root: string, ready: boolean?): Any
 		Players = players,
 		Lighting = lighting,
 		AssetService = {},
+		-- (The curtain of the loading screen: it is open here. core/client/Cover.)
+		ReplicatedFirst = {
+			GetAttribute = function()
+				return nil
+			end,
+			GetAttributeChangedSignal = function()
+				return {
+					Connect = function()
+						return { Disconnect = function() end }
+					end,
+				}
+			end,
+		},
 		RunService = {
 			Heartbeat = {
 				Wait = function()
