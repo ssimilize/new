@@ -145,12 +145,12 @@ function Toys:Hidden(one: any)
 	end
 end
 
--- It has another size, is in somebody's pocket, or stands somewhere else for a story.
+-- It has another size, is in somebody's pocket, or stands somewhere else for a story: a shell in which somebody sleeps does not snap.
 function Toys:Changed(one: any)
 	local toy = self._all[one]
 	if not toy or not toy.piece then
 		return
-	elseif one.gone or one.laid then
+	elseif one.gone or self._stream:Laid(one.row) then
 		self:_rest(toy)
 	else
 		toy.piece:Resize(one.row.scale * one.factor)
@@ -194,7 +194,7 @@ function Toys:Touch(key: string): boolean
 	for one, toy in self._all do
 		if one.row.key == key then
 			if not toy.piece then
-				if not one.thing or one.laid or one.swing or self._awake > MOST then
+				if not one.thing or one.swing or self._awake > MOST or self._stream:Laid(one.row) then
 					return false
 				end
 				self:_wake(toy)
@@ -229,7 +229,7 @@ function Toys:_watch(at: Vector3)
 		local away = far(self, toy, at)
 		local piece = toy.piece
 		if not piece then
-			if away < best and one.thing and not one.laid and not one.swing then
+			if away < best and one.thing and not one.swing and not self._stream:Laid(one.row) then
 				best, nearest = away, toy
 			end
 		elseif away > SLEEP and not piece:Playing() and not piece.all.awake then

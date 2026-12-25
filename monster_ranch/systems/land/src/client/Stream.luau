@@ -13,6 +13,7 @@
 		stream:Float(now)            what floats in a basin that runs dry goes down with the water (shared/Tide)
 		stream:Root(row) -> instance | nil
 		stream:Lay(row, move | nil)  the thing and all that is fastened to it stand at move * their place for now; nil: at their place again
+		stream:Laid(row) -> boolean  it does, or a part of it
 		stream:Carry(row, move | nil) somebody else moves it for a moment (client/Golden): what burns in it goes along
 		stream:Lend(row, root | nil) client/Toys has it for a while and root is there instead; nil: it stands here again. What
 		                             happens to it meanwhile (its size, a story) is said with `changed`
@@ -201,6 +202,17 @@ function Stream:Lend(row: any, root: any)
 	end
 end
 
+-- Has somebody moved it, or a part of it?
+function Stream:Laid(row: any): boolean
+	for _, part in { row, table.unpack(row.parts or {}) } do
+		local one = self._of[part]
+		if one and one.laid then
+			return true
+		end
+	end
+	return false
+end
+
 function Stream:Waiting(): number
 	return self._waiting + (if self._reading and self._shown == 0 then 1 else 0)
 end
@@ -219,7 +231,7 @@ function Stream:Lay(row: any, to: CFrame?)
 				move(one, placed(one) + Vector3.new(0, one.deep or 0, 0))
 				self._ask.moved(one, to)
 			elseif one.lent then
-				self._ask.changed(one)
+				self._ask.changed(self._of[part.on or part])
 			end
 		end
 	end
