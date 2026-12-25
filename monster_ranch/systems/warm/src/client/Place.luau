@@ -90,6 +90,9 @@ function Place:_may(): string?
 		return nil
 	elseif see.phase == "call" then
 		return if ctx:Now() - self.sent > 6 then "hand" else nil
+	elseif see.phase == "up" then -- whoever comes late lays a hand on her paw and is lifted up
+		local late = see.since + Config.UP - self.clock > 9
+		return if late and not self:_above() and ctx:Now() - self.sent > 2 then "cloud" else nil
 	elseif see.phase ~= "cold" and see.phase ~= "soon" or ctx:Now() - self.sent < 1.5 then
 		return nil
 	elseif ctx:Now() < (ctx.Store:Get("session.Warm.free") or 0) then
@@ -101,6 +104,9 @@ end
 function Place:_near(): boolean
 	local at = self.ctx:Get("Mount"):Place().Position
 	local see = self.see
+	if see and see.phase == "up" then
+		return (V(at.X, 0, at.Z) - V(see.x, 0, see.z)).Magnitude < Config.HANDS - 5
+	end
 	return see ~= nil and (V(at.X, 0, at.Z) - V(see.x, 0, see.z)).Magnitude < Config.REACH + self:_tall() / 2
 end
 
@@ -115,7 +121,14 @@ function Place:Glow(): boolean
 		return false
 	end
 	self.sent = ctx:Now()
-	if self.see.phase ~= "call" and ctx:Get("Big"):Free() < 1 then
+	if self.see.phase == "up" then
+		ctx.Stage.Buzz("light")
+		ctx.Stage.Sound:Play("squeak", { pitch = 0.6, volume = 0.6 })
+		task.spawn(function()
+			ctx.Net:Request("Up", {})
+		end)
+		return true
+	elseif self.see.phase ~= "call" and ctx:Get("Big"):Free() < 1 then
 		ctx:Get("Big"):Lights():Try(ctx.Player.UserId, self.chest, 1)
 		ctx.Stage.Sound:Play("size.no")
 		return true
@@ -221,7 +234,7 @@ function Place:_offer()
 				x = self.see.x,
 				z = self.see.z,
 				up = 7,
-				reach = HAND,
+				reach = if want == "cloud" then Config.HANDS - 5 else HAND,
 				order = 5,
 				fn = function()
 					self:Glow()
@@ -336,7 +349,7 @@ function Place:_scale(instance: any, frame: CFrame, scale: number)
 end
 
 function Place:Step(see: any, now: number, dt: number)
-	self.see = see
+	self.see, self.clock = see, now
 	local ground = self:Ground()
 	local foot = Ride.foot(see, now, ground)
 	local size = Ride.size(see, now)

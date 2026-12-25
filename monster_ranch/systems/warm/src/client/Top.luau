@@ -215,8 +215,10 @@ function Top:_hop(head: CFrame, me: Vector3, dt: number)
 			local vy = clamp(sqrt(2 * 150 * (math.max(up, 0) + 24)), 80, 168)
 			local vx, vz = Toss(Mount:Size(), best.X - me.X, best.Z - me.Z, up, vy, 150)
 			local seen = Mount:Seen(self.ctx.Player.UserId)
-			local v = if seen then head:VectorToObjectSpace(seen.velocity) else Vector3.zero
-			Mount:Fling(vy, vx - v.X, vz - v.Z)
+			-- her numbers turn with her head, those of Fling are the ones of the world
+			local throw = head:VectorToWorldSpace(V(vx, 0, vz))
+				- (if seen then seen.velocity else Vector3.zero)
+			Mount:Fling(vy, throw.X, throw.Z)
 			one.speed -= 60
 			self.rest = 0.5
 			local at = head * me
@@ -262,7 +264,8 @@ function Top:_slide(head: CFrame, dt: number)
 		at, ahead = V(x, y, z), V(nx, ny, nz) - V(x, y, z)
 		if u >= 1 then
 			self:_off()
-			Mount:Fling(24, ride.side * 5, 3) -- the first cloud is under her
+			local off = head:VectorToWorldSpace(V(ride.side * 5, 0, 3)) -- the first cloud is under her
+			Mount:Fling(24, off.X, off.Z)
 			self.ctx.Stage.Sound:Play("cheer", { volume = 0.6 })
 			return
 		end
@@ -383,8 +386,9 @@ function Top:Step(see: any, now: number, dt: number)
 		elseif now < (caught["s" .. k] or 0) or now < (star.gone or 0) then
 			star.thing:PivotTo(C(0, -4000, 0))
 		else
-			-- it faces where it swims, and leans to be seen
-			local way = head:VectorToWorldSpace(V(nx - x, ny - y, nz - z))
+			-- it swims on, but its face is for whoever stands on her crown: an edge is no star
+			local swim, inward = V(nx - x, ny - y, nz - z), V(-x, 30 - y, -z)
+			local way = head:VectorToWorldSpace(swim.Unit * 0.7 + inward.Unit)
 			local wave = 0.35 * sin(now * 5 + k)
 			local near = k == self.reach
 			star.thing:PivotTo(

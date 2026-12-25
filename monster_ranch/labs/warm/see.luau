@@ -134,7 +134,7 @@ if process.args[2] == "up" then
 			local at = riders[3]
 			to = head * V(0, size * 0.03, size * 0.2)
 			local way = (to - at.Position).Unit
-			eye = at.Position + V(0, 1.5, 0) - way * 10.4 + V(0, 1.3, 0)
+			eye = at.Position + V(0, 3.6, 0) - way * 10.4 + V(0, 1.3, 0)
 			to = eye + way * 30 + V(0, 1.5, 0)
 			if t > 10.5 then
 				to = at.Position + at.LookVector * 30 - V(0, 4, 0)

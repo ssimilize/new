@@ -179,7 +179,7 @@ local function step(make)
 			{ -2.8, -2.7, -2.4, 1.2 },
 			{ 4.3, -2.6, -0.9, 0.95 },
 			{ -4.3, -2.7, 1.1, 0.9 },
-		}, 0xFFFFFF, 13, 0.35)
+		}, 0xFFFFFF, 7, 0.35)
 	)
 end
 
@@ -222,20 +222,20 @@ local function flower(make)
 	local out = Shape.new()
 	for i = 0, 4 do
 		local a = i / 5 * 2 * math.pi
-		local leaf = Shape.ball(Vector3.new(0.42, 0.13, 0.36), 2):Paint(0xFFFFFF)
+		local leaf = Shape.ball(Vector3.new(0.42, 0.13, 0.36), 1):Paint(0xFFFFFF)
 		leaf:Turn(0, 0, 24):Turn(0, -math.deg(a), 0)
 		out:Add(leaf, cos(a) * 0.27, 0.84, sin(a) * 0.27)
 	end
-	out:Add(Shape.ball(0.26, 3):Paint(0xFFE27A), 0, 0.88, 0)
+	out:Add(Shape.ball(0.26, 2):Paint(0xFFE27A), 0, 0.88, 0)
 	out:Add(
 		Shape.tube(
 			{ { 0, 0, 0 }, { 0.06, 0.45, 0 }, { 0, 0.84, 0 } },
 			0.05,
-			{ sides = 6, smooth = 2, colour = 0x9BE38A }
+			{ sides = 5, smooth = 1, colour = 0x9BE38A }
 		)
 	)
 	for side = -1, 1, 2 do
-		local leaf = Shape.ball(Vector3.new(0.44, 0.07, 0.2), 2):Paint(0x9BE38A)
+		local leaf = Shape.ball(Vector3.new(0.44, 0.07, 0.2), 1):Paint(0x9BE38A)
 		out:Add(leaf:Turn(0, 0, side * 28), side * 0.22, 0.2, 0)
 	end
 	return Wood.with(make, Wood.lit(out, { deep = 0.4 }))
@@ -263,7 +263,7 @@ local function fish(make)
 		local r = if i % 2 == 0 then 1 else 0.56
 		rim[i + 1] = { cos(a) * r, sin(a) * r }
 	end
-	local body = Shape.slab(Wood.round(rim, 0.22, 3), 0.62, { puff = 0.34, rings = 3, colour = 0xFFD84F })
+	local body = Shape.slab(Wood.round(rim, 0.22, 2), 0.62, { puff = 0.34, rings = 2, colour = 0xFFD84F })
 	body:Paint(function(_, y)
 		return Shape.Colour.mix(0xFFB23E, 0xFFEE96, clamp(y * 0.6 + 0.5, 0, 1))
 	end)
@@ -281,7 +281,7 @@ local function fish(make)
 			{ k * 0.24, 0.24 - k * k * 0.3, -2.5 + k * k * 0.5 },
 		}, function(t)
 			return 0.2 * (1 - t) + 0.01
-		end, { sides = 7, smooth = 4, colour = if k == 0 then 0xFFF1B0 else 0xFFB6D9 }))
+		end, { sides = 4, smooth = 1, colour = if k == 0 then 0xFFF1B0 else 0xFFB6D9 }))
 	end
 	return Wood.with(make, body)
 end
@@ -300,7 +300,7 @@ local function tuft(make)
 			{ c * 1.1, 2.3, s * 1.1 },
 		}, function(t)
 			return 0.5 * (1 - t) ^ 0.7 + 0.03
-		end, { sides = 8, smooth = 2, colour = if i % 2 == 0 then 0xFFFFFF else 0xD6CEDA }))
+		end, { sides = 6, smooth = 1, colour = if i % 2 == 0 then 0xFFFFFF else 0xD6CEDA }))
 	end
 	local bed = Shape.ball(Vector3.new(3, 0.9, 3), 5):Paint(0xFF93A6)
 	out:Add(bed, 0, 0, 0)

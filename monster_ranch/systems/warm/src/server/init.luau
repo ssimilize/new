@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Config = require(ReplicatedStorage.Systems.Warm.Config)
 local Hour = require(ReplicatedStorage.Systems.Warm.Hour)
@@ -25,6 +26,7 @@ local Ride = require(ReplicatedStorage.Systems.Warm.Ride)
 local Warm = {
 	Name = "Warm",
 	Dependencies = { "Bag", "Big", "Hills", "Land", "Mount" },
+	OptionalDependencies = { "Caps" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -184,7 +186,7 @@ local function heard(facts: { any }, now: number)
 	for _, fact in facts do
 		if fact.what == "warm" then
 			local long = Config.CALL + Config.RISE + Config.UP + Config.DOWN + Config.NAP
-			Hour.claim(hour, Hills:Claim(now + 2, long))
+			Hour.claim(hour, Hills:Claim(now + 2, long, "warm"))
 		elseif fact.what == "call" then
 			ctx.Bus:Publish("Called", nil, { land = see.land, at = now })
 		elseif fact.what == "rise" then
@@ -389,6 +391,19 @@ function Warm.Init(context)
 	ctx.Net:Handle("Down", look)
 	ctx.Net:Handle("Catch", catch)
 	ctx:Every(0.25, step)
+end
+
+function Warm.Start()
+	local Caps = ctx:GetSystem("Caps")
+	if Caps and Firsts.ById.warm then -- her nightcap hangs over her, while she sits somewhere
+		Caps:Register("warm", function(_player, land)
+			local see = hour and hour.see
+			local here = see
+				and (see.phase == "cold" or see.phase == "soon")
+				and (not land or see.land == land)
+			return if here then { x = see.x, z = see.z } else nil
+		end)
+	end
 end
 
 function Warm.PlayerRemoving(player)

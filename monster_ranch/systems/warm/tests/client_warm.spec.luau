@@ -57,6 +57,7 @@ return function(t)
 					live(0.5)
 				end
 				expect(place.made).toBe(true)
+				live(1) -- the button is there
 				local free = h:System("Big"):Free(p)
 				tap()
 				live(2)
@@ -122,7 +123,7 @@ return function(t)
 				-- a star
 				local caught = false
 				for _ = 1, 40 do
-					go(12 * Ride.S, 4 * Ride.S)
+					go(17 * Ride.S, 4 * Ride.S)
 					live(0.5)
 					if place.top.reach then
 						place.top:Catch()
