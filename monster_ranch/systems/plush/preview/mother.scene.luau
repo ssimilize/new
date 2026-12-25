@@ -14,6 +14,8 @@ return function(s)
 	w.walk(0, 0, M.leap / 2 + 1.5)
 	w.view(0, -1, -12)
 	s:Shot("it wants to eat")
+	w.beside(5, 9, 5, 60) -- near: what the little one shows over its head
+	s:Shot("its wish, near")
 	w.c:Request("Plush.Tend")
 	w.walk(0, 0, 0.8)
 	s:Shot("it wants to be washed")
