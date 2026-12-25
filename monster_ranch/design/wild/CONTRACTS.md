@@ -197,7 +197,7 @@ Topics   Trick player { stuff }: a habit learnt, once for each of the nine
                                         ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost. fled = she has gone before it was over (told while the other one still stands there)
                                         real = she tapped in at least half of the beats; helped = her own fight, or she gave a right answer (else she has watched)
                                         alone = the line of the one monster that has won a wild fight with nobody on the bench and no friend, else false (22.17: the paw in gold)
-G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (can end: a second one comes in), hush = since when nobody has said anything, in a beat that waits for it | false, away = it has trotted off, hidden, owner = "u1", help, law = coat | false, over = false | "won" | "lost" | "draw" | "left",
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (can end: a second one comes in), hush = since when nobody has said anything, in a beat that waits for it | false, away = it has trotted off, hidden, owner = "u1", help, law = the id of a row of shared/Laws (a weather's coat, or the name of a cup's rule) | false, over = false | "won" | "lost" | "draw" | "left",
               foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use, yawns, trick = a wild one whose habit one can learn },
 
               sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, stands, love, hearts,
@@ -208,7 +208,7 @@ G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (
               yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one
    P  fights = n, ties = n, tricks = { [stuff] = true } (the page of nine), habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
 Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup?, law? }) -> id | nil, why
-              law = the number of a turned rule (CALENDAR.md 3; built: 7, 9, 10). Without one the weather over the ring counts, from the bow to the end
+              law = the number of a turned rule (CALENDAR.md 3; built: 1, 2, 5, 7, 9, 10). Without one the weather over the ring counts, from the bow to the end
               (`shared/Laws`: one table); a fight with a `brain` has none. Whoever lies under a blanket for her (`Wild:Waits`) cannot be fought
 
               team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the

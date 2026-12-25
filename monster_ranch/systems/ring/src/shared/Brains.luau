@@ -6,7 +6,8 @@
 		Brains.pick(name, view, rng) -> body
 	    view = { bodies = what it may become, last = the body it has (-1: none), most = the largest it can still have,
 	             beat = its how manieth change, mine = the body its (first) opponent had in the last beat, or -1,
-	             hit = it got a star just now, up = the last step of its size was upwards, habit = of whom it plays }
+	             hit = it got a star just now, up = the last step of its size was upwards, habit = of whom it plays,
+	             law = the name of the law over the ring }
 		Brains.off(name, rng) -> how far beside the beat it is, 0 to 1: decides ties
 		Brains.learn(habit, mine, its, body)     somebody chose this body, after that beat (-1, -1: the first one)
 	    habit = 68 numbers: 17 rows of four bodies, the first for the first beat, then one for every pair of last bodies
@@ -24,6 +25,7 @@ export type View = {
 	hit: boolean?,
 	up: boolean?,
 	habit: { number }?,
+	law: string?,
 }
 export type Brain = {
 	pick: (View, any) -> number?, -- a body it may not have, or nil: a random one of those it may
@@ -53,16 +55,17 @@ Rows = {
 	-- guessing; what beats it are powers, traits and the tap.
 	even = {
 		pick = function(view, rng)
-			local cup = Answers[math.clamp(view.most, 2, 3)]
+			local all = Answers.laws[view.law or ""] or Answers
+			local cup = all[math.clamp(view.most, 2, 3)]
 			local its = math.min(view.mine, view.most)
 			-- After equal sizes everything is open again, for both.
 			local row = if view.last == view.mine then cup[-1][-1] else (cup[view.last] or cup[-1])[its]
-			local weights, all = {}, 0
+			local weights, sum = {}, 0
 			for index, body in view.bodies do
 				weights[index] = row[body + 1]
-				all += weights[index]
+				sum += weights[index]
 			end
-			return if all > 0 then view.bodies[rng:Weighted(weights)] else nil
+			return if sum > 0 then view.bodies[rng:Weighted(weights)] else nil
 		end,
 		off = { 0.2, 0.9 },
 	},

@@ -91,6 +91,12 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
 - **A weather is a law** (`shared/Laws.luau`, 21.2). It is what it was at the bow, to the end. Behind (golden) is what everybody sees: fewer who can
   still play, then more stars round the head; a wild one never is, its lights have flown off. A tie under candy asks for no tap. Ice holds the body,
   not the monster: another one may hop in. The glass of a prism hits only what it beats, never the same body. A weather that comes in the middle changes nothing.
+- **A turned rule of a cup is a law too** (CALENDAR.md 3), and `design/wild/solver/laws.py` has to say that whoever plays as always is beaten by
+  whoever has understood it. *Small beats big* (1): the whole circle runs the other way round, so house and hill sit on the kitten; with three bodies
+  that is the same game again, so everybody has the lights for a hill (knowing it wins 86 of 100 against playing as always, 56 without a rule).
+  *No horses* (2): just leaving it out makes the kitten win everything, so the house catches the kitten, the kitten tickles the hill, the hill
+  flattens the house, lights for a hill again (94 of 100). *Everybody is jelly* (5): not once but every time one is hit one may stay as one is (77 and 81).
+  Champions play the solver's own table for the law. The monsters are jelly only in there.
 - **The ring is a round of grass** that bows outward and stays down until the end (`Land:Round`).
 - **Asking for a play fight** is folk's: one question at a time, one tray for everything. The ring only knows who asked whom, for 25 s.
 - **Hopping in by keys**: Z and C, LB and RB, the letters stand on the felt.

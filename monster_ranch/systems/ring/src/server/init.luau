@@ -229,8 +229,21 @@ local function most(player: any, key: string?): number
 end
 
 -- For a cup: everybody's monsters may be everything the cup allows, and the first answer names who comes in.
-local function cupSide(list: { any }, cup: number)
-	return Rules.side(list, { most = BigRules.sizeOf(cup), act = 0 })
+local function cupSize(cup: number, law: any): number
+	return BigRules.sizeOf(cup + (law and law.lights or 0))
+end
+
+local function cupSide(list: { any }, cup: number, law: any)
+	return Rules.side(list, { most = cupSize(cup, law), act = 0 })
+end
+
+-- A law may say what all of them are made of.
+local function dress(list: { any }, law: any)
+	if law and law.stuff then
+		for _, one in list do
+			one.stuff = law.stuff
+		end
+	end
 end
 
 local function began(fight: any, player: any)
@@ -247,6 +260,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	end
 	local uid = uidOf(player)
 	local cup = fight.cup
+	dress(list, fight.law)
 	-- On the bridge a friend is a kitten beside hers and nothing else (NUMBERS.md 22.2): no trick, no stuff, none of its lights.
 	local guest = fight.first and next(fight.people) ~= nil
 	if guest then
@@ -271,7 +285,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 	end
 
 	if cup then
-		side = if given then given.side else cupSide(list, cup)
+		side = if given then given.side else cupSide(list, cup, fight.law)
 	end
 	-- How it would love to be beaten: whoever cannot be that big yet sees the heart on the largest body she can be.
 	-- It asks only the one whose fight it is.
@@ -531,7 +545,7 @@ function hooks.beat(bout, result, answers)
 		if one.law or one.gain > 0 and side.plain and one.body > side.plain then
 			one.law = true
 			if Clouds and not fight.cup then
-				Clouds:Use(person.player, fight.law.coat)
+				Clouds:Use(person.player, fight.law.coat) -- outside of a cup every law is a weather
 			end
 		end
 		if one.won > 0 and one.body == 0 and result.foe >= 2 then
@@ -852,7 +866,7 @@ local function open(foe: any, side: any, at: any, how: any): string
 		ends = 0,
 		over = false,
 		hidden = fight.bout.hidden,
-		law = how.law and how.law.coat or false,
+		law = how.law and how.law.id or false,
 		patient = how.patient or false,
 		endless = how.endless == true,
 		alone = fight.alone and how.endless ~= true, -- nobody walks into it; on the bridge a friend of Roblox may
@@ -902,8 +916,19 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		return nil, "It is busy with somebody."
 	end
 	at = at or Mount:Where(players[1]) or { x = 0, z = 0 }
-	local size = foe.size or at.size or 1
+	-- Somebody with a brain of his own is under a law only if a cup says so.
+	local law = if foe.law or not foe.brain then lawOf(at, foe.law) else nil
+	local size = if foe.cup then cupSize(foe.cup, law) else foe.size or at.size or 1
 	local list = foe.team or { { line = foe.line, stuff = foe.stuff, coat = foe.coat } }
+	if law and law.stuff then -- in there, not in the album of whoever has sent them
+		local all = {}
+		for index, one in list do
+			all[index] = table.clone(one)
+		end
+		dress(all, law)
+		list, foe = all, table.clone(foe)
+		foe.stuff, foe.team = law.stuff, foe.team and all
+	end
 	local shy = foe.kind == "wild"
 	-- Monsters of somebody have learnt their trick. Wild ones have it from the third land on, once, the old hills always,
 	-- once in every body.
@@ -928,7 +953,7 @@ function Ring:Start(players: { any }, foe: any): (string?, string?)
 		shrinks = shy,
 	})
 	local id = open(foe, side, at, {
-		law = if foe.law or not foe.brain then lawOf(at, foe.law) else nil, -- somebody with a brain of his own only if a cup says so
+		law = law,
 		held = wild,
 
 		hidden = foe.kind == "champion",
@@ -971,20 +996,22 @@ function Ring:Duel(a: any, b: any, cup: number, turned: number?): (string?, stri
 	if not from or not to then
 		return nil, "Not just now."
 	end
-	local given = { list = list, side = cupSide(list, cup) }
+	local at = { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }
+	local law = lawOf(at, turned)
+	dress(list, law)
+	local given = { list = list, side = cupSide(list, cup, law) }
 	local uid = uidOf(b)
 	local lead = list[1]
-	local at = { x = (from.x + to.x) / 2, z = (from.z + to.z) / 2 }
 	local id = open({
 		kind = "friend",
 
 		line = lead.line,
 		stuff = lead.stuff,
 		coat = lead.coat,
-		size = BigRules.sizeOf(cup),
+		size = cupSize(cup, law),
 		user = b.UserId,
 		cup = cup,
-	}, given.side, at, { hidden = true, user = uid, law = lawOf(at, turned) })
+	}, given.side, at, { hidden = true, user = uid, law = law })
 
 	local fight = fights[id]
 	local ok, why = enter(fight, a, false)

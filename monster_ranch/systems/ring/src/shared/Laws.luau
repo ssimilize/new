@@ -5,19 +5,26 @@
 	the end, whatever the sky does meanwhile. A fight of the story has none.
 
 		Laws.ByCoat.golden -> row          for a weather            Laws.ByCup[9] -> row          for the turned rule of a cup
+		Laws.ById[row.id] -> row           what the state of a fight names: a weather by its coat, a rule only cups have by its own name
 
 	hidden  the bodies are seen at the clash and not before
 	load    beats until a power is ready
 	light   lights for whoever is behind, as long as she is: fewer left, or more stars round the head
 	lights  lights for everybody. Under the sky of a comet they are there already (clouds gives them), a cup adds them itself
+	wins    [my body + 1][its body + 1] = 1, 0, -1: who beats whom, if not as always
+	bodies  the only bodies there are, as bits (kitten 1, horse 2, house 4, hill 8)
+	stuff   all are made of this
+	again   what a stuff does the first time only, it does every time
 	both    a tie counts for both, and nobody is asked for a tap
 	keeps   whoever is hit is that body in the next beat, too
-	brain   who plays well under it, for whoever names one for the rivals of a cup; nil: "even", the solver's own mix, which is right for all that are built
+	brain   who plays well under it, for whoever names one for the rivals of a cup; nil: "even", the solver's own mix. Where the best
+	        answers are others it has a table for that law (Answers.laws, from design/wild/solver/laws.py)
 	glass   the last body stands beside her for a beat, made of glass, and hits what it beats
 ]]
 
 export type Law = {
-	coat: string,
+	id: string,
+	coat: string?,
 	cup: number?,
 	hidden: boolean?,
 	load: number?,
@@ -26,10 +33,29 @@ export type Law = {
 	both: boolean?,
 	keeps: boolean?,
 	glass: boolean?,
+	wins: { { number } }?,
+	bodies: number?,
+	stuff: string?,
+	again: boolean?,
 	brain: string?,
 }
 
-local List: { Law } = {
+-- Everything the other way round: the smaller one wins, only the kitten is sat on by house and hill.
+local TURNED = {
+	{ 0, 1, -1, -1 },
+	{ -1, 0, 1, 1 },
+	{ 1, -1, 0, 1 },
+	{ 1, -1, -1, 0 },
+}
+-- No horse, so somebody else has to catch the kitten: the house does. It tickles the hill as always, the hill flattens the house.
+local CAUGHT = {
+	{ 0, 1, -1, 1 },
+	{ -1, 0, -1, -1 },
+	{ 1, 1, 0, -1 },
+	{ -1, 1, 1, 0 },
+}
+
+local List: { any } = {
 	{ coat = "golden", cup = 10, light = 1 },
 	{ coat = "shadow", cup = 7, hidden = true },
 	{ coat = "thunder", load = 1 },
@@ -37,14 +63,23 @@ local List: { Law } = {
 	{ coat = "candy", cup = 9, both = true },
 	{ coat = "frost", keeps = true },
 	{ coat = "prism", glass = true },
+	-- Only in cups. In the first two everybody has the lights for a hill: with three bodies the turned circle is the same game, and
+	-- without horse and hill there is no game at all (solver/laws.py).
+	{ id = "small", cup = 1, wins = TURNED, lights = 5 },
+	{ id = "horseless", cup = 2, wins = CAUGHT, bodies = 13, lights = 5 },
+	{ id = "jellies", cup = 5, stuff = "jelly", again = true },
 }
 
-local ByCoat: { [string]: Law }, ByCup: { [number]: Law } = {}, {}
+local ById: { [string]: Law }, ByCoat: { [string]: Law }, ByCup: { [number]: Law } = {}, {}, {}
 for _, law in List do
-	ByCoat[law.coat] = law
+	law.id = law.id or law.coat
+	ById[law.id] = law
+	if law.coat then
+		ByCoat[law.coat] = law
+	end
 	if law.cup then
 		ByCup[law.cup] = law
 	end
 end
 
-return { List = List, ByCoat = ByCoat, ByCup = ByCup }
+return { List = List :: { Law }, ById = ById, ByCoat = ByCoat, ByCup = ByCup }

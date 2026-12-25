@@ -372,6 +372,7 @@ function Bout:_choose()
 			hit = self.hit,
 			up = self.up,
 			habit = self.habit,
+			law = self.rules.law and self.rules.law.id,
 		}, self.rng),
 		off = Brains.off(brain, self.rng),
 	}

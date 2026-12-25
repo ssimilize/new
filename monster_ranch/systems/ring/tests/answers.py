@@ -1,5 +1,6 @@
 """design/wild/solver/answers.json -> src/shared/Answers.luau: what a perfect player answers in the plain ring, for every pair
-of last bodies. python systems/ring/tests/answers.py, again whenever the solver has written new answers."""
+of last bodies. python systems/ring/tests/answers.py, again whenever the solver has written new answers; the turned rules of the cups
+(laws.json, by laws.py) go below them."""
 import json
 import os
 
@@ -18,6 +19,21 @@ for cup, big in (("small", 2), ("great", 3)):
                         for j, its in enumerate(LAST[: big + 2]))
         out.append(f"\t\t[{i - 1}] = {{ {row} }},")
     out.append("\t},")
-out.append("}")
+laws = json.load(open(os.path.join(ROOT, "design/wild/solver/laws.json")))
+out += ["\t-- The same under a law (Laws.luau, by its name).", "\tlaws = {"]
+for law, bigs in laws.items():
+    out.append(f"\t\t{law} = {{")
+    for big, table in bigs.items():
+        out.append(f"\t\t\t[{big}] = {{")
+        rows = {}
+        for key, q in table.items():
+            mine, its = map(int, key.split())
+            rows.setdefault(mine, {})[its] = q
+        for mine, row in rows.items():
+            out.append("\t\t\t\t[%d] = { %s }," % (mine, ", ".join(
+                "[%d] = { %s }" % (its, ", ".join(str(round(100 * x)) for x in q)) for its, q in row.items())))
+        out.append("\t\t\t},")
+    out.append("\t\t},")
+out += ["\t},", "}"]
 with open(os.path.join(HERE, "../src/shared/Answers.luau"), "w", newline="\n") as f:
     f.write("\n".join(out) + "\n")

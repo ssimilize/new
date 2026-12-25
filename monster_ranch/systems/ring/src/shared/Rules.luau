@@ -71,6 +71,7 @@ export type Side = {
 	iced: boolean, -- it was hit and has to stay what it is
 	glass: boolean, -- its echo is the one of the prism: only what it beats
 	plain: number?, -- its largest body without the light of the law
+	open: number, -- the bodies there are, as bits
 }
 
 -- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
@@ -141,14 +142,29 @@ function Rules.side(team: { any }, options: any?): Side
 		iced = false,
 		glass = false,
 		plain = nil,
+		open = ALL,
 	}
 end
 
 -- Whoever comes into a fight comes under its law.
 function Rules.under(side: Side, law: Laws.Law?)
-	if law and law.load then
+	if not law then
+		return
+	elseif law.load then
 		side.load = min(side.load, law.load)
 	end
+	side.open = law.bodies or ALL
+	if law.stuff then
+		for _, monster in side.team do
+			monster.stuff = law.stuff
+		end
+	end
+end
+
+-- Who beats whom under this law: 1 when a wins, -1 when b wins, 0 at the same size.
+function Rules.beats(law: Laws.Law?, a: number, b: number): number
+	local wins = law and law.wins
+	return if wins then wins[a + 1][b + 1] else Big.clash(a, b)
 end
 
 function Rules.fight(sides: { [string]: Side }, foe: Side, law: Laws.Law?): Fight
@@ -178,6 +194,8 @@ function Rules.why(side: Side, index: number, size: number): string?
 	if side.act == 0 or index == side.act then
 		if size > Rules.limit(side) then
 			return "lights"
+		elseif band(side.open, lshift(1, size)) == 0 then
+			return "law"
 		elseif side.act == 0 then
 			return nil
 		elseif band(side.mask, lshift(1, size)) == 0 or side.small > 0 and size > 1 then
@@ -201,7 +219,7 @@ function Rules.bodies(side: Side, index: number): { number }
 		-- Nothing it may change into: it stays, or it is a kitten.
 		local stays = side.last >= 0
 			and side.last <= Rules.limit(side)
-			and band(side.mask, lshift(1, side.last)) ~= 0
+			and band(side.mask, side.open, lshift(1, side.last)) ~= 0
 		list[1] = if stays then side.last else 0
 	end
 	return list
@@ -213,10 +231,10 @@ function Rules.stay(side: Side, index: number, was: number?): number
 		return 0
 	end
 	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side))
-	while body > 0 and (band(side.mask, lshift(1, body)) == 0 or side.small > 0 and body > 1) do
+	while body > 0 and (band(side.mask, side.open, lshift(1, body)) == 0 or side.small > 0 and body > 1) do
 		body -= 1
 	end
-	return if band(side.mask, lshift(1, body)) ~= 0 then body else Rules.bodies(side, index)[1]
+	return if band(side.mask, side.open, lshift(1, body)) ~= 0 then body else Rules.bodies(side, index)[1]
 end
 
 -- The bodies its power goes with in this beat; empty = not now. index: of the team, nil = whoever is asked.
@@ -239,7 +257,7 @@ function Rules.ready(side: Side, index: number?): (boolean, { number })
 			if
 				side.last >= 0
 				and fits(side, size)
-				and band(side.mask, lshift(1, size)) ~= 0
+				and band(side.mask, side.open, lshift(1, size)) ~= 0
 				and not (side.small > 0 and size > 1)
 			then
 				table.insert(list, size)
@@ -340,11 +358,11 @@ type Role = {
 }
 
 local NONE: Tricks.Trick = {}
-local NO_LAW: Laws.Law = { coat = "" }
+local NO_LAW: Laws.Law = { id = "" }
 
 -- An echo hits whoever steps into it with the same body or one that it beats; the one of the prism only what it beats.
-local function echoes(side: Side, body: number): boolean
-	return side.trap >= 0 and Rules.clash(side.trap, body) >= (if side.glass then 1 else 0)
+local function echoes(side: Side, body: number, law: Laws.Law): boolean
+	return side.trap >= 0 and Rules.beats(law, side.trap, body) >= (if side.glass then 1 else 0)
 end
 
 -- Under a prism the body she has just been stays beside her. An echo that her power has left there goes first.
@@ -466,17 +484,20 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 	}
 
 	-- 1. Who meets whom with what, and who wins.
+	local function beats(a: number, b: number): number
+		return Rules.beats(law, a, b)
+	end
 	local pairs_ = {}
 	for _, id in ids do
 		local me = us[id]
 		local mine, its = reaches(me, foe), reaches(foe, me)
-		local won = Rules.clash(me.body, foe.body)
+		local won = Rules.beats(law, me.body, foe.body)
 		for turn = 1, 3 do
 			if mine.clash and mine.turn == turn and not (mine.alone and its == mine) then
-				won = mine.clash(won, me.body, foe.body, me.side, its)
+				won = mine.clash(won, me.body, foe.body, me.side, its, beats)
 			end
 			if its.clash and its.turn == turn and not (its.alone and its == mine) then
-				won = -its.clash(-won, foe.body, me.body, foe.side, mine)
+				won = -its.clash(-won, foe.body, me.body, foe.side, mine, beats)
 			end
 		end
 		local tie = won == 0
@@ -532,11 +553,11 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local spared = n == 0
 		-- An echo in the ring hits whoever has stepped into it with the same body or one it beats.
 		local gain, got = 0, 0
-		if echoes(me.side, foe.body) and not its.shield then
+		if echoes(me.side, foe.body, law) and not its.shield then
 			gain += star(foe.side, foe.monster, 1)
 			sprung[me.side], me.sprung = true, me.side.trap
 		end
-		if echoes(foe.side, me.body) and not mine.shield then
+		if echoes(foe.side, me.body, law) and not mine.shield then
 			got += star(me.side, me.monster, 1)
 			sprung[foe.side], foe.sprung = true, foe.side.trap
 		end
@@ -563,12 +584,12 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			elseif down.monster.stars < down.side.need then
 				got += star(down.side, down.monster, n)
 			end
-			if down.trait.hurt and not down.monster.spent then
+			if down.trait.hurt and (law.again or not down.monster.spent) then
 				down.monster.spent = true
 				down.shows = down.monster.stuff
 				down.trait.hurt(down.side, down.monster)
 			end
-			if up.trait.won and not up.monster.spent then
+			if up.trait.won and (law.again or not up.monster.spent) then
 				up.monster.spent = true
 				up.shows = up.monster.stuff
 				up.trait.won(up.side, down.side, up.body, down.body)

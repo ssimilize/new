@@ -40,7 +40,7 @@ return function(t)
 		for other, share in its do
 			local won = Rules.clash(body, other)
 			if trick and trick.clash then
-				won = trick.clash(won, body, other, me, {})
+				won = trick.clash(won, body, other, me, {}, Rules.clash)
 			end
 			sum += share * won
 		end

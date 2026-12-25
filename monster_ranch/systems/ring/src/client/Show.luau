@@ -119,7 +119,7 @@ function Show.new(ctx, uid: string, row)
 	self.magic = Magic.new(ctx, stand, folder)
 	self.nose = Nose.new(stand, folder)
 	self.glass = Glass.new(stand)
-	self.law = Laws.ByCoat[row.law or ""] or {}
+	self.law = Laws.ById[row.law or ""] or {}
 
 	self:Row(row)
 	for _, person in self.people do
@@ -140,7 +140,7 @@ function Show.new(ctx, uid: string, row)
 	end
 	ctx.Stage.Sound:Play("ring.bow", { body = self.its, stuff = row.foe.stuff, line = row.foe.line })
 	if row.law and row.beat <= 1 then
-		ctx.Stage.Sound:Play("law." .. row.law) -- the sky over them has a say in this one: its bar, before the first beat
+		ctx.Stage.Sound:Play("law." .. (self.law.coat or "golden")) -- the sky over them has a say in this one: its bar, before the first beat
 	end
 	return self
 end
@@ -450,7 +450,7 @@ function Show:_right(): number?
 	end
 	local best, value = nil, -1
 	for size = 0, 3 do
-		local worth = Rules.clash(size, self.its)
+		local worth = Rules.beats(self.law, size, self.its)
 		if worth > value and self:May(size) then
 			best, value = size, worth
 		end
@@ -670,7 +670,7 @@ function Show:_wins(person): boolean?
 	if side then
 		return side.won > 0
 	end
-	local won = Rules.clash(person.size, self.its)
+	local won = Rules.beats(self.law, person.size, self.its)
 	return if won == 0 then nil else won > 0
 end
 

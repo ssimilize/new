@@ -1,5 +1,5 @@
 """The turned rules of the cups (CALENDAR.md 3): is the best answer really another one than without the rule? One monster against one,
-no powers, solved exactly: python laws.py   writes laws.json for systems/ring/tests/answers.py
+no powers, solved exactly: python laws.py   writes laws.json (the rows with an id) for systems/ring/tests/answers.py
 
 For each rule and both cups: how the best player wins against somebody who plays as if there were no rule ("old"), and against one who
 only presses anything; how many bodies the best answer really mixes (1 = the ring has become a script); how often the turn alone decides
@@ -15,7 +15,8 @@ CATCH = BASE.copy(); CATCH[U, K], CATCH[K, U] = 1, -1  # no horse: the house cat
 
 
 class Law:
-    def __init__(self, name, W=BASE, bodies=(0, 1, 2, 3), need=3, more=0, free=False, jelly=False):
+    def __init__(self, name, id=None, W=BASE, bodies=(0, 1, 2, 3), need=3, more=0, free=False, jelly=False):
+        self.id = id
         self.name, self.W, self.bodies, self.need, self.more, self.free, self.jelly = name, W, bodies, need, more, free, jelly
 
 
@@ -99,11 +100,11 @@ class Game:
 LAWS = [
     Law("plain"),
     Law("small", W=-BASE),
-    Law("small, hill for all", W=-BASE, more=1),
+    Law("small, hill for all", "small", W=-BASE, more=1),
     Law("horseless, only gone", bodies=(0, 2, 3)),
     Law("horseless, house catches", W=CATCH, bodies=(0, 2, 3)),
-    Law("horseless, hill for all", W=CATCH, bodies=(0, 2, 3), more=1),
-    Law("jelly", jelly=True),
+    Law("horseless, hill for all", "horseless", W=CATCH, bodies=(0, 2, 3), more=1),
+    Law("jelly", "jellies", jelly=True),
     Law("jelly, hill for all", jelly=True, more=1),
     Law("nobody must change", free=True),
     Law("alone, five stars", need=5),
@@ -139,5 +140,6 @@ if __name__ == "__main__":
             many = sum(p * np.exp(-sum(q * np.log(q) for q in game.solve(la, lb, 0, 0)[1] if q > 1e-9)) for (la, lb), p in total.items()) / weight
             print(f"{law.name:26s} {'small' if big == 2 else 'great'} cup   against old: {100*game.against(old):5.1f}   knows old: {100*game.reads(old):5.1f}"
                   f"   against anything: {100*game.against(anything):5.1f}   bodies really mixed: {many:4.2f}")
-            result.setdefault(law.name, {})["small" if big == 2 else "great"] = table
-    json.dump(result, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laws.json"), "w"), indent=1)
+            if law.id:
+                result.setdefault(law.id, {})[str(min(3, big + law.more))] = table
+    json.dump(result, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laws.json"), "w", newline="\n"), indent=1)

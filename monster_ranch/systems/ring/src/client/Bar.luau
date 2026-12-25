@@ -223,7 +223,7 @@ function Bar:Refresh()
 	end
 	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
-	local law = Laws.ByCoat[show.row.law or ""]
+	local law = Laws.ById[show.row.law or ""]
 	local load = law and law.load or (if show.row.kind == "wild" then Rules.WILD else Rules.CHARGE)
 
 	self.fill(if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / load))

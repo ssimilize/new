@@ -3,6 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Rules = t.Shared("Ring", "Rules")
 	local Laws = t.Shared("Ring", "Laws")
+	local Brains = t.Shared("Ring", "Brains")
 	local Skies = t.Content("Skies")
 	local Meadow = require("./Meadow")(t)
 
@@ -25,10 +26,12 @@ return function(t)
 	end
 
 	describe("Laws", function()
-		it("each is a weather one can make, and a cup's rule is named once", function()
+		it("each is a weather one can make or a rule of a cup, and a cup's rule is named once", function()
 			local seen = {}
 			for _, law in Laws.List do
-				expect(Skies.ByCoat[law.coat] ~= nil).toBe(true)
+				expect(law.coat ~= nil or law.cup ~= nil).toBe(true)
+				expect(law.coat == nil or Skies.ByCoat[law.coat] ~= nil).toBe(true)
+				expect(Laws.ById[law.id]).toBe(law)
 				if law.cup then
 					expect(seen[law.cup]).toBeNil()
 					seen[law.cup] = true
@@ -117,6 +120,152 @@ return function(t)
 			expect(me.trap).toBe(-1)
 			expect(#Rules.bodies(foe, 1)).toBe(3)
 			expect(#Rules.nose(f, { u = a(1), foe = a(1) })).toBe(1)
+		end)
+	end)
+
+	describe("The turned rules of the cups", function()
+		local function rng(seed: number)
+			return t.Package("Rng").new(seed)
+		end
+		-- Two play under a law: how often of `games` the first one wins.
+		local function duel(
+			law,
+			first: string,
+			second: string,
+			games: number,
+			seen: { [number]: number }?
+		): number
+			local dice, wins = rng(7), 0
+			for _ = 1, games do
+				local me, foe = own(), own()
+				local f = Rules.fight({ u = me }, foe, law)
+				f.owner = "u"
+				local was = { u = -1, foe = -1 }
+				for beat = 1, 60 do
+					local function pick(side, other: string, name: string)
+						return Brains.pick(if name == "old" then "even" else name, {
+							bodies = Rules.bodies(side, 1),
+							last = side.last,
+							most = Rules.limit(side),
+							beat = beat,
+							mine = was[other],
+							law = if name == "old" then nil else law.id,
+						}, dice)
+					end
+					local x, y = pick(me, "foe", first), pick(foe, "u", second)
+					if seen then
+						seen[x] = (seen[x] or 0) + 1
+					end
+					Rules.step(f, { u = a(x, dice:Next()), foe = a(y, dice:Next()) })
+					was.u, was.foe = x, y
+					if f.over then
+						break
+					end
+				end
+				wins += if f.over == "us" then 1 else 0
+			end
+			return wins / games
+		end
+
+		it(
+			"who beats whom is a circle under every law: nobody always wins, and what a beats does not beat a",
+			function()
+				for _, law in Laws.List do
+					for x = 0, 3 do
+						local good, bad = 0, 0
+						for y = 0, 3 do
+							expect(Rules.beats(law, x, y)).toBe(-Rules.beats(law, y, x))
+							if bit32.btest(law.bodies or 15, bit32.lshift(1, y)) then
+								good += if Rules.beats(law, x, y) > 0 then 1 else 0
+								bad += if Rules.beats(law, x, y) < 0 then 1 else 0
+							end
+						end
+						if bit32.btest(law.bodies or 15, bit32.lshift(1, x)) then
+							expect(good > 0 and bad > 0).toBe(true)
+						end
+					end
+				end
+			end
+		)
+
+		it("small beats big: what has always won loses, for whoever plays as always too", function()
+			local law = Laws.ByCup[1]
+			local me, foe = own(), own()
+			local f = Rules.fight({ u = me }, foe, law)
+			expect(Rules.step(f, { u = a(1), foe = a(3) }).sides.u.won).toBe(1)
+			expect(Rules.step(f, { u = a(2), foe = a(0) }).sides.u.won).toBe(1)
+			expect(Rules.step(f, { u = a(0), foe = a(1) }).sides.u.won).toBe(1)
+			-- An exact solver says 68 of 100.
+			local won = duel(law, "even", "old", 3000)
+			expect(won > 0.64 and won < 0.72).toBe(true)
+		end)
+
+		it("no horses: nobody becomes one, whatever is asked, and the house catches the kitten", function()
+			local law = Laws.ByCup[2]
+			local me, foe = own(), own()
+			local f = Rules.fight({ u = me }, foe, law)
+			expect(Rules.bodies(me, 1)).toEqual({ 0, 2, 3 })
+			expect(Rules.step(f, { u = a(2), foe = a(0) }).sides.u.won).toBe(1)
+			expect(Rules.bodies(me, 1)).toEqual({ 0, 3 })
+			expect(Rules.bodies(foe, 1)).toEqual({ 2, 3 })
+			foe.small = 1 -- thrown into the air it comes down as a kitten or a horse: there is only the kitten
+			expect(Rules.bodies(foe, 1)).toEqual({ 0 })
+			local seen = {}
+			duel(law, "even", "even", 300, seen)
+			expect(seen[1]).toBeNil()
+			for _, body in { 0, 2, 3 } do
+				expect(seen[body] > 200).toBe(true)
+			end
+		end)
+
+		it(
+			"everybody is jelly: whoever was hit may stay, every time, and nobody keeps another stuff",
+			function()
+				local law = Laws.ByCup[5]
+				local me = Rules.side({ { line = "staticat", stuff = "ink" } })
+				local foe = Rules.side({ { line = "budling", stuff = "foil" } })
+				local f = Rules.fight({ u = me }, foe, law)
+				expect(me.team[1].stuff .. foe.team[1].stuff).toBe("jellyjelly")
+				Rules.step(f, { u = a(1), foe = a(2) })
+				expect(Rules.bodies(me, 1)).toEqual({ 0, 1, 2, 3 })
+				expect(Rules.bodies(foe, 1)).toEqual({ 0, 1, 3 })
+				Rules.step(f, { u = a(1), foe = a(3) })
+				expect(Rules.bodies(me, 1)).toEqual({ 0, 1, 2, 3 })
+				local won = duel(law, "even", "old", 3000)
+				expect(won > 0.55).toBe(true)
+			end
+		)
+
+		it("in a ring: the lights, the bodies and the stuff of its week", function()
+			local function cup(law: number)
+				local m = Meadow.new({ weather = "thunder" })
+				local p = m:Join(nil, 1)
+				m.Ring:Start({ p }, {
+					key = "f_cup",
+					line = "budling",
+					stuff = "ink",
+					size = 1,
+					kind = "rival",
+					brain = "even",
+					cup = 3,
+					law = law,
+				})
+				return m, p, m:Row(p), m:Row(p).sides["u" .. p.UserId]
+			end
+			local m, p, row, mine = cup(1)
+			expect({ row.law, row.foe.max, mine.most, mine.may }).toEqual({ "small", 3, 3, 15 })
+			m, p, row, mine = cup(2)
+			expect({ row.law, mine.may }).toEqual({ "horseless", 13 })
+			local said = m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = 1 })
+			expect(said.ok).toBe(false)
+			m, p, row, mine = cup(5)
+			expect({ row.law, row.foe.stuff, mine.stuff, mine.team[1].stuff, mine.most }).toEqual({
+				"jellies",
+				"jelly",
+				"jelly",
+				"jelly",
+				2,
+			})
 		end)
 	end)
 

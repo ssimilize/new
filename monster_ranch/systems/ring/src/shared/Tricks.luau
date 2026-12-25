@@ -9,7 +9,8 @@
 	  stood      only for one that stood there in the last beat: whoever has just come in has no body to do it with
 	  bodies     fn(me, size) -> boolean           which of its bodies go with it
 	  sees       "kitten": it hears whether the other is a kitten before it chooses. "body": it lands late and sees all
-	  clash      fn(won, mine, its, me, other) -> won     won = 1, 0, -1 for the one who uses it; other = the other's power
+	  clash      fn(won, mine, its, me, other, beats) -> won     won = 1, 0, -1 for the one who uses it; other = the other's power;
+	                                              beats(a, b) = who wins in this ring, which a law may have turned round
 	  turn       1 to 3: which clash goes first; alone = not when both use it
 	  heavy      a clash it wins counts one star more; what is left over falls on the next one that comes in
 	  shield     a lost clash costs nothing
@@ -34,7 +35,7 @@ export type Trick = {
 	stood: boolean?,
 	bodies: ((any, number) -> boolean)?,
 	sees: string?,
-	clash: ((number, number, number, any, Trick) -> number)?,
+	clash: ((number, number, number, any, Trick, (number, number) -> number) -> number)?,
 	turn: number?,
 	alone: boolean?,
 	heavy: boolean?,
@@ -54,10 +55,6 @@ export type Trait = {
 	hurt: ((any, any) -> ())?,
 	won: ((any, any, number, number) -> ())?,
 }
-
-local Big = require(game:GetService("ReplicatedStorage").Content.Big)
-
-local clash = Big.clash
 
 local Powers: { [string]: Trick } = {
 	-- It stands frozen in the body it has, for the next beat.
@@ -84,9 +81,9 @@ local Powers: { [string]: Trick } = {
 		end,
 		turn = 2,
 		alone = true,
-		clash = function(won, _, its, me, other)
+		clash = function(won, _, its, me, other, beats)
 			local flat = other.turn == 1 and its > me.last -- a slam flattens both
-			return if clash(me.last, its) > 0 and not flat then math.min(1, won + 1) else won
+			return if beats(me.last, its) > 0 and not flat then math.min(1, won + 1) else won
 		end,
 	},
 	comet = { heavy = true },
