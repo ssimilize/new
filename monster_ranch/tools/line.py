@@ -14,7 +14,7 @@ The whole output of a run lies in build/line/<lane>/. What is already waiting wo
 Why: on 24 Dec 2026 there were 85 runs in the queue, each with four shells, a console and a Python that only waited: 6.4 GB, more than all the
 runs that ran. The queue itself is tools/slot.py; a lane now stands in it with one run for each kind, so every lane gets its turn.
 """
-import json, msvcrt, os, re, subprocess, sys, threading, time
+import importlib, json, msvcrt, os, re, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slot
@@ -154,7 +154,22 @@ def end_of(path, red):
     return "\n    ".join([""] + [x[:220] for x in (marked[-10:] + lines[-2:] if marked else lines[-10:])])
 
 
+rules = {"when": os.path.getmtime(slot.__file__)}
+
+
+def newest():
+    """A worker lives for hours: before each run it takes up the rules of the queue as they are now."""
+    try:
+        when = os.path.getmtime(slot.__file__)
+        if when != rules["when"]:
+            rules["when"] = when
+            importlib.reload(slot)
+    except Exception as e:  # half written: the old ones will do until the next run
+        print(f"line: goes on with the old rules of the queue ({e})", file=sys.stderr, flush=True)
+
+
 def one(line, job):
+    newest()
     kind, words = job["kind"], job["words"]
     name = re.sub(r"[^\w]+", "_", " ".join(w for w in words if not w.startswith("-") and w != "!"))[:60].strip("_")
     path = os.path.join(line.folder, f"{time.strftime('%H%M%S')}_{name}.txt")

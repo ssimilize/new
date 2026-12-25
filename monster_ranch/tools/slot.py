@@ -37,6 +37,8 @@ LAST = (float(os.environ.get("SLOT_LAST", "0.9")), 1.0)  # GB free, GB left to h
 HOME = os.path.join(tempfile.gettempdir(), "monster_ranch_slots")
 OWN = ("draw", "film")  # --quiet leaves these slots alone, and they stand behind nobody
 YOUNG = 60  # seconds after which a program that never says how large it is counts as grown
+STAYS = 5.0  # GB: only Studio has as much, and it stays open for an hour. What it has does not come back soon, so nobody waits for it: on
+# 24 Dec 2026 one that wanted 4.7 GB held up sixteen small ones for 45 minutes, because it "would fit when those who run have ended"
 
 
 class _Memory(ctypes.Structure):
@@ -151,12 +153,12 @@ def fits(mine, name, free, left, notes, first=False):
     grow = sum(max(0.0, needs - peak) for _, needs, peak, _, _ in running)
     if free - grow - mine < (KEEP / 2 if first else KEEP) or left - grow - mine < (LEFT / 2 if mine < SMALL else LEFT):
         return False
-    back = sum(now for _, _, _, now, _ in running)  # comes back when they end
-    # the first who waits for memory; one who would not fit into an empty PC holds up nobody
+    back = sum(now for _, _, _, now, _ in running if now < STAYS)  # comes back when they end
+    # the first who waits for memory; one who would not fit into an empty PC, or beside Studio, holds up nobody
     ahead = next((n for n in sorted(notes) if n[4] and n[0] < name and free + back - n[1] >= KEEP), None)
     if first or not ahead:
         return True
-    old = sum(now for other, _, _, now, _ in running if other < ahead[0])
+    old = sum(now for other, _, _, now, _ in running if other < ahead[0] and now < STAYS)
     grow = sum(max(0.0, needs - peak) for other, needs, peak, _, _ in running if other > ahead[0])
     return free + old - grow - ahead[1] - mine >= KEEP
 
