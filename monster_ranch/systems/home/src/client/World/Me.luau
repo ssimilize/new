@@ -2,11 +2,11 @@
 	Me: the player as a guest of a piece (decor/shared/World/Guest says what a guest can). Her body belongs to the mount, which
 	places it anew in every frame: so whoever throws or carries her says it there, and never to her character.
 
-		local guest = Me.new(yard)        :Fling(studs)   :Ride(fn, seconds, { act, out, done, fits })   :Leap(..)   :Free()
+		local guest = Me.new(yard)        :Fling(studs)   :Ride(fn, seconds, { act, out, done, fits, soft })   :Leap(..)   :Free()
 		guest.ride                        what carries her now, or nil
 
 	Her monster rides along, she on its back; alone she sits in it herself. Who is too large for the seat is not carried: large
-	ones stamp on toys instead. fits = true: she does, whatever the piece was made for (the pole in a small house).
+	ones stamp on toys instead. fits = true: she does, whatever the piece was made for (the pole in a small house). soft = true: no bounce at the end.
 ]]
 
 local replicated = game:GetService("ReplicatedStorage")
@@ -60,7 +60,7 @@ local function off(self: any, cut: boolean, lost: boolean?)
 	self.stage.pose(nil)
 	if ride.held and not lost then
 		Mount:Give("home")
-		if not cut then
+		if not cut and not ride.soft then
 			Mount:Fling(DOWN)
 		end
 	end
@@ -89,6 +89,7 @@ function Me:Ride(fn: (number, number) -> CFrame, seconds: number, options: any?)
 	end
 	local ride: any = {
 		done = o.done,
+		soft = o.soft,
 		piece = piece,
 		pose = POSE[o.act or "sit"] or "sit",
 		carry = { hero = CFrame.identity, pose = "sit", body = nil, studs = nil },

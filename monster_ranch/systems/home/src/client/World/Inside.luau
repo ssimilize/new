@@ -25,8 +25,10 @@ local LOOK = 0.1 -- seconds between two looks at the doors
 local WAIT = 0.6 -- after coming out; and that very door opens again only for who has stepped away from it
 local ROOM = { "roof", "trim", "floor", "comfort", "wall", "coat" } -- what every room is made of
 local BARE = { "floor", "wall" } -- without these nobody goes in, however long it takes
-local AHEAD = 30 -- studs from a house: its room is asked for
-local PATIENT = 4 -- seconds before the door until it opens with floor and walls alone
+local AHEAD = 60 -- studs from a house: its room is asked for
+local PATIENT = 2.5 -- seconds before the door until it opens with floor and walls alone
+local STEP = 0.32 -- seconds: the hop over the doorstep
+local STANDS = 1.5 -- seconds outside the wall of an open room: she does not want in after all
 local ASLEEP = 200 -- studs: so far away she has not walked out, a dream has taken her
 local TILT = math.rad(-38)
 local LAMP = Vector3.new(-4.4, 13.2, -5) -- in a room of twenty studs: aside, so that no window is behind it
@@ -521,6 +523,44 @@ function Inside:_door(at: Vector3, before: Vector3): (string?, any)
 	return nil, nil
 end
 
+-- It has heard her and she is still there: whoever pushes on meanwhile slides along the round front, and still means the door.
+function Inside:_still(knock: any, at: Vector3): boolean
+	local spot, piece = self.yard.want[knock.slot], knock.piece
+	if piece.gone or not spot then
+		return false
+	end
+	local own = piece.At:PointToObjectSpace(at)
+	return own.Z > 0 and own.Y > -2 and math.sqrt(own.X ^ 2 + own.Z ^ 2) < knock.rim + 2.5
+end
+
+-- Over the doorstep in one hop, wherever along the front she stands: then she is in, and no longer half before an open room.
+function Inside:_hop()
+	local yard, piece, frame = self.yard, self.piece, self.frame
+	local half, me = Stack.ROOMS[self.size + 1][1] / 2, yard.me()
+	local own = me and frame:PointToObjectSpace(me)
+	if not own or own.Z < half * 0.9 then
+		return
+	end
+	local side = math.clamp(own.X, -half * 0.2, half * 0.2)
+	local to = CFrame.lookAt((frame * CFrame.new(side, 0, half * 0.55)).Position, frame.Position)
+	local guest = yard.player
+	guest.piece, guest.tall = piece, (yard:_tall())
+	guest:Ride(
+		function()
+			return CFrame.new(piece:In(to.Position)) * to.Rotation
+		end,
+		STEP,
+		{
+			act = "run",
+			fits = true,
+			soft = true,
+			done = function()
+				self.deep = self.deep or self.here and self.piece == piece
+			end,
+		}
+	)
+end
+
 -- Where one can walk on to from here: an arch in the wall and a floor to the next house.
 function Inside:_passages()
 	local yard, frame = self.yard, self.frame
@@ -692,12 +732,13 @@ function Inside:_enter(slot: string, piece: any)
 	self:_open(slot, piece)
 	self.here = true
 	yard.player:Free()
-	self.step, self.deep = self.frame:PointToObjectSpace(yard.me()).Z, false
+	self.step, self.deep, self.since = self.frame:PointToObjectSpace(yard.me()).Z, false, yard.clock
 	self.middle = self.frame.Position
 	self:_passages()
 	self:_furnish(self.ways)
 	self:_poles()
 	self:_walls()
+	self:_hop()
 	local eye = Mount and Mount.Eye and Mount:Eye()
 	local yaw = select(2, self.frame:ToOrientation())
 	self.camera = ctx.Stage.Camera:Take({
@@ -738,7 +779,7 @@ function Inside:_out(me: Vector3): boolean
 	end
 	local z = self.frame:PointToObjectSpace(me).Z
 	self.deep = z < Stack.ROOMS[self.size + 1][1] / 2
-	return z > self.step + 1.2
+	return z > self.step + 1.2 or not self.deep and self.yard.clock > self.since + STANDS
 end
 
 function Inside:_leave()
@@ -871,8 +912,8 @@ function Inside:Step(dt: number)
 		local slot, piece = self:_door(me, self.past or me)
 		self.past = me
 		local knock = self.knock
-		if not slot and knock and not knock.piece.gone then -- she stands and waits before the door
-			slot, piece = self:_door(me, me - knock.piece.At.LookVector)
+		if not slot and knock and self:_still(knock, me) then
+			slot, piece = knock.slot, knock.piece
 		end
 		if slot ~= self.left then
 			self.left = nil
@@ -881,7 +922,13 @@ function Inside:Step(dt: number)
 			self.knock = nil
 		else
 			if not knock or knock.piece ~= piece then
-				knock = { piece = piece, till = yard.clock + PATIENT }
+				local thing = Things.get(yard.want[slot].recipe) :: any
+				knock = {
+					slot = slot,
+					piece = piece,
+					till = yard.clock + PATIENT,
+					rim = thing.radius * piece.Scale + yard:_tall() * 0.6 + 1,
+				}
 				self.knock = knock
 				if not self:_ready(yard.want[slot].recipe) then
 					piece:Kick("all", "fat", 0.1) -- it has heard her
