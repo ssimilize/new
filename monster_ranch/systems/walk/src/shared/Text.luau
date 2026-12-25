@@ -4,8 +4,8 @@ return {
 		["He is still asleep."] = "Todavía duerme.",
 		["He is on his way."] = "Ya va de camino.",
 		["That land is still under the wool."] = "Esa tierra sigue bajo la lana.",
-		["He is lying there already."] = "Ya está tumbado allí.",
-		["All beds are taken there."] = "Allí todas las camas están ocupadas.",
+		["He is lying there already."] = "Ya está acostado allí.",
+		["All beds are taken there."] = "Allí no queda ninguna cama.",
 		["He has not carried you anywhere yet."] = "Aún no te ha llevado a ninguna parte.",
 	},
 	pt = {
