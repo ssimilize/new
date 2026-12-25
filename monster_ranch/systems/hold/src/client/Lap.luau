@@ -123,6 +123,9 @@ function Lap.new(ctx, now, at)
 	self.body:LookAt(function()
 		return (self:Eye()).Position
 	end)
+	-- What the meadow has left in its fur says that it is a wild one, until it is a friend.
+	local Wild = ctx:Get("Wild")
+	self.mark = if now.key and Wild and Wild.Wear then Wild:Wear(self.body, now.stuff) else nil
 	local Kit = ctx.World.Kit
 	if not Lap.Soon(ctx) then
 		self.low = 1
@@ -652,6 +655,14 @@ function Lap:Stay(): number
 	return STAY
 end
 
+-- In the moment it becomes a friend it shakes the leaf off, and that flies away.
+function Lap:_shake()
+	if self.mark then
+		self.mark(true)
+		self.mark = nil
+	end
+end
+
 function Lap:_stay()
 	local was, t = self.stayed or 0, self.since
 	self.stayed = t
@@ -662,6 +673,7 @@ function Lap:_stay()
 	elseif was < 1.3 and t >= 1.3 then
 		self.hop = 1
 		self:_say("happy")
+		self:_shake()
 		self.body:Do("cheer", { seconds = 1.2 })
 		self:_hearts(8)
 	end
@@ -673,6 +685,7 @@ function Lap:_leave(dt: number)
 	local facing = pi
 	if self.phase == "keep" then
 		if go.joined then -- it stays: up to her cheek
+			self:_shake()
 			local u = soft(t / 0.5)
 			self.body:Place(self.base * C(SEAT + V(0.35 * u, 0.55 * u, 1.3 * u)) * A(0, pi, rad(-14 * u)))
 		else
@@ -720,6 +733,7 @@ function Lap:_leave(dt: number)
 			self.far *= exp(-dt * 9)
 			if w >= 1 and not go.hearts then
 				go.hearts = true
+				self:_shake()
 				self:_hearts(8)
 				self.body:Do("cheer", { seconds = 1.1 })
 			end
@@ -763,6 +777,9 @@ function Lap:Destroy(seconds: number?)
 		self.room:Back() -- whoever says how long goes on stepping it (Hold)
 	else
 		self.room:Destroy()
+	end
+	if self.mark then
+		self.mark()
 	end
 	self.body:Destroy()
 	for _, hand in self.hands do

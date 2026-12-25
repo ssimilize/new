@@ -205,6 +205,37 @@ return function(t)
 		end)
 	end
 
+	it("only the wild one has a leaf in its fur, and it goes with its body", function()
+		local w = fight({})
+		local Fighter = getmetatable(w.show.it)
+		local told = {}
+		local ctx = setmetatable({
+			Get = function(_, name)
+				if name ~= "Wild" then
+					return w.show.ctx:Get(name)
+				end
+				return {
+					Wear = function(_, critter, stuff)
+						table.insert(told, stuff)
+						return function(shake)
+							table.insert(told, if critter.gone then "too late" else tostring(shake))
+						end
+					end,
+				}
+			end,
+		}, { __index = w.show.ctx })
+		w.c.world:Run(function()
+			local row = { line = "budling", stuff = "ink", folder = w.show.folder }
+			local foe = Fighter.new(ctx, w.show.stand, row)
+			foe:Wear({ line = "staticat", stuff = "plush" })
+			foe:Destroy()
+			row.ribbon = t.Roblox.Color3.new(1, 0, 0.5)
+			Fighter.new(ctx, w.show.stand, row):Destroy()
+		end)
+		expect(told).toEqual({ "ink", "nil", "plush", "nil" })
+		expect(w.c.world.errors).toEqual({})
+	end)
+
 	it("the ribbon is hers in both rings, and never golden", function()
 		local w = fight({})
 		local mine = w.show:_me().fighter

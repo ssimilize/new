@@ -145,10 +145,10 @@ function Fighter:Wear(row)
 	if self.rival then
 		self:Watch(self.rival)
 	end
+	self:_badge() -- off the old body before that goes
 	if before then
 		before:Destroy()
 	end
-	self:_badge()
 	self:Want(self.want or self.size)
 end
 

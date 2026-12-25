@@ -384,6 +384,53 @@ return function(t)
 		end
 	)
 
+	it("a wild one has its leaf on, and shakes it off in the moment it becomes a friend", function()
+		local _, _, c, hold = phone({ line = "staticat", stuff = "ink", size = 1, key = "w_1", way = "ring" })
+		local first = hold:Lap()
+		local Lap = getmetatable(first)
+		local told = {}
+		local Wild = {
+			Wear = function(_, critter, stuff)
+				table.insert(told, { "on", critter.line == "staticat", stuff })
+				return function(shake)
+					table.insert(told, { if shake then "flies" else "off" })
+				end
+			end,
+		}
+		local ctx = setmetatable({
+			Get = function(_, name)
+				return if name == "Wild" then Wild else first.ctx:Get(name)
+			end,
+		}, { __index = first.ctx })
+		for _, how in { "friend", "goes", "egg" } do
+			local now = table.clone(first.now)
+			now.key = if how == "egg" then false else "w_1"
+			told = {}
+			local lap
+			c.world:Run(function()
+				lap = Lap.new(ctx, now, { x = 60, z = 0, y = 0 })
+				lap:Keep(how == "friend")
+			end)
+			for _ = 1, 1 / FRAME do
+				c.world:Run(function()
+					lap:Step(FRAME)
+				end)
+				c:Advance(FRAME)
+			end
+			c.world:Run(function()
+				lap:Destroy()
+			end)
+			local list = {}
+			for i, one in told do
+				list[i] = one[1]
+			end
+			expect(list).toEqual(
+				if how == "friend" then { "on", "flies" } elseif how == "goes" then { "on", "off" } else {}
+			)
+		end
+		expect(c.world.errors).toEqual({})
+	end)
+
 	it(
 		"with a hero they are her own hands: they carry, one strokes under the finger, the chalk shows how",
 		function()
