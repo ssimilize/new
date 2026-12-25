@@ -444,7 +444,7 @@ function Feel:Did(me: any, what: any)
 		if critter then
 			critter:Squash(0.3)
 		end
-		local toy = self:_toy(thing)
+		local toy = thing and self:_toy(thing) -- jelly bounces on bare ground too
 		if toy then
 			toy.flatV += 9 + 6 * force
 		end

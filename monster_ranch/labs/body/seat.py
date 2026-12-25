@@ -20,33 +20,36 @@ SKY, LAND, RED = (170, 215, 245), (120, 195, 95), (225, 40, 60)
 COL = [("ear", (250, 170, 60)), ("head", (255, 214, 120)), ("crown", (255, 214, 120)), ("cheek", (255, 214, 120)), ("tail", (170, 110, 220)), ("wing", (120, 200, 190)),
        ("feat", (120, 200, 190)), ("spine", (230, 160, 80)), ("hips", (210, 140, 70)), ("chest", (235, 170, 90)), ("drum", (90, 130, 230))]
 
-
 TRAIL = math.radians(36)  # core/client/Critters/Puppet: so far a tail goes down while she runs with somebody on her
 
-
 NEVER = ("ear", "leg", "arm", "mid", "wing", "feat", "cheek", "tail", "rib", "lure", "lamp", "fin", "veil", "horn", "flame", "beak", "bill", "jaw", "whisk")
-
 
 KEEP = ("staticat4",)  # the lead has seen it: "exactly the promise"
 STEADY = json.load(open("build/body/steady.json")) if os.path.exists("build/body/steady.json") else {}
 
+def swings(key, name):
+    """She hops with all of her when she runs, and her head is where he sits otherwise: a third more than the head is too much."""
+    row = STEADY.get(key, {})
+    return row.get(name, 9) > max(row.get("head", 0) * 1.32 + 0.02, 0.06)
 
 def perches(key):
     """The highest place of every part in her middle on which somebody can stand: { bone: (x, y, z) } in shares of her height."""
     row, out = DATA[key], {}
     for name, pts in row["by"].items():
-        if name.startswith(NEVER) or name in row["tail"] or key in KEEP or STEADY.get(key, {}).get(name, 9) > 0.05:
+        smoke = name.startswith("smoke")  # it curls: he stands on it, but it is her head that carries him
+        if name.startswith(NEVER) or name in row["tail"] or key in KEEP or swings(key, name) and not smoke:
             continue
         p = np.array(pts, float) / 1000
         top = p[p[:, 1] > p[:, 1].max() - 0.03].mean(0)
         if abs(top[0]) < 0.06 and top[1] > row["crown"][1] * 0.8:
-            out[name] = (0.0, float(p[:, 1].max()), float(top[2]))
+            bone, at = "head" if smoke else name, (0.0, float(p[:, 1].max()), float(top[2]))
+            if bone not in out or out[bone][1] < at[1]:
+                out[bone] = at
     best = {}
     for name, at in sorted(out.items(), key=lambda one: -one[1][1]):
         if len(best) < 3 and all(at[1] < other[1] - 0.08 for other in best.values()):
             best[name] = at
     return best
-
 
 def body(key, on=None):
     """Every bone as a convex hull: planes that a ray can be cut with. on = where he is, else on her head."""
@@ -74,7 +77,6 @@ def body(key, on=None):
     starts = np.cumsum([0] + [len(p[1]) for p in parts])[:-1]
     free = np.isin(np.arange(len(parts)), stands)
     return parts, base, high, (np.concatenate([p[1] for p in parts]).astype(np.float32), np.concatenate([p[2] for p in parts]).astype(np.float32), starts, free)
-
 
 def draw(what, seat, W=844, H=390, quiet=False):
     parts, base, high, planes = what
@@ -121,7 +123,6 @@ def draw(what, seat, W=844, H=390, quiet=False):
     ImageDraw.Draw(img).text((8, 6), f"{back:g} behind, {over:g} over, {down:g} down, fov {fov:g}: hero {share:.3f}", fill=(0, 0, 0))
     return img
 
-
 def search(what):
     """All seats with few rays, then the best dozen once more with many."""
     seats = []
@@ -140,12 +141,10 @@ def search(what):
                     seats.append(judge(what, seat, 25, 12))
     return min(judge(what, one[5], 57, 27) for one in sorted(seats)[:12])
 
-
 def judge(what, seat, w, h):
     fur, share, seen, horizon = draw(what, seat, w, h, True)
     bad = fur + abs(share - 0.166) * 1.5 + max(0, 0.3 - horizon) * 1.2 + max(0, 0.97 - seen) * 3 + max(0, fur - 0.45) * 2
     return bad, fur, share, seen, horizon, seat
-
 
 def middle(what, seat):
     """How much of the middle third she covers herself."""
@@ -154,11 +153,9 @@ def middle(what, seat):
     sky, land, red = (np.abs(pic.astype(int) - c).max(-1) < 3 for c in (SKY, LAND, RED))
     return float(1 - (sky | land | red).mean())
 
-
 def good(found):
     _, fur, _, seen, horizon, _ = found
     return seen > 0.85 and fur < 0.6 and horizon > 0.1
-
 
 def choose(key):
     """Her head if that is a good place, else the highest one of what she carries."""
@@ -174,7 +171,6 @@ def choose(key):
         if bad < best[3]:
             best = (there, found, (bone, *at), bad)
     return best[:3]
-
 
 def main():
     args = sys.argv[1:]
@@ -214,7 +210,6 @@ def main():
             if seats:
                 f.write("\t%s = { %s },\n" % (line, ", ".join(seats)))
         f.write("}\n")
-
 
 if __name__ == "__main__":
     main()
