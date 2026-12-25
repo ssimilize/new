@@ -39,6 +39,8 @@ function Small.play(first: any, t: any, options: any): string
 	local quietest, seldom = 0, 0
 	local start = options.evening or 1
 	for day = start, options.days or 10 do
+		-- She began on the day of --release, and plays every day: what opens later comes when it comes.
+		t.Content("Opening").pretend(options.release + day - 1)
 		if day > 1 then
 			later.user, later.after = first.player.UserId, "small" .. day - 1
 			bot = Bot.new(t, later)
@@ -210,6 +212,29 @@ function Small.play(first: any, t: any, options: any): string
 		local quiet, fresh, had2, dull = {}, {}, {}, ""
 		if bot.vain then
 			dull = "\n\nTried in vain: " .. table.concat(bot.vain, "; ", 1, math.min(14, #bot.vain)) .. "."
+		end
+		-- Which caps flew, which one hangs there still, and whom she has never met: why it is quiet when it is.
+		if bot.h:System("Caps") then
+			local rose, never, caps = {}, {}, bot.h:Section(me, "Caps")
+			for _, one in bot.rose or {} do
+				table.insert(
+					rose,
+					string.format("%d:%02d %s (%s)", one.at // 60, one.at % 60, one.id, one.land)
+				)
+			end
+			for _, row in t.Content("Firsts").List do
+				if row.built and not caps.been[row.id] and not caps.woken[row.id] then
+					table.insert(never, row.id)
+				end
+			end
+			local up = bot.h:System("Caps"):Up(me)
+			dull ..= string.format(
+				"\n\nCaps that flew: %s. Hanging at the end: %s. Lasting things used up: %d. Never met: %s.",
+				if #rose > 0 then table.concat(rose, ", ") else "none",
+				if up then up.id .. " in " .. up.land else "none",
+				if type(caps.stood) == "table" then caps.stood.n else 0,
+				if #never > 0 then table.concat(never, ", ") else "nobody"
+			)
 		end
 		if bot.led then
 			dull ..= require("./Led").report(bot.led)

@@ -149,7 +149,13 @@ return function(bot, t, hands)
 		-- What lies about: every open task that has not been done today.
 		local paid, day = save("Tasks").done, bot:Unix() // bot.Lands.DAY
 		local ponds = save("Tasks").ponds
+		local Hills = bot.h:System("Hills")
+		local up = Hills and Hills:Awake()
 		for _, row in bot:Sys("Tasks"):Open(bot.Lands.at(at.x, at.z)) do
+			local place = bot:Sys("Tasks"):Place(row.id)
+			if up and place and place.hill == up.key then
+				continue -- his nose is up there with him
+			end
 			if row.till or paid[row.id] == day or bot.gaveup[row.kind] then
 				continue
 			elseif row.kind == "pond" then -- a print in soft ground: she comes back when it is full

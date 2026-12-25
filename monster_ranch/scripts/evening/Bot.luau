@@ -49,6 +49,7 @@ local TOPICS = {
 	"Leap.Landed",
 	"Clouds.Made",
 	"Friends.Page",
+	"Caps.Rose",
 	"Caps.Woke",
 	"Folk.Beaten",
 	"Hills.WonderSeen",
@@ -189,6 +190,10 @@ function Bot:_arrive(seed: number, start: number, user: number?)
 		self.h.kernel.Bus:Subscribe(topic, function(player, detail)
 			if player == nil or self.player and player.UserId == self.player.UserId then
 				table.insert(self.heard[topic], detail or {})
+				if topic == "Caps.Rose" then
+					self.rose = self.rose or {}
+					table.insert(self.rose, { at = self:Now(), id = detail.id, land = detail.land })
+				end
 				self:_news(topic, detail or {})
 			end
 		end)
@@ -336,7 +341,10 @@ function Bot:_write()
 		end
 		self.diary:Second(self.wrote, if key and Big then Big:Size(key) else 0, busy)
 		local at = self:At()
-		self.diary:New(self.wrote, "land " .. self.Lands.at(at.x, at.z)) -- another world under her feet
+		local land = self.Lands.at(at.x, at.z)
+		if self.Lands.open(land) then -- the edge of a folded one is no visit
+			self.diary:New(self.wrote, "land " .. land) -- another world under her feet
+		end
 	end)
 end
 
