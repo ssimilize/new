@@ -562,10 +562,47 @@ def far_of(rig, d):
     return {**rig, "parts": [p for p in rig["parts"] if p not in FAR_NOT]}, out
 
 
+def teeth(rig, d):
+    """The workshop takes away what lies in the skin; of the side of an open mouth every second triangle stayed, and stood there like a saw (clay pets).
+    A triangle of a drawing that hangs by one edge only and looks to the side goes. Four or more on one drawing are a saw, fewer the end of a stroke."""
+    bones, gone = np.array([b["name"] for b in rig["bones"]]), 0
+    for part in rig["parts"]:
+        P, F, B, W = (d[f"{part}_{k}"] for k in ("P", "F", "B", "W"))
+        n = int(d[f"{part}_ink"])
+        f = F[:n]
+        if B.ndim != 2 or not len(f):
+            continue
+        own = bones[B[f[:, 0], W[f[:, 0]].argmax(1)].astype(int)]
+        drawn = np.array([re.match(r"m[A-Z]|(happy|shut|open|zap|dizzy)[LR]$", b) is not None for b in own])
+        if not drawn.any():
+            continue
+        same = np.unique(np.round(P, 5), axis=0, return_inverse=True)[1].reshape(-1)[f]
+        normal = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]) @ TO.T
+        side = np.abs(normal[:, 2]) < 0.45 * np.linalg.norm(normal, axis=1)
+        edges, name = {}, np.unique(own, return_inverse=True)[1]
+        keys = [[(name[t], *sorted((same[t, i], same[t, (i + 1) % 3]))) for i in range(3)] for t in np.where(drawn)[0]]
+        for three in keys:
+            for k in three:
+                edges[k] = edges.get(k, 0) + 1
+        hangs = np.zeros(n, bool)
+        hangs[np.where(drawn)[0]] = [sum(edges[k] == 1 for k in three) >= 2 for three in keys]
+        hangs &= side
+        for b in set(own[hangs]):
+            if (hangs & (own == b)).sum() < 4:
+                hangs &= own != b
+        if hangs.any():
+            gone += int(hangs.sum())
+            keep = np.where(~hangs)[0]
+            d[f"{part}_F"] = np.concatenate([f[keep], F[n:][keep]] if len(F) == 2 * n else [f[keep], F[n:]])
+            d[f"{part}_ink"] = np.array(len(keep))
+    return gone
+
+
 def pack_form(job):
     """One copy of a form. A workshop that made its own far copy (rig/<form>_far.npz, fur: thinning tears it) is believed; every other line is thinned here."""
     name, far = job
     rig, d = rig_of(name)
+    teeth(rig, d)
     rig, d = panes(rig, d, 160 if far else 700)
     if far:
         rig, d = far_of(rig, d)
