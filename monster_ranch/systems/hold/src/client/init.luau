@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Systems.Hold.Config)
 local Touch = require(ReplicatedStorage.Systems.Hold.Touch)
 local Room = require(ReplicatedStorage.Systems.Ring.Room)
+local Side = require(ReplicatedStorage.Systems.Ring.Side)
 local Choice = require(script.Choice)
 local Lap = require(script.Lap)
 
@@ -188,7 +189,7 @@ local function place(): any
 		z = here.Z,
 		y = y,
 
-		yaw = math.atan2(-look.X, -look.Z),
+		yaw = Side.turned(math.atan2(-look.X, -look.Z), Side.light()), -- its face, not its shadow
 		there = there and there.Position,
 	}
 end

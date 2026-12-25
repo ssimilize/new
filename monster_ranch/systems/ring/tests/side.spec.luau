@@ -75,6 +75,25 @@ return function(t)
 		expect(view(yaw) < 0.5).toBe(true)
 	end)
 
+	it("a picture whose place is given turns away from a low sun, and no farther than it must", function()
+		for step = 0, 23 do
+			local yaw = step * math.pi / 12
+			for hour = 0, 11 do
+				local a = hour * math.pi / 6 + 0.1
+				local low = Vector3.new(math.cos(a) * 0.9, 0.43, math.sin(a) * 0.9)
+				local other = Side.turned(yaw, low)
+				local vx, vz = view(other)
+				expect((vx * low.X + vz * low.Z) / 0.9 < 0.18).toBe(true)
+				local ox, oz = view(yaw)
+				if ox * low.X + oz * low.Z <= 0 then
+					expect(other).toBe(yaw)
+				end
+				expect(vx * ox + vz * oz > 0.17).toBe(true) -- 80 degrees at most
+				expect(Side.turned(yaw, Vector3.new(math.cos(a) * 0.4, 0.92, 0))).toBe(yaw) -- at noon
+			end
+		end
+	end)
+
 	it("in the real lands: of a hundred fights hardly one looks into the light when it need not", function()
 		local real = {}
 		t.Shared("Land", "Api")(real)

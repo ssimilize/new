@@ -9,6 +9,9 @@
 	      sun     how far one looks into the light, 0 to 1. Behind the lens and at its side are equally good: 0
 	      land    how much of the width has something of the land behind the two, 0 to 1
 
+	  Side.turned(yaw, sun) -> yaw      for a picture whose place is given (hold): no farther round than until the light comes from the side
+	  Side.light() -> Vector3           the way to the lamp in the sky, on this screen: the sun, by night the moon
+
 	Flat comes first, dry before everything: whoever stands in a hole or in a pond cannot be read. Among sides as good as that one the
 	light decides, and then what is to be seen: against the sun both are dark before a white sky, and before an empty field a fight is
 	nowhere (the first evening filmed in Roblox, 24 December 2026, fight 3 on the cream of Plush).
@@ -126,6 +129,23 @@ function Side.pick(
 		end
 	end
 	return bx, bz, byaw, btold
+end
+
+local BESIDE = math.rad(80) -- from the way one looks to the way to the sun
+local LOW = 0.5 -- the level part of the way to the sun: with less of it the sun stands high and shines in nobody's eyes
+function Side.turned(yaw: number, sun: Vector3): number
+	if math.sqrt(sun.X ^ 2 + sun.Z ^ 2) < LOW then
+		return yaw
+	end
+	local there = math.atan2(-sun.X, -sun.Z)
+	local off = (yaw - there + math.pi) % (2 * math.pi) - math.pi
+	return if abs(off) >= BESIDE then yaw else there + (if off < 0 then -BESIDE else BESIDE)
+end
+
+function Side.light(): Vector3
+	local Lighting = game:GetService("Lighting")
+	local sun = Lighting:GetSunDirection()
+	return if sun.Y < 0 then Lighting:GetMoonDirection() else sun
 end
 
 return Side

@@ -27,7 +27,6 @@
 	breathes, a finger of light taps it. A tie: they stand nose to nose until the event Nose has been answered (Nose.luau).
 ]]
 
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
 local Clashes = require(script.Parent.Clashes)
@@ -79,11 +78,7 @@ function Show.new(ctx, uid: string, row)
 	folder.Parent = workspace
 	local x, z, yaw = row.x, row.z, 0
 	if land then
-		local light = Lighting:GetSunDirection()
-		if light.Y < 0 then
-			light = Lighting:GetMoonDirection()
-		end
-		x, z, yaw = Side.pick(land, row.x, row.z, row.foe.body, light)
+		x, z, yaw = Side.pick(land, row.x, row.z, row.foe.body, Side.light())
 	end
 	local stand = Stand.new(ctx, { x = x, z = z, yaw = yaw })
 	local self = setmetatable({
