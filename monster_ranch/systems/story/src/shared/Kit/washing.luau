@@ -169,9 +169,9 @@ return {
 		end
 		-- A rope of two colours, like the posts, and the knot it hangs by.
 		local rope =
-			Shape.tube(ring, 1.3, { closed = true, sides = 5, smooth = 0, colour = Ink.CREAM, soft = 180 })
+			Shape.tube(ring, 1.3, { closed = true, sides = 5, smooth = 0, colour = 0xFFD45C, soft = 180 })
 		rope:Paint(function(x, y)
-			return if math.sin(math.atan2(x, 9.6 - y) * 6) > 0 then RED else Ink.CREAM
+			return if math.sin(math.atan2(x, 9.6 - y) * 6) > 0 then RED else 0xFFD45C
 		end)
 		rope:Add(Shape.ball(Vector3.new(4.8, 4.2, 4.4), 1):Paint(Ink.GOLD):Soft(180), 0, 1.4, 0)
 		return toon(make, rope, 6, 0.22)

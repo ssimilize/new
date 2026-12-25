@@ -51,7 +51,7 @@ function Washing.new(ctx: any, parent: Instance, mill: any, Story: any): any
 		swing = Swing.new(ctx, parent, {
 			land = "toon",
 			recipe = "toon/wash_swing",
-			colour = Color3.fromRGB(255, 243, 220),
+			colour = Color3.fromRGB(255, 205, 84), -- warm: cream is grey against the light
 		}),
 		near = false,
 	}, Washing) :: any
