@@ -7,6 +7,7 @@
 	          hitch = { day, n }                  rides given for stars today (Hitch)
 	          tries = { [way] = n }               ways to a friend that have got away (Ways)
 	          ponds = { [task] = { size, at, play, full } }      my footprints that fill with water (Kinds/Pond)
+	          eggs = { [land] = real day }        the lost egg in one of its mouse holes has gone with me
 	          flags = { [task] = { won, s } }     the flags I have won there, my best seconds (Flags); Global quick = who is quickest
 	Session   now = false | { task, kind, at, ... }      what I am in the middle of; a kind adds its own words (a race: gate)
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
@@ -57,6 +58,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Foods = require(ReplicatedStorage.Content.Foods)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rng = require(ReplicatedStorage.Packages.Rng)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
@@ -71,7 +73,7 @@ local Ways = require(script.Ways)
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild", "Dew", "Caps" },
+	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -82,6 +84,7 @@ local Tasks = {
 				tries = {},
 				ponds = {},
 				flags = {},
+				eggs = {},
 			}
 		end,
 	},
@@ -399,6 +402,23 @@ local function run(player: any, place: any)
 	Story:Sew(player, place.land, "run")
 end
 
+-- Once a real day an egg lies behind the last door of one of the six, another one each day: it hops out after whoever has been there.
+local function egg(player: any, place: any)
+	local Nests, now = ctx:GetSystem("Nests"), ctx:Exact()
+	local eggs, today = ctx:Section(player).eggs, Calendar.day(now)
+	if not Nests or eggs[place.land] == today or Rules.egg(place.land, now) ~= place.id then
+		return
+	end
+	local homes = Lands.ById[place.land].homes
+	local lines = { homes[1 + today % 2], homes[2 - today % 2] }
+	local wish = shelf.Friends.Wish and shelf.Friends:Wish(player, lines, place.land)
+	if Nests:Give(player, { line = wish and wish.line or lines[1], way = "lostEgg" }) then
+		eggs[place.land] = today
+		ctx:Dirty(player, "eggs", place.land)
+		ctx:RequestSave(player)
+	end
+end
+
 function Tasks:Finish(player: any, task: string): (boolean, boolean?)
 	local place = places[task]
 	local kind = place and Config.KINDS[place.kind]
@@ -425,6 +445,7 @@ function Tasks:Finish(player: any, task: string): (boolean, boolean?)
 		end
 	end
 	if kind.sew == "hole" then
+		egg(player, place)
 		run(player, place)
 	end
 	if kind.memory then

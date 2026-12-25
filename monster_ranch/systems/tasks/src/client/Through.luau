@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage.Systems.Tasks
 local Config = require(Shared.Config)
 local Hole = require(Shared.Kinds.Hole)
 local Plan = require(Shared.Kinds.Through)
+local Egg = require(script.Parent.Egg)
 local Walls = require(script.Parent.Walls)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
@@ -89,6 +90,7 @@ function Through.new(shelf: any, place: any, now: any)
 		)
 	end
 	self.sun = lamp(base * CF(0, T * 0.45, long - 5), self.look.light, 46, 5)
+	self.egg = Egg.new(shelf, place, base * CF(3, 0, Plan.END - 3))
 	self.dark = shelf.Stage.Light:Push("task_hole", { exposure = -0.35, vignette = 0.4 }, 0.05)
 	shelf.Stage.Sound:Play("pop", { pitch = 0.6 })
 	shelf.Stage.Buzz("light")
@@ -171,6 +173,9 @@ end
 function Through:Step(dt: number)
 	local time = self.shelf.Now()
 	local beat = self:_beat(time)
+	if self.egg then
+		self.egg:Step(dt)
+	end
 	local tickled = time - self.now.tickled < Plan.TICKLE
 	local z = self.base:PointToObjectSpace(self.shelf.Mount:Place().Position).Z
 	local mine = Plan.fold(z)
@@ -216,6 +221,9 @@ function Through:Destroy()
 		kit:Drop(roll.left)
 		kit:Drop(roll.right)
 		roll.gates:Destroy()
+	end
+	if self.egg then
+		self.egg:Destroy()
 	end
 	if self.item then
 		kit:Drop(self.item)

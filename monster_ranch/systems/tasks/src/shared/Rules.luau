@@ -5,6 +5,7 @@
 	      casts = { { x, z, power } } that still count; x, z are studs from the middle of the problem
 	  Rules.state(problem, bodies, casts) -> right, { share }, { lights }
 	  Rules.day(now) -> game day, for what pays once a day
+	  Rules.egg(land, now) -> task | nil     in which mouse hole of this land a lost egg lies on this real day
 	  Rules.world(spot) -> { x, z }     spot = { land, x, z }
 	  Rules.two(land?) -> { place }     the games for two (Config two = true): a pin on the map when a friend is here
 	  Rules.places() -> { place }       all rows of Config.PLACES, in the world, each with its land and world = the row of content/Lands
@@ -12,7 +13,9 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Big = require(ReplicatedStorage.Content.Big)
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
+local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(script.Parent.Config)
 
 local Rules = {}
@@ -120,6 +123,18 @@ end
 
 function Rules.day(now: number): number
 	return math.floor(now / Lands.DAY)
+end
+
+function Rules.egg(land: string, now: number): string?
+	local holes = {}
+	for _, row in Config.PLACES[land] or {} do
+		if row.kind == "hole" and not row.later then
+			table.insert(holes, row.id)
+		end
+	end
+	return if #holes > 0
+		then holes[1 + math.floor(Rng.new(Rng.seed("egg", land, Calendar.day(now))):Next() * #holes)]
+		else nil
 end
 
 function Rules.two(land: string?): { any }

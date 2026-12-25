@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage.Systems.Tasks
 local Config = require(Shared.Config)
 local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hole)
+local Egg = require(script.Parent.Parent.Egg)
 local Ghost = require(script.Parent.Parent.Ghost)
 local Insides = require(script.Parent.Parent.Insides)
 local Slide = require(script.Parent.Parent.Slide)
@@ -140,6 +141,7 @@ function Hole:_enter()
 		end
 		self.rooms[n] = room
 	end
+	self.egg = Egg.new(shelf, self.place, base * CF(3.5, 0, L * 3 + 5))
 	self.dark = shelf.Stage.Light:Push("task_hole", { exposure = -0.5, vignette = 0.35 }, 0.05)
 	shelf.Stage.Sound:Play("pop", { pitch = 0.6 })
 	shelf.Stage.Buzz("light")
@@ -166,6 +168,10 @@ function Hole:_leave()
 		one:Destroy()
 	end
 	self.walls:Destroy()
+	if self.egg then
+		self.egg:Destroy()
+		self.egg = nil
+	end
 	self.joke:Destroy()
 	self.dark:Release(0.8)
 	self.rooms, self.extra, self.lamps = nil, nil, nil
@@ -283,6 +289,9 @@ function Hole:Step(dt: number)
 			self:_room(room, dt)
 		end
 		self.joke:Step(dt)
+		if self.egg then
+			self.egg:Step(dt)
+		end
 		self:_show(dt)
 	end
 	local pulse = math.max(0, math.sin(self.time * 2.6)) ^ 3
