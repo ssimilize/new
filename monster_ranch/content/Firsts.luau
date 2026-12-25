@@ -554,6 +554,24 @@ local List: { Row } = {
 		built = true,
 		cap = { 0xEC407A, 0x80DEEA, "wobbles" },
 	},
+	{
+		id = "organ",
+		name = "Four who snore a tune",
+		when = "Tasks.Done",
+		with = { kind = "organ" },
+		land = "toon",
+		built = true,
+		cap = { 0x7986CB, 0xFFE7A3, "snores" },
+	},
+	{
+		id = "picture",
+		name = "A camera that tells fibs",
+		when = "Tasks.Done",
+		with = { kind = "picture" },
+		land = "toon",
+		built = true,
+		cap = { 0xE8524A, 0x2F3A6B, "eyes" },
+	},
 	-- Not built yet; whoever builds it turns it on (NUMBERS.md 21).
 	{
 		id = "fires",

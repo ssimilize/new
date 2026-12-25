@@ -174,11 +174,29 @@ function t.describe(name: string, fn: () -> ())
 	table.remove(stack)
 end
 
+-- World:Run collects a fault instead of throwing it: a case that never looks at world.errors is green although it has done nothing.
+-- So every client a case has made is asked at its end. Whoever expects a fault clears it (c:ClearProblems()).
+local made = {}
+do
+	local new = ClientHarness.new
+	ClientHarness.new = function(...)
+		local c = new(...)
+		table.insert(made, c)
+		return c
+	end
+end
+
 function t.it(name: string, fn: () -> ())
 	table.clear(warnings)
+	table.clear(made)
 	local ok, err = xpcall(fn, function(err)
 		return debug.traceback(tostring(err), 2)
 	end)
+	for _, c in made do
+		if ok and #c.world.errors > 0 then
+			ok, err = false, "a fault nobody asked for: " .. tostring(c.world.errors[1])
+		end
+	end
 	if ok then
 		passed += 1
 	else

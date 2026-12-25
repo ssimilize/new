@@ -4,8 +4,9 @@
 	she can do is in reach, no error, a join costs what a join costs, and it is quiet: at most ONE thing speaks to her in the first 20
 	seconds, at most three in the first two minutes. What she finds, second by second: previews/reports/away.md.
 
-	What speaks: a light that goes up over something and the camera that looks there (cue Home.Tells), a film that takes the camera
-	(Hud:Only), a line on the glass (Hud:Toast), and what the server tells her out of itself (an event). She touches nothing meanwhile.
+	What speaks: the film of the work, or without one the first of the morning (the camera looks there, cue Home.Tells; the others only
+	glow, D168), any other film that takes the camera (Hud:Only), a line on the glass (Hud:Toast), and what the server tells her out of
+	itself (an event). She touches nothing meanwhile.
 
 	AWAY_LOG=1   prints what happened when, and the times of the joins
 ]]
@@ -271,7 +272,7 @@ return function(t)
 			if b < a then
 				table.insert(out, string.format("%s: %s is %s", path, tostring(a), tostring(b)))
 			end
-		elseif a ~= b then
+		elseif a ~= b and a ~= false then -- what was nothing can only have become something
 			table.insert(out, string.format("%s: %s is %s", path, tostring(a), tostring(b)))
 		end
 	end
@@ -303,6 +304,8 @@ return function(t)
 		"^%.Work%.crate%.", -- the garden and the mill fill them, the oven and the press take out of them
 		"^%.Nests%.eggs%.e1%.ask", -- the wish of the egg on her back comes
 		"^%.Nests%.eggs%.e1%.wish",
+		"^%.Nests%.eggs%.e1%.sky%.", -- two minutes under a golden sky, or a rainbow that has dyed it
+		"^%.Folk%.sack%.[xz]:", -- it lies at her gate, and her ranch may be another one
 		"^%.Wild%.bowl",
 		"^%.Home%.pieces%.p5%.", -- the seed is a flower
 		"^%._meta%.",
@@ -340,6 +343,7 @@ return function(t)
 			if second == 4 then -- she stands at her gate: what the film is going to show
 				local at = h:System("Mount"):Where(p)
 				one.at = { x = at.x, z = at.z }
+				one.owner = h:System("Home"):Owner(at.x, at.z, at.y) -- now: later the ranch may walk away with her
 				one.tells = copy(h:Session(p, "Home").morning or {})
 				one.work = copy(h:Session(p, "Work").morning or false)
 			end
@@ -387,6 +391,9 @@ return function(t)
 		"^Pulse%.day",
 		"^Story%.sewn",
 		"^Friends%.book",
+		"^Caps%.calls%.", -- days since her first evening
+		"^Nests%.eggs%.%w+%.sky%.", -- seconds under a sky
+		"%.[xz]$", -- a place
 	}
 
 	-- What the server says into the quiet: where she stands and what walks off is no word to her.
@@ -398,9 +405,8 @@ return function(t)
 		end
 		if one.work then
 			table.insert(out, "film: what was made meanwhile")
-		end
-		for _, tell in one.tells do -- the last one is told 14 seconds after she stands there (home, Wake)
-			table.insert(out, "light over: " .. tell.name)
+		elseif one.tells[1] then
+			table.insert(out, "told: " .. one.tells[1].name)
 		end
 		for _, event in one.events do
 			if event.at <= till and not SILENT[event.name] and event.at ~= last then
@@ -463,13 +469,14 @@ return function(t)
 			it("no counter has run away", function()
 				local one = back(gap)
 				local was, much = counts(one.was), {}
+				local today = t.Content("Calendar").day(LEFT + gap.seconds)
 				for path, n in counts(one.now) do
 					local before, clock = was[path] or 0, false
 					for _, one_of in CLOCKS do
 						clock = clock or string.find(path, one_of) ~= nil
 					end
 					-- a moment, a day or a period may go on; a heap may not: twenty more is a crate that was filled
-					if n < 1e6 and n - before > 20 and not clock then
+					if n < 1e6 and n - before > 20 and math.abs(n - today) > 1 and not clock then
 						table.insert(much, string.format("%s: %g is %g", path, before, n))
 					end
 				end
@@ -487,7 +494,12 @@ return function(t)
 					near = math.min(near, math.sqrt((tell.x - one.at.x) ^ 2 + (tell.z - one.at.z) ^ 2))
 				end
 				expect(near < 20).toBe(true)
-				expect(one.h:System("Home"):Owner(one.at.x, one.at.z)).toBe(one.p)
+				expect(one.owner).toBe(one.p)
+			end)
+
+			it("at most four others glow meanwhile", function()
+				local one = back(gap)
+				expect(#one.tells - (if one.work then 0 else 1) <= 4).toBe(true)
 			end)
 
 			it("at most one thing speaks in the first twenty seconds", function()
