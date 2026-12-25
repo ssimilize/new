@@ -127,6 +127,20 @@ if __name__ == "__main__":
     what = sys.argv[2]
     AA = 2 if what == "sheet" else 1
     out = sys.argv[3] if len(sys.argv) > 3 else f"build/shots/hollow_{what}.jpg"
+    if what == "giant":  # labs/hollow/giant.luau
+        W, H = 800, 560
+        pics = []
+        for pose in data[".poses"]:
+            s = Scene(data)
+            for one in pose["list"]:
+                m = np.array(one["at"][3:], float).reshape(3, 3)
+                k = np.array(one["scale"], float)
+                s.put(one["name"], one["at"][:3], m @ np.diag(k), 1.0)
+            low = pose["name"] in ("cherry", "calm")
+            eye = (120, 16, 270) if low else (210, 90, 260) if pose["name"] == "tower" else (150, 80, 270)
+            pics.append(s.shot(eye, (0, 58 if "joy" not in pose["name"] else 80, 20), 50, [((-300, 420, 360), (1.5, 1.4, 1.25), 1500)], (0.6, 0.6, 0.7), W, H, (0.55, 0.75, 0.9)))
+        paste(pics, 2, out)
+        sys.exit()
     if what == "sheet":
         names = [n for n in sorted(data) if n[0] != "." and n.split("/")[1] not in ("shell", "ribs", "spine", "lights", "petals1", "petals2", "veins", "ear", "moss", "brook", "bridge", "vine", "ray", "walls", "sand", "glow", "surface", "floor1", "floor2", "seams", "rim", "shaft", "scarf", "door", "picture")]
         pics = []

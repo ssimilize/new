@@ -15,4 +15,7 @@ Then he is happy: for a minute he jumps every three seconds, and everybody near 
 - Rules `shared/Visit`, wishes `shared/Wishes`, numbers `shared/Config`. Server: who is there, thanks. Client: `Figures/King` (his body and his sweets are copies from `world_sugar`, which the open world does not have: `shared/Kit`, `shared/Sweet`), `Table` (what stands round him).
 - `Hills:Claim` keeps gongs and wonders out of his time; if he would come ten minutes late he stays away.
 - If nobody can fulfil a wish he helps himself after 72 seconds and goes on.
-- Decided here: one giant first (the page has fifteen); the visit lasts five to seven minutes, not fifteen, so that it fits between two gongs. "Ten minutes on his back" is his jumping. The next giants are a row in Config and a figure.
+- **Two giants, by turns:** King Pudding, and the calico kitten of the Toy Room with her ball of wool (`Figures/Kitten`: a chain of links, so she gets as long as the
+  tower beside her; she turns on her bottom after the clockwork mice). What stands round a giant is his own (`things` in Config): sweets for him, for her drums, tin mice, boxes with a bow, blocks, a
+  cushion. The next one is a row there and a figure. Stills without a slot: `lune run labs/hollow/giant kitten build/giant.json`, then `python labs/hollow/view.py build/giant.json giant build/shots/giant.jpg`.
+- Decided here: the visit lasts five to seven minutes, not fifteen, so that it fits between two gongs. "Ten minutes on his back" is his jumping.

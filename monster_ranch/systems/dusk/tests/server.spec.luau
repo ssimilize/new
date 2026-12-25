@@ -54,7 +54,7 @@ return function(t)
 			expect(gone <= 1).toBe(true)
 			if gone == 1 then
 				expect(h:System("Bag"):Count(p, "star") >= stars + Config.STARS[1]).toBe(true)
-				expect(h:System("Bag"):Count(p, "thing", Config.Giants[1].gifts[1])).toBe(1)
+				expect(h:System("Bag"):Count(p, "thing", Config.ById[see.giant].gifts[1])).toBe(1)
 			end
 			h:Advance(Config.GOES + 5)
 			expect(Dusk:Now()).toBe(nil)

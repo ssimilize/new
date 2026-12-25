@@ -11,21 +11,24 @@
 	  Wishes.cake(see, i) -> x, z            the i-th of CAKES; under see.spot is what he has lost
 	  Wishes.plate(see, i) -> x, z           the i-th wafer before him, 1 the nearest to him; see.plates = how many there are, 2 or 3
 	  Wishes.lift(see, i, now) -> studs      how far it is up: it rises under a house, the farther from him the higher, and sinks when she has gone
+	  Wishes.up(see) -> studs                how far the last one goes up: three houses together are as tall as he is
 	  Wishes.top(see, x, z, now) -> studs | nil      on what one stands there, over the ground
 	see = the row of global.Dusk.now; me = { x, z, size, lights, moved }
 ]]
+
+local Config = require(script.Parent.Config)
 
 local Wishes = {
 	SEATS = 8,
 	CAKES = 6,
 	ALWAYS = { "cherry", "tower" },
 	WAFER = 20, -- half as wide as one of them is
-	UP = 61, -- so far the last one lifts a house: then her eyes are where his are
+	HOUSE = 26, -- as tall as a house is
 	THICK = 3, -- as high as a wafer lies there
 }
 
 local SEAT, TRACK, CAKE, BISCUIT = 100, 128, 124, 112 -- from his middle
-local PLATES, APART = 92, 37 -- the first of them, and from one to the next
+local PLATES, APART = 106, 37 -- the first of them, and from one to the next
 local RISES, SINKS = 3, 1.4 -- seconds
 local PACE = 40 -- studs a second of the star: a horse has to gallop
 
@@ -55,6 +58,11 @@ function Wishes.plate(see: any, i: number): (number, number)
 	return see.x - see.fx * far, see.z - see.fz * far
 end
 
+-- So far the last one lifts a house: then its head is where his is.
+function Wishes.up(see: any): number
+	return (Config.ById[see.giant] or Config.Giants[1]).high - Wishes.HOUSE
+end
+
 local function smooth(u: number): number
 	u = math.clamp(u, 0, 1)
 	return u * u * (3 - 2 * u)
@@ -70,7 +78,7 @@ function Wishes.lift(see: any, i: number, now: number): number
 	if one.on ~= true and one.at == 0 then
 		share = 0 -- nobody has been there yet
 	end
-	return share * Wishes.UP * (i - 1) / (see.plates - 1)
+	return share * Wishes.up(see) * (i - 1) / (see.plates - 1)
 end
 
 function Wishes.top(see: any, x: number, z: number, now: number): number?

@@ -117,7 +117,7 @@ local function tower(visit: any, now: number, dt: number, folk: { any })
 		end
 		full = full
 			and on[i] == true
-			and Wishes.lift(see, i, now) >= Wishes.UP * (i - 1) / (see.plates - 1) - 0.5
+			and Wishes.lift(see, i, now) >= Wishes.up(see) * (i - 1) / (see.plates - 1) - 0.5
 	end
 	if full then
 		visit.work += dt

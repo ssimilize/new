@@ -75,6 +75,11 @@ local ctx: any = {
 		Buzz = function() end,
 	},
 	World = {
+		Life = {
+			Add = function()
+				return nil
+			end,
+		},
 		Kit = {
 			Expect = function()
 				return true
@@ -264,29 +269,62 @@ told("paws")
 -- ─── What stands round the giant of the dusk, each of his wishes once ───
 local Table = Loader.require(Loader.game:GetService("StarterPlayer").StarterPlayerScripts.Systems.Dusk.Table)
 local Wishes = Loader.get("Systems.Dusk.Wishes")
-local board = Table.new(ctx, function()
-	return 0
-end)
-for step, row in Wishes.List do
-	local see: any =
-		{ x = 0, z = 0, fx = 0, fz = -1, since = now, step = step, share = 0, spot = 2, wish = row.id }
-	see.mood = "wish"
-	if row.plates then
-		see.plates = 3
-		see.lifts = { { on = true, at = now + 2 }, { on = false, at = 0 }, { on = true, at = now + 2 } }
-	end
-	for i = 1, 8 * 30 do
-		now += 1 / 30
-		if i == 120 and see.lifts then
-			see.lifts[3] = { on = false, at = now }
+local Giants = Loader.get("Systems.Dusk.Config").Giants
+local Figures = Loader.game:GetService("StarterPlayer").StarterPlayerScripts.Systems.Dusk.Figures
+for _, row in Giants do
+	local board = Table.new(ctx, function()
+		return 0
+	end, row)
+	local Figure = Loader.require(if row.figure == "king" then Figures.King else Figures.Kitten)
+	local figure = Figure.new(ctx, row.scale)
+	local mine = out
+	for step, wish in Wishes.List do
+		local see: any = {
+			giant = row.id,
+			x = 0,
+			z = 0,
+			fx = 0,
+			fz = -1,
+			since = now,
+			step = step,
+			share = 0,
+			spot = 2,
+			wish = wish.id,
+		}
+		see.mood = "wish"
+		if wish.plates then
+			see.plates = 3
+			see.lifts = { { on = true, at = now + 2 }, { on = false, at = 0 }, { on = true, at = now + 2 } }
 		end
-		board:Step(1 / 30, now, see)
+		local began, frames = os.clock(), 0
+		for i = 1, 8 * 30 do
+			now += 1 / 30
+			frames += 1
+			if i == 120 and see.lifts then
+				see.lifts[3] = { on = false, at = now }
+			end
+			board:Step(1 / 30, now, see)
+			figure:Pose(roblox.CFrame.new(0, 0, 0), {
+				now = now,
+				mood = "wish",
+				wish = wish.id,
+				squash = 1 + 0.1 * math.sin(now * 9),
+				share = i / 240,
+				hop = 0,
+				bare = wish.id == "cherry",
+				open = i / 240,
+				eyes = roblox.Vector3.new(128 * math.cos(now), 8, 128 * math.sin(now)),
+			})
+		end
+		print(string.format("%s, %s: %.2f ms a frame", row.id, wish.id, (os.clock() - began) / frames * 1000))
+		expect(out > mine).toBe(true)
+		for _ = 1, 60 do
+			now += 1 / 30
+			board:Step(1 / 30, now, nil)
+		end
+		expect(out).toBe(mine)
 	end
-	expect(out > 0).toBe(true)
-	for _ = 1, 60 do
-		now += 1 / 30
-		board:Step(1 / 30, now, nil)
-	end
+	figure:Destroy()
 	expect(out).toBe(0)
 end
 print("all good")

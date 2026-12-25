@@ -97,10 +97,7 @@ local function thank(player: any)
 	ctx:Dirty(player, "met", see.giant)
 	local stars = Config.STARS[1] + (Config.STARS[2] - Config.STARS[1]) * share
 	stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "dusk")
-	local gifts
-	for _, row in Config.Giants do
-		gifts = if row.id == see.giant then row.gifts else gifts
-	end
+	local gifts = Config.ById[see.giant].gifts
 	local gift = gifts[(met - 1) % #gifts + 1]
 	if Bag:Add(player, "thing", gift, 1, "dusk") <= 0 then
 		gift = nil

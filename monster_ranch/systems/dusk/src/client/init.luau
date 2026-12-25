@@ -10,11 +10,12 @@ local Config = require(ReplicatedStorage.Systems.Dusk.Config)
 local Visit = require(ReplicatedStorage.Systems.Dusk.Visit)
 local Wishes = require(ReplicatedStorage.Systems.Dusk.Wishes)
 local King = require(script.Figures.King)
+local Kitten = require(script.Figures.Kitten)
 local Table = require(script.Table)
 
 local Dusk = { Name = "Dusk", Dependencies = { "Land", "Mount" }, OptionalDependencies = { "Hud" } }
 
-local FIGURES: { [string]: any } = { king = King }
+local FIGURES: { [string]: any } = { king = King, kitten = Kitten }
 local WAVE = 90 -- studs a second: how fast his jump runs through the ground
 
 local ctx: any
@@ -82,6 +83,13 @@ local function throws(see: any, now: number)
 	end
 end
 
+local function says(see: any, what: string, at: Vector3)
+	local voice = Config.ById[see.giant].voice
+	if voice then
+		ctx.Stage.Sound:Voice(voice, what, { body = 3, at = at })
+	end
+end
+
 local function step(dt: number)
 	local see, now = Dusk:Now(), ctx:Now()
 	if not see or made and made ~= see.giant .. see.at then
@@ -93,10 +101,7 @@ local function step(dt: number)
 	if now < see.at - 20 then
 		return
 	end
-	local row
-	for _, one in Config.Giants do
-		row = if one.id == see.giant then one else row
-	end
+	local row = Config.ById[see.giant]
 	local Figure = FIGURES[row.figure]
 	if not figure then
 		local eyes = workspace.CurrentCamera.CFrame.Position
@@ -104,11 +109,13 @@ local function step(dt: number)
 			return
 		end
 		local names = Figure.Names()
-		table.move(Table.Names(), 1, #Table.Names(), #names + 1, names)
+		for _, name in Table.Names(row) do
+			table.insert(names, name)
+		end
 		if not ctx.World.Kit:Expect(names) then
 			return
 		end
-		figure, board, made = Figure.new(ctx, row.scale), Table.new(ctx, floor), see.giant .. see.at
+		figure, board, made = Figure.new(ctx, row.scale), Table.new(ctx, floor, row), see.giant .. see.at
 		was = now
 		local Hud = ctx:Get("Hud")
 		mark = Hud
@@ -149,7 +156,21 @@ local function step(dt: number)
 	end
 	local face = Vector3.new(-see.fx, 0, -see.fz) * (if way == -1 then -1 else 1)
 	local base = at + Vector3.new(0, hop, 0)
+	-- What he looks at: the star, the tower; else me, when I am near. Never where the lost thing is.
+	local eyes = nil
+	if see.mood == "wish" and see.wish == "race" then
+		local sx, sz = Wishes.star(see, now)
+		eyes = Vector3.new(sx, at.Y + 8, sz)
+	elseif see.mood == "wish" and see.wish == "tower" then
+		local tx, tz = Wishes.plate(see, see.plates)
+		eyes = Vector3.new(tx, at.Y + 10 + Wishes.lift(see, see.plates, now), tz)
+	else
+		local mine = ctx:Get("Mount"):Place()
+		eyes = if mine and (mine.Position - at).Magnitude < Config.NEAR then mine.Position else nil
+	end
 	figure:Pose(CFrame.lookAt(base, base - face), {
+		eyes = eyes,
+		wish = see.mood == "wish" and see.wish or nil,
 		now = now,
 		mood = see.mood,
 		squash = squash,
@@ -181,8 +202,10 @@ function Dusk.Init(context)
 			board:Found(fact.x, fact.z)
 		elseif fact.what == "wish" then
 			ctx.Stage.Sound:Play("giant.look", { at = at })
+			says(see, "asks", at)
 		elseif fact.what == "glad" and fact.granted then
 			ctx.Stage.Sound:Play("cheer", { at = at })
+			says(see, "happy", at)
 			ctx.Stage.Fx:Burst("hearts", at + Vector3.new(0, 50, 0), { size = 8 })
 		end
 	end)
