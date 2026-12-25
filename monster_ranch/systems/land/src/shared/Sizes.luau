@@ -606,6 +606,7 @@ return {
 	["toon/goose"] = { 7, 8, 13, -1.9 },
 	["toon/grandpa"] = { 64, 65, 72, -2.3 },
 	["toon/ink_ramp"] = { 25, 35, 47, -9.2 },
+	["toon/ink_steps"] = { 13, 0, 14, -0.1 },
 	["toon/ink_table"] = { 29, 52, 33, -14.6 },
 	["toon/isle_lamp"] = { 34, 29, 33, -26.7 },
 	["toon/knot"] = { 64, 52, 67, -25.5 },

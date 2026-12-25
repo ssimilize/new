@@ -110,6 +110,36 @@ return {
 			return make.Craft.toon(ramp, { unit = 16, line = 0.34, strokes = 0, shine = false, shade = 0.24 })
 		end,
 	},
+	-- Two paw prints of ink, one after the other along z, with a pale rim: they lie in the air between ramp and table, where somebody
+	-- has run who did not look down. (steps: nobody bumps into them, mount/Config SOFT)
+	["toon/ink_steps"] = function(make)
+		local Shape = make.Shape
+		local out = Shape.new()
+		for _, side in { -1, 1 } do
+			local paw = Shape.new()
+			for _, look in { { PAPER, 0.42, 0 }, { INK, 0, 0.2 } } do
+				local more, up = look[2], look[3]
+				local pad = Shape.Outline.smooth({
+					{ 0, 1.5 + more },
+					{ 1.9 + more, -0.1 },
+					{ 1.6 + more, -1.7 - more },
+					{ 0, -1.35 - more },
+					{ -1.6 - more, -1.7 - more },
+					{ -1.9 - more, -0.1 },
+				}, 2)
+				paw:Add(Shape.slab(pad, 0.2, { colour = look[1] }), 0, 0, up)
+				for n, at in { { -2.35, 1.5 }, { -0.9, 2.75 }, { 0.9, 2.75 }, { 2.35, 1.5 } } do
+					local toe = Shape.slab(Shape.Outline.circle(0.72 + more, 9), 0.2, { colour = look[1] })
+					paw:Add(toe:Scale(1, 1.25, 1):Turn(0, 0, 14 * (2.5 - n)), at[1], at[2], up)
+				end
+			end
+			paw:Paint(function(_, _, _, _, _, nz, old) -- whoever stands in the brook sees them from below
+				return if nz < -0.5 then INK else old
+			end)
+			out:Add(paw:Turn(-90, 0, 0):Turn(0, side * 5 + 180, 0), side * 2.6, 0, side * 3.9)
+		end
+		return { make.Craft.piece(out, "SmoothPlastic") }
+	end,
 	["toon/ink_table"] = {
 		landmark = true,
 		make = function(make)

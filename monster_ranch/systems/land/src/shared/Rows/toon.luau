@@ -151,6 +151,10 @@ at leaf_big -363,-85 up288 turn90 x1.2 sway4
 
 at steps -225,395 x0.4 flat
 at ink_ramp -222,341 y-5.2 house turn90
+on ink_steps 0,26.2,31 flat
+on ink_steps 0,26.1,46.5 flat
+on ink_steps 0,26.0,62 flat
+on ink_steps 0,25.8,77.5 flat
 at ink_table -121,341 y-2 house turn90
 ring lolly 3 -225,395 36 horse x0.7 from200 to320 sway3
 
