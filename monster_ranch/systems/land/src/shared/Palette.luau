@@ -95,6 +95,21 @@ Palette.Field = {
 	jelly = { of.jelly.road, of.jelly.cliff },
 }
 
+-- What is printed on the squares of the quilt: a paler thread of the cloth it lies on. Only the drawn ground has it (shared/Drawn), the
+-- terrain has no slot left for it. slot of the cloth -> slot of the print
+Palette.Drawn = {
+	[101] = { "Snow", "LandFelt", rgb(0xFFCADB) },
+	[102] = { "Snow", "LandFelt", rgb(0xD3C4F8) },
+	[103] = { "Snow", "LandFelt", rgb(0xFFD0A6) },
+	[104] = { "Snow", "LandFelt", rgb(0xC4EDFB) },
+}
+Palette.Print = {
+	[of.plush.top] = 101,
+	[of.plush.patch] = 102,
+	[of.plush.road] = 103,
+	[of.plush.bloom[3]] = 104,
+}
+
 Palette.Slots = slots
 Palette.Of = of
 Palette.BED = slot(S, 0x2C9FC4)

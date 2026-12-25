@@ -24,6 +24,7 @@ local SIZE, W = STUD * CELLS, CELLS + 1
 local LIFT = { 0.08, 0.11, 0.14, 0.2, 0.23, 0.26, 0.29, 0.33 }
 local FIELD = 0.02
 local INK = 0.02 -- the line lies over what it goes around
+local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
 local function line(hex: number, wide: number, dashed: boolean?): any
@@ -168,13 +169,15 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	for _, key in keys do
 		local values, slot = layers[key], slots[key]
 		local layer = key // 100
-		local lift = LIFT[layer + 1] + FIELD * clamp(key % 100 - 89, 0, 3) * (if layer == 2 then 1 else 0)
+		local print_ = key == PRINT -- printed on, not sewn on: no line around it
+		local lift = LIFT[layer + 1]
+			+ FIELD * (if print_ then 1 elseif layer == 2 then clamp(key % 100 - 89, 0, 3) else 0)
 		local studs = layer >= 4 -- the value is a distance, not a noise
 		local corners, cuts = {}, {}
 		local bare = select(2, next(slot)) == 0 -- only its line is drawn
 
 		local function paint(at: number, x: number, z: number, value: number): Color3
-			local base: Color3 = Palette.Slots[slot[at]][3]
+			local base: Color3 = (Palette.Slots[slot[at]] or Palette.Drawn[slot[at]])[3]
 			if layer == 0 then
 				return base -- as plain as the ground beside it: nobody sees where it ends
 			end
@@ -238,7 +241,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			have = {
 				if bare then 0 else vertex(x, y, z, up, paint(if va > 0 then a else b, x + x0, z + z0, 0)),
 			}
-			local one = LINES[Ground.At(x + x0, z + z0)][layer]
+			local one = if print_ then nil else LINES[Ground.At(x + x0, z + z0)][layer]
 			if one and y > 0 and not (covered(a) and covered(b)) then
 				local ax, az = lean(i1, j1)
 				local bx, bz = lean(i2, j2)

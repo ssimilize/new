@@ -111,6 +111,35 @@ local function quilted(x: number, z: number): (number, number)
 	return around, 14 + 3.4 * math.cos(6 * math.atan2(p, q)) - r -- a flower
 end
 
+-- What is printed on them, in studs from its line, above 0 inside, and its slot: a heart or a star of paler cloth sewn on, dots, slanting
+-- stripes, checks; every sixth is plain. Around the figure in the middle the cloth stays free.
+local function printed(look: any, x: number, z: number): (number, number)
+	local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
+	local a, b = floor(u), floor(v)
+	local n = (a * 7 + b * 13 + a * b * 5) % 8 -- as in woven: which cloth this square is
+	local slot = Palette.Print[if n >= 2 then look.bloom[n % #look.bloom + 1] else look.top]
+	local kind = (a * 11 + b * 5 + a * b * 3) % 6
+	local around, figure = quilted(x, z)
+	if kind <= 1 then
+		return figure - 0.5, slot
+	elseif kind == 5 then
+		return -9, slot
+	end
+	local p, q = (u - a - 0.5) * 60, (v - b - 0.5) * 60
+	local much
+	if kind == 2 then
+		local row = floor(q / 13)
+		local i, j = (p + row % 2 * 7.5) % 15 - 7.5, q % 13 - 6.5
+		much = 4.3 - sqrt(i * i + j * j)
+	elseif kind == 3 then
+		much = 3.7 - abs((p + q) * 0.707 % 15 - 7.5)
+	else
+		local i, j = abs(p % 24 - 12) - 6, abs(q % 24 - 12) - 6
+		much = min(abs(i), abs(j)) * (if i * j > 0 then 1 else -1)
+	end
+	return min(much, around - 3, -figure - 2), slot
+end
+
 -- The quilt is stuffed: between its threads the cloth stands up like a cushion, and every thread lies in a fold. Flat where something
 -- wants to stand or play: every place its page names, the beds of the ranches, Pages.calm. -> fn(x, z) -> studs, from the middle of the land
 local PUFF, THREAD, AWAY = 2.6, 1.1, 18 -- studs a cushion is high; how deep the figure in it is sewn; from flat to full
@@ -595,7 +624,7 @@ function Ground.Patch(x: number, z: number): boolean
 end
 
 -- Keys: 10 the plain meadow beside a road, over the sand of the terrain, which runs out by a voxel or two; 11 and 12 the stripes of a lawn, 198 the line around it;
--- 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
+-- 280 what is printed on the quilt, 600 a patch over the seam and 700 its pattern; 100 greens, 200 what blooms, 290 the field of blossoms, 300 prints in it, 400 the bank, 500 the road, each lies over those before it; + the slot where it is one of several.
 function Ground.Draw(
 	x: number,
 	z: number,
@@ -665,6 +694,10 @@ function Ground.Draw(
 			local around, figure = quilted(x, z)
 			put(292, around, 0)
 			put(293, figure, 0)
+			if much <= -0.3 then
+				local print_, slot = printed(look, x, z)
+				put(280, min(print_, free * 25, h - 4), slot)
+			end
 		elseif cliff > -0.2 then
 			put(294, if cliff > 0 then 3 * math.sin(h * 0.48) else -1, 0)
 		end
