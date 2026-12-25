@@ -25,6 +25,8 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | The air counts from the first metre | `Atmosphere.Density` lies on everything behind the fence already: 0.3 of the painted value, `Offset` 0. |
 | A rough surface catches a low sun | The shine of a low sun spreads over a whole hero with `Roughness` 1 and lays a white fog on her. A black `RoughnessMap` (one of 8 x 8 for all) ends it; the glow map then needs `EmissiveStrength` 2.6 by day and 2.4 at night for paint at 0.56. |
 | A slow start says nothing about the machine | While the game loads every frame is long. Our own level (`Stage/Quality`) went down to the lowest in those seconds and stayed there for the whole visit: no shadows on a good PC. Frames under a cover do not count now, and soon after the start it tries to go up again. |
+- [M] 25 Dec 2026: **a painted sky fades out while the sun is under the horizon** (black behind every night). The sun therefore stands where the moon would, with 0.3 of
+  his strength, and the sky stays `Opaque`. Ground of Toon at quality 3, linear: 22 h 0.148 (the engine's own moon 0.092), 6 h 0.278, 18.2 h 0.177 in shade and 0.33 in light, 12 h 0.56.
 
 ### Bodies made in the game (the player's figure, 23 Dec, Edit mode)
 | Fact | Numbers |
@@ -35,6 +37,8 @@ Played twice from the ranch to 2,068 m and home, through four worlds. Everything
 | What counts under it | `Color` and `EmissiveStrength`, both can be written by scripts at any time. Not the vertex paint: a corner without a place in the picture shows the texel it points at, times 3 (white = a glaring patch). Maps cannot be swapped: write into the live picture (`WritePixelsBuffer`). |
 | What it costs | 4 bytes a texel for as long as any clone shows it (1024 = 4 MB, 512 = 1 MB, 256 = 0.25 MB). `core/client/Hero/Live` counts them. |
 | A picture on it | A baked picture ignores its own transparency on the part and ignores the part's `Color`; vertex paint multiplies it. See-through hair needs a `SurfaceAppearance`, and its `AlphaMode` can only be written while editing: keep a saved template with `Transparency` in the place and clone it. |
+- [M] 25 Dec 2026: **skin and ink hull are one mesh, so a body is either there or not.** With a transparency between 0 and 1 the inner side of the hull is drawn over the skin in
+  black rags (trees that faded in, a giant at 0.85). Let things grow, or cut.
 
 ### Pictures and relief on things made in the game (23 Dec, Studio 0.751, Edit mode, a ball of 2,000 triangles)
 | Fact | Numbers |
@@ -103,6 +107,9 @@ Studio with the game: 3.4 GB. Kit: 63 recipes = 170,698 triangles bake in 2.6 s 
 - `user_mouse_input` counts y from below the top bar: y of the picture minus 58. The first action needs a position.
 - Read the log with `LogService:GetLogHistory()` in `execute_luau`, not with `get_console_output`: it is too long.
 - `ServerStorage.QABridge` and `PlayerScripts.QABridge` play the game from outside: stars, pets, screens, worlds, costs.
+- [M] 25 Dec 2026: Studio reads a place whose blocks are packed in zstd: 79.8 MB from Rojo (LZ4) are 57.3 MB after `scripts/pack`, in 3 s.
+- [M] A film (`video_capture`) begins 1 to 6 s after it is asked for and is lost when the play ends first: a scene waits 6 s before its first moment and stays 10 s after its last.
+- [M] One play of the open world with one client takes 8.2 GB; a second client does not fit beside a working day of sessions.
 
 ## 1. EditableMesh in a live game
 | Question | Answer | Mark, source |
