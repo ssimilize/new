@@ -2,7 +2,7 @@
 
 Why this page: thirty simulated days (`design/fathom/sim/REPORT.md`) say that a regular player meets a new kind of thing every few minutes in the first hours, but only every one and a half to two hours after hour 15. That is where games of this kind lose people. So the world itself has a rhythm, and it costs us almost nothing: everything here is made from things that exist.
 
-**Goal, checked in the simulation:** something never seen before on *every evening* until hour 60, and at least once a week after that.
+**Goal, checked in the simulation:** something never seen before on *every evening* until hour 60, and at least once a week after that. Counted out in the built game (1c): every evening of the first half year has something she has never had, for 20, 45 and 52 minutes a day; with 90 there are single evenings without, never two in a row.
 **Rule: nothing is ever missed.** No streak, no "last chance", no prize that exists only once. Every wonder comes back next week, every season next year, and what it gives can be had another way too. It is something to look forward to, not something to be afraid of.
 
 ## 1. The clocks
@@ -48,6 +48,75 @@ Dates live in `content/Opening.luau`, the rules in `NUMBERS.md` 22 F.24 and 25 (
 | 112 to 119 | the Great Cup | three evenings with a Small Cup | built |
 
 **Whoever starts later** meets the same things on her own days, one invitation at a time and never two within three days: care from own day 2, the others from own day 5: dusk giants, raft, Suction Night, train, Small Cup, Painted Forest, warm, dreams, kites, shops, Fluff Peaks, plans, then the other lands; seven days between two lands (D171). Nothing others do in front of her is ever closed.
+
+## 1c. The same days for one who plays 45 minutes
+
+Written off `previews/reports/news.md` (25 Dec 2026; the real rules, three lands, a player from the day of the release on who only follows what calls her). Day 0 is the first. A plain
+word is a first time (`content/Firsts`), "x calls" an invitation, the rest is the endless row of the caps; what it means stands there. **Where this and the page differ, the game is right.**
+What differs now: on days 10, 21, 31, 42, 49, 56 and 63 the page names something that is not built, so nothing calls; the caps carry those days alone. Nothing is empty.
+
+| Day | This page | What she has that is new |
+|---|---|---|
+| 0 | three lands | race, herd, stalk, seesaw, pearls |
+| 1 |  | trail, camp, bath, hide, hiccups |
+| 2 |  | picnic, bedtime, dash, flower, lining |
+| 3 | care | **care calls**, care, tug, pair, seek, rope |
+| 4 |  | rival, float, lamps, pond, boats |
+| 5 |  | bubble, carried, plays, wash, shot |
+| 6 |  | toe, dents, zip, mould, organ |
+| 7 | giants at dusk | **dusk calls**, dusk, fires, shadow, yawn, braggart |
+| 8 |  | missingNote, exchange, extraLamp, photo, flag, memory |
+| 9 |  | 2 wish, family, gold, 2 memory, bell, 2 wonder |
+| 10 | raft (not built) | champion, flag, cord, 2 memory, wonder, 2 need |
+| 11 |  | hollow, hill, flag, family, memory, wonder, need |
+| 12 |  | 2 look, gold, flag, memory, wish |
+| 13 |  | champion, gold, memory, picture, hill |
+| 14 | Suction Night, second giant | **night calls**, night, family, giant, flag, 2 memory, look, sumo |
+| 15 |  | toy, family, 2 memory, look, need |
+| 16 |  | wish, 2 memory, love, body, look, stowaway, hill |
+| 17 | suction train | **train calls**, train, flag, stripe, wish, need, 2 memory |
+| 18 |  | champion, gold, memory, need |
+| 19 |  | family, body, 2 need, memory, hill |
+| 20 |  | cloud, law, earedCloud, toy, flag, memory |
+| 21 | Painted Forest (not built) | wish, family, gold, 2 memory |
+| 22 |  | champion, love, 4 memory |
+| 23 |  | stripe, flag, 2 memory, 2 need, hill, wish |
+| 24 | warm | **warm calls**, warm, body, family, 3 memory, look |
+| 25 |  | toy, gold, look, need, memory |
+| 26 |  | champion, flag, love, hill |
+| 27 |  | stripe, flag, 2 memory, look, need |
+| 28 | Small Cup, third giant | **small_cup calls**, cup, onYourBack, family, flag, need, look, memory |
+| 29 |  | patch, family, champion, 2 memory, look, hill |
+| 30 |  | love, 4 memory, look, need |
+| 31 | kites (not built) | stripe, need, 2 memory, row |
+| 32 |  | flag, memory, twinEgg, look, coat |
+| 33 |  | champion, need, look, hill |
+| 34 |  | family, 3 memory, 3 look, need |
+| 35 | dreams | **dreams calls**, dream, love, 2 memory, need |
+| 36 |  | flag, memory, patch, need |
+| 37 |  | champion, 2 memory, look |
+| 38 |  | family, giant, 2 memory, look, need |
+| 39 |  | flag, 2 memory, look |
+| 40 |  | champion, gold, memory |
+| 41 |  | love, 2 memory, need, hill |
+| 42 | Fluff Peaks (not built), fourth giant | flag, look, 3 memory, need |
+| 43 |  | family, 2 memory, patch |
+| 44 |  | love, memory, look, flag |
+| 45 |  | dream, gold, stripe, need |
+| 46 |  | family, 2 memory, look, coat |
+| 47 |  | love, 2 memory, need |
+| 48 |  | flag, 3 memory, body, look |
+| 49 | shops (not built) | dream, memory, 2 look, need |
+| 50 |  | family, patch, 2 memory |
+| 51 |  | flag, 3 memory, look |
+| 52 |  | love, memory |
+| 53 |  | family, 2 memory, look |
+| 54 |  | stripe, memory, flag, gold, coat |
+| 55 |  | dream, 2 memory, 2 look |
+| 56 | plans (not built), fifth giant | family, 3 memory |
+| 57 |  | patch, love, 4 memory, flag |
+| 58 |  | need, gold, body, love, flag, memory, look |
+| 59 |  | family, look, 3 memory |
 
 ## 2. The wonder of the day
 
