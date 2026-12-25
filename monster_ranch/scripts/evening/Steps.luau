@@ -113,7 +113,7 @@ return function(bot, t)
 						"tasks",
 						string.format("%s (%s) says for 40 s: %s", best.id, best.kind, tostring(why))
 					)
-					if string.find(tostring(why), "nearer", 1, true) then
+					if bot:Far(best.x, best.z) > 12 then
 						bot:Walk(best.x, best.z, 10)
 					end
 					bot:Wait(2)
@@ -126,10 +126,15 @@ return function(bot, t)
 		local asked = bot:Now()
 		local refused, wish = "nothing refused", "nothing"
 		local set: string? = nil
+		-- Told by the lights, not by the sentence: words change.
+		local short = false
 		local function try(action: string, args: any): boolean
 			local fine, why = bot:Try(action, args)
+			short = false
 			if not fine then
-				local Big = bot:Sys("Big")
+				local Big, cost = bot:Sys("Big"), bot.Big.cost
+				short = action == "Big.Size"
+					and Big:Free(bot.player) < cost(args.size) - cost(Big:Size(args.key))
 				refused = string.format(
 					"%s: %s (%d of %d lights free, she is %d, asked for %s)",
 					action,
@@ -139,7 +144,7 @@ return function(bot, t)
 					bot:Size(),
 					string.format("%s to %s", tostring(args.key or args.what), tostring(args.size or args.n))
 				)
-				lights += if string.find(refused, "more Big") then 1 else 0
+				lights += if short then 1 else 0
 			end
 			return fine
 		end
@@ -185,10 +190,7 @@ return function(bot, t)
 				)
 			end
 			if hint and hint.key and hint.to then
-				if
-					not try("Big.Size", { key = hint.key, size = hint.to })
-					and string.find(refused, "more Big")
-				then
+				if not try("Big.Size", { key = hint.key, size = hint.to }) and short then
 					if bot:Size() > 0 and not hint.size then
 						bot:Be(0) -- what she rides holds lights as well
 					else
@@ -220,7 +222,12 @@ return function(bot, t)
 					bot.gaveup[best.kind] = because()
 					bot:Stuck("friends", "this wants two, and she has only one")
 				end
-				if set ~= hint.x .. " " .. hint.z then
+				-- She may have whistled for it herself, for its lights.
+				local stands = false
+				for _, row in Friends:Out(bot.player) do
+					stands = stands or row.id == pal
+				end
+				if not stands or set ~= hint.x .. " " .. hint.z then
 					bot:Try("Friends.Whistle", { id = pal })
 					bot:Be(0) -- what she rides holds lights as well
 					if try("Friends.Set", { id = pal }) then
