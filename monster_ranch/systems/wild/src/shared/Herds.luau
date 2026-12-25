@@ -26,7 +26,7 @@ return {
 		{ line = "bubblin", n = { 10, 0, 0, 0 }, from = 6, till = 19, x = -130, z = -322, r = 70 },
 		{ line = "bubblin", n = { 0, 8, 0, 0 }, from = 6, till = 20, x = -470, z = 60, r = 80 },
 		{ line = "jellow", n = { 6, 0, 0, 0 }, from = 0, till = 24, x = 520, z = 170, r = 70 },
-		{ line = "jellow", n = { 0, 12, 0, 0 }, from = 19, till = 6, x = -190, z = 95, r = 90 },
+		{ line = "jellow", n = { 0, 12, 0, 0 }, from = 19, till = 6, x = -235, z = 117, r = 90 },
 		{ line = "jellow", n = { 0, 0, 4, 0 }, from = 19, till = 6, x = 60, z = -210, r = 90 },
 		{ line = "tempestray", n = { 0, 14, 0, 0 }, from = 9, till = 21, x = 90, z = 235, r = 110 },
 		{ line = "tempestray", n = { 0, 0, 2, 0 }, from = 17, till = 21, x = -480, z = 470, r = 90 },

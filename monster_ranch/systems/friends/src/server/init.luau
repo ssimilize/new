@@ -30,7 +30,7 @@
 	  Friends:Looks(player) -> { [coat] = true }                the looks in her book        Friends:Full(player) -> boolean   no room at home
 	  Friends:Has(player, line) -> boolean                      a page of this family, in any stuff
 	  Friends:Worn(player, line, coat) -> boolean               this family has been in her book in this look, in any stuff
-	  Friends:MayMove(from, id, to) -> boolean, why             what Move would say, without moving
+	  Friends:MayMove(from, id, to, swap?) -> boolean, why           what Move would say, without moving
 	  Friends:Kin(player, stuff) -> n                           of how many in this stuff; 12, 24 and 36 sew silver into its land
 	  Friends:Own(player, "coat" | "hat", id)                   from now on she may dress them in it
 	  Friends:Out(player) -> { { id, key, x, z, size } }        Friends:By(x, z, reach) -> { key }: who stands there
@@ -652,7 +652,8 @@ function Friends:Leave(player: any, id: string): boolean
 end
 
 -- Whether it could go now, without moving anything: a swap asks this for both directions before the first one goes.
-function Friends:MayMove(from: any, id: string, to: any): (boolean, string?)
+-- swap = one comes back for it, so a full ranch has room.
+function Friends:MayMove(from: any, id: string, to: any, swap: boolean?): (boolean, string?)
 	local giver, taker = save(from), save(to)
 	if not giver or not taker or from == to then
 		return false, "away"
@@ -671,7 +672,7 @@ function Friends:MayMove(from: any, id: string, to: any): (boolean, string?)
 		or fights(to) -- she could not give it back either
 	then
 		return false, "team"
-	elseif Friends:Full(to) then
+	elseif not swap and Friends:Full(to) then
 		return false, "full"
 	end
 	return true, nil
@@ -741,7 +742,7 @@ end
 
 function Friends:Swap(a: any, idA: string, b: any, idB: string): (any, any, string?)
 	for _, way in { { a, idA, b }, { b, idB, a } } do
-		local may, why = Friends:MayMove(way[1], way[2], way[3])
+		local may, why = Friends:MayMove(way[1], way[2], way[3], true)
 		if not may then
 			return nil, nil, why
 		end

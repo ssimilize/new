@@ -203,8 +203,8 @@ local function found(self, key: string, run)
 		local player = env.ctx:PlayerByUserId(user)
 		if player and env.Wild:Ready(player, WAY) then
 			local wish = env.Friends:Wish(player, lines, run.land)
+			env.Wild:Rest(player, WAY) -- before Give: when her ranch is full, that opens the way again
 			env.Wild:Give(player, WAY, wish or { line = run.line, known = true }, 0)
-			env.Wild:Rest(player, WAY)
 		end
 	end
 end

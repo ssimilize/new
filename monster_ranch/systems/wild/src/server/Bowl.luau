@@ -20,7 +20,30 @@ local WAY = "puddle"
 local LINES = { "twinklet", "nullkit", "cometkit" }
 
 function Bowl.new(env): any
-	return setmetatable({ env = env, sits = {} }, Bowl) -- sits = { [player] = { key, wish, size } }
+	-- sits = { [player] = { key, wish, size } }, woke = { [player] = { x, z, at } | true = she is up }
+	return setmetatable({ env = env, sits = {}, woke = {} }, Bowl)
+end
+
+-- She wakes beside the bowl. Whoever sits in it waits until she has taken a step of her own, or for as long as a yawn takes.
+local STEP, JUMP, YAWN = 2.5, 60, 25
+function Bowl:_up(player: any): boolean
+	local was = self.woke[player]
+	if was == true then
+		return true
+	end
+	local at, now = self.env.Mount:Where(player), self.env.ctx:Exact()
+	if not at then
+		return false
+	end
+	local far = if was then math.sqrt((at.x - was.x) ^ 2 + (at.z - was.z) ^ 2) else 0
+	if not was or far > JUMP then -- somebody has put her there: that was no step
+		self.woke[player] = { x = at.x, z = at.z, at = if was then was.at else now }
+		return false
+	elseif far > STEP or now - was.at > YAWN then
+		self.woke[player] = true
+		return true
+	end
+	return false
 end
 
 local function gate(self, player: any): (number?, number?)
@@ -62,6 +85,7 @@ end
 
 function Bowl:Left(player: any)
 	local env = self.env
+	self.woke[player] = nil
 	local sits = self.sits[player]
 	if sits then
 		env.Wild:Remove(sits.key, "time") -- it sits there again when she is back
@@ -107,7 +131,7 @@ function Bowl:Step()
 	self:_tell()
 	for _, player in env.ctx:Players() do
 		local save = env.ctx:Section(player)
-		local bowl, sits = save.bowl, self.sits[player]
+		local bowl, sits, up = save.bowl, self.sits[player], self:_up(player)
 		if not save.gate and env.Wild:Played(player) >= Config.BOWL.after then
 			save.gate = true
 			env.ctx:Dirty(player, "gate")
@@ -136,7 +160,7 @@ function Bowl:Step()
 					self.sits[player] = { key = key, wish = wish, size = size }
 				end
 			end
-		elseif not sits.till and near(self, player) then
+		elseif not sits.till and up and near(self, player) then
 			-- Its moment: it turns to her and waves, and the lights go into it one by one (client/Bowl).
 			sits.till = env.ctx:Exact() + Config.BOWL.moment
 			env.Wild:Tell(sits.key, "wave", Config.BOWL.moment + 1)

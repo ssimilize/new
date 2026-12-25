@@ -139,6 +139,6 @@ hole piano -290 -300; hole sock 290 -305; hole glass 60 345; hole under_candy 47
 Herds: family, size (0 to 3), number, hours, x, z, radius. 66 in all: 16 kittens, 40 horses, 8 houses, 2 old ones.
 ```herds
 bubblin 0 10 6-19 -130 -322 70; bubblin 1 8 6-20 -470 60 80; jellow 0 6 0-24 520 170 70
-jellow 1 12 19-6 -190 95 90; jellow 2 4 19-6 60 -210 90; tempestray 1 14 9-21 90 235 110; tempestray 2 2 17-21 -480 470 90
+jellow 1 12 19-6 -235 117 90; jellow 2 4 19-6 60 -210 90; tempestray 1 14 9-21 90 235 110; tempestray 2 2 17-21 -480 470 90
 gulperling 1 6 20-5 150 600 60; gulperling 2 2 21-4 -80 620 60; gulperling 3 1 22-4 -400 625 40; tempestray 3 1 10-20 0 230 60
 ```

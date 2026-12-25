@@ -688,7 +688,7 @@ return function(t)
 			at[p] = nil
 			was = p
 			p = h:Rejoin(p, Config.BOWL.away) or p
-			at[was], at[p] = nil, { x = 0, z = -40, r = 0, land = "toon" }
+			at[was], at[p] = nil, { x = 0, z = 38, r = 0, land = "toon" }
 			h:Advance(5)
 			local there = Wild:Near(9, 48, 20)[1]
 			expect({ there.way, there.size, there.line, there.only }).toEqual({
@@ -698,7 +698,8 @@ return function(t)
 				p.UserId,
 			})
 			expect(tells.bowl(p)).toEqual({ x = 9, z = 48, act = "hop" }) -- in the morning it says so
-			at[p].z = 40
+			expect(Wild:Get(there.key).act).toBe("curl") -- she wakes beside it: it waits for her first step
+			at[p].z = 42
 			live(h, 3)
 			expect(Wild:Get(there.key).act).toBe("wave") -- its moment
 			expect(Friends:Get(p, "m2")).toBe(nil)
