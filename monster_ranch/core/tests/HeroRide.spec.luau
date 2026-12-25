@@ -298,6 +298,35 @@ return function(t)
 			expect(s.c:Problems()).toEqual({})
 		end)
 
+		it(
+			"has her trail only when she really goes: a monster that stands has no clothes-line in the picture",
+			function()
+				local s = set()
+				local worn, trails = s.walker._worn, nil
+				local step = worn.Step
+				worn.Step = function(self, dt, now)
+					trails = now.trails
+					return step(self, dt, now)
+				end
+				s.go(0.3)
+				expect(trails).toBe(false)
+				s.ride.speed = 14 -- it walks
+				s.go(0.3)
+				expect(trails).toBe(false)
+				s.ride.speed = 50 -- it runs
+				s.go(0.3)
+				expect(trails).toBe(true)
+				s.ride.speed, s.ride.air = 5, true
+				s.go(0.2)
+				expect(trails).toBe(true)
+				s.c.world:Run(function()
+					s.walker:Destroy()
+					s.critter:Destroy()
+				end)
+				expect(s.c:Problems()).toEqual({})
+			end
+		)
+
 		it("shows a star over a friend on a hill who is too far away to be seen", function()
 			local s = set()
 			local V3 = s.g.Vector3

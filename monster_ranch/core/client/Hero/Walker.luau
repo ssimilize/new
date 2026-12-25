@@ -71,6 +71,8 @@ local FAR = 260 -- studs
 local JUMP = 14 -- studs in one frame: a journey, not a step
 local HURRY = 8.5 -- studs a second: from here on she runs
 local CLOTH = 14 -- studs: from here on nobody counts how often in a second a lock swings
+local GALLOP = 0.55 -- of what her monster can run: from here on her trail flies behind her
+local TRAILS = 24 -- studs a second, when something else carries her
 local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
 local AWAKE = 25 -- seconds
 local HILL = 3 -- the size at which she awakens with her monster
@@ -662,6 +664,14 @@ function Walker:Step(dt: number, may: boolean?)
 		end
 	end
 	local ground = self._air == 0 and not carried and not self._feet:Hopping()
+	-- Behind her there is something only when she really goes: on a monster that stands, a clothes-line would hang in the picture.
+	local trails = not ground
+	if carried then
+		local ride = carried.ride
+		trails = if ride
+			then ride.air == true or (ride.speed or 0) > (ride.full or 30) * GALLOP
+			else speed.Magnitude > TRAILS
+	end
 	hero.Floor = if ground or rides and worn.coming then place.Y else nil
 	hero:Place(place)
 	worn:Under(if rides then carried.ride else nil, dt)
@@ -677,6 +687,7 @@ function Walker:Step(dt: number, may: boolean?)
 	worn:Step(dt, {
 		seen = seen > 0.5 and not lent,
 		ground = ground,
+		trails = trails,
 		moving = self.Doing == "run" or self.Doing == "walk",
 		near = far,
 	})

@@ -106,6 +106,7 @@ function Worn:_keep(slot: string, path: string?, want: boolean, dt: number, stre
 				left = 0,
 				strength = 0,
 			}
+			one.effect.kit.shy = true
 			self.on[slot] = one
 		end
 		one.left = LEAVES
@@ -167,7 +168,11 @@ function Worn:Step(dt: number, now: Any)
 	else
 		self:_keep("steps", effects.steps, seen and now.ground and now.moving, dt, 1)
 	end
-	self:_keep("trail", effects.trail, seen and not now.ground, dt, 1)
+	local trails = now.trails
+	if trails == nil then
+		trails = not now.ground
+	end
+	self:_keep("trail", effects.trail, seen and trails, dt, 1)
 
 	local coming = self.coming
 	if coming then

@@ -23,6 +23,8 @@
 		kit:Feel() -> speed, fall, lift       how fast she goes over the ground and down, studs a second; 0..1 awakening
 		An effect never hears of the hero's size (hero:Size): kit.hero is her as if she were of size 1, and what the kit moves,
 		sprays and lights is made smaller around her feet on its way out.
+		kit.shy = true                        nothing of it comes before the lens: what gets near makes itself small and is gone
+		                                      (Worn: auras, steps, trails; an awakening may wipe the picture if it wants to)
 		kit:Idle() -> boolean                 she just stands there: no dance, no pose, no scene. For what is sleepy or bored
 ]]
 
@@ -41,6 +43,8 @@ local Brush = Wear.Brush
 local color3 = Wear.Shape.Colour.color3
 local known: { [string]: MeshPart } = {}
 local painted: { [string]: any } = {}
+local LENS = { near = 2, wide = 0.6, most = 4, soft = 0.6 } -- studs from the lens; more for whoever is large; share in which it shrinks
+local AWAY = CFrame.new(0, -4000, 0)
 local LIVING = { own = 150, far = 40 } -- particles at the same time, all of one effect together
 
 local function flow(list: any): NumberSequence
@@ -105,6 +109,8 @@ function Kit.new(hero: Any, colours: Any, budget: Any?): Any
 		_sprays = {},
 		_trails = {},
 		_sizes = {}, -- what was made here -> how large it is at size 1
+		_drawn = {}, -- what draws a line behind it: never put away, or the line goes through the whole land
+		_shrunk = {}, -- what is smaller than it was meant, because it is near the lens
 		_k = 1,
 	}, Kit)
 end
@@ -366,6 +372,7 @@ function Kit:Trail(part: BasePart, row: Any): Trail
 	trail.FaceCamera, trail.MinLength = true, 0.05
 	a.Parent, b.Parent, trail.Parent = part, part, part
 	table.insert(self._trails, trail)
+	self._drawn[part] = true
 	return trail
 end
 
@@ -377,6 +384,48 @@ function Kit:Light(part: BasePart, row: Any): PointLight
 	return light
 end
 
+-- A shirt on a clothes-line, seen from behind and from a stud away, is a black picture (fight film of 24 Dec).
+function Kit:_lens()
+	local camera = Workspace.CurrentCamera
+	if not camera or not self._folder:IsDescendantOf(Workspace) then
+		return -- in a portrait the lens is another one, and far enough
+	end
+	local eye, k = camera.CFrame.Position, self._k
+	local sizes, shrunk = self._sizes, self._shrunk
+	for i, frame in self._frames do
+		local part = self._parts[i]
+		local size = sizes[part]
+		if not size then
+			size = part.Size / k
+			sizes[part] = size
+		end
+		local full = size * k
+		local to = eye - frame.Position
+		local room = math.min(LENS.near + LENS.wide * math.max(full.X, full.Y, full.Z), LENS.most)
+		local share = 1
+		if to.Magnitude < full.Magnitude / 2 + room * (1 + LENS.soft) then
+			local at = frame:VectorToObjectSpace(to)
+			local far = Vector3.new(
+				math.max(math.abs(at.X) - full.X / 2, 0),
+				math.max(math.abs(at.Y) - full.Y / 2, 0),
+				math.max(math.abs(at.Z) - full.Z / 2, 0)
+			).Magnitude
+			share = math.clamp((far - room) / (room * LENS.soft), 0, 1)
+		end
+		if share < 0.02 then
+			if not self._drawn[part] then
+				self._frames[i] = AWAY
+			end
+		elseif share < 1 then
+			part.Size = full * share
+			shrunk[part] = true
+		elseif shrunk[part] then
+			part.Size = full
+			shrunk[part] = nil
+		end
+	end
+end
+
 function Kit:_flush()
 	if #self._parts > 0 then
 		local hero, k = self.hero.Whole, self._k
@@ -385,6 +434,9 @@ function Kit:_flush()
 			for i, frame in self._frames do
 				self._frames[i] = frame.Rotation + about + (frame.Position - about) * k
 			end
+		end
+		if self.shy then
+			self:_lens()
 		end
 		Workspace:BulkMoveTo(self._parts, self._frames, Enum.BulkMoveMode.FireCFrameChanged)
 		self._parts, self._put = self._put or {}, self._parts
