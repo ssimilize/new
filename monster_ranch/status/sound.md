@@ -20,7 +20,7 @@ Newest last. A session that takes this lane over reads the tail first.
 
 ## Where it stands (25 Dec, 05:35Z)
 - Songs of Toon, Plush, Jelly on the ground: before, two phrases in turn, 7 or 8 times each in ten minutes; now eight; one comes back after about five, and never before 3.5; in a yard six, never before 2.6 (`labs/tenminutes`). The night was 1.5 to 2.7 dB softer than the day and brighter; now every one of the eight phrases is softer than the same one by day: Toon 4.2 to 7.6 dB (mean 6.3), Plush 6.1 to 6.8 (6.4), Jelly 4.0 to 6.9 (5.6); on a phone the mean is 4.9 to 6.3, the least 2.8 (Jelly, second phrase). Four of eight are still brighter than by day: the music box itself. The owner has kept the nights: leave them. Fights: eight beginnings, the great lift only when it is hot or in every fourth bar.
-- `Stage.AtHome(true/false)`: the quiet pages of the song in a yard, 2.8 to 4 dB softer than outside, by night 5 to 6 more. Lane home calls it (`systems/home/src/client/init.luau`).
+- `Stage.AtHome(true/false)`: the quiet pages of the song in a yard, 3.1 to 4.1 dB softer than outside, by night 5 to 6 more. Lane home calls it (`systems/home/src/client/init.luau`).
 - StageMusic 26 of 26. It was red because new sounds were missing on `tools/listen.md`, and out of time on an overloaded PC (90 s when it gets its turn).
 - StageSizes 16 of 16 (25 Dec, 01:57Z), with eight different beginnings of a fight.
 - 263 sounds of `wilds` have their loudness (each within 1.5 dB), none shrill, none lost on a phone. Four have a voice at its limit: poke/3/paint, ring.power/float, ring.stuff/ink, ring.stuff/paint.
