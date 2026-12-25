@@ -417,6 +417,34 @@ return function(t)
 			expect(mine.with).toBe(2) -- whose power would sound along
 			m, p, row, mine = cup(11)
 			expect({ mine.most, mine.team[1].lights, row.foe.team[1].lights }).toEqual({ 3, 8, 8 })
+			-- A master whose monster has used up its lights sends in the next one.
+			m = Meadow.new()
+			p = m:Join({ { line = "staticat" }, { line = "budling" } }, 1)
+			local other = { line = "budling", stuff = "ink", brain = "giantkitten" }
+			m.Ring:Start({ p }, {
+				key = "f_cup",
+				line = "budling",
+				stuff = "ink",
+				size = 1,
+				kind = "champion",
+				brain = "giantkitten",
+				hops = true,
+				cup = 3,
+				law = 11,
+				team = { other, table.clone(other), table.clone(other) },
+			})
+			local fresh = false
+			for _ = 1, 8 do
+				row = m:Row(p)
+				if not row or row.over then
+					break
+				end
+				local first = row.foe.team[1]
+				fresh = fresh or row.foe.act ~= 1 and first.lights == 0 and first.stars < row.foe.need - 1
+				m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = (row.beat + 1) % 2 })
+				m:Next(p)
+			end
+			expect(fresh).toBe(true)
 			m, p, row, mine = cup(12)
 			expect({ row.law, row.foe.need, mine.most }).toEqual({ "pairs", 5, 2 })
 			m, p, row = cup(4)

@@ -326,15 +326,18 @@ function Bout:_heard(): boolean
 	return false
 end
 
--- A master sends the tired one out before its last star. -> the index of the one who hops in
+-- A master sends the tired one out before its last star, and where Big gets used up the one that can only be a kitten any more.
+-- -> the index of the one who hops in
 function Bout:_hop(side): number?
 	local now = side.team[side.act]
-	if not self.hops or not now or now.stars < side.need - 1 or self.rng:Next() < 0.3 then
+	local dark = side.burns and now ~= nil and now.lights <= 0
+	if not self.hops or not now or not dark and now.stars < side.need - 1 or self.rng:Next() < 0.3 then
 		return nil
 	end
 	local best = nil
 	for index, monster in side.team do
-		if index ~= side.act and Rules.may(side, index) and monster.stars < now.stars then
+		local fresh = if dark then monster.lights > 0 else monster.stars < now.stars
+		if index ~= side.act and Rules.may(side, index) and fresh then
 			if not best or monster.stars < side.team[best].stars then
 				best = index
 			end
