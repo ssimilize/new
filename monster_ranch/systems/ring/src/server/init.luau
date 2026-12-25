@@ -983,6 +983,16 @@ function Ring:Of(player: any): any
 	return fight and ctx:Global().fights[fight.bout.id]
 end
 
+-- From the next question on each beat is so much longer: more time to look. Between people nobody is given time.
+function Ring:Slow(player: any, seconds: number): boolean
+	local fight = inside[player]
+	if not fight or fight.bout.hidden then
+		return false
+	end
+	fight.bout.slow = math.clamp(fight.bout.slow + seconds, 0, Config.SLOWEST)
+	return true
+end
+
 function Ring:Stop(id: string, _why: string?)
 	if fights[id] then
 		fights[id].bout:Stop()

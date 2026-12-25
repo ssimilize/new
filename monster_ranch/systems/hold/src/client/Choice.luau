@@ -269,6 +269,8 @@ function Choice:_badge(Kit): any
 	local place = { AnchorPoint = MIDDLE, Position = UDim2.fromScale(0.84, 0.16), ZIndex = 4 }
 	if now.gift then
 		return nil -- it brings one already
+	elseif now.pleased and now.first and not now.spare then
+		return nil -- its treat of today is eaten
 	elseif now.pleased and now.first then
 		local food = self:_food(Config.favourite(now.line))
 		food.Name, food.Size, food.Position, food.ZIndex = "Gift", UDim2.fromOffset(40, 40), place.Position, 4

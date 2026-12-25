@@ -7,10 +7,12 @@
 	                 done = the touch game is over                          hearts, need = what its family thinks of her
 	                 left = so many hearts this meeting can still give      pleased = its second heart is given (a loved pop, or its
 	                 Big given back: one of the two)     gift = it will drop one of its favourite treats as it leaves
+	                 spare = a second reason still brings that treat today
 	                 eager = every pop of it was the one it loves: it
 	                 jumps into her hands by itself, half content already   own = the first friend of all: it is only stroked,
 	                 one light hops back into it, and it stays
 	Save      beaten = { day, [line] = n }: real defeats of today       comfort = the week in which she was comforted last
+	          treated = the real day of the last treat for a second reason (NUMBERS.md 22.35)
 	Hears     Ring.Over: won = she holds it; the third real defeat by one family on one day = it brings her a heart
 	          (NUMBERS.md 17.7), once a week, and never the last one: losing is no way to a friend
 
@@ -55,7 +57,8 @@ function Hold:Now(player: any): any
 end
 
 -- What one meeting is worth (D165): a heart for the holding, one more for a loved pop OR its Big given back, one for its favourite
--- treat. Who has read it well may keep the Big and loses nothing; who does both, or has read it well twice, is given a treat.
+-- treat. Who has read it well may keep the Big and loses nothing; who does both, or has read it well twice, is given a treat, once a
+-- real day.
 local function trust(player: any, now: any, n: number)
 	local more = math.min(n, now.left)
 	if now.first and more > 0 then
@@ -66,7 +69,7 @@ end
 
 local function please(player: any, now: any)
 	if now.pleased then
-		now.gift = now.first
+		now.gift = now.first and now.spare
 	else
 		now.pleased = true
 		trust(player, now, 1)
@@ -112,6 +115,7 @@ function Hold:Offer(player: any, row: any): boolean
 		own = row.own == true,
 		pleased = false,
 		gift = false,
+		spare = ctx:Section(player).treated ~= Calendar.day(ctx:Now()),
 		seed = ctx.Rng:Int(1, 1e6),
 	}
 	for _ = 1, math.min(row.loves or 0, 2) do
@@ -135,6 +139,7 @@ function Hold._over(player: any, back: boolean): string | false
 	local row, now = mine.row, mine.now
 	hands[player] = nil
 	if now.gift and now.done then
+		ctx:Section(player).treated = Calendar.day(ctx:Now())
 		Bag:Add(player, "treat", Config.favourite(now.line), 1, "hold")
 	end
 	local joined = nil

@@ -9,7 +9,7 @@ return function(t)
 	end
 
 	-- lacks: she has met this family before, so many hearts are missing until it comes along.
-	local function phone(row: any, treats: any?, lacks: number?)
+	local function phone(row: any, treats: any?, lacks: number?, motion: boolean?)
 		local h = t.TestKernel.new({
 			systems = { "big", "bag", "friends", "hold" },
 			stubs = {
@@ -36,6 +36,9 @@ return function(t)
 			viewport = t.Roblox.Vector2.new(568, 320),
 		})
 		c:Advance(0.3)
+		if motion == false then
+			c.kernel.Prefs.Motion(false)
+		end
 		c.kernel.Core.Critters.Floor(function()
 			return 0
 		end)
@@ -180,6 +183,36 @@ return function(t)
 		c:Advance(1)
 		expect(c:Problems()).toEqual({})
 	end)
+
+	it(
+		"with reduced motion the lens cuts twice when a house gets its Big back, and nobody stands in its way",
+		function()
+			local _, _, c, hold = phone(
+				{ line = "inklet", stuff = "ink", size = 2, way = "giveBack", lights = 3 },
+				nil,
+				2,
+				false
+			)
+			local lap = plays(c, hold)
+			local V = t.Roblox.Vector3.new
+			expect(lap:Passes(lap.base * V(0, 0, 20), 8)).toBe(true) -- where the lens goes back to
+			expect(lap:Passes(lap.base * V(12, 0, 60), 26)).toBe(false)
+			expect(lap:Passes(lap.base * V(0, 0, -30), 26)).toBe(false) -- before it: that is the picture
+			c:Advance(2)
+			c:Click(c.kernel:Get("Hud"):Find("ring"):FindFirstChild("Back"))
+			local jumps, was = 0, lap:Eye()
+			until_(c, 9, function()
+				local eye = lap:Eye()
+				if (eye.Position - was.Position).Magnitude > 0.01 then
+					jumps += 1
+				end
+				was = eye
+				return hold:Lap() == nil
+			end)
+			expect(jumps).toBe(2)
+			expect(c:Problems()).toEqual({})
+		end
+	)
 
 	it("a lost word is said again", function()
 		local h, p, c, hold =

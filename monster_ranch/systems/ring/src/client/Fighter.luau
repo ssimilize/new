@@ -20,7 +20,8 @@
 		fighter.body, .size, .tall (studs right now), .at      fighter:Head(), fighter:Mouth(), fighter:Brow() (a little above its eyes), fighter:Mark(name)
 
 	tall is the top of its head, whatever its family (Places.head), and at is where its face is: its body may be larger and stand back.
-	Under it lies a patch of light: golden mine, blue the other one, cream a friend's.
+	Under it lies a patch of light: golden mine, blue the other one; a friend's is a cream-coloured hoop, so that nobody has to tell
+	gold from cream.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -84,7 +85,7 @@ function Fighter:_light()
 		true, false, false, false, false
 	plate.CFrame = AWAY
 	pool.Face, pool.Color3, pool.Transparency = Enum.NormalId.Top, PATCH[self.patch], CLEAR
-	self.stand.stage.Fx:Sprite(pool, "glow")
+	self.stand.stage.Fx:Sprite(pool, if self.patch == "friend" then "wave" else "glow")
 	pool.Parent = plate
 	plate.Parent = self.folder
 	self.plate = plate

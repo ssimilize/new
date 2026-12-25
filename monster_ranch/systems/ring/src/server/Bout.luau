@@ -83,6 +83,7 @@ function Bout.new(hooks, options)
 		ends = 0,
 		from = 0, -- answers count from here on
 		long = 2, -- seconds of this beat
+		slow = 0, -- ... so much longer than it would be (Ring:Slow)
 		mine = -1, -- the body of the first opponent in the last beat
 		turned = false,
 		token = 0, -- what was planned for an older beat finds another number here
@@ -189,7 +190,7 @@ function Bout:_open(show: number)
 	self.lull = not self.foeUser
 		and not self.endless
 		and (self.asleep > 0 or self.beat == 1 and self.patient ~= false)
-	self.long = if self.hidden then Config.PEOPLE else Config.beat(math.min(3, largest))
+	self.long = if self.hidden then Config.PEOPLE else Config.beat(math.min(3, largest)) + self.slow
 	self.ends = from + self.long
 	self.at = if self.hidden
 		then from

@@ -223,7 +223,7 @@ Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival
          Enter(player, id) -> boolean, why      walks into an open fight by the rules of Join (the bridge calls it); asks Roblox, so it may take a moment
 
 
-         Of(player) -> fight | nil      Stop(id, why)      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
+         Of(player) -> fight | nil      Stop(id, why)      Slow(player, seconds) -> boolean: from the next question on every beat of her fight is so much longer, 1 s at most in all; false in no fight and between people      Habit(player) -> { 68 numbers }: with `habit` in Start somebody fights as she does
 Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
                   Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
@@ -239,8 +239,8 @@ Depends on big, wild, friends, mount, bag. Hears `Ring.Over`. Must not give a fr
 Actions  Done { share 0..100 } 1        the touch game is over    Give { back = boolean } 1       Treat { food, id? } 1
 Events   Comfort { key | false, line, hearts, need }       it has beaten her three times today (`real`, no draw): one heart, once a week, never the last one
 Topics   Held { line, key, right }      Given { key, lights }
-S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, pleased, gift, eager, own }
-                 left = hearts this meeting can still give, 3 at most (D165): holding 1, a loved pop OR its Big given back 1 (pleased = given), its favourite treat 1; gift = both, or two loved pops: it drops a favourite treat as it leaves; eager = it loved
+S  now = false | { key, line, stuff, coat, size, game, at, lights, done, hearts, need, first, fed, seed, left, pleased, gift, spare, eager, own }
+                 left = hearts this meeting can still give, 3 at most (D165): holding 1, a loved pop OR its Big given back 1 (pleased = given), its favourite treat 1; gift = both, or two loved pops: it drops a favourite treat as it leaves, once a real day (spare = not yet today); eager = it loved
                  every pop: it jumps into the hands by itself, half content; own = the first friend of all: only stroked, one light hops back into it, it stays
 Client   Now() -> row | nil      Go(): the ribbon      Treat(food, id) -> ok, { love } (the bowl)      Cues Taken(row) Over(joined)        waits until the fight has been seen to its end
 Server   Offer(player, { key, line, stuff, coat, size, way, hearts?, loves?, eager?, own? }) -> boolean        hearts: full trust for the other 29 ways

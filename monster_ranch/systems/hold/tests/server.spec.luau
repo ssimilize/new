@@ -238,6 +238,32 @@ return function(t)
 			end
 		)
 
+		it(
+			"the treat for a second reason comes once a real day, and is only promised when it comes",
+			function()
+				local w = world()
+				local p = w.h:Join()
+				local food = Config.favourite("floelet")
+				local function meet(key: string)
+					win(w, { p }, key, { line = "floelet", size = 2 }, true, { hearts = 1, loved = false })
+					local spare = now(w, p).spare
+					w.h:Advance(3)
+					w.h:Call(p, "Hold.Done", { share = 80 })
+					w.h:Advance(1.1)
+					w.h:Call(p, "Hold.Give", { back = true })
+					w.h:Advance(1.1)
+					return spare
+				end
+				expect(meet("w_1")).toBe(true)
+				expect(w.Bag:Count(p, "treat", food)).toBe(1)
+				expect(meet("w_2")).toBe(false)
+				expect(w.Bag:Count(p, "treat", food)).toBe(1)
+				w.h:Advance(24 * 3600)
+				expect(meet("w_3")).toBe(true)
+				expect(w.Bag:Count(p, "treat", food)).toBe(2)
+			end
+		)
+
 		it("the first friend of all is only stroked: nothing to choose, and it stays", function()
 			local w = world()
 			local p = w.h:Join()

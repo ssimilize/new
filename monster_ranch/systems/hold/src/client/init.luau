@@ -355,6 +355,7 @@ local function begin(row: any)
 	if Wild and Wild.Veil then -- it sits in her hands: nothing of it stands in the meadow, not even the rough shape from afar
 		Wild:Veil("hold", function(row)
 			return row.key == key
+				or lap ~= nil and lap:Passes(Vector3.new(row.x, lap.base.Y, row.z), row.studs)
 		end)
 	end
 	if Mount then
@@ -364,6 +365,7 @@ local function begin(row: any)
 			Mount:Veil("hold", function(_, where: Vector3)
 				local p = base:PointToObjectSpace(where)
 				return p.Z < 5 and p.Z > -NEAR and math.abs(p.X) < 4 - p.Z * 0.7
+					or lap ~= nil and lap:Passes(where, 8)
 			end)
 		end
 	end

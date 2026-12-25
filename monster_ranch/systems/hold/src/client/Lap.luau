@@ -89,6 +89,7 @@ function Lap.new(ctx, now, at)
 		seen = { wrong = 0, hit = 0 },
 		side = 1, -- which hand strokes: 1 the right one, -1 the left one
 		lights = {},
+		calm = not ctx.Prefs.Motion(),
 	}, Lap) :: any
 	self.room = Room.new(land, self.base)
 	self.room:Clear(DEEP, WEDGE)
@@ -160,10 +161,18 @@ function Lap.new(ctx, now, at)
 	return self
 end
 
+-- Would a body of so many studs stand in the way of the lens? It lies low over the hands, and goes far back when a house or a hill
+-- gets its Big again: whoever stood there was a black picture for as long as it lasted.
+local BACK = { 0, 0, 0.7, 2.6 } -- by the size it gets again
+function Lap:Passes(where: Vector3, studs: number): boolean
+	local p, wide = self.base:PointToObjectSpace(where), studs * 0.6 + 1.5
+	return math.abs(p.X) < wide and p.Z > -wide and p.Z < BACK[self.now.size + 1] * 26 + wide
+end
+
 function Lap:Eye(): (CFrame, number)
 	local s = self.touch
 	local far = self.far or 0 -- it is large again: the lens goes back and up
-	local bob = sin(self.t * 1.5) * 0.02
+	local bob = if self.calm then 0 else sin(self.t * 1.5) * 0.02
 	local eye = V(0, EYE + s.lift * 0.35 + bob + far * 9, far * 26)
 	local view = C(eye) * A(rad(PITCH + s.lift * 3), 0, 0)
 	if self.follows and self.seenAt then -- and looks after it, all the way
@@ -670,8 +679,7 @@ function Lap:_leave(dt: number)
 		end
 		if go.pop then
 			-- The lens goes back so that all of it is in the picture.
-			local goal = ({ 0, 0, 0.7, 2.6 })[go.size + 1]
-			self.far += (goal - self.far) * (1 - exp(-dt * 5))
+			self.far += (BACK[go.size + 1] - self.far) * (1 - exp(-dt * 5))
 		end
 		local back = t - go.from - 0.75 - 1.4
 		if go.joined and back > 0 then
@@ -696,6 +704,17 @@ function Lap:_leave(dt: number)
 		self.seenAt = if self.seenAt then self.seenAt:Lerp(middle, 1 - exp(-dt * 12)) else middle
 		local goal = if t < go.from or go.hearts then 0 else 1
 		self.follows = (self.follows or 0) + (goal - (self.follows or 0)) * (1 - exp(-dt * 6))
+		if self.calm then -- two cuts instead of a flight: all of it when it is large again, and her hands when it is back
+			local large = go.pop and not go.home
+			if large ~= (self.cut or false) then
+				self.cut = large
+				if self.ctx.Stage.Camera.Soften then
+					self.ctx.Stage.Camera.Soften()
+				end
+			end
+			self.far, self.follows = if large then BACK[go.size + 1] else 0, if large then 1 else 0
+			self.seenAt = down + V(0, tall * 0.45, 0)
+		end
 		local to = self.base.Position - down
 		facing = if u > 0.9 and to.Magnitude > 1 then math.atan2(-to.X, -to.Z) else nil
 		local turn = if facing then A(0, facing, 0) else self.base.Rotation * A(0, pi, 0)

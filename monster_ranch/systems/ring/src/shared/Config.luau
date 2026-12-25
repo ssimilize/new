@@ -55,6 +55,7 @@ local Config = {
 	TROT = 2.6, -- so long one sees it go
 	TWICE = 2.5, -- seconds in which B has to be pressed again to leave
 	LONGEST = 30, -- beats: the same
+	SLOWEST = 1, -- seconds by which other systems may make a beat longer (Ring:Slow)
 	ASK = 25, -- seconds a friend has to say yes to a fight
 
 	LOAN = 90, -- seconds the lights of a wild one stay with her

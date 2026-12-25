@@ -1121,6 +1121,37 @@ return function(t)
 			end
 		)
 
+		it(
+			"Ring:Slow makes every later beat so much longer, a second at most, and only in a fight",
+			function()
+				local function lengths(slow: number, times: number): { number }
+					local m = Meadow.new()
+					local p = m:Join(nil, 3)
+					expect(m.Ring:Slow(p, 0.25)).toBe(false)
+					challenge(m, p, m:Wild({ size = 3 }))
+					local list, was = {}, m:Seen(p).ends
+					for _ = 1, times do
+						if slow > 0 then
+							expect(m.Ring:Slow(p, slow)).toBe(true)
+						end
+					end
+					for beat = 1, 2 do
+						local row = m:Seen(p)
+						m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = m:Right(p) })
+						m:Next(p)
+						list[beat] = m:Seen(p).ends - was
+						was += list[beat]
+					end
+					return list
+				end
+				local plain, slow, most = lengths(0, 0), lengths(0.25, 1), lengths(0.25, 9)
+				for beat = 1, 2 do
+					expect(math.abs(slow[beat] - plain[beat] - 0.25) < 1e-3).toBe(true)
+					expect(math.abs(most[beat] - plain[beat] - 1) < 1e-3).toBe(true)
+				end
+			end
+		)
+
 		it("nobody else walks into it, and its lights wait as long as she does", function()
 			local m = Meadow.new({ strangers = true })
 			local p, q = m:Join(nil, 1), m:Join(nil, 3)

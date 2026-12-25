@@ -87,6 +87,54 @@ return function(t)
 		end
 	)
 
+	it(
+		"with reduced motion the lens never travels: it cuts, with a short shade, and never flickers",
+		function()
+			local m, p, c, ring = phone(2, 15, { later = true })
+			c.kernel.Prefs.Motion(false)
+			local shades, clock = {}, 0
+			c.kernel.Core.Stage.Camera.Soften = function()
+				table.insert(shades, clock)
+			end
+			for key in m.wild do
+				m.h:Call(p, "Ring.Challenge", { key = key })
+			end
+			c:Advance(0.2)
+			local Places = t.Shared("Ring", "Places")
+			local stands = {}
+			for mine = 0, 3 do
+				for its = 0, 3 do
+					local at = Places.lens(mine, its)
+					stands[`{at.y} {at.z} {at.pitch}`] = true
+				end
+			end
+			local travels, seen, beats = 0, {}, 0
+			until_(c, 20, function()
+				clock += FRAME
+				local show = ring:Show()
+				if show then
+					local at = show.lens.at
+					local name = `{at.y} {at.z} {at.pitch}`
+					travels += if stands[name] then 0 else 1
+					seen[name], beats = true, show.beat
+					player(m, p, c, ring)
+				end
+				return show == nil and beats > 0
+			end)
+			expect(travels).toBe(0)
+			local cuts = 0
+			for _ in seen do
+				cuts += 1
+			end
+			expect(cuts > 1).toBe(true)
+			expect(#shades > 0).toBe(true)
+			for n = 2, #shades do
+				expect(shades[n] - shades[n - 1] >= 0.45).toBe(true)
+			end
+			expect(c:Problems()).toEqual({})
+		end
+	)
+
 	it("answers my thumb in the same frame, and the server agrees", function()
 		local m, p, c, ring = phone(2, 1)
 		expect(ring:Fight() ~= nil).toBe(true)
