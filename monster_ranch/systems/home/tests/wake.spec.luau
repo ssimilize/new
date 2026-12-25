@@ -66,6 +66,14 @@ return function(t)
 		return n
 	end
 
+	-- On the phone nobody tells the ranch who is at home here (system friends): three of them, awake.
+	local function friends(yard)
+		yard.pals = {}
+		for _, name in { "m4", "m5", "m6" } do
+			yard.pals[name] = { line = "budling", stuff = "ink", coat = false, hat = false, size = 0 }
+		end
+	end
+
 	describe("Home, waking", function()
 		it(
 			"tells one after the other, gives the hands back, and a light stays until she was there",
@@ -139,6 +147,7 @@ return function(t)
 			local home = c.kernel:Get("Home")
 			c:Advance(0.5, FRAME)
 			local yard = home:Yard(p.UserId)
+			friends(yard)
 			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(0, 3, 36)
 			local scenes = yard.extras.pranks
 			for _ = 1, 60 do
@@ -212,7 +221,8 @@ return function(t)
 			local home = c.kernel:Get("Home")
 			c:Advance(0.5, FRAME)
 			c.character.PrimaryPart.CFrame = Rules.frame(home:Mine()) * CFrame.new(0, 3, 34)
-			c:Advance(3, FRAME)
+			friends(home:Yard(p.UserId))
+			c:Advance(6, FRAME)
 			local names = {}
 			for id in h:System("Home"):Pals(p) do
 				table.insert(names, id)
