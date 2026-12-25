@@ -81,9 +81,7 @@ function Hole.Tick(shelf: any, place: any, now: any)
 		Through.Tick(shelf, place, now, Config.UNDER, function(player, done)
 			shelf.Free(player)
 			surface(shelf, place, player, done)
-			if done then
-				shelf.Finish(player, place.id)
-			end
+			return done and select(2, shelf.Finish(player, place.id))
 		end)
 		return
 	end

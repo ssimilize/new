@@ -26,16 +26,17 @@ local function finish(shelf: any, place: any, now: any, plan: any)
 	for _, player in shelf.Mount:Within(last.x, last.z, 160) do
 		if (now.who["u" .. player.UserId] or 0) >= 2 then
 			table.insert(paid, player)
-			if shelf.Friends.Trust then
-				shelf.Friends:Trust(player, plan.line, 1)
-			end
 		end
 	end
 	if shelf.Wild then
 		local x, z = last.x + math.sin(last.turn) * -18, last.z + math.cos(last.turn) * -18
 		shelf.Wild:Spawn({ line = plan.line, stuff = shelf.Stuff(place), size = 1, x = x, z = z, life = 150 })
 	end
-	shelf.Solve(place.id, paid)
+	for player in shelf.Solve(place.id, paid) do
+		if shelf.Friends.Trust then
+			shelf.Friends:Trust(player, plan.line, 1)
+		end
+	end
 end
 
 function Trail.Tick(shelf: any, place: any, now: any, seconds: number)

@@ -24,7 +24,7 @@
 	  Tasks:Open(land, player?) -> { { id, kind, land, x, z, till, needs } }     needs = the size that surely does it, nil = any;
 	              with a player: without what is still asleep for her (Sleep)
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
-	  Tasks:Finish(player, task) -> boolean       the server saw it solved: pays, once a game day
+	  Tasks:Finish(player, task) -> boolean, paid the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
 	  Tasks:Hitch(player) -> nil | who rides along with her: { act, x, z, wish, glad? } (Hitch)
 	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, set?, what?, n? }     what somebody who knows the game does next, in
@@ -274,20 +274,24 @@ function shelf.Treat(player: any, land: string, n: number, why: string)
 	end
 end
 
-function shelf.Finish(player: any, task: string): boolean
+-- Also: did it pay? Whatever else one gets for it (a treat, trust) comes only then, once a game day.
+function shelf.Finish(player: any, task: string): (boolean, boolean?)
 	return Tasks:Finish(player, task)
 end
 
-function shelf.Solve(task: string, players: { any })
+function shelf.Solve(task: string, players: { any }): { [any]: boolean }
 	local state = ctx:Global().open[task]
 	if state.till then
-		return
+		return {}
 	end
 	state.till = ctx:Exact() + Config.FEAST
 	shelf.Show(task)
+	local paid = {}
 	for _, player in players do
-		Tasks:Finish(player, task)
+		local _, pays = Tasks:Finish(player, task)
+		paid[player] = pays or nil
 	end
+	return paid
 end
 
 -- ─── What everybody else may ask ─────────────────────────────────────────────────────
@@ -395,7 +399,7 @@ local function run(player: any, place: any)
 	Story:Sew(player, place.land, "run")
 end
 
-function Tasks:Finish(player: any, task: string): boolean
+function Tasks:Finish(player: any, task: string): (boolean, boolean?)
 	local place = places[task]
 	local kind = place and Config.KINDS[place.kind]
 	if not kind or not ctx:Section(player) then
@@ -435,7 +439,7 @@ function Tasks:Finish(player: any, task: string): boolean
 		problem = kind.problem == true,
 		paid = pays,
 	})
-	return true
+	return true, pays
 end
 
 -- ─── Life ────────────────────────────────────────────────────────────────────────────

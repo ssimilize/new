@@ -16,8 +16,8 @@ function Through.Open(seed: number): any
 	return { seed = seed, lost = Plan.lost(seed), tickled = 0 }
 end
 
--- out(player, done): brings her up again, there or here
-function Through.Tick(shelf: any, place: any, now: any, under: number, out: (any, boolean) -> ())
+-- out(player, done) -> paid: brings her up again, there or here
+function Through.Tick(shelf: any, place: any, now: any, under: number, out: (any, boolean) -> boolean?)
 	local frame, time, left = Hole.frame(place), shelf.Now(), false
 	for player, this in shelf.In(place.id) do
 		local at = shelf.Mount:Where(player)
@@ -46,8 +46,7 @@ function Through.Tick(shelf: any, place: any, now: any, under: number, out: (any
 				out(player, false)
 				left = true
 			elseif this.step == #Plan.FOLDS and z > Plan.END then
-				out(player, true)
-				if this.found then
+				if out(player, true) and this.found then -- once a game day, like the stars
 					shelf.Treat(player, place.land, 1, place.kind)
 				end
 				left = true

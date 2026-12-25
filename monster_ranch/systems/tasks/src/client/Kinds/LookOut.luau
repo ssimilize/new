@@ -14,7 +14,7 @@ local V, CF = Vector3.new, CFrame.new
 local WIDE, CLOSE = 64, 40 -- the lens, and when something is in the middle
 local MIDDLE = math.rad(13) -- so near to the middle one sees what it is
 local TAP = 46 -- thumb pixels around a glitter that count
-local TELL = 0.45 -- seconds between two finds that go to the server: a quick finger loses none of them
+local TELL = 1.2 -- seconds between two finds that go to the server: a quick finger loses none of them
 local RISE = 0.6 -- seconds until the picture is in her head
 local LOW, HIGH = math.rad(-38), math.rad(4)
 
