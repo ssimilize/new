@@ -4,6 +4,7 @@ return function(t)
 	local Rules = t.Shared("Ring", "Rules")
 	local Laws = t.Shared("Ring", "Laws")
 	local Brains = t.Shared("Ring", "Brains")
+	local Tricks = t.Shared("Ring", "Tricks")
 	local Skies = t.Content("Skies")
 	local Meadow = require("./Meadow")(t)
 
@@ -287,6 +288,107 @@ return function(t)
 			end
 		)
 
+		it(
+			"Big is used up: every body costs its lights, the hill all of them, and whoever comes in has a full collar",
+			function()
+				local law = Laws.ByCup[11]
+				local me = Rules.side({ { line = "staticat" }, { line = "budling" } }, { act = 0, most = 3 })
+				local foe = Rules.side({ { line = "staticat" } }, { act = 1, most = 3, need = 9 })
+				local f = Rules.fight({ u = me }, foe, law)
+				f.owner = "u"
+				expect(Rules.bodies(me, 1)).toEqual({ 0, 1, 2, 3 })
+				Rules.step(f, { u = { body = 2, off = 0, monster = 1 }, foe = { body = 3, off = 0 } })
+				expect({ me.team[1].lights, foe.team[1].lights }).toEqual({ 5, 0 })
+				expect(Rules.why(me, 1, 3)).toBe("lights")
+				expect(Rules.bodies(me, 1)).toEqual({ 0, 1 }) -- no house twice
+				expect(Rules.bodies(foe, 1)).toEqual({ 0 })
+				Rules.step(f, { u = { body = 1, off = 0 }, foe = { body = 0, off = 0 } })
+				Rules.step(f, { u = { body = 2, off = 0 }, foe = { body = 0, off = 0 } })
+				expect(me.team[1].lights).toBe(1)
+				expect(Rules.bodies(me, 1)).toEqual({ 0, 1 })
+				expect(Rules.limit(me, 2)).toBe(3)
+				-- Who plays well does not burn them all at once.
+				local most = 0
+				local rng = t.Package("Rng").new(5)
+				for _ = 1, 400 do
+					local view = {
+						bodies = { 0, 1, 2, 3 },
+						last = -1,
+						mine = -1,
+						most = 3,
+						over = 3,
+						beat = 1,
+						law = law.id,
+					}
+					most += if Brains.pick("even", view, rng) == 3 then 1 else 0
+				end
+				expect(most < 12).toBe(true)
+				-- A place nobody plays well has ever come to is played all the same.
+				for last = -1, 3 do
+					for its = -1, 3 do
+						for own = 0, 3 do
+							for over = 0, 3 do
+								local view = {
+									bodies = { 0 },
+									last = last,
+									mine = its,
+									most = own,
+									over = over,
+									beat = 2,
+									law = law.id,
+								}
+								expect(Brains.pick("even", view, rng)).toBe(0)
+							end
+						end
+					end
+				end
+			end
+		)
+
+		it("powers only as duets: two of the team at once, and nobody who is alone", function()
+			local law = Laws.ByCup[3]
+			local function ring(first: string, second: string?)
+				local list = { { line = "staticat", power = first } }
+				if second then
+					list[2] = { line = "budling", power = second, stars = 3 } -- it sits already, and plays along
+				end
+				local me = Rules.side(list, { act = 1 })
+				local foe = Rules.side({ { line = "inklet" }, { line = "inklet" } }, { act = 1 })
+				local f = Rules.fight({ u = me }, foe, law)
+				f.owner = "u"
+				Rules.step(f, { u = { body = 1, off = 0 }, foe = { body = 0, off = 0 } })
+				Rules.step(f, { u = { body = 0, off = 0 }, foe = { body = 1, off = 0 } })
+				return f, me, foe
+			end
+			local _, alone = ring("comet")
+			expect((Rules.ready(alone, 1))).toBe(false)
+			-- Comet and rope: two stars, and a kitten stands there.
+			local f, me, foe = ring("comet", "lasso")
+			expect((Rules.ready(me, 1))).toBe(true)
+			expect(foe.team[1].stars).toBe(1)
+			local told = Rules.step(f, { u = { body = 1, off = 0, use = true }, foe = { body = 0, off = 0 } })
+			expect({ told.sides.u.power, told.sides.u.with }).toEqual({ "comet", "lasso" })
+			expect(told.sides.u.gain).toBe(2)
+			expect({ me.team[1].uses, me.team[2].uses, me.team[1].charge }).toEqual({ 1, 1, 0 })
+			f, me, foe = ring("lasso", "bubble")
+			told = Rules.step(f, { u = { body = 2, off = 0, use = true }, foe = { body = 3, off = 0 } })
+			expect(told.sides.u.got).toBe(0) -- the bubble of the other one
+			-- Each with each, also where one of them has nothing to do: nothing breaks.
+			for one in Tricks.Powers do
+				for other in Tricks.Powers do
+					f, me, foe = ring(one, other)
+					local ready, fits = Rules.ready(me, 1)
+					if ready then
+						told = Rules.step(f, {
+							u = { body = fits[1], off = 0, use = true },
+							foe = { body = Rules.bodies(foe, 1)[1], off = 0 },
+						})
+						expect(told.sides.u.with).toBe(other)
+					end
+				end
+			end
+		end)
+
 		it("in a ring: the lights, the bodies and the stuff of its week", function()
 			local function cup(law: number)
 				local m = Meadow.new({ weather = "thunder" })
@@ -309,6 +411,12 @@ return function(t)
 			expect({ row.law, mine.may }).toEqual({ "horseless", 13 })
 			local said = m.h:Invoke(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = 1 })
 			expect(said.ok).toBe(false)
+			m, p, row, mine = cup(11)
+			expect({ mine.most, mine.team[1].lights, row.foe.team[1].lights }).toEqual({ 3, 8, 8 })
+			m, p, row, mine = cup(12)
+			expect({ row.law, row.foe.need, mine.most }).toEqual({ "pairs", 5, 2 })
+			m, p, row = cup(4)
+			expect(row.law).toBe("frost")
 			m, p, row = cup(6)
 			expect({ row.law, row.foe.need }).toEqual({ "alone", 5 })
 			m, p, row, mine = cup(5)

@@ -17,6 +17,7 @@
 	    even = a tie costs nobody a star
 		Rules.nose(fight, answers) -> { id }           who of `sides` stands nose to nose with the foe, so that the shove decides.
 		                                               Changes nothing
+		Rules.pops(fight, id, mine, foe) -> boolean    these two answers now: does the wild one become smaller by mine? Changes nothing
 
 	A side: team, act = index of the one in the ring (0 = nobody yet: the next answer names one, with any body), last = its
 	body (-1 = none yet), most = the largest size its lights allow, need = stars until one rests. shrinks = a wild one: it does
@@ -47,6 +48,7 @@ export type Monster = {
 	charge: number, -- beats in the ring, up to CHARGE
 	uses: number, -- how often it may still use its power
 	spent: boolean, -- its trait has had its one time
+	lights: number, -- what it still has where they are used up
 }
 export type Side = {
 	team: { Monster },
@@ -73,6 +75,8 @@ export type Side = {
 	plain: number?, -- its largest body without the light of the law
 	open: number, -- the bodies there are, as bits
 	alone: boolean, -- nobody of the bench ever comes in
+	burns: boolean, -- each body costs its lights, beat by beat: `lights` of the monster
+	duet: boolean, -- a power needs a second one of the team
 }
 
 -- owner = whose fight it is: when hers are all out it is over, whoever of her helpers still stands
@@ -120,6 +124,7 @@ function Rules.side(team: { any }, options: any?): Side
 			charge = 0,
 			uses = one.uses or 1,
 			spent = one.spent == true,
+			lights = 0,
 		}
 	end
 	return {
@@ -145,6 +150,8 @@ function Rules.side(team: { any }, options: any?): Side
 		plain = nil,
 		open = ALL,
 		alone = false,
+		burns = false,
+		duet = false,
 	}
 end
 
@@ -165,6 +172,13 @@ function Rules.under(side: Side, law: Laws.Law?)
 	if law.stuff then
 		for _, monster in side.team do
 			monster.stuff = law.stuff
+		end
+	end
+	side.duet = law.duet == true
+	if law.purse then
+		side.burns = true
+		for _, monster in side.team do
+			monster.lights = law.purse
 		end
 	end
 	if law.uses then
@@ -198,14 +212,30 @@ end
 
 -- ─── What may be done ───────────────────────────────────────────────────────────────
 
--- The largest body of this side in this beat: lights alone decide.
-function Rules.limit(side: Side): number
-	return min(3, side.most)
+-- The largest body of this side in this beat: lights alone decide. index: of the team, nil = whoever stands there or comes next.
+function Rules.limit(side: Side, index: number?): number
+	local most = min(3, side.most)
+	if side.burns then
+		local monster = side.team[index or Rules.next(side)]
+		return min(most, if monster then Big.sizeOf(monster.lights) else 0)
+	end
+	return most
+end
+
+-- Whose power sounds along with that of this one: the next of the team that has one left, wherever it sits. 0 = nobody.
+function Rules.partner(side: Side, index: number): number
+	for step = 1, #side.team - 1 do
+		local n = (index - 1 + step) % #side.team + 1
+		if side.team[n].uses > 0 and power(side.team[n]) then
+			return n
+		end
+	end
+	return 0
 end
 
 function Rules.why(side: Side, index: number, size: number): string?
 	if side.act == 0 or index == side.act then
-		if size > Rules.limit(side) then
+		if size > Rules.limit(side, index) then
 			return "lights"
 		elseif band(side.open, lshift(1, size)) == 0 then
 			return "law"
@@ -231,7 +261,7 @@ function Rules.bodies(side: Side, index: number): { number }
 	if #list == 0 then
 		-- Nothing it may change into: it stays, or it is a kitten.
 		local stays = side.last >= 0
-			and side.last <= Rules.limit(side)
+			and side.last <= Rules.limit(side, index)
 			and band(side.mask, side.open, lshift(1, side.last)) ~= 0
 		list[1] = if stays then side.last else 0
 	end
@@ -243,7 +273,7 @@ function Rules.stay(side: Side, index: number, was: number?): number
 	if index ~= side.act then
 		return 0
 	end
-	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side))
+	local body = min(if side.last >= 0 then side.last else was or 0, Rules.limit(side, index))
 	while body > 0 and (band(side.mask, side.open, lshift(1, body)) == 0 or side.small > 0 and body > 1) do
 		body -= 1
 	end
@@ -257,6 +287,8 @@ function Rules.ready(side: Side, index: number?): (boolean, { number })
 	local row = monster and power(monster)
 	if not row or monster.uses < 1 or monster.charge < side.load then
 		return false, {}
+	elseif side.duet and Rules.partner(side, who) == 0 then
+		return false, {}
 	elseif row.stood and who ~= side.act then
 		return false, {}
 	elseif row.ready and not row.ready(side, monster) then
@@ -266,7 +298,7 @@ function Rules.ready(side: Side, index: number?): (boolean, { number })
 	if row.sees == "body" and fits then
 		-- It lands late, one step from where it was, whatever it was: the ladder is asked again.
 		local list = {}
-		for size = 0, Rules.limit(side) do
+		for size = 0, Rules.limit(side, who) do
 			if
 				side.last >= 0
 				and fits(side, size)
@@ -360,6 +392,7 @@ type Role = {
 	body: number,
 	off: number,
 	name: string?, -- of the power it uses
+	with: string?, -- of the one that sounds along
 	pull: number?,
 	trick: Tricks.Trick?,
 	trait: Tricks.Trait,
@@ -387,16 +420,36 @@ local function glass(one: Role, gone: boolean)
 	end
 end
 
+-- One power, or the two of a duet; the second one only where it has something to do.
+local function parts(trick: any, one: Role): { Tricks.Trick }
+	if not trick.parts then
+		return { trick }
+	end
+	local list = {}
+	for _, part in trick.parts do
+		if not part.ready or part.ready(one.side, one.monster) then
+			table.insert(list, part)
+		end
+	end
+	return list
+end
+
 local function role(side: Side, answer: Answer): Role
 	local index = answer.monster or Rules.next(side)
 	local monster = side.team[index]
-	local trick, soon = nil, false
+	local trick, soon, with = nil, false, nil
 	if answer.use then
 		trick = power(monster)
 		soon = monster.charge < side.full
 
 		monster.uses -= 1
 		monster.charge = 0
+		local other = if side.duet then side.team[Rules.partner(side, index)] else nil
+		if other and trick then
+			other.uses -= 1
+			with = other.power
+			trick = Tricks.both(monster.power :: string, other.power :: string)
+		end
 	end
 	return {
 		side = side,
@@ -405,6 +458,7 @@ local function role(side: Side, answer: Answer): Role
 		body = answer.body,
 		off = answer.off,
 		name = if trick then monster.power else nil,
+		with = with,
 		pull = answer.pull,
 		trick = trick,
 		trait = trait(monster),
@@ -486,6 +540,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		sides = {} :: { [string]: any },
 		lost = 0,
 		power = foe.name,
+		with = foe.with,
 		shaken = 0,
 		rests = {} :: { [string]: number },
 		foeStars = 0,
@@ -505,12 +560,17 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 		local me = us[id]
 		local mine, its = reaches(me, foe), reaches(foe, me)
 		local won = Rules.beats(law, me.body, foe.body)
+		local of, against = parts(mine, me), parts(its, foe)
 		for turn = 1, 3 do
-			if mine.clash and mine.turn == turn and not (mine.alone and its == mine) then
-				won = mine.clash(won, me.body, foe.body, me.side, its, beats)
+			for _, part in of do
+				if part.clash and part.turn == turn and not (part.alone and table.find(against, part)) then
+					won = part.clash(won, me.body, foe.body, me.side, its, beats)
+				end
 			end
-			if its.clash and its.turn == turn and not (its.alone and its == mine) then
-				won = -its.clash(-won, foe.body, me.body, foe.side, mine, beats)
+			for _, part in against do
+				if part.clash and part.turn == turn and not (part.alone and table.find(of, part)) then
+					won = -part.clash(-won, foe.body, me.body, foe.side, mine, beats)
+				end
 			end
 		end
 		local tie = won == 0
@@ -627,6 +687,7 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 
 			spared = spared,
 			power = me.name,
+			with = me.with,
 			gain = gain,
 			got = got,
 			stars = 0,
@@ -695,6 +756,9 @@ function Rules.step(fight: Fight, answers: { [string]: Answer }): any
 			end
 		end
 		side.act, side.last = one.index, one.body
+		if side.burns then
+			monster.lights = max(0, monster.lights - Big.cost(one.body))
+		end
 		if not one.trick then
 			monster.charge = min(side.load, monster.charge + 1)
 		end
@@ -787,6 +851,13 @@ function Rules.nose(fight: Fight, answers: { [string]: Answer }): { string }
 	end
 	table.sort(list)
 	return list
+end
+
+-- A tie is no promise: the tap decides it.
+function Rules.pops(fight: Fight, id: string, mine: Answer, its: Answer): boolean
+	local told = Rules.step(copy(fight), { [id] = copy(mine), foe = copy(its) })
+	local one = told.sides[id]
+	return told.shaken > 0 and one ~= nil and not one.tie and one.won > 0 and one.gain > 0
 end
 
 return Rules

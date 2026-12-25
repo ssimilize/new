@@ -1,6 +1,6 @@
 """design/wild/solver/answers.json -> src/shared/Answers.luau: what a perfect player answers in the plain ring, for every pair
 of last bodies. python systems/ring/tests/answers.py, again whenever the solver has written new answers; the turned rules of the cups
-(laws.json, by laws.py) go below them."""
+(laws.json, by laws.py) go below them; [32] = its largest body now is a hill, the other one's a house."""
 import json
 import os
 

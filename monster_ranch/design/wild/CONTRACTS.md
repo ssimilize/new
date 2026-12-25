@@ -205,10 +205,10 @@ G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (
               at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits; stay = its body if she
               says nothing; patient = the beat waits so long for her tap (1 s in her first ten fights, melts to 0 until the 25th); hush: 8 s waves, 20 s lies down, 40 s trots off (a draw); endless = it waits for good (the bridge);
               stands = who of hers stands there; love = the body with the heart (`content/Loves`; on her largest one if she cannot be that big) | false;
-              yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one
+              yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one; of mine: brings = her power, and only with it, wins the heart in this beat; team[n].lights = what it still has when Big gets used up
    P  fights = n, ties = n, tricks = { [stuff] = true } (the page of nine), habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
 Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival"|"champion"|"friend", team?, brain?, hops?, habit?, name?, cup?, law? }) -> id | nil, why
-              law = the number of a turned rule (CALENDAR.md 3; built: 1, 2, 5, 6, 7, 8, 9, 10; not yet: 3, 4, 11, 12). Without one the weather over the ring counts, from the bow to the end
+              law = the number of a turned rule (CALENDAR.md 3; built: all twelve; 4 = whoever was hit stays what it is, 11 = Big gets used up, 12 = what you were last fights beside you). Without one the weather over the ring counts, from the bow to the end
               (`shared/Laws`: one table); a fight with a `brain` has none. Whoever lies under a blanket for her (`Wild:Waits`) cannot be fought
 
               team = { { line, stuff?, coat?, brain? } }, each with a brain of its own; hops = true: one with two stars hops out; brain = "champion" plays the

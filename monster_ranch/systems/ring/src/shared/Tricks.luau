@@ -20,6 +20,8 @@
 	                                              of its team if the answer names one (pull = index)
 	  after      fn(me, it, mine, its, monster)    whoever won; monster = the other one in the ring
 
+	Tricks.both(first, second) -> two of them as one; `parts` holds their clashes
+
 	A trait (id of content/Stuffs), always on:
 	  free       its hops are not counted                      lastBeat   fights on for one beat with all its stars
 	  bounces    a power aimed at it does nothing              rests      one star falls off when it hops out, the first time
@@ -165,4 +167,36 @@ local Traits: { [string]: Trait } = {
 	moon = { rests = true },
 }
 
-return { Powers = Powers, Traits = Traits }
+-- Two of one team at once (Laws, duet). Whoever sounds along from the bench cannot look first: the cloud shows the next beat instead,
+-- and the one that hangs in the air wins the tie.
+local ALONG: { [string]: Trick } = {
+	cloud = {
+		aimed = true,
+		after = function(me)
+			me.see = true
+		end,
+	},
+	float = { turn = 3, clash = Powers.float.clash },
+}
+
+local function both(first: string, second: string): any
+	local a, b: Trick = Powers[first], ALONG[second] or Powers[second]
+	return {
+		parts = { a, b },
+		aimed = a.aimed or b.aimed,
+		turn = if a.turn == 1 or b.turn == 1 then 1 else nil, -- the copy asks for a slam
+		heavy = a.heavy or b.heavy,
+		shield = a.shield or b.shield,
+		heals = a.heals or b.heals,
+		trap = a.trap or b.trap,
+		pulls = a.pulls or b.pulls,
+		after = if a.after and b.after
+			then function(...)
+				(a.after :: any)(...);
+				(b.after :: any)(...)
+			end
+			else a.after or b.after,
+	}
+end
+
+return { Powers = Powers, Traits = Traits, both = both }

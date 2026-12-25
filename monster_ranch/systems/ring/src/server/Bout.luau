@@ -366,7 +366,8 @@ function Bout:_choose()
 		body = Brains.pick(brain, {
 			bodies = Rules.bodies(side, index),
 			last = side.last,
-			most = Rules.limit(side),
+			most = Rules.limit(side, index),
+			over = self:_over(),
 			beat = self.changes,
 			mine = self.mine,
 			hit = self.hit,
@@ -394,6 +395,16 @@ function Bout:_choose()
 		-- A rival uses the trick of his monster as soon as it goes with the body he has chosen.
 		self.go.use = true
 	end
+end
+
+-- How large may the largest of the others still be?
+function Bout:_over(): number
+	local most = 0
+	for _, member in self.members do
+		local index = Rules.next(member.side)
+		most = if index > 0 then math.max(most, Rules.limit(member.side, index)) else most
+	end
+	return most
 end
 
 function Bout:_trick(member): Tricks.Trick?

@@ -85,7 +85,7 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 	local new = table.clone(event)
 	new.foe = one.body
 	new.foeStars, new.foeIndex = one.stars, one.monster
-	new.power = one.power or false
+	new.power, new.with = one.power or false, one.with
 	new.lost = one.got
 	new.shows, new.slid, new.sprung = one.shows, one.slid, one.sprung
 	new.sides = {
@@ -96,6 +96,7 @@ function Mirror.beat(event: Any, row: Any, uid: string): Any
 			even = one.even,
 			spared = one.spared,
 			power = event.power or nil,
+			with = event.with,
 			gain = one.got,
 			got = event.lost,
 			stars = event.foeStars,

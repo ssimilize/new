@@ -975,6 +975,44 @@ return function(t)
 			expect(over.loved).toBe(false)
 		end)
 
+		it("is on the power when only the power wins it now, and then it does", function()
+			local said, others = 0, 0
+			for _, line in { "inklet", "budling", "staticat" } do
+				local m = Meadow.new()
+				local p = m:Join({ { line = "cometkit" }, { line = "staticat" } }, 12)
+				local uid = "u" .. p.UserId
+				m.Ring:Start({ p }, {
+					key = m:Wild({ line = line, size = 3 }),
+					line = line,
+					stuff = "ink",
+					size = 3,
+					kind = "wild",
+					brain = "giantkitten",
+				})
+				while m:Row(p) and not m:Row(p).over do
+					local row = m:Seen(p)
+					local mine = row.sides[uid]
+					local now = mine.brings
+					local hearts, size = mine.hearts or 0, if now then mine.love else m:Right(p)
+					if now then
+						m.h:Call(p, "Ring.Power", { fight = row.id, beat = row.beat })
+					end
+					m.h:Call(p, "Ring.Answer", { fight = row.id, beat = row.beat, size = size })
+					m:Next(p)
+					if now then
+						local list = events(m, p)
+						local _, side = next(list[#list].payload.sides)
+						expect(side.hearts).toBe(hearts + 1)
+						said += 1
+					else
+						others += 1
+					end
+				end
+			end
+			expect(said > 0).toBe(true)
+			expect(others > said).toBe(true)
+		end)
+
 		it("is on the largest body she can be, and a kitten has none", function()
 			expect((fight("cometkit", 1, 2))).toBe(1)
 			local love, over = fight("staticat", 12, 0)

@@ -130,6 +130,7 @@ function Show.new(ctx, uid: string, row)
 	self.it:Want(self.max)
 	self.it:Stars(self.stars)
 	self.it:Lights(if row.kind == "wild" then self.lights else 0)
+	self:_purse()
 	self.lens:Go(self.mine, self.its, true)
 	stand:Clear(Places.deep(math.max(self.mine, self.its, row.foe.max)))
 	stand:Dress()
@@ -1078,6 +1079,9 @@ function Show:_spell(event)
 		if person then
 			if side.power then
 				magic:Use(side.power, person.fighter, self.it, { won = side.won > 0, slid = side.slid })
+				if side.with then -- a duet: the one of the bench plays along
+					magic:Use(side.with, person.fighter, self.it, { won = side.won > 0, slid = side.slid })
+				end
 			end
 			if side.shows then
 				magic:Shows(side.shows, person.fighter, self.it)
@@ -1092,6 +1096,7 @@ function Show:_spell(event)
 	for uid, side in event.sides do
 		if side.power and self.people[uid] then
 			table.insert(two, side.power)
+			table.insert(two, side.with)
 		end
 	end
 	if #two > 1 then
@@ -1101,6 +1106,9 @@ function Show:_spell(event)
 	if mine then
 		if event.power then
 			magic:Use(event.power, self.it, me.fighter, { won = mine.won < 0, slid = event.slid })
+			if event.with then
+				magic:Use(event.with, self.it, me.fighter, { won = mine.won < 0, slid = event.slid })
+			end
 		end
 		if event.shows then
 			magic:Shows(event.shows, self.it, me.fighter)
@@ -1269,6 +1277,31 @@ function Show:_dress()
 			self:_pop(person, 0)
 		end
 	end
+	self:_purse()
+end
+
+-- Where lights are used up (Laws, purse) they circle both, and what a body has cost goes out.
+function Show:_purse()
+	local purse = self.law.purse
+	if not purse then
+		return
+	end
+	local function left(fighter, team, index: number)
+		local one = team and team[math.max(1, index)]
+		local n = one and one.lights or purse
+		if n < fighter.lightCount then
+			local up = Vector3.new(0, fighter.tall * 0.6, 0)
+			self.stand.stage.Fx:Burst("stars", fighter.at + up, { size = fighter.tall / 9 })
+		end
+		fighter:Lights(n)
+	end
+	left(self.it, self.row.foe.team, self.row.foe.act or 1)
+	for uid, person in self.people do
+		local side = self.row.sides[uid]
+		if side then
+			left(person.fighter, side.team, if side.stands > 0 then side.stands else side.act)
+		end
+	end
 end
 
 function Show:_finish(event)
@@ -1414,6 +1447,7 @@ function Show:_catch()
 	self.it:Set(self.its, home, turn)
 	self.it:Stars(self.stars)
 	self.it:Lights(if row.kind == "wild" then self.lights else 0)
+	self:_purse()
 	self.lens:Go(self.mine, self.its, true)
 end
 

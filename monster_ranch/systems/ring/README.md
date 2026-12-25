@@ -100,9 +100,18 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   *One does it all* (6): whoever comes in first stays, five stars, and its power is ready after two beats, again and again: with one use nothing would
   be another game (whoever plays as always wins 35 to 44 of 100; one without a power 29 to 36 against one that has any). *The team of the other one* (8): each plays what the
   other has brought, so one brings what one would hate to play. Lent ones have names of their own (`lent1`), no memory and no light is written to them.
+  *Whoever was hit stays what it is* (4, the ice of a frost week, a hill for all: 66 and 81 of 100). *Powers only as duets* (3): a power goes off with that
+  of the next one of the team that has one left, also one that sits already; both are used up, nobody alone has any. Two different ones are
+  now better than twice the best: bloom and updraft win 92 of 100 against a champion, updraft twice 86 (without the rule 80 and 81, without powers 59). *Big gets used up* (11): eight lights
+  for each monster, every beat costs what its body costs, and they do not come back (68 and 96). *What you were last fights beside you* (12, the glass of a
+  prism week with five stars: 61 and 87). 4, 11 and 12 are not the lines of the calendar: a beat in which one only braces, dodges or pushes leaves
+  whoever plays as always at 50 (77 for whoever knows it) and wants three clashes of its own, two rings under one thumb had the same
+  best answer as one, and two friends against two need four people at the same minute.
 - **The ring is a round of grass** that bows outward and stays down until the end (`Land:Round`).
 - **Asking for a play fight** is folk's: one question at a time, one tray for everything. The ring only knows who asked whom, for 25 s.
 - **Hopping in by keys**: Z and C, LB and RB, the letters stand on the felt.
+- **The power wears the small heart** in the beats in which it, and only it, wins the body it loves now (`Rules.pops`, a beat played on a copy from what
+  everybody sees; a tie is no promise). If she can do it without the power the heart on the ladder is enough.
 - **A duet** (two friends' powers in the same beat) is one of the twelve wonders of `powers`, and no star more.
 
 ## What a power is worth (24 Dec 2026, `tests/powers.spec.luau`, 1,200 fights each, the same fights with and without it)

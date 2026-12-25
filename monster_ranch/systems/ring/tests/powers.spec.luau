@@ -9,6 +9,8 @@ return function(t)
 	local Rng = t.Package("Rng")
 
 	local MANY = tonumber(process.env.RING_FIGHTS)
+	local Laws = t.Shared("Ring", "Laws")
+	local LAW = Laws.ById.duets
 	local FIGHTS = MANY or 300
 	local POWERS = {}
 	for id in Tricks.Powers do
@@ -35,12 +37,25 @@ return function(t)
 	end
 
 	local function worth(me, power: string?, body: number, its: { [number]: number }): number
-		local trick = if power then Tricks.Powers[power] else nil
+		local index = Rules.next(me)
+		local mate = if power and me.duet then Rules.partner(me, index) else 0
+		local trick: any = if mate > 0
+			then Tricks.both(power, me.team[mate].power)
+			elseif power then Tricks.Powers[power]
+			else nil
 		local sum = 0
 		for other, share in its do
 			local won = Rules.clash(body, other)
-			if trick and trick.clash then
-				won = trick.clash(won, body, other, me, {}, Rules.clash)
+			for turn = 1, 3 do
+				for _, part in if trick then trick.parts or { trick } else {} do
+					if
+						part.clash
+						and part.turn == turn
+						and (not part.ready or part.ready(me, me.team[index]))
+					then
+						won = part.clash(won, body, other, me, {}, Rules.clash)
+					end
+				end
 			end
 			sum += share * won
 		end
@@ -82,17 +97,18 @@ return function(t)
 
 	-- seen = share of the beats in which she reads the body the wild one shows; nil = hidden, a champion. -> won
 	local function fight(
-		power: string?,
+		power: any,
 		team: number,
 		its: number,
 		most: number,
 		wild: any?,
-		seed: number
+		seed: number,
+		law: any
 	): (boolean, boolean)
 		local rng = Rng.new(seed)
 		local mine, other = {}, {}
 		for n = 1, team do
-			mine[n] = { power = power }
+			mine[n] = { power = if type(power) == "table" then power[n] else power }
 		end
 		for n = 1, its do
 			other[n] = {}
@@ -104,7 +120,7 @@ return function(t)
 			shrinks = wild ~= nil,
 			need = if not wild then 3 elseif most == 3 then Rules.OLD else Rules.SHAKE,
 		})
-		local bout = Rules.fight({ u = me }, foe)
+		local bout = Rules.fight({ u = me }, foe, law)
 		local was, used, old, hit = 0, false, -1, false
 		for beat = 1, 60 do
 			local index, there = Rules.next(me), Rules.next(foe)
@@ -232,6 +248,39 @@ return function(t)
 						table.insert(line, string.format("%s %+.1f (%d)", power, net, used))
 					end
 					print(table.concat(line, "  "), string.format("without: %.0f", base))
+				end
+			end)
+
+			it("the pairs, each for itself and as a duet (Laws, cup 3)", function()
+				local function share(first: string, second: string, law: any?): number
+					local won = 0
+					for seed = 1, FIGHTS do
+						won += if fight({ first, second, first }, 3, 3, 3, nil, seed, law) then 1 else 0
+					end
+					return won / FIGHTS * 100
+				end
+				local rows = {}
+				for i, first in POWERS do
+					for j = i, #POWERS do
+						local second = POWERS[j]
+						table.insert(
+							rows,
+							{ first .. " " .. second, share(first, second), share(first, second, LAW) }
+						)
+					end
+				end
+				for column = 2, 3 do
+					table.sort(rows, function(a, b)
+						return a[column] > b[column]
+					end)
+					local best_ = {}
+					for n = 1, 8 do
+						best_[n] = string.format("%s %.0f/%.0f", rows[n][1], rows[n][2], rows[n][3])
+					end
+					print(
+						if column == 2 then "best each for itself:" else "best as duets:",
+						table.concat(best_, "  ")
+					)
 				end
 			end)
 			return

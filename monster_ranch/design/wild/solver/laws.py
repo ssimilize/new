@@ -166,6 +166,92 @@ class Alone:
         return worth(-1, -1, 0, 0, 0, 0, False)
 
 
+COST = (0, 1, 3, 8)
+
+
+class More:
+    """The laws that remember something. ice: whoever was hit is that body in the next beat, too. glass: the last body stands beside her
+    and hits what it beats. purse: each body costs its lights in every beat, and nobody gets new ones."""
+
+    def __init__(self, big=2, need=3, ice=False, glass=False, purse=None):
+        self.big, self.need, self.ice, self.glass, self.purse, self.memo = big, need, ice, glass, purse, {}
+        self.begin = (-1, -1, 0, 0, 0, purse, purse)  # last bodies, stars, who was hit (-1 a, 1 b), purses
+
+    def limit(self, purse):
+        return self.big if purse is None else max(b for b in range(self.big + 1) if COST[b] <= purse)
+
+    def acts(self, last, other, hit, purse):
+        list_ = list(range(self.limit(purse) + 1))
+        if self.ice and hit and last >= 0:
+            return [last]
+        return [b for b in list_ if last < 0 or last == other or b != last] or list_
+
+    def both(self, key):
+        la, lb, _, _, hit, pa, pb = key
+        return self.acts(la, lb, hit < 0, pa), self.acts(lb, la, hit > 0, pb)
+
+    def after(self, key, a, b, worth):
+        la, lb, sa, sb, _, pa, pb = key
+        ga = int(self.glass and la >= 0 and BASE[la, b] > 0)
+        gb = int(self.glass and lb >= 0 and BASE[lb, a] > 0)
+
+        def with_(won):
+            x, y = min(sa + gb + (won < 0), self.need), min(sb + ga + (won > 0), self.need)
+            if x == self.need or y == self.need:
+                return 0.5 if x == y else float(y == self.need)
+            hit = 0 if a == b else int(np.sign(won))
+            return worth((a, b, x, y, hit, None if pa is None else pa - COST[a], None if pb is None else pb - COST[b]))
+        won = BASE[a, b]
+        return with_(won) if won else 0.5 * (with_(1) + with_(-1))
+
+    def solve(self, key):
+        if key not in self.memo:
+            A, B = self.both(key)
+            M = np.array([[self.after(key, a, b, lambda k: self.solve(k)[2]) for b in B] for a in A])
+            x, v = mix(M) if M.size > 1 else (np.ones(1), M[0, 0])
+            self.memo[key] = (A, x, v)
+        return self.memo[key]
+
+    def turned(self, key):
+        la, lb, sa, sb, hit, pa, pb = key
+        return lb, la, sb, sa, -hit, pb, pa
+
+    def against(self, table, knows):
+        """the best player against one who plays as in the plain ring; knows: whoever knows that this one does"""
+        memo = {}
+
+        def worth(key):
+            if key not in memo:
+                A, B = self.both(key)
+                y = np.array([table[f"{key[1]} {key[0]}"][b] for b in B])
+                y = y / y.sum() if y.sum() > 0 else np.ones(len(B)) / len(B)
+                each = [sum(q * self.after(key, a, b, worth) for b, q in zip(B, y) if q > 0) for a in A]
+                memo[key] = max(each) if knows else float(np.dot(each, self.solve(key)[1]))
+            return memo[key]
+        return 100 * worth(self.begin)
+
+    def table(self):
+        """{ "largest it can be, largest the other can be": { "its last, the other's last": mix } }, as often as two best players come there"""
+        now, sums = {self.begin: 1.0}, {}
+        while now:
+            then = {}
+            for key, p in now.items():
+                (A, x, _), (B, y, _) = self.solve(key), self.solve(self.turned(key))
+                for who, acts, q in ((key, A, x), (self.turned(key), B, y)):
+                    at = sums.setdefault(f"{self.limit(who[5])}{self.limit(who[6])}", {}).setdefault(f"{who[0]} {who[1]}", np.zeros(4))
+                    for b, share in zip(acts, q):
+                        at[b] += p * share
+                for a, i in zip(A, x):
+                    for b, j in zip(B, y):
+                        if p * i * j > 1e-7:
+                            def go(k, share=p * i * j):
+                                then[k] = then.get(k, 0) + share * (0.5 if BASE[a, b] == 0 else 1)
+                                return 0.0
+                            self.after(key, a, b, go)
+            now = then
+        return {pair: {last: [round(float(q), 2) for q in row / row.sum()] for last, row in sorted(rows.items())} for pair, rows in sorted(sums.items())}
+
+
 LAWS = [
     Law("plain"),
     Law("small", W=-BASE),
@@ -211,6 +297,16 @@ if __name__ == "__main__":
                   f"   against anything: {100*game.against(anything):5.1f}   bodies really mixed: {many:4.2f}")
             if law.id:
                 result.setdefault(law.id, {})[str(min(3, big + law.more))] = table
+    print()
+    for id_, how in (("frost", dict(ice=True)), ("pairs", dict(glass=True, need=5)), ("burn", dict(purse=8))):
+        for big in (2, 3):
+            game, table = More(big, **how), Game(LAWS[0], big).table()
+            print(f"{id_:26s} {'small' if big == 2 else 'great'} cup   against old: {game.against(table, False):5.1f}   knows old: {game.against(table, True):5.1f}")
+            rows = game.table()
+            if id_ != "burn":
+                result.setdefault(id_, {})[str(big)] = rows[f"{big}{big}"]
+            elif big == 3:
+                result[id_] = rows
     json.dump(result, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laws.json"), "w", newline="\n"), indent=1)
     print("\nalone: five stars, the power is ready after two beats, again and again. Row against column, percent; then three stars and one use after three")
     for need, again, charge in ((5, True, 2), (3, False, 3)):

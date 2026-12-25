@@ -46,6 +46,7 @@ function Bar.new(ctx, show, does)
 		does = does,
 		power = Live.Value(nil :: string?),
 		fill = Live.Value(0),
+		heart = Live.Value(false), -- the power would bring a heart in this very beat
 		pull = Live.Value(REST), -- how far the ribbon is pulled down
 		bench = {}, -- [n] = Live { index, line, stars, may }
 		live = {
@@ -75,6 +76,9 @@ function Bar.new(ctx, show, does)
 				end,
 				Fill = function()
 					return self.fill()
+				end,
+				Heart = function()
+					return self.heart()
 				end,
 				Do = does.Power,
 			})
@@ -217,21 +221,26 @@ function Bar:Refresh()
 	local live = self.live
 	live.line(lead and lead.line or side.line)
 	live.size(show.mine)
-	live.free(math.max(0, BigRows.cost(side.most) - BigRows.cost(show.mine)))
+	local law = Laws.ById[show.row.law or ""]
+	live.free(
+		if law and law.purse
+			then lead and lead.lights or 0
+			else math.max(0, BigRows.cost(side.most) - BigRows.cost(show.mine))
+	)
 	for size = 0, 3 do
 		live.states[size + 1](show:State(size))
 	end
 	live.hint(show:Hint())
 	self.power(lead and lead.power or nil)
-	local law = Laws.ById[show.row.law or ""]
 	local load = law and law.load or (if show.row.kind == "wild" then Rules.WILD else Rules.CHARGE)
 
 	self.fill(if show:CanPower() then 1 else math.min(0.99, (lead and lead.charge or side.charge) / load))
+	self.heart(side.brings == true and show:CanPower())
 	local n = 0
 	for index, monster in side.team do
 		if index ~= now and n < 2 then
 			n += 1
-			local out = monster.stars >= Rules.STARS
+			local out = monster.stars >= (law and law.need or Rules.STARS)
 			self.bench[n]({
 				index = index,
 				line = monster.line,

@@ -19,6 +19,8 @@
 	uses    how often a power may be used; it loads anew every time
 	alone   whoever comes in first is all of them: nobody hops in, and when it sits down it is over
 	lent    each plays the team of the other one, for this fight
+	purse   so many lights has each monster when it comes in. Every beat costs what its body costs, and they are gone
+	duet    a power goes off only together with that of the next one of the team who has one left, also from the bench
 	both    a tie counts for both, and nobody is asked for a tap
 	keeps   whoever is hit is that body in the next beat, too
 	brain   who plays well under it, for whoever names one for the rivals of a cup; nil: "even", the solver's own mix. Where the best
@@ -45,6 +47,8 @@ export type Law = {
 	uses: number?,
 	alone: boolean?,
 	lent: boolean?,
+	purse: number?,
+	duet: boolean?,
 	brain: string?,
 }
 
@@ -69,7 +73,7 @@ local List: { any } = {
 	{ coat = "thunder", load = 1 },
 	{ coat = "comet", lights = 2 },
 	{ coat = "candy", cup = 9, both = true },
-	{ coat = "frost", keeps = true },
+	{ coat = "frost", cup = 4, keeps = true },
 	{ coat = "prism", glass = true },
 	-- Only in cups. In the first two everybody has the lights for a hill: with three bodies the turned circle is the same game, and
 	-- without horse and hill there is no game at all (solver/laws.py).
@@ -78,6 +82,9 @@ local List: { any } = {
 	{ id = "alone", cup = 6, alone = true, need = 5, load = 2, uses = 9 },
 	{ id = "jellies", cup = 5, stuff = "jelly", again = true },
 	{ id = "lent", cup = 8, lent = true },
+	{ id = "duets", cup = 3, duet = true, load = 2, uses = 2 },
+	{ id = "burn", cup = 11, purse = 8, lights = 5 },
+	{ id = "pairs", cup = 12, glass = true, need = 5 }, -- two against two: what she was last fights beside her
 }
 
 local ById: { [string]: Law }, ByCoat: { [string]: Law }, ByCup: { [number]: Law } = {}, {}, {}

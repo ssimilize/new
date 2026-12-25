@@ -152,6 +152,7 @@ local function show(fight: any)
 		foe.stars = side.team[index].stars
 		for n, one in side.team do
 			foe.team[n].stars = one.stars
+			foe.team[n].lights = if side.burns then one.lights else nil
 		end
 	end
 	for uid, person in fight.people do
@@ -178,14 +179,25 @@ local function show(fight: any)
 			mine.can = if asked then set(tricks) else 0
 			mine.stay = if asked then Rules.stay(member.side, stood, member.body) else 0
 			mine.answered = member.go ~= nil
+			-- What everybody sees of the wild one is enough to know it: with her power, and only with it, the body it loves pops it now.
+			mine.brings = false
+			if person.love and asked and not member.go and foe.turn == bout.beat and bout.go then
+				local its = { body = foe.body, off = 0, use = foe.use and true or nil }
+				local function pops(use: boolean?): boolean
+					local answer = { body = person.love, off = 1, monster = stood, use = use }
+					return Rules.pops(bout.rules, uid, answer, its)
+				end
+				mine.brings = table.find(tricks, person.love) ~= nil and pops(true) and not pops(nil)
+			end
 			-- Hidden: that a trick comes is heard when the beat is open to all.
 			mine.use = if member.use and not bout.hidden then monster.power else false
 			mine.stands = member.side.act -- who of hers stands there: whoever hops in for this one is a kitten. 0 = nobody
-			mine.most = member.side.most
+			mine.most = Rules.limit(member.side, math.max(1, stood))
 			for n, one in member.side.team do
 				local seat = mine.team[n]
 				-- What anybody can see: its stars, the lights on its collar; and so whether it may come in, and with its trick.
 				seat.stars, seat.charge = one.stars, one.charge
+				seat.lights = if member.side.burns then one.lights else nil -- what it still has, where they are used up
 				seat.may = bout.phase == "open" and Rules.may(member.side, n)
 				local _, fits = Rules.ready(member.side, n)
 				seat.can = if seat.may then set(fits) else 0
@@ -342,6 +354,7 @@ local function enter(fight: any, player: any, one: boolean, given: any?): (boole
 		can = 0,
 		stay = 0,
 		answered = false,
+		brings = false,
 		stands = 1,
 		use = false,
 		most = side.most,
@@ -599,6 +612,7 @@ function hooks.beat(bout, result, answers)
 		lights = lights,
 		rests = result.rests,
 		power = result.power or false,
+		with = result.with,
 		shows = result.shows,
 		slid = result.slid,
 		sprung = result.sprung,

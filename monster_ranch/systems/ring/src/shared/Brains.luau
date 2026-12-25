@@ -56,10 +56,19 @@ Rows = {
 	even = {
 		pick = function(view, rng)
 			local all = Answers.laws[view.law or ""] or Answers
-			local cup = all[math.clamp(view.most, 2, 3)]
+			-- Where lights are used up it matters how large the other one can still be.
+			local cup = all[10 * view.most + (view.over or 0)] or all[math.clamp(view.most, 2, 3)]
+			if not cup then
+				return nil
+			end
 			local its = math.min(view.mine, view.most)
 			-- After equal sizes everything is open again, for both.
-			local row = if view.last == view.mine then cup[-1][-1] else (cup[view.last] or cup[-1])[its]
+			local start = cup[-1] and cup[-1][-1]
+			local row = if view.last == view.mine then start else (cup[view.last] or cup[-1] or {})[its]
+			row = row or start
+			if not row then
+				return nil
+			end
 			local weights, sum = {}, 0
 			for index, body in view.bodies do
 				weights[index] = row[body + 1]
