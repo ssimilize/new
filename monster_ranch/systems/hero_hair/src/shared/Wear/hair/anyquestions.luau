@@ -98,8 +98,9 @@ return {
 						or s.event == "love"
 						or s.event == "launch"
 					) and s.since < 2.4
+					-- "knows" is the spring, "know" is where it stands: under one name the second picture had a number for a spring.
 					own.know =
-						Move.spring(own, "know", if know then 1 else 0, if know then 13 else 4.5, 0.2, dt)
+						Move.spring(own, "knows", if know then 1 else 0, if know then 13 else 4.5, 0.2, dt)
 				end
 				local know = own.know or 0
 				-- Straight: each bone takes back what the way bends there.

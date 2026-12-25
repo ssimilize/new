@@ -19,6 +19,13 @@ return function(t)
 		newshat = 5, -- a drop of ink lets go and falls past her
 		ontheminute = 1.6, -- one puff of steam rises out of it
 		rubberduck = 1.6, -- one bubble leaves the foam and rises
+		earsup = 2.4, -- two hare's ears lie and shoot up
+		justmissed = 1.3, -- a dart pulls itself out, flies and misses
+		hairlift = 3.6, -- two tails hang and are a rotor in the air
+		anyquestions = 2, -- a question mark as tall as her head shoots up straight
+		periscope = 2.4, -- the pipe goes under until only its glass peeps out
+		donotlick = 1.3, -- soft serve: the higher a round, the more it sways
+		squeakytwist = 1.3, -- eight sausages stand up and sway like corks in water
 	}
 	-- seconds, how fast ahead, how fast up, awakening, what happens to her at the beginning
 	local LIFE = {
@@ -176,6 +183,7 @@ return function(t)
 		cloudhair = 5,
 		garlicpress = 5,
 		undercut = 6,
+		periscope = 6, -- one pipe with a corner
 		permanentwave = 0,
 	}
 	describe("Hair in the wind", function()
@@ -218,7 +226,7 @@ return function(t)
 						for i, bone in chain.bones do
 							local q = chain.points[i] + OFF
 							local far = (neck:PointToObjectSpace(sway.warps[bone] * q) - q).Magnitude
-							if far ~= far or far > FAR.default then
+							if far ~= far or far > (FAR[id] or FAR.default) then
 								error(string.format("bone %d is %.2f studs away", i, far))
 							end
 						end
