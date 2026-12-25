@@ -13,6 +13,8 @@
 		                                              step, so through the queue: python tools/line.py start + test ! lune run scripts/evening ...
 		lune run scripts/evening -- --clumsy          somebody who gets everything wrong first (evening/Clumsy) and still has to arrive
 		lune run scripts/evening -- --minutes 15 --days 10     a small player, so long each day (evening/Small): when does she call a Hill
+		                                              --looks 12: so many seconds between two things instead of 3, the bot is quick;
+		                                              --eyes 260: she knows only of what is so near, of caps, and of where the light leads
 		lune run scripts/evening -- --minutes 52 --days 2 --follow     she only ever follows the light on her shoulder (evening/Led): every goal has
 		                                              to end with something she sees
 		lune run scripts/evening -- --pay             stars per minute of each kind of play, over all whole runs so far (evening/Pay)

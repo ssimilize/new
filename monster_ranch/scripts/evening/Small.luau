@@ -62,6 +62,7 @@ function Small.play(first: any, t: any, options: any): string
 		end
 		local had = Bag:Count(me, "star")
 		bot.bedtime = bot:Now() + options.minutes * 60
+		bot.looks, bot.eyes = options.looks, options.eyes
 		-- -> done, or it was bedtime
 		local function try(step: any): boolean
 			bot.since, bot.from, bot.step = os.clock(), bot:Now(), step.id

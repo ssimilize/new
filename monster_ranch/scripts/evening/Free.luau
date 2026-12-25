@@ -616,21 +616,38 @@ return function(bot, t, hands)
 				table.insert(bot.thin, { at = bot:Now(), n = n })
 			end
 			local best, least = nil, math.huge
+			local seen = {} -- --eyes: what lies further away she does not know of, unless the light or a cap leads there
 			for _, idea in list do
-				local way = bot:Far(idea.x, idea.z) / 50
-				local worth = way + AGAIN * (had[idea.kind] or 0)
-				if idea.kind == "wake a hill" or idea.kind == "under a cap" then
-					worth -= 2 * CALLS
-				elseif idea.kind == "a larger home" then
-					worth -= CALLS -- she has saved for it, and the light says so too
-				end
 				local to = call or light
-				if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
-					local fresh = idea.verb == "fight" or idea.follows -- a face she has never seen is not the same again
-					worth = if fresh then way - CALLS else worth - CALLS
+				local led_ = to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12
+				local calls = idea.kind == "wake a hill"
+					or idea.kind == "under a cap"
+					or idea.kind == "a larger home"
+				if not bot.eyes or led_ or calls or bot:Far(idea.x, idea.z) < bot.eyes then
+					table.insert(seen, idea)
 				end
-				if idea.kind ~= before and worth < least and not (tired and other and idea.verb == tired) then
-					best, least = idea, worth
+			end
+			for _, pool in { seen, list } do
+				for _, idea in if best then {} else pool do
+					local way = bot:Far(idea.x, idea.z) / 50
+					local worth = way + AGAIN * (had[idea.kind] or 0)
+					if idea.kind == "wake a hill" or idea.kind == "under a cap" then
+						worth -= 2 * CALLS
+					elseif idea.kind == "a larger home" then
+						worth -= CALLS -- she has saved for it, and the light says so too
+					end
+					local to = call or light
+					if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
+						local fresh = idea.verb == "fight" or idea.follows -- a face she has never seen is not the same again
+						worth = if fresh then way - CALLS else worth - CALLS
+					end
+					if
+						idea.kind ~= before
+						and worth < least
+						and not (tired and other and idea.verb == tired)
+					then
+						best, least = idea, worth
+					end
 				end
 			end
 			if led then
@@ -707,7 +724,7 @@ return function(bot, t, hands)
 			end
 			hands.free()
 			bot:Doing("looks round")
-			bot:Wait(LOOKS)
+			bot:Wait(bot.looks or LOOKS)
 		end
 		-- Wherever she has got to: home is in Toon.
 		local at = bot:At()

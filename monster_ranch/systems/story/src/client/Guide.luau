@@ -122,6 +122,7 @@ function Guide:State(at: Vector3): any
 	-- Her ranch, wherever he has carried it.
 	local Home = ctx:Get("Home")
 	local spot = Home and Home:Where()
+	local sign = Home and Home.Sign and Home:Sign() -- of its next step, before his face
 	local home = spot and { x = spot.X, z = spot.Z }
 	if not home then
 		local id = Store:Get("session.Home.site")
@@ -214,6 +215,7 @@ function Guide:State(at: Vector3): any
 			bag = Store:Get("profile.Bag"),
 			stones = Store:Get("session.Home.stones"),
 		}) or nil,
+		sign = sign and { x = sign.X, z = sign.Z } or nil,
 		door = door,
 		egged = egged,
 		under = Store:Get("session.Hills.hollow"),

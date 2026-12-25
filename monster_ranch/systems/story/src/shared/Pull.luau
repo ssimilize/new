@@ -18,7 +18,8 @@
 		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn, up = the key of the one who is up,
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
-		              house = the step her home is at, grows = the next one, if she could take it now (shared/Grows),
+		              house = the step her home is at, grows = the next one, if she could take it now (shared/Grows), sign = { x, z }? where its
+		              sign stands (Home:Sign),
 		              door = { x, z, key }?, egged = Pull.door(..), under = session.Hills.hollow,
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
@@ -220,6 +221,11 @@ local function done(state: any): { [string]: boolean }
 	end
 	for id in state.caps and state.caps.woken or {} do
 		kinds[id] = true
+	end
+	for _, print in state.ponds or {} do
+		if (print.full or 0) < 10 then
+			kinds.pond = true -- she has stamped one, and it fills while she does something else
+		end
 	end
 	return kinds
 end
@@ -715,7 +721,7 @@ local STILL: { [string]: (any, any) -> (boolean?, any) } = {
 			state.door and state.door.key == goal.key and state.door or nil
 	end,
 	grow = function(state, goal) -- to be at home is not enough: he waits at his sign
-		return (state.house or 0) >= goal.step, state.grows and state.site or nil
+		return (state.house or 0) >= goal.step, state.grows and (state.sign or state.site) or nil
 	end,
 	cord = function(state, goal)
 		return (state.pulled or {})[goal.land] == state.day, goal
@@ -846,7 +852,7 @@ function Pull.where(state: any): any
 	end
 	-- Two lights more and a larger ranch, and it lies in her bag: nothing else makes so much of her.
 	if state.grows and state.site and state.seen.eye and fresh(state, "grow") then
-		return to("grow", state.site, { step = state.grows })
+		return to("grow", state.sign or state.site, { step = state.grows })
 	end
 	if state.cap then
 		return to("cap", state.cap, { cap = state.cap.id })

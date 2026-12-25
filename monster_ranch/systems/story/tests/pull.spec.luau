@@ -213,6 +213,8 @@ return function(t)
 			local all = after("eye")
 			local goal = Pull.where(state({ seen = all, house = 1, grows = 2 }))
 			expect({ goal.id, goal.x, goal.step }).toEqual({ "grow", -552, 2 })
+			local sign = { x = -520, z = -240 }
+			expect(Pull.where(state({ seen = all, house = 1, grows = 2, sign = sign })).x).toBe(-520) -- to the sign, when it stands
 			expect(id({ seen = after("gap"), house = 1, grows = 2 })).toBe("hole") -- the first evening knows its way
 			expect(id({ seen = all, house = 1, grows = 2, shown = { grow = 9 } }) ~= "grow").toBe(true)
 			expect((Pull.still(state({ seen = all, house = 1, grows = 2 }), goal))).toBe("on") -- also when she stands there
@@ -397,6 +399,13 @@ return function(t)
 			expect(one.what).toBe("wild budling") -- a face she has perhaps never seen: when there is nothing else, and once
 			tired["new wild budling"] = 1
 			expect(Pull.where(go({ quiet = 61, book = {}, shown = tired })).id ~= "new").toBe(true)
+			-- A footprint she has stamped is done until it is full: the light does not go on shining on it.
+			local soft = { quiet = 61, first = { { id = "pond", x = 90, z = 300 } } }
+			one = Pull.where(go(soft))
+			expect({ one.what, one.x }).toEqual({ "pond", 90 })
+			soft.ponds = { soft_ground = { size = 1, at = 0, play = 0, full = 3 } }
+			expect((Pull.still(go(soft), one))).toBe("done")
+			expect((Pull.where(go(soft)) or {}).what == "pond").toBe(false)
 			one = Pull.where(go({ quiet = 61, first = { { id = "stalk", x = 90, z = 300 } } }))
 			expect(one.what).toBe("stalk")
 			one = Pull.where(go({ quiet = 61, shown = { ["new copy"] = 3 } })) -- it asks, it does not nag

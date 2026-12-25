@@ -148,6 +148,34 @@ function Thumb.take(bot: any, t: any)
 		return if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 6)) else "nothing"
 	end
 
+	-- Somebody who sees a tree as wide as a hill before her does not run into it: a point beside it on the shorter side, or where she wants to go.
+	local function past(x: number, z: number): (number, number)
+		local toX, toZ = x, z
+		run(function()
+			local at = c.kernel:Get("Mount"):Place().Position
+			local far = math.sqrt((x - at.X) ^ 2 + (z - at.Z) ^ 2)
+			local dx, dz = (x - at.X) / math.max(far, 1), (z - at.Z) / math.max(far, 1)
+			c.kernel:Get("Mount"):Solids():Near(at.X, at.Z, 60, function(thing)
+				local along = (thing.x - at.X) * dx + (thing.z - at.Z) * dz
+				local side = (at.X + dx * along - thing.x) * -dz + (at.Z + dz * along - thing.z) * dx
+				local room = thing.wide + 12
+				local there = math.sqrt((x - thing.x) ^ 2 + (z - thing.z) ^ 2)
+				if
+					thing.wide > 34
+					and thing.wide < 90
+					and along > 0
+					and along < far
+					and math.abs(side) < room
+					and there > room
+				then
+					local way = if side >= 0 then room + 14 else -room - 14
+					toX, toZ = thing.x - dz * way, thing.z + dx * way
+				end
+			end)
+		end)
+		return toX, toZ
+	end
+
 	-- A finger on a thing, up or down by so many sizes. blind = why it came to nothing.
 	local blind: string? = nil
 	local function slide(key: string, size: number, mark: number, args: any): any
@@ -464,12 +492,16 @@ function Thumb.take(bot: any, t: any)
 		return self:Far(x, z)
 	end
 	function bot:Walk(x: number, z: number, near: number?, till: (() -> boolean)?)
-		local goal, best, since, side = near or 6, math.huge, self:Now(), 1
+		local goal, best, since, side, round = near or 6, math.huge, self:Now(), 1, 0
 		while self:Far(x, z) > goal and not (till and till()) do
 			self:_long()
-			toward(x, z, if self:Far(x, z) > 60 then 0.4 else 0.13)
+			local toX, toZ = past(x, z)
+			toward(toX, toZ, if self:Far(x, z) > 60 then 0.4 else 0.13)
 			local far = self:Far(x, z)
-			if far < best - 1 then
+			if toX ~= x or toZ ~= z then
+				round += 1 -- on her way round it is no nearer for a while, but not for ever
+			end
+			if far < best - 1 or round > 0 and round < 50 and (toX ~= x or toZ ~= z) then
 				best, since = far, self:Now()
 			elseif self:Now() - since > 9 then
 				table.insert(touched, {

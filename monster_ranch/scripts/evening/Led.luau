@@ -106,7 +106,9 @@ function Led:Next(list: { any }): (any, any)
 			or goal.id == "cap" and idea.kind == "under a cap"
 			or goal.id == "grow" and idea.kind == "a larger home"
 			or goal.id == "hollow" and idea.kind == "the Hollow"
-			or goal.what ~= nil and idea.id == goal.what
+			or goal.what ~= nil
+				and idea.id == goal.what
+				and string.sub(idea.kind, 1, 5) ~= "task " -- the mouse hole beside the toe is called toe as well
 			or goal.stuff ~= nil and idea.id == goal.line .. "_" .. goal.stuff
 			or goal.line ~= nil and (idea.id == goal.line or string.sub(idea.id, 1, 4 + #goal.line) == "lamp" .. goal.line)
 			or goal.id == "champion" and idea.kind == "a champion" and far < 60

@@ -1024,6 +1024,8 @@ local MOODS = {
 	hide = "look for a hill",
 }
 
+local SEES = 260 -- so near one looks up at him
+
 -- Looks at what everybody sees of it (Hills:Awake) and does what its mood asks for, each time in the body that fits.
 function Bot:Hill(row: any, most: number): true | string
 	local Hills, Event = self:Sys("Hills"), self.t.Shared("Hills", "Event")
@@ -1051,6 +1053,9 @@ function Bot:Hill(row: any, most: number): true | string
 			return doing
 		end
 		local x, z = Event.at(see.leg, self:Unix())
+		if self:Far(x, z) < SEES then
+			self.diary:New(self:Now(), "the Hill " .. row.key, true) -- a hill she has never met stands up before her: that is the new thing, not his end
+		end
 		self:Doing(MOODS[see.mood] or "wake a hill")
 		doing = string.format("%s of size %d, %d hearts", see.mood, see.size, see.pulled or 0)
 		if see.mood == "itch" then
