@@ -1398,6 +1398,7 @@ function Show:Step(dt: number, now: number): any
 			if plan.foeAct and plan.foeAct > 0 and plan.foeAct ~= self.foeAct then
 				self:_dressFoe(plan.foeAct) -- its people have sent in another one
 			end
+			self.ctx.Critters.Foe(self.it.line, self.it.stuff, plan.foe + 1)
 			self:_popFoe(plan.foe)
 			if self.beat == 1 then
 				self:_question()
@@ -1566,8 +1567,13 @@ function Show:_middle(): (Vector3, number)
 	return Vector3.new((a.X / za + b.X / zb) / 2 * z, 0, -z), z * 0.13
 end
 
+-- Do the bodies stand here that begin it? For a moment it also waits for the other three of the other one: its first pop may be any.
+local FOUR = 1.5
+
 function Show:Ready(): boolean
-	local all = self.it:Ready()
+	local it = self.it
+	local four = self.ctx.Critters.Foe(it.line, it.stuff, it.size + 1)
+	local all = it:Ready() and (four or self.clock > FOUR)
 	for _, person in self.people do
 		all = person.fighter:Ready() and all
 	end

@@ -196,13 +196,14 @@ Topics   Trick player { stuff }: a habit learnt, once for each of the nine
                                         first win over this one today (Wild:Meet, asked here, once): only then it pays and trusts; between two players: the first
                                         ring of the real day with this one, and the loser was there. draw = both laughed: nobody has lost
                                         real = she tapped in at least half of the beats; helped = her own fight, or she gave a right answer (else she has watched)
-G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient (can end: a second one comes in), hidden, owner = "u1", help, law = coat | false, over = false | "won" | "lost" | "draw" | "left",
+                                        alone = the line of the one monster that has won a wild fight with nobody on the bench and no friend, else false (22.17: the paw in gold)
+G  fights = { f1 = { id, kind, x, z, beat, at, ends, patient = seconds | false (can end: a second one comes in), hush = since when nobody has said anything, in a beat that waits for it | false, away = it has trotted off, hidden, owner = "u1", help, law = coat | false, over = false | "won" | "lost" | "draw" | "left",
               foe = { key, line, stuff, coat, name, body, turn, max, stars, need, act, team, cup, user, glows, use, yawns, trick = a wild one whose habit one can learn },
 
               sides = { u1 = { user, key, line, stuff, coat, body, stars, charge, may, can, stay, answered, act, stands, love, hearts,
                                                                                         team = { { id, line, stuff, coat, stars, charge, may, can } } } } } }
               at = when it changes, ends = the clash, foe.turn = the beat its body is for; may, can (with the power) = sets of bodies as bits; stay = its body if she
-              says nothing; patient = the beat waits up to 1 s for her tap (her first ten fights); endless = it waits for good (the bridge);
+              says nothing; patient = the beat waits so long for her tap (1 s in her first ten fights, melts to 0 until the 25th); hush: 8 s waves, 20 s lies down, 40 s trots off (a draw); endless = it waits for good (the bridge);
               stands = who of hers stands there; love = the body with the heart (`content/Loves`; on her largest one if she cannot be that big) | false;
               yawns = a kitten comes (moon); glows = its power comes with the next beat, use = with this one
    P  fights = n, ties = n, tricks = { [stuff] = true } (the page of nine), habit = { 68 numbers }: what she chooses after what; row 0 = first beat, else (mine, its) of the last beat; four sizes a row. A row over 64 is halved
@@ -226,7 +227,7 @@ Server   Start({ player }, { key, line, stuff, coat?, size, kind = "wild"|"rival
 Client   Fight() -> row | nil     Show()     Ask(user, cup)     Help(): the paw     Leave()          Cues Began(row) Changed Ended(won | nil)       puts `ring_*` prompts at who can be asked
 Shared   Rules.clash(a, b) -> 1 | 0 | -1      Rules.step(fight, answers) -> result       Brains.pick(name, view, rng) -> body
                   Room.new(land, base) -> room: Clear(deep, wide) Step(dt) Back() Destroy()      what grows before a picture hops aside and home again (hold uses it too)
-Stage    while a fight stands, `Stage.Fx.Throw(place, element) -> boolean` is the ring's: what a burst throws are clods, drops, buttons of this land, no blocks
+Stage    while a fight stands, `Stage.Fx.Throw(place, element) -> done, place?` is the ring's, asked for every element of a burst: clods, drops, buttons of this land fly instead of blocks, flat and dusty things stay small for their distance, no cracks
 
 ```
 A hidden choice (people, champions) is **never** in G before the beat closes. Stars full on a wild one = `Big:Shake`: its lights are yours. On its last body: over, won.
