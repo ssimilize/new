@@ -3,6 +3,7 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Cords = t.Shared("Hills", "Cords")
 	local Calendar, Hearts = t.Content("Calendar"), t.Content("Hearts")
+	local known = require("./Known")
 	local HOUR = t.Content("Wonders").HOUR
 	local FROM = 1798200000 // HOUR * HOUR + t.Content("Wonders").FIRST + HOUR / 2 - 300 -- the clock has nothing to say for a while
 
@@ -35,6 +36,7 @@ return function(t)
 		for n = 1, count do
 			local p = h:Join()
 			h:Invoke(p, "Story.Seen", { step = "mama" })
+			known(h, p)
 			w.players[n] = p
 		end
 		function w.sews(p, land)

@@ -38,7 +38,8 @@ return function(t)
 				end
 				error("no step of the Hills among " .. table.concat(list, ", "))
 			end
-			print(
+			require("@lune/fs").writeFile(
+				"build/bench_hills.txt",
 				string.format(
 					"Hills at rest: %.3f ms a frame asking every frame, %.3f ms asking four times a second",
 					best[0],

@@ -4,6 +4,7 @@ return function(t)
 	local Config, Event = t.Shared("Hills", "Config"), t.Shared("Hills", "Event")
 	local Wonders = t.Content("Wonders")
 	local Bots = require("./bots")(t)
+	local known = require("./Known")
 	local row = Config.ByKey.g_toon_1
 
 	local function world(count, pool, late)
@@ -118,6 +119,7 @@ return function(t)
 		local list = Bots.new(count, pool or 3, 4)
 		for n = 1, count do
 			local p = h:Join()
+			known(h, p)
 			w.players[n], w.bots[p] = p, list[n]
 			w.at[p] = list[n]
 		end

@@ -2,6 +2,7 @@
 -- hangs on it, played by a thumb that sees its body and answers. Prints how long, how many beats, and what is there afterwards.
 return function(t)
 	local it, expect = t.it, t.expect
+	local fs = require("@lune/fs")
 	local Lands, Clash = t.Content("Lands"), t.Content("Big").clash
 	local LINES = { toon = "staticat", plush = "pengling", jelly = "tempestray" }
 
@@ -35,10 +36,14 @@ return function(t)
 			h:Advance(3)
 			local began = h.kernel.Clock.Unix()
 			local id = h:Call(p, "Ring.Challenge", { key = key }).fight
-			local bodies, last, beats = {}, -1, 0
+			local bodies, last, beats, over, news = {}, -1, 0, "not over", {}
+			h.kernel.Bus:Subscribe("Ring.Over", function(_, what)
+				news = what
+			end)
 			for _ = 1, 400 do
 				local now = h:Client(p).global.Ring.fights[id]
 				if not now or now.over then
+					over = now and now.over or "gone"
 					break
 				end
 				local side = now.sides["u" .. p.UserId]
@@ -57,8 +62,22 @@ return function(t)
 			end
 			local long = h.kernel.Clock.Unix() - began
 			h:Advance(8) -- the ending is seen to its end
-			local held = h:Client(p).session.Hold.now
-			expect(held and held.line).toBe(LINES[land])
+			local held = (h:Client(p).session.Hold or {}).now
+			if not held then
+				error(
+					string.format(
+						"nothing in her hands: %s after %.0f s and %d beats (%s), told won %s, helped %s, kind %s",
+						tostring(over),
+						long,
+						beats,
+						table.concat(bodies, " "),
+						tostring(news.won),
+						tostring(news.helped),
+						tostring(news.kind)
+					)
+				)
+			end
+			expect(held.line).toBe(LINES[land])
 			local lights = held.lights
 			h:Advance(6)
 			h:Call(p, "Hold.Done", { share = 80 })
@@ -68,7 +87,8 @@ return function(t)
 			h:Advance(3)
 			local line =
 				"LADDER %s: %.0f s, %d beats (%s); %d of its lights in her hands; trust %s of %s; %d stars, %d %s; %d friends"
-			print(
+			fs.writeFile(
+				"build/ladder_" .. land .. ".txt",
 				string.format(
 					line,
 					land,

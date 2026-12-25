@@ -4,6 +4,7 @@ return function(t)
 	local expect = t.expect
 	local Config = t.Shared("Hills", "Config")
 	local Bots = require("./bots")(t)
+	local known = require("./Known")
 	local Whole = {}
 
 	local function start(row, count, time, more)
@@ -33,6 +34,7 @@ return function(t)
 			w.Big:Grant(p, "friend")
 			w.Big:Grant(p, "toon")
 			h:Invoke(p, "Story.Seen", { step = "mama" }) -- the film of the first minute holds whoever has not seen it
+			known(h, p)
 			w.players[n] = { p = p, b = list[n], since = 0 }
 		end
 		local clients = { "big", "land", "friends", "mount", "hud", "world_" .. row.land, "hills" }
