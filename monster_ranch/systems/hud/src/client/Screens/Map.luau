@@ -2,8 +2,10 @@
 	Map: the quilt itself. Nine lands, each a patch of its own stuff. What you have found is on it in felt, what you have not
 	is chalk; a land that is not open yet lies folded under wool, a needle in it; where you stand your monster stands. At most three pins. A tap on a land says its name; there is no list.
 	A folded land that has its day says how many mornings are left (content/Opening). The little house is home: a tap goes there.
-	Every other ranch has the face of its owner, small on the quilt and large beside it on the left, where a tap visits: ranches lie closer
-	together than thumbs. Friends of Roblox first, in a loop of gold; the hidden ones not at all.
+	On the left stand the friends on Roblox who are here (Hud:Pals), in a loop of gold: each has her face on the quilt where she is NOW, and a
+	tap on one of the two goes there. Who is in a dream, a film, a night or behind a shut gate is pale and has a sign. The hand calls them: "come!"
+	Below them the ranches, with a little house at the face of the owner, small on the quilt (not those of friends who are here) and large beside it, where a tap visits: ranches
+	lie closer together than thumbs. Those of friends first; the hidden ones not at all.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -187,8 +189,127 @@ return {
 
 		local GOLD = Color3.fromRGB(255, 200, 60)
 
-		-- The ranches of the others, friends first.
-		local function ranches(): { any }
+		-- Why nobody can go to her now.
+		local SIGNS: { [string]: string } =
+			{ dream = "moon", night = "moon", film = "camera", gate = "lock", fight = "ring" }
+		local there = ctx:Use("session.Hud.pals") -- as long as the map is open, she moves on it
+		-- one column, two when there are many and there is room
+		local down = math.max(1, (high + 24) // 50)
+		local most = down * (if Kit.Screen.X - wide > 260 then 2 else 1)
+		local function seat(index: number, all: number): UDim2
+			local column, line = (index - 1) // down, (index - 1) % down
+			local lines = math.min(down, all - column * down)
+			return UDim2.new(0, -40 - column * 52, 0.5, (line - (lines - 1) / 2) * 50)
+		end
+
+		-- The friends who are here: -> faces on the quilt, buttons beside it
+		local function pals(): ({ any }, { any })
+			local flat, tall = {}, {}
+			for index, one in Hud:Pals() do
+				if index > 4 then
+					break
+				end
+				local function row(): any
+					return (there() or {})[one.uid]
+				end
+				local function shut(): string?
+					local now = row()
+					return now and now.why and SIGNS[now.why] or nil
+				end
+				local function pale(): number
+					local now = row()
+					return if now and (not now.why or now.why == "fight" or now.why == "cave")
+						then 0
+						else 0.45
+				end
+				local function face(name: string, side: number, more: any): any
+					local props = {
+						Class = "ImageButton",
+						Name = name .. index,
+						User = one.user,
+						Side = side,
+						Friend = true,
+						AutoButtonColor = false,
+						ImageTransparency = pale,
+						Visible = function()
+							return row() ~= nil
+						end,
+						SelectionImageObject = Env.ClothRing,
+						Children = {
+							function()
+								local sign = shut()
+								return sign
+										and Kit.Icon(sign, {
+											Name = "Shut",
+											Size = side * 0.52,
+											On = "page",
+											AnchorPoint = CENTRE,
+											Position = UDim2.fromScale(0.84, 0.84),
+											ZIndex = 3,
+										})
+									or nil
+							end,
+						},
+						On = {
+							Activated = function()
+								ctx.Router:Close()
+								Hud:Go(one.user)
+							end,
+						},
+					}
+					for key, value in more do
+						props[key] = value
+					end
+					return Hud:Face(props)
+				end
+				table.insert(
+					flat,
+					face("PalAt", 34, {
+						ZIndex = 10,
+						Selectable = false, -- the pad has the one on the left
+						Position = function()
+							local now, here = row(), Hud:Where()
+							if not now then
+								return UDim2.fromOffset(0, 0)
+							end
+							-- side by side with me when she is that near
+							local beside = here
+								and math.abs(here.X - now.x) < 330
+								and math.abs(here.Z - now.z) < 420
+							return spot(now.x, now.z)
+								+ UDim2.fromOffset(
+									if beside then (if now.x < here.X then -34 else 34) else 0,
+									0
+								)
+						end,
+					})
+				)
+				table.insert(tall, function(place: UDim2): any
+					return face("Pal", 44, { ZIndex = 9, Position = place })
+				end)
+			end
+			if #tall > 0 then
+				table.insert(tall, function(place: UDim2): any
+					return Kit.Button({
+						Name = "Call",
+						Icon = "hand",
+						Tone = "main",
+						Size = 44,
+						AnchorPoint = CENTRE,
+						Position = place,
+						ZIndex = 9,
+						Do = function()
+							ctx.Router:Close()
+							Hud:Call()
+						end,
+					})
+				end)
+			end
+			return flat, tall
+		end
+
+		-- The ranches of the others, friends first; beside the quilt after `first` others.
+		local function ranches(before: number): ({ any }, { any })
 			local list = {}
 			local friends = ctx.Store:Get("session.Home.friends") or {}
 			local hidden = ctx.Store:Get("session.Hud.hidden") or {}
@@ -227,28 +348,24 @@ return {
 				end
 				return UI.Make(kind, props)
 			end
-			-- one column, two when there are many and there is room
-			local down = math.max(1, (high + 24) // 50)
-			local most = down * (if Kit.Screen.X - wide > 260 then 2 else 1)
-			local out = {}
-			for index = 1, math.min(most, #list) do
+			local flat, tall = {}, {}
+			for index = 1, math.min(most - before, #list) do
 				local one = list[index]
-				local column, line = (index - 1) // down, (index - 1) % down
-				local lines = math.min(down, #list - column * down)
-				table.insert(
-					out,
-					face("ImageLabel", one, 17, {
-						Name = "Lives_" .. one.id,
-						Position = spot(one.at.x, one.at.z),
-						ZIndex = if one.friend then 7 else 6,
-					})
-				)
-				table.insert(
-					out,
-					face("ImageButton", one, 44, {
+				if not Hud:Pal(one.user) then -- a friend who is here has her face where she is, not a second one at home
+					table.insert(
+						flat,
+						face("ImageLabel", one, 17, {
+							Name = "Lives_" .. one.id,
+							Position = spot(one.at.x, one.at.z),
+							ZIndex = if one.friend then 7 else 6,
+						})
+					)
+				end
+				table.insert(tall, function(place: UDim2): any
+					local button = face("ImageButton", one, 44, {
 						Name = "Ranch_" .. one.id,
 						AutoButtonColor = false,
-						Position = UDim2.new(0, -40 - column * 52, 0.5, (line - (lines - 1) / 2) * 50),
+						Position = place,
 						ZIndex = 9,
 						SelectionImageObject = Env.ClothRing,
 						On = {
@@ -259,9 +376,31 @@ return {
 							end,
 						},
 					})
-				)
+					Kit.Icon("home", { -- her house, not she
+						Name = "House",
+						Size = 24,
+						On = "page",
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromScale(0.86, 0.84),
+						ZIndex = 3,
+					}).Parent =
+						button
+					return button
+				end)
 			end
-			return out
+			return flat, tall
+		end
+
+		-- Everybody else: on the quilt, and in the column beside it.
+		local function others(): { any }
+			local flat, tall = pals()
+			local houses, doors = ranches(#tall)
+			table.move(houses, 1, #houses, #flat + 1, flat)
+			table.move(doors, 1, #doors, #tall + 1, tall)
+			for index, build in tall do
+				table.insert(flat, build(seat(index, #tall)))
+			end
+			return flat
 		end
 
 		local function home(): any
@@ -308,7 +447,7 @@ return {
 					})
 				)
 			end
-			for _, face in ranches() do
+			for _, face in others() do
 				table.insert(children, face)
 			end
 			table.insert(children, home())

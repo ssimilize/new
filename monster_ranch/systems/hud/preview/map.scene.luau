@@ -1,4 +1,17 @@
 -- The map: at the start of the first evening, and after some days. python labs/hud/dry.py map --size 568x320 --strip 2
+-- The photographer has no pictures of Roblox players: everybody wears the oldest face there is, on a colour of her own.
+local function faces(c)
+	for _, one in c.playerGui:GetDescendants() do
+		local user = one:IsA("GuiObject")
+			and one.ClassName:find("Image")
+			and string.match(one.Image, "id=(%d+)")
+		if user then
+			one.Image = "rbxasset://textures/face.png"
+			one.BackgroundColor3 = Color3.fromHSV(tonumber(user) * 0.37 % 1, 0.35, 1)
+		end
+	end
+end
+
 return function(s)
 	for _, days in { 0, 6 } do
 		s:Play({ systems = {}, clients = { "hud" } }, function(c, _h, _player)
@@ -59,9 +72,22 @@ return function(s)
 			c.kernel.Store:ApplyPatches({
 				{ "global.Home", { sites = sites } },
 				{ "session.Home", { friends = { u74 = true, u71 = true } } },
+				-- one friend is up in the plush land, the other one in a dream (first evening: one, not far from me)
+				{
+					"session.Hud",
+					{
+						pals = if days == 0
+							then { u71 = { x = -420, y = 0, z = -300, why = false } }
+							else {
+								u71 = { x = -900, y = 0, z = 250, why = false },
+								u74 = { x = 420, y = 0, z = 420, why = "dream" },
+							},
+					},
+				},
 			})
 			c.kernel.Router:Open("Hud.Map")
 			s:Step(2.5)
+			faces(c)
 			s:Shot(if days == 0 then "first evening" else "some days later")
 		end)
 	end
