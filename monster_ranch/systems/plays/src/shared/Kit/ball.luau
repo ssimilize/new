@@ -8,7 +8,7 @@ local GOLD, DEEP, NOSE, SCARF = 0xFFC62E, 0xFF9A1F, 0xFF4A4A, 0x3E7BFF
 
 local function body(make, ah: boolean)
 	local Shape, Craft = make.Shape, make.Craft
-	local ball = Shape.ball(Vector3.new(2, 1.86, 1.92), 6):Paint(GOLD):Move(0, 0.95, 0)
+	local ball = Shape.ball(Vector3.new(2, 1.86, 1.92), 8):Paint(GOLD):Move(0, 0.95, 0)
 	-- warmer towards its foot, like a lamp of paper
 	ball:Split(function(x, y, z)
 		return 0.42 + 0.05 * math.sin(math.atan2(x, z) * 9) - y
@@ -18,21 +18,27 @@ local function body(make, ah: boolean)
 	end
 	-- a scarf, for it has a cold
 	local ring = {}
-	for i = 0, 15 do
-		local a = i / 16 * 2 * math.pi
+	for i = 0, 27 do
+		local a = i / 28 * 2 * math.pi
 		table.insert(ring, { math.sin(a) * 0.92, 0.42 + 0.03 * math.sin(a * 3), math.cos(a) * 0.9 })
 	end
-	ball:Add(Shape.tube(ring, 0.15, { sides = 7, closed = true, colour = SCARF }))
-	ball:Add(
-		Shape.slab(
-			{ { -0.17, 0 }, { -0.2, -0.55 }, { 0.2, -0.55 }, { 0.17, 0 } },
+	local scarf = Shape.tube(ring, 0.16, { sides = 10, closed = true, colour = SCARF })
+	scarf:Split(function(x, _, z) -- knitted in two colours
+		return math.sin(math.atan2(x, z) * 9) - 0.72
+	end, 0xFFF3DC)
+	ball:Add(scarf)
+	ball:Add(Shape.ball(Vector3.new(0.36, 0.34, 0.3), 4):Paint(SCARF), 0.5, 0.42, 0.92) -- its knot
+	for n, one in { { -16, 0.44, -0.62 }, { 14, 0.62, -0.5 } } do
+		local tail = Shape.slab(
+			Shape.Outline.smooth({ { -0.1, 0 }, { -0.19, one[3] }, { 0.19, one[3] }, { 0.1, 0 } }, 2),
 			0.12,
-			{ round = 0.04, steps = 1, colour = 0xFFF3DC }
-		):Turn(-14, 28, 6),
-		0.52,
-		0.42,
-		0.86
-	)
+			{ round = 0.05, steps = 2, colour = SCARF }
+		)
+		tail:Split(function(_, y)
+			return if y < one[3] + 0.2 and y > one[3] + 0.08 then 1 else -1
+		end, 0xFFF3DC)
+		ball:Add(tail:Turn(-20, 26, one[1]), one[2], 0.4, 0.98 - n * 0.04)
+	end
 	local pieces = Craft.toon(ball, { unit = 1.9, line = 0.05, strokes = 0, shade = 0.12 })
 	local face = pieces[1].shape
 	Craft.Faces.put(face, {
@@ -81,28 +87,34 @@ return {
 	end,
 	["plays/ear"] = function(make)
 		local Shape = make.Shape
-		local outline = {
-			{ -0.24, 0 },
-			{ -0.36, 0.6 },
-			{ -0.24, 1.2 },
-			{ 0, 1.55 },
-			{ 0.24, 1.2 },
-			{ 0.36, 0.6 },
-			{ 0.24, 0 },
-		}
-		local ear = Shape.slab(outline, 0.26, { round = 0.1, steps = 2, puff = 0.06, colour = GOLD })
-		ear:Split(function(_, y)
-			return y - 1.1
+		local ear = Shape.slab(
+			Shape.Outline.smooth({
+				{ -0.2, 0 },
+				{ -0.37, 0.62 },
+				{ -0.23, 1.22 },
+				{ 0, 1.55 },
+				{ 0.23, 1.22 },
+				{ 0.37, 0.62 },
+				{ 0.2, 0 },
+			}, 4),
+			0.24,
+			{ round = 0.1, steps = 3, puff = 0.09, rings = 3, colour = GOLD }
+		)
+		ear:Split(function(x, y)
+			return y - 1.12 - 0.05 * math.sin(x * 22)
 		end, 0xF0721A)
 		ear:Add(
 			Shape.slab(
-				{ { -0.12, 0.14 }, { -0.19, 0.6 }, { 0, 1.08 }, { 0.19, 0.6 }, { 0.12, 0.14 } },
+				Shape.Outline.smooth(
+					{ { -0.1, 0.14 }, { -0.2, 0.58 }, { 0, 1.04 }, { 0.2, 0.58 }, { 0.1, 0.14 } },
+					4
+				),
 				0.06,
 				{ round = 0.02, steps = 1, colour = 0xFF9DB4 }
 			),
 			0,
 			0,
-			0.16
+			0.19
 		)
 		return make.Craft.toon(ear, { unit = 1.2, line = 0.05, strokes = 0, shade = 0.14 })
 	end,

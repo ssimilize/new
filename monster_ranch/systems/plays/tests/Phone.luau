@@ -7,7 +7,6 @@
 		g.Live(seconds, fn?)          frames, with fn before each
 		g.Until(phase, most, fn?) -> seconds
 ]]
-local RobloxMock = require("../../../scripts/runtime/RobloxMock")
 local FRAME = 1 / 20
 
 return function(t, options)
@@ -33,9 +32,16 @@ return function(t, options)
 			or c.globals.game:GetService("Players").LocalPlayer.Character
 		return char:FindFirstChildOfClass("Humanoid")
 	end
+	local steer = o.steer -- a scene has its own: it cannot read the mock of the engine
+	if not steer then
+		local RobloxMock = require("../../../scripts/runtime/RobloxMock")
+		steer = function(one, way)
+			RobloxMock.rawSet(one, "MoveDirection", way)
+		end
+	end
 	function g.Thumb(x, z)
 		local d = math.sqrt(x * x + z * z)
-		RobloxMock.rawSet(human(), "MoveDirection", if d < 0.01 then V3.new() else V3.new(x / d, 0, z / d))
+		steer(human(), if d < 0.01 then V3.new() else V3.new(x / d, 0, z / d))
 	end
 	function g.Row()
 		return w.Row()
