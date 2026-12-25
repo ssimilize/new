@@ -413,7 +413,8 @@ end
 
 function Press:_bounce()
 	local me = self:_me()
-	if not me or self.clock < self.flung then
+	local Mount = self.ctx:Get("Mount")
+	if not me or self.clock < self.flung or not Mount or Mount:Busy() then
 		return
 	end
 	local at = me.Position
@@ -421,7 +422,7 @@ function Press:_bounce()
 		if Rules.spring(at.X - spring.x, at.Z - spring.z, at.Y - spring.y, spring.tall) then
 			self.flung = self.clock + Config.SPRING.again
 			-- A little more than the height asks for: who does not hold jump is pulled down harder at the end.
-			self.ctx:Get("Mount"):Fling(math.sqrt(2.3 * Mounting.GRAVITY * Config.SPRING.high))
+			Mount:Fling(math.sqrt(2.3 * Mounting.GRAVITY * Config.SPRING.high))
 			if spring.piece then
 				spring.piece:Kick("body", "fat", -0.45)
 				spring.piece:Burst("dust", Vector3.new(0, 1, 0), { size = 1.6 })

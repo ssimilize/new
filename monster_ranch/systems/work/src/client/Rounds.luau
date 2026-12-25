@@ -195,6 +195,7 @@ function Rounds:Start(place: string): (boolean, any)
 	local Mount = ctx:Get("Mount")
 	self.On, self.piece, self.worker = place, piece, worker
 	self.clock, self.n, self.good, self.wait, self.over = 0, 0, 0, BEGIN, nil
+	self.pose, self.air, self.fall, self.walk = nil, nil, nil, nil -- nothing of the last round
 	self.seed = (ctx.Player.UserId + workspace:GetServerTimeNow() // 1) % 997
 	self.size, self.x, self.now = worker.row.size, 0, nil
 	self.tempo = Plan.tempo(self.size)
@@ -268,7 +269,7 @@ function Rounds:Stop()
 		self.guest = nil
 	end
 	local Mount = ctx:Get("Mount")
-	if Mount then
+	if Mount and Mount:Busy() == WHY then -- else somebody else carries her by now
 		Mount:Carry(nil)
 		Mount:Give(WHY)
 	end
@@ -612,6 +613,11 @@ function Rounds:Step(dt: number)
 		return
 	elseif self.piece.gone or self.yard.pieces[self.crew:Slot(self.On) or ""] ~= self.piece then
 		self:Stop() -- somebody has put the place away
+		return
+	end
+	local Mount = self.ctx:Get("Mount")
+	if Mount and Mount:Busy() ~= WHY then
+		self:Stop() -- a fight has begun
 		return
 	end
 	self.clock += dt

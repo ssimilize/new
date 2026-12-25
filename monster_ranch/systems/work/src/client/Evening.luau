@@ -89,12 +89,17 @@ function Evening:_put()
 		Icon = "moon",
 		Name = "WorkLantern",
 		On = function()
-			return not self.On and not self.yard.quiet and next(self.crew.rows) ~= nil
+			return not self.On and not self.yard.quiet and not self:_has() and next(self.crew.rows) ~= nil
 		end,
 		Do = function()
 			self:Open()
 		end,
 	})
+end
+
+function Evening:_has(): string?
+	local Mount = self.ctx:Get("Mount")
+	return Mount and Mount:Busy()
 end
 
 function Evening:_clear()
@@ -434,6 +439,10 @@ end
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
 function Evening:Step(dt: number)
+	local has = self:_has()
+	if self.On and has and has ~= "evening" then
+		self:Close() -- a fight has begun: it is no longer mine to show her anything
+	end
 	if self.pick then
 		self.mark -= dt
 		local over = self.mark <= 0 and self:_over(self.pick)

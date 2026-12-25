@@ -146,6 +146,12 @@ function Morning:Step(dt: number)
 	if not self.On then
 		return
 	end
+	local Mount = self.ctx:Get("Mount")
+	local has = Mount and Mount:Busy()
+	if has and has ~= "morning" then
+		self:End() -- a fight has begun
+		return
+	end
 	self.clock += dt
 	local ctx, plan, t = self.ctx, self.plan, self.clock
 	local Stage, Land = ctx.Stage, ctx:Get("Land")
