@@ -53,8 +53,13 @@ for i = 0, many do
 		local dx = (h[(i + 1) * 1000 + j][1] - h[(i - 1) * 1000 + j][1]) / 8
 		local dz = (h[i * 1000 + j + 1][1] - h[i * 1000 + j - 1][1]) / 8
 		local me = h[i * 1000 + j]
-		local slot =
-			Ground.Look((i0 + i) * STEP + 2, (j0 + j) * STEP + 2, me[1], math.max(math.abs(dx), math.abs(dz)), me[2])
+		local slot = Ground.Look(
+			(i0 + i) * STEP + 2,
+			(j0 + j) * STEP + 2,
+			me[1],
+			math.max(math.abs(dx), math.abs(dz)),
+			me[2]
+		)
 		look[i * 1000 + j] = { Palette.Slots[slot][3], 0.93 - 0.28 * (dx * 0.6 + dz * 0.4), me[1] }
 	end
 end
@@ -87,11 +92,17 @@ for cx = math.floor(x0 / Drawn.SIZE), math.floor((x0 + STUDS) / Drawn.SIZE) do
 		for _, tile in if tile then { tile, tile.sewn } else {} do
 			triangles += #tile.faces
 			corners += #tile.places
-			local ox, oz = cx * Drawn.SIZE + 2 + Drawn.SIZE / 2 - x0, cz * Drawn.SIZE + 2 + Drawn.SIZE / 2 - z0
+			local ox, oz =
+				cx * Drawn.SIZE + 2 + Drawn.SIZE / 2 - x0, cz * Drawn.SIZE + 2 + Drawn.SIZE / 2 - z0
 			for _, f in tile.faces do
 				local a, b, c = tile.places[f[1]], tile.places[f[2]], tile.places[f[3]]
 				local ax, ay, bx, by, qx, qy =
-					(a.X + ox) * PX, (a.Z + oz) * PX, (b.X + ox) * PX, (b.Z + oz) * PX, (c.X + ox) * PX, (c.Z + oz) * PX
+					(a.X + ox) * PX,
+					(a.Z + oz) * PX,
+					(b.X + ox) * PX,
+					(b.Z + oz) * PX,
+					(c.X + ox) * PX,
+					(c.Z + oz) * PX
 				local area = (bx - ax) * (qy - ay) - (by - ay) * (qx - ax)
 				if area < 0 then -- seen from above
 					for py = math.max(0, math.ceil(math.min(ay, by, qy))), math.min(wide - 1, math.floor(math.max(ay, by, qy))) do
@@ -108,7 +119,12 @@ for cx = math.floor(x0 / Drawn.SIZE), math.floor((x0 + STUDS) / Drawn.SIZE) do
 									local paint = tile.paints[f[1]]
 										:Lerp(tile.paints[f[2]], w2 / math.max(w1 + w2, 1e-6))
 										:Lerp(tile.paints[f[3]], w3)
-									put(right, at, paint, 0.93 + 0.28 * (up.X * 0.6 + up.Z * 0.4) / math.max(up.Y, 0.2))
+									put(
+										right,
+										at,
+										paint,
+										0.93 + 0.28 * (up.X * 0.6 + up.Z * 0.4) / math.max(up.Y, 0.2)
+									)
 								end
 							end
 						end
@@ -123,7 +139,10 @@ for py = 0, wide - 1 do
 	table.insert(rows, buffer.readstring(left, py * wide * 3, wide * 3))
 	table.insert(rows, buffer.readstring(right, py * wide * 3, wide * 3))
 end
-fs.writeFile(args[4] or "build/labs/drawn.ppm", string.format("P6\n%d %d\n255\n", wide * 2, wide) .. table.concat(rows))
+fs.writeFile(
+	args[4] or "build/labs/drawn.ppm",
+	string.format("P6\n%d %d\n255\n", wide * 2, wide) .. table.concat(rows)
+)
 print(
 	string.format(
 		"%d tiles, %d triangles, %d corners, %.0f ms a tile with drawing",
