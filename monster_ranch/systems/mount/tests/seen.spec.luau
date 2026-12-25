@@ -14,8 +14,8 @@ return function(t)
 		local c = t.ClientHarness.new(h, p)
 		c:Advance(1)
 		local g = { h = h, p = p, c = c, mine = c.kernel:Get("Mount"), ring = c.kernel:Get("Ring") }
-		function g.run(seconds: number)
-			c:Advance(seconds, FRAME)
+		function g.run(seconds: number, dt: number?)
+			c:Advance(seconds, dt or FRAME)
 		end
 		function g.tap(size: number)
 			c.world:Run(function()
@@ -92,7 +92,11 @@ return function(t)
 			sees(g, said, "on foot beside a " .. sizes[1])
 			g.tap(sizes[1])
 			g.tap(sizes[2])
-			g.run(3)
+			for _ = 1, 7 do -- a hill that becomes a kitten has fifty studs to run
+				if g.mine:Afoot() then
+					g.run(1)
+				end
+			end
 			sees(g, said, "called and tapped " .. sizes[2])
 			expect(g.mine:Afoot()).toBe(false)
 			expect(g.mine:Size()).toBe(sizes[2])
@@ -137,7 +141,7 @@ return function(t)
 			brain = "first",
 			cup = 1,
 		}) ~= nil).toBe(true)
-		g.run(1)
+		g.run(1, 0.1)
 		expect(g.ring:Show() ~= nil).toBe(true)
 		for i = 1, 60 do
 			local show = g.ring:Show()
@@ -150,7 +154,7 @@ return function(t)
 					g.c.kernel:Get("Big"):Tap(0) -- always the same: that loses
 				end)
 			end
-			g.run(1)
+			g.run(1, 0.1)
 		end
 		expect(g.ring:Show()).toBe(nil)
 		g.run(1)

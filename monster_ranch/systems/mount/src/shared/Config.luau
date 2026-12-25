@@ -141,7 +141,7 @@ return {
 	LEFT = 1.7, -- studs the hero on a house is left of the middle, the width of a head: one sees where one goes
 	WHOLE = 2.6, -- seconds one sees all of her when she has become a house or a hill
 	REST = 3, -- seconds after a finger has looked around until the eye of one who stands goes back behind him
-	LIFTS = { 0, 14, 28, 42 }, -- degrees the eye may rise to look over what is in its way
+	LIFTS = { 0, 14, 26 }, -- degrees the eye may rise to look over what is in its way; at 42 one saw only the ground, glass is better
 	SEE = 0.15, -- seconds until a thing in the way is seen through
 	GLASS = 0.82, -- and how much
 	BEHIND = 1.1, -- how fast the picture comes round behind her, radians a second at the most
