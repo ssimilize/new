@@ -9,3 +9,4 @@
 - Dreams: server 17 of 17 before today's change; week and lamps written, client never seen since.
 - Open: `Leaderboards.Of(key, users)` in core/server/Adapters (lead), else only friends here or in the top 100 have a lamp.
 - 2026-12-25T01:12:21Z doing: dreams: cheat list 1, 2, 5, 8 closed in code and committed, runs wait for a slot; then Plush pictures and reruns
+- Faults found by the lead's readers, not mended: bugs_server_dreams 1, 2, 5, 6 and midnight 7 (dreams, night); bugs_server_hills 7, 8 and `shelf.Wild` nil in the real game (plush). All in the hand-off, first in order.
