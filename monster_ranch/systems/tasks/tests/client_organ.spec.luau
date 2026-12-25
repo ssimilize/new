@@ -19,15 +19,27 @@ return function(t)
 			local stars = r:Stars()
 			expect(#view.sleepers).toBe(Plan.MANY)
 
-			local function slide(n: number, by: number)
+			-- what happened to that finger, for whoever reads a red line
+			local function slide(n: number, by: number): string
 				local one = view.sleepers[n]
 				c.world.raycastResult = { Instance = one.thing.hit, Position = one.thing.hit.Position }
 				local from = t.Roblox.Vector2.new(400, if by > 0 then 200 else 100)
 				local finger = c:Finger(from)
+				local said = {}
+				local stop = c.kernel:_cue("Big.Held"):Connect(function(key)
+					table.insert(said, `held {key}`)
+				end)
+				local no = c.kernel:_cue("Big.Refused"):Connect(function(key, size, why)
+					table.insert(said, `refused {key} {size} {why}`)
+				end)
+				local on = if finger.Button then finger.Button:GetFullName() else "nothing"
 				c.world.raycastResult = nil
 				finger:Move(from - t.Roblox.Vector2.new(0, by * SLIDE))
 				finger:Up()
 				c:Advance(0.7, FRAME)
+				stop:Disconnect()
+				no:Disconnect()
+				return `button {on}, {table.concat(said, ", ")}`
 			end
 			-- out of the large ones first, then into the small ones
 			for pass = 1, 2 do
@@ -44,18 +56,13 @@ return function(t)
 							Hand:Free(),
 							h:System("Big"):Free(r.p)
 						)
-						slide(n, by)
+						local how = slide(n, by)
 						if view.sleepers[n].size ~= plan.wanted[n] then
-							print(
-								"organ:",
-								before,
-								"then",
-								Hand:Free(),
-								h:System("Big"):Free(r.p),
-								h:System("Big"):Size(now.keys[n])
+							local free, there = h:System("Big"):Free(r.p), h:System("Big"):Size(now.keys[n])
+							error(
+								`{n} is {view.sleepers[n].size}: {before}; {how}; then {Hand:Free()}/{free}, server {there}`
 							)
 						end
-						expect({ n, view.sleepers[n].size }).toEqual({ n, plan.wanted[n] })
 					end
 				end
 			end
