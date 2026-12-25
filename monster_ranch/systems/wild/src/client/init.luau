@@ -313,9 +313,23 @@ end
 local wanted: { any } = {} -- who gets a body next
 
 -- A body costs about 10 ms: one in a frame and never two in a row (engine measured 22 ms when a herd woke).
+-- On a weak phone it is six times that: three a second there, but whoever is right before her never waits (the leaf covers the others).
+local made = 0 -- when the last one was made
+local PAUSE, BESIDE = 0.3, 40
 local function embody()
-	local row = table.remove(wanted, 1)
+	local row, now = wanted[1], ctx:Now()
+	if
+		row
+		and ctx.Prefs.Quality() <= 1
+		and now - made < PAUSE
+		and now >= made
+		and (row.away or 0) > BESIDE
+	then
+		return
+	end
+	table.remove(wanted, 1)
 	if row and not row.body and rows[row.id] == row then
+		made = now
 		bodies += 1
 		row.body = Body.new(ctx, row)
 		row.calm = false
