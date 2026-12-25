@@ -9,7 +9,7 @@
 	  Care:Now(land) -> that row | nil
 	  Care:Need(land, key, kind)          scenes and specs: this one, this need, now
 
-	Lights    in the ring of what is to be done everybody has the same; whatever ends it gives her own back (Big:Play)
+	Lights    in the ring of what is to be done everybody has the same; whatever ends it gives her own back (Big:Play), and she stays as large as she has chosen
 	Pay       STARS a minute of doing something, in full once a care day for each giant, then a tenth and no treats. Whoever has to go is paid on the way out.
 	Flight    fact.take seconds, fact.x, fact.z: that player is held (Mount:Take) and put down there afterwards
 	Cheat     nobody sends anything: where somebody is and how large says the server itself.
@@ -214,7 +214,7 @@ local function leave(player: any)
 	if rings[player] and not Mount:Busy(player) then -- in somebody else's ring by now: his lights are not mine to take
 		rings[player] = nil
 		if not Big:Givers(player) then
-			Big:Play(player, nil, "care")
+			Big:Play(player, nil, "stay") -- she only walked by: nobody changes her size but she
 		end
 	end
 end

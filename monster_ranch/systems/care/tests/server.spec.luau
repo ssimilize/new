@@ -111,6 +111,23 @@ return function(t)
 			expect(w.Big:Givers(p) ~= nil).toBe(true) -- not in a round any more
 		end)
 
+		it("she stays the size she has chosen in the ring when she leaves it", function()
+			local w = World(t)
+			local p = w.players[1]
+			w.h:Advance(0.5)
+			local at, lead = table.clone(w.Mount:Where(p)), w.Mount:Lead(p)
+			w.Mount:Put(p, -900, 0, 900, "spec")
+			w.h:Advance(0.5)
+			w.h:Call(p, "Big.Size", { key = lead, size = 1 })
+			w.Mount:Put(p, at.x, at.y, at.z, "spec")
+			w.h:Advance(1)
+			expect(w.Big:Givers(p)).toBe(nil)
+			w.h:Call(p, "Big.Size", { key = lead, size = 0 }) -- a kitten, by her own wish
+			w.Mount:Put(p, -900, 0, 900, "spec")
+			w.h:Advance(1)
+			expect(w.Big:Size(lead)).toBe(0)
+		end)
+
 		it("chooses one that sleeps, another at sunrise, and puts away what nobody finishes", function()
 			local w = World(t)
 			local h = w.h

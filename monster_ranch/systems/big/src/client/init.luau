@@ -480,30 +480,40 @@ local function fly(key: string, size: number?, was: number?)
 	end
 end
 
--- What the sky lends (a comet, the train, a kite) comes down out of it with a tail and goes up into it again. A player had three lights, then
--- two, then four, and never saw who gave or took them (first long play, 25 December 2026). The others who lend show it themselves.
+-- What the sky lends (a comet, the train, a kite) comes down out of it with a tail and goes up into it again, and so does what a round
+-- gives or takes, in which everybody has the same. A player had three lights, then two, then four, and never saw who gave or took them
+-- (first long play, 25 December 2026). The others who lend show it themselves.
 local SKY = { comet = true, train = true, kite = true }
 local above: { [string]: number }? = nil -- nil: she has just come, what she has she has
-local function heaven(loans: { any })
+local round: any, hers = false, 0 -- which round she is in, and all the lights that are hers in it
+local function heaven(state: any)
 	local was, now = above, {}
 	above = now
-	for _, loan in loans do
+	local all = state.pool or 0
+	for _, loan in state.loans or {} do
+		all += loan.n
 		if loan.sky and loan.key and loan.n > 0 and SKY[string.match(loan.key, "^%a+")] then
 			now[loan.key] = loan.n
 		end
 	end
+	local begins, before = (state.play or false) ~= round, hers
+	round, hers = state.play or false, all
 	local Mount = ctx:Get("Mount")
 	local seen = was and Mount and Mount.Seen and Mount:Seen(ctx.Player.UserId)
 	if not was or not seen then
 		return
 	end
 	local more, less = 0, 0
-	for key, n in now do
-		more += max(n - (was[key] or 0), 0)
-		less += max((was[key] or 0) - n, 0)
-	end
-	for key, n in was do
-		less += if now[key] then 0 else n
+	if begins then -- it counts otherwise now: only what she has more or less than a moment ago
+		more, less = max(all - before, 0), max(before - all, 0)
+	else
+		for key, n in now do
+			more += max(n - (was[key] or 0), 0)
+			less += max((was[key] or 0) - n, 0)
+		end
+		for key, n in was do
+			less += if now[key] then 0 else n
+		end
 	end
 	local me, Sound = ctx.Player.UserId, ctx.Stage.Sound
 	local eye = workspace.CurrentCamera.CFrame
@@ -577,9 +587,13 @@ function Big.Init(context)
 		own = table.clone(sizes or {})
 		differ(was, own)
 	end)
+	ctx.Store:Watch("session.Big", function(state)
+		if state and state.pool then
+			heaven(state)
+		end
+	end)
 	ctx.Store:Watch("session.Big.loans", function(loans)
 		local now = os.clock()
-		heaven(loans or {})
 		for _, loan in loans or {} do
 			if loan.key then
 				mineOnce[loan.key] = now + 100
