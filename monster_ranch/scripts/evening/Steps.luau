@@ -589,11 +589,17 @@ return function(bot, t)
 				bot:Need(Friends:Lead(bot.player) == new, "friends", "she does not ride her new friend")
 				bot:Need(Big:Size(Friends:Key(bot.player, new)) == 2, "big", "the new friend is no house")
 				bot:Need(Big:Size(Friends:Key(bot.player, old)) == 0, "big", "Mama is not a kitten")
-				-- When the light leaves it (she wants it back, or it has not lived enough and hiccups), Mama takes her up again.
+				-- When the light leaves it (she wants it back, or it has not lived enough and hiccups) she stays on it: a tap on a size is a
+				-- size. Once she has played enough Mama takes her up again.
 				bot:Wait(4)
 				bot:Be(0)
 				bot:Need(
-					bot:Wait(3, function()
+					Friends:Lead(bot.player) == new,
+					"story",
+					"a tap on a size puts her on another monster"
+				)
+				bot:Need(
+					bot:Wait(14, function()
 						return Friends:Lead(bot.player) == old
 					end),
 					"story",

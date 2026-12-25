@@ -62,7 +62,10 @@ end
 function Swing:_bites()
 	local Mount = self.ctx:Get("Mount")
 	local seen = Mount and Mount:Seen(self.ctx.Player.UserId)
-	if not seen or self.rides then
+	local row = self.row
+	local far = seen and V(seen.at.X - row.x, 0, seen.at.Z - row.z).Magnitude
+	-- The answer took a moment: she may be a house by now, somebody else may have her, or she has walked on.
+	if not seen or self.rides or not self.shows or far > row.r + 8 or Mount:Size() > 1 or Mount:Busy() then
 		return
 	end
 	local mouth = seen.at + V(0, seen.tall * BITE, 0) - self.top

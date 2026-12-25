@@ -8,7 +8,8 @@
 		                                     from elsewhere, an old save, a scene or a spec never see her light go by itself
 		pour:Do(player) -> boolean           out of her lead into the other one, and she rides that one now. Once in a life
 		pour:Sized(player, key, size)        the light leaves the friend (she wants it back, or it has not lived enough and sinks
-		                                     back): Mama takes her up again
+		                                     back): she stays on it, for a tap on a size does what its picture shows and nothing else
+		pour:Step(player, now)               and when she has changed no size for CALM seconds, Mama takes her up again
 		pour:Came(player)                    she had left in the middle
 	Save   poured = nil | { old, new } while the new one leads | true        Session   pour = true from Open until it is done, or she is
 	                                                                         through her first mouse hole
@@ -19,9 +20,10 @@ local Pour = {}
 Pour.__index = Pour
 
 local HOUSE = 2
+local CALM = 9
 
 function Pour.new(shelf: any): any
-	return setmetatable({ shelf = shelf, up = {} }, Pour)
+	return setmetatable({ shelf = shelf, up = {}, calm = {} }, Pour)
 end
 
 function Pour:_order(player: any, first: string, second: string): boolean
@@ -95,13 +97,16 @@ function Pour:_back(player: any)
 end
 
 function Pour:Sized(player: any, key: string, size: number)
-	if self.up[player] == key and size < HOUSE then
-		self.up[player] = nil
-		self.shelf.ctx:After(0, function() -- not in the middle of what has just made it small
-			if self.shelf.ctx:Section(player) then
-				self:_back(player)
-			end
-		end)
+	if self.calm[player] or self.up[player] == key and size < HOUSE then
+		self.up[player], self.calm[player] = nil, self.shelf.ctx:Exact() + CALM
+	end
+end
+
+function Pour:Step(player: any, now: number)
+	local at = self.calm[player]
+	if at and now >= at and not self.shelf.Mount:Busy(player) then
+		self.calm[player] = nil
+		self:_back(player)
 	end
 end
 
@@ -110,7 +115,7 @@ function Pour:Came(player: any)
 end
 
 function Pour:Gone(player: any)
-	self.up[player] = nil
+	self.up[player], self.calm[player] = nil, nil
 end
 
 return Pour

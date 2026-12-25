@@ -41,7 +41,16 @@ return function(t)
 				expect(w.size(2)).toBe(2)
 				h:Advance(1.2)
 				h:Reject(p, "Story.Pour") -- once
+				h:System("Big"):SetSize(p, "m_" .. p.UserId .. "_2", 1)
+				h:Advance(5)
+				expect(w.lead()).toBe("m2") -- a tap on a size is a size, not another monster under her
 				h:System("Big"):SetSize(p, "m_" .. p.UserId .. "_2", 0)
+				h:Advance(6)
+				expect(w.lead()).toBe("m2") -- she still plays with it
+				w.busy[p] = "ring"
+				h:Advance(6)
+				expect(w.lead()).toBe("m2")
+				w.busy[p] = nil
 				h:Advance(1)
 				expect(w.lead()).toBe("m1")
 				expect(h:Section(p, "Story").poured).toBe(true)
@@ -72,7 +81,7 @@ return function(t)
 			expect(h:Call(p, "Story.Pour")).toBeTruthy()
 			h:System("Friends"):Order(p, { "m2" })
 			h:System("Big"):SetSize(p, "m_" .. p.UserId .. "_2", 1)
-			h:Advance(1)
+			h:Advance(11)
 			expect(w.lead()).toBe("m2")
 			expect(h:Section(p, "Story").poured).toBe(true)
 		end)

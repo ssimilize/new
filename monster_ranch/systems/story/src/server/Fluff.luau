@@ -4,12 +4,13 @@
 
 		The story of the land (Story:Land): done.ruff, .back, .hip, .tail = these three lambs are in the pen again; 1 = all twelve;
 		2 = the one who sleeps on the bag has rolled over onto a softer pillow; 3 = the lights are out of the bag; 4 = counted.
-		Nothing can be lost: lambs she carries when she goes away are in the fur again. Nobody wakes up in here, so nobody says no
+		Nothing can be lost: lambs she carries when she leaves the land are in the fur again, and her phone hears it (session.lambs). Nobody wakes up in here, so nobody says no
 		loudly: a wrong body gets no answer at all.
 
 		local fluff = Fluff.new(shelf)          shelf = { ctx, Story, Big, Mount, Friends }
 		fluff:Do(player, id) -> boolean         ruff, back, hip, tail, pen, pillow, bag, count
 		fluff:Carries(player) -> spot | nil     fluff:Step(player, now)       fluff:Gone(player)
+	Session   lambs = the spot these three on her back are from
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +23,7 @@ local Fluff = {}
 Fluff.__index = Fluff
 
 function Fluff.new(shelf: any): any
-	return setmetatable({ shelf = shelf, carries = {} }, Fluff)
+	return setmetatable({ shelf = shelf }, Fluff)
 end
 
 function Fluff:_is(player: any, place: string, size: number?): boolean
@@ -35,7 +36,13 @@ function Fluff:_is(player: any, place: string, size: number?): boolean
 end
 
 function Fluff:Carries(player: any): string?
-	return self.carries[player]
+	return self.shelf.ctx:Session(player).lambs
+end
+
+function Fluff:_carry(player: any, spot: string?)
+	local ctx = self.shelf.ctx
+	ctx:Session(player).lambs = spot
+	ctx:DirtySession(player, "lambs")
 end
 
 function Fluff:Do(player: any, id: string): boolean
@@ -43,17 +50,17 @@ function Fluff:Do(player: any, id: string): boolean
 	local land = Story:Land(player, LAND)
 	if C.SPOTS[id] then
 		-- Three fit on her back, and only a kitten finds them.
-		if land.done[id] or self.carries[player] or not self:_is(player, id, 0) then
+		if land.done[id] or self:Carries(player) or not self:_is(player, id, 0) then
 			return false
 		end
-		self.carries[player] = id
+		self:_carry(player, id)
 		return true
 	elseif id == "pen" then
-		local three = self.carries[player]
+		local three = self:Carries(player)
 		if not three or not self:_is(player, "pen") then
 			return false
 		end
-		self.carries[player] = nil
+		self:_carry(player, nil)
 		Story:Turn(player, LAND, land.step, three)
 		local done = Story:Land(player, LAND).done
 		for spot in C.SPOTS do
@@ -73,10 +80,15 @@ function Fluff:Do(player: any, id: string): boolean
 	return false
 end
 
-function Fluff:Step(_player: any, _now: number) end
-
-function Fluff:Gone(player: any)
-	self.carries[player] = nil
+function Fluff:Step(player: any, _now: number)
+	if self:Carries(player) then
+		local at = self.shelf.Mount:Where(player)
+		if at and at.land ~= LAND then
+			self:_carry(player, nil)
+		end
+	end
 end
+
+function Fluff:Gone(_player: any) end
 
 return Fluff

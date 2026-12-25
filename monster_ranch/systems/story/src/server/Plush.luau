@@ -14,6 +14,7 @@
 		plush:Do(player, id) -> boolean             thread, needle, pull, ball, slide, swing
 		plush:Step(player, now)                     twice a second: tears, posts, the hole
 	Event Thread { what, n }: "held", "up" (the paw, at tear n), "miss", "catch", "post" (the thread hangs on post n), "plip",
+	"spilt" (she has been out of the land for longer than AWAY: it has slipped out of her hand),
 	"slide" (the patch opens; a moment later she is below it)
 ]]
 
@@ -25,6 +26,7 @@ local Swings = require(script.Parent.Swings)
 local LAND = "plush"
 local BALL, STAR = "s_ball", "s_star"
 local C = Config.PLUSH
+local AWAY = 8 -- seconds: a step over the border and back is nothing
 local FALLS = 0.9 -- seconds between the hop into the patch and the lining
 
 local Plush = {}
@@ -211,7 +213,14 @@ function Plush:Step(player: any, now: number)
 		return
 	end
 	if not at or at.land ~= LAND or not shelf.Story:Did(player, "mama") then
-		self.players[player] = nil
+		local row = self.players[player]
+		if row then
+			row.at, row.away = nil, row.away or now
+			if now - row.away >= AWAY then
+				self.players[player] = nil
+				self:_tell(player, "spilt")
+			end
+		end
 		return
 	end
 	local land = shelf.Story:Land(player, LAND)
@@ -224,7 +233,7 @@ function Plush:Step(player: any, now: number)
 	end
 	local row = self:_row(player)
 	local from = row.at or at
-	row.at = { x = at.x, z = at.z }
+	row.at, row.away = { x = at.x, z = at.z }, nil
 	if land.step == 0 and row.held then
 		self:_chased(player, row, land.done, from, row.at, now)
 	elseif land.step == 1 and land.done.needle then

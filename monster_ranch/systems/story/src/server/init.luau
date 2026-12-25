@@ -13,6 +13,7 @@
 	Session   hands = { what her hands did last, before that }: a word each (shared/Pull)
 	          first = { { id, x, z } }: rows of content/Firsts she could do now, the nearest first (Ahead)
 	          pour = true: the one on the bridge has just come along, and all her light may go into it (Pour)
+	          lambs = nil | "ruff" | "back" | "hip" | "tail": where the three lambs on her back are from (Fluff)
 	Hears     Clouds.Made, Leap.Landed, Big.Sized, Ring.Over, Hold.Given, Friends.Joined, Friends.Team, Tasks.Done, Bag.Got, Home.Placed, Work.Shown, Hills.Over
 	Cheat     Seen: only for films, and it pays nothing. Everything else is heard from the systems where it happened
 
@@ -620,6 +621,7 @@ function Story.Init(context)
 		for _, player in ctx:Players() do
 			bridge(player, now)
 			prints:Step(player)
+			pours:Step(player, now)
 			for _, tale in tales do
 				tale:Step(player, now)
 			end

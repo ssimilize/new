@@ -96,6 +96,8 @@ function Seam:Thread(what: any)
 			self:_sound("surprised", self.at, 0.5)
 			Stage.Fx:Burst("dust", self.at, { size = 8 })
 		end
+	elseif what.what == "spilt" then
+		self.held, self.caught, self.paw, self.post = false, nil, nil, nil
 	elseif what.what == "up" then
 		self.paw = { n = n, t = 0 }
 		self:_sound("rip", self.ground(C.TEARS[n]))

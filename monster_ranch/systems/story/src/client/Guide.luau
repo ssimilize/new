@@ -305,7 +305,11 @@ function Guide:Second(told: boolean, eye: boolean)
 		end
 	end
 	if Hud and Hud.Goal then
-		Hud:Goal(if at and told and not eye then lead.goal else nil)
+		local goal = if at and told and not eye then lead.goal else nil
+		if goal then
+			goal.icon = Pull.icon(goal)
+		end
+		Hud:Goal(goal)
 	end
 end
 

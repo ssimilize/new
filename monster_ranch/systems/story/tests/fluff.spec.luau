@@ -45,6 +45,26 @@ return function(t)
 			me.no("ruff") -- there is nobody left in there
 		end)
 
+		it(
+			"has them in the fur again when she rides out of the land with them, and tells her phone",
+			function()
+				local me = begin()
+				me.be(0, "ruff")
+				me.ask("ruff")
+				expect(me.h:Client(me.p).session.Story.lambs).toBe("ruff")
+				me.w.go(me.p, { x = 0, z = 0 })
+				me.h:Advance(1.5)
+				expect(me.h:Client(me.p).session.Story.lambs).toBe(nil)
+				me.be(0, "pen")
+				me.no("pen")
+				me.be(0, "ruff")
+				me.ask("ruff")
+				me.be(0, "pen")
+				me.ask("pen")
+				expect(me.land().done.ruff).toBe(true)
+			end
+		)
+
 		it("is told to the end in its order, and then the land has a heart more", function()
 			local me = begin()
 			me.be(2, "bag")

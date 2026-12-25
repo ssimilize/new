@@ -27,6 +27,7 @@
 		    have for her ranch and went off for herself (Home:Errand), pulled = profile.Hills.pulls
 		Pull.urgent(goal, next) -> boolean      may this one take her away from that one: a Hill that is awake, her own errand, a body for a while
 		Pull.key(goal) -> string | nil          under this name it counts in state.shown
+		Pull.icon(goal) -> string | nil      the picture of what waits there, for the pointer at the edge of the screen; nil = the light
 		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
 		    global.Hills.wonder, profile.Hills.wonders, global.Dusk.now, profile.Dusk.met: what happens just now and she has never seen
 
@@ -535,6 +536,33 @@ function Pull.key(goal: any): string?
 		elseif goal.id == "over" then nil
 		elseif Config.ById[goal.id] or RANK[goal.id] then nil
 		else goal.id
+end
+
+-- Only what one word would say, too. For all else it is the light she follows.
+local ICONS: { [string]: string } = {
+	bridge = "fight",
+	friend = "fight",
+	champion = "fight",
+	team = "paw",
+	lamp = "paw",
+	place = "home",
+	work = "home",
+	home = "home",
+	eye = "home",
+	cloud = "cloud",
+	show = "camera",
+	["new rival"] = "fight",
+	["new visit"] = "home",
+	["new cloud"] = "cloud",
+	["new law"] = "cloud",
+	["new wonder"] = "camera",
+}
+function Pull.icon(goal: any): string?
+	local what = goal.what
+	return if what and string.sub(what, 1, 5) == "wild "
+		then "paw"
+		elseif goal.id == "home" and string.sub(goal.whom or "", 1, 5) == "gift " then "gift"
+		else ICONS[if what then goal.id .. " " .. what else goal.id]
 end
 
 function Pull.urgent(goal: any, next: any): boolean

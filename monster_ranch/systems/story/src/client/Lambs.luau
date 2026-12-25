@@ -43,7 +43,7 @@ function Lambs.new(ctx: any, parent: Instance, Story: any, spark: any): any
 		things = {},
 		floors = {},
 		time = 0,
-		carries = nil, -- which three are on her back
+		carries = nil, -- which three are on her back: session.Story.lambs
 		count = nil, -- { t, first }
 	}, Lambs)
 end
@@ -296,14 +296,12 @@ function Lambs:_prompts(step: number, done: any)
 	for _, spot in ORDER do
 		ask(spot, step == 0 and not done[spot] and not self.carries and open, spot, "hand", 0, function(ok)
 			if ok then
-				self.carries = spot
 				self.ctx.Stage.Sound:Play("giggle", { at = self:_floor(spot), pitch = 1.6 })
 			end
 		end)
 	end
 	ask("pen", step == 0 and self.carries ~= nil, "pen", "home", nil, function(ok)
 		if ok then
-			self.carries = nil
 			self.ctx.Stage.Sound:Play("cheer", { volume = 0.5 })
 		end
 	end)
@@ -339,6 +337,7 @@ function Lambs:Step(dt: number, feet: Vector3?, tall: number, hour: number)
 		return
 	end
 	self.near = true
+	self.carries = self.ctx.Store:Get("session.Story.lambs")
 	local land = self.Story:Land(LAND)
 	local step, done = land.step, land.done or {}
 	if self.step and self.step < 4 and step >= 4 then

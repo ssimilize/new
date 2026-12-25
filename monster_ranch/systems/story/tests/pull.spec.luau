@@ -477,6 +477,18 @@ return function(t)
 			expect(there.id .. " " .. there.x).toBe("task 40")
 		end)
 
+		it("has a picture only for what one word would say, too", function()
+			local function of(id: string, what: string?, whom: string?): string
+				return Pull.icon({ id = id, what = what, whom = whom }) or "light"
+			end
+			expect(of("bridge") .. of("place") .. of("cloud")).toBe("fighthomecloud")
+			expect(of("home", nil, "gift bo") .. of("home")).toBe("gifthome")
+			expect(of("new", "wild budling") .. of("new", "rival") .. of("new", "stalk")).toBe(
+				"pawfightlight"
+			)
+			expect(of("task") .. of("hole")).toBe("lightlight")
+		end)
+
 		it("shows the cord of a land before a new family, and after what lies right before her", function()
 			local function go(more: any): string
 				local s =

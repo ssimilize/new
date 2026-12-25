@@ -91,6 +91,31 @@ return function(t)
 			expect(me.heard()).toBe("miss1")
 		end)
 
+		it(
+			"keeps the thread over the border for a moment, and says so when it has slipped out of her hand",
+			function()
+				local me = begin()
+				local elsewhere = { x = 0, z = 0 }
+				me.be(1)
+				me.go(C.END)
+				me.ask("thread")
+				me.go(elsewhere)
+				me.h:Advance(3)
+				me.go(C.TEARS[1])
+				expect(me.heard()).toBe("up1")
+				me.h:Advance(3)
+				expect(me.heard()).toBe("catch1")
+				me.go(elsewhere)
+				me.h:Advance(9)
+				expect(me.heard()).toBe("spilt0")
+				me.go(C.TEARS[1])
+				me.no("thread") -- it lies where it was at the beginning
+				me.go(C.END)
+				me.ask("thread")
+				expect(me.heard()).toBe("held0")
+			end
+		)
+
 		it("catches whoever runs away from the paw", function()
 			local me = begin()
 			me.be(1)
