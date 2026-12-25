@@ -14,7 +14,6 @@ local Config = require(Shared.Config)
 local Room = require(Shared.Room)
 local Tasks = Players.LocalPlayer.PlayerScripts.Systems.Tasks
 local Ghost = require(Tasks.Ghost)
-local Walls = require(Tasks.Walls)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
 local L, H, T, D = Room.LONG, Room.HALF, Room.TALL, Room.DOOR
@@ -39,7 +38,8 @@ local WAGONS = {
 	stoker = "Stoker",
 }
 
-function Inside.Names(see: any): { string }
+-- kinds: before anybody is in there, so that everything is made when she steps in
+function Inside.Names(see: any, kinds: { string }?): { string }
 	local list = {
 		"train/in_wall",
 		"train/in_floor",
@@ -51,7 +51,7 @@ function Inside.Names(see: any): { string }
 		"train/in_sky",
 		table.unpack(PASS[see.land]),
 	}
-	for _, kind in see.inside.kinds do
+	for _, kind in kinds or see.inside.kinds do
 		for _, name in (require :: any)(script.Parent.Wagons[WAGONS[kind]]).Names do
 			table.insert(list, name)
 		end
@@ -75,27 +75,10 @@ function Inside.new(ctx: any, see: any): any
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "TrainInside"
 	self.folder.Parent = workspace
-	local boxes = {
-		{ -H - 3, H + 3, -4, 0, -3, WHOLE + 3 },
-		{ -H - 3, H + 3, T, T + 3, -3, WHOLE + 3 },
-		{ -H - 3, -H + 0.4, 0, T, -3, WHOLE + 3 },
-		{ H - 0.4, H + 3, 0, T, -3, WHOLE + 3 },
-		{ -H, H, 0, T, -3, 0.4 },
-		{ -H, H, 0, T, WHOLE, WHOLE + 3 },
-	}
-	for n = 1, 3 do
-		local z = Room.start(n + 1)
-		table.insert(boxes, { -H, -D / 2, 0, T, z - 0.8, z + 0.8 })
-		table.insert(boxes, { D / 2, H, 0, T, z - 0.8, z + 0.8 })
-		table.insert(boxes, { -D / 2, D / 2, D, T, z - 0.8, z + 0.8 })
-	end
-	self.walls = Walls.new(self.base, boxes)
-	self.shut = {}
-	for n = 1, 3 do
-		local z = Room.start(n + 1)
-		self.shut[n] = Walls.new(self.base, { { -D / 2, D / 2, 0, D, z - 1, z + 1 } })
-		self.shut[n].parts[1].CanCollide = see.inside.room <= n
-	end
+	self.open = see.inside.room
+	ctx:Get("Mount"):World(Room.world(see.land, function()
+		return self.open
+	end))
 	for n = 1, 5 do
 		local at = self.base * V(0, 0, (n - 0.5) * WHOLE / 5)
 		ctx:Get("Land"):Roof(
@@ -307,14 +290,11 @@ function Inside:Step(dt: number, see: any, now: number)
 		self.ctx.Stage.Fx:Burst("stars", at, { size = 2.4 })
 		self.ctx.Stage.Buzz("light")
 	end
-	self.now, self.room = see.inside, open
+	self.now, self.room, self.open = see.inside, open, open
 	local _, z = self:Me(1)
 	local here = Room.at(z)
 	for n = 1, Room.N do
 		local want = n <= open and math.abs(n - here) <= 1
-		if n < 4 then
-			self.shut[n].parts[1].CanCollide = open <= n
-		end
 		if want and not self.rooms[n] then
 			self:_room(n)
 		elseif self.rooms[n] and not want then
@@ -389,10 +369,7 @@ function Inside:Destroy()
 	for _, it in self.still do
 		Kit:Drop(it)
 	end
-	for _, shut in self.shut do
-		shut:Destroy()
-	end
-	self.walls:Destroy()
+	self.ctx:Get("Mount"):World(nil)
 	self.light:Release(0.4)
 	if self.door then
 		self.door()

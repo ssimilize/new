@@ -101,7 +101,7 @@ return function(s)
 	s:Step(14)
 	local left = f.h.kernel.State:GlobalRoot("Train").left
 	if left then
-		local base = CFrame.new(left.x, d.Land:Height(left.x, left.z), left.z)
+		local base = f:Base(left.x, left.z)
 		f:At(base, { 22, 13, 22 }, { 0, 4, 0 }, 55)
 		s:Step(0.5)
 		s:Shot("16 his hat stays")

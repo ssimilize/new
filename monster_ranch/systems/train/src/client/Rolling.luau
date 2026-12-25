@@ -12,6 +12,7 @@ local Config = require(Shared.Config)
 local Ease = require(ReplicatedStorage.Packages.Ease)
 local Run = require(Shared.Run)
 local Way = require(Shared.Way)
+local Plan = require(Shared.Plan)
 local Pop = require(script.Parent.Pop)
 
 local V, CF, TURN = Vector3.new, CFrame.new, CFrame.Angles
@@ -397,6 +398,13 @@ function Rolling:Step(dt: number, see: any, now: number)
 		return
 	end
 	self.time += dt
+	if self.time > (self.asked or 0) and see.phase == "rides" then
+		self.asked = self.time + 8
+		self.ctx.World.Kit:Expect(
+			require(script.Parent.Inside).Names(see, see.kinds or Plan.kinds(see.seed)),
+			12
+		)
+	end
 	local s, v = Run.at(see.run, now)
 	-- The word of the server comes a little late: he slides there instead of jumping.
 	if self.run ~= see.run.at and self.s then

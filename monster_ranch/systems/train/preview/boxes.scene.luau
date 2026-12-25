@@ -14,7 +14,7 @@ return function(s)
 		return
 	end
 	local row = box.rows[1]
-	local base = CFrame.new(row.x, d.Land:Height(row.x, row.z), row.z)
+	local base = f:Base(row.x, row.z)
 	d:Go(row.x + 14, row.z + 34)
 	d:Size(1)
 	s:Step(2)
@@ -22,7 +22,7 @@ return function(s)
 	s:Step(1)
 	s:Shot("1 the village of matchboxes")
 	local at = f.c.kernel:Get("Train"):Part("Left").rows[1].at
-	f:At(CFrame.new(at.Position), { 11, 7, 15 }, { 0, 4.5, 0 }, 45)
+	f:At(f:Base(at.X, at.Z), { 11, 7, 15 }, { 0, 4.5, 0 }, 45)
 	s:Step(0.6)
 	s:Shot("2 he holds up his house")
 	f:Eyes()

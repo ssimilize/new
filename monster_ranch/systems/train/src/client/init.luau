@@ -49,9 +49,14 @@ local function drop(name: string)
 	end
 end
 
-local function make(name: string, ...)
+local waits: { [string]: number } = {} -- since when a part waits for its shapes
+
+-- patience = after so many seconds it comes with plain shapes: better than nothing at all under her feet
+local function make(name: string, patience: number, ...)
 	local Module = (require :: any)(script[name])
-	if ctx.World.Kit:Expect(Module.Names(...)) then
+	waits[name] = waits[name] or os.clock()
+	if ctx.World.Kit:Expect(Module.Names(...)) or os.clock() - waits[name] > patience then
+		waits[name] = nil
 		parts[name] = Module.new(ctx, ...)
 	end
 end
@@ -113,7 +118,7 @@ local function step(dt: number)
 	local eye = ctx:Get("Mount"):Place()
 	local here = eye and eye.Position or workspace.CurrentCamera.CFrame.Position
 	if inside and not parts.Inside then
-		make("Inside", see)
+		make("Inside", 0.6, see)
 	elseif parts.Inside and (not inside or parts.Inside.of ~= see.at) then
 		drop("Inside")
 	end
@@ -124,7 +129,7 @@ local function step(dt: number)
 		if parts.Rolling and (inside or parts.Rolling.of ~= see.at or far > GONE) then
 			drop("Rolling")
 		elseif not parts.Rolling and not inside and far < NEAR then
-			make("Rolling", see)
+			make("Rolling", 20, see)
 		end
 	else
 		signs(false, nil, nil, 0, now)
@@ -137,7 +142,7 @@ local function step(dt: number)
 	if parts.Left and (not close or parts.Left.of ~= left.till) then
 		drop("Left")
 	elseif close and not parts.Left then
-		make("Left", left)
+		make("Left", 20, left)
 	end
 	for _, part in parts do
 		part:Step(dt, see, now)

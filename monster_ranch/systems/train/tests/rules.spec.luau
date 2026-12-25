@@ -272,6 +272,17 @@ return function(t)
 			end
 		)
 
+		it("walls hold, doors only as long as they are shut, and through an open one goes a horse", function()
+			local x, z = Room.push(30, 20, 3, 1)
+			expect(x < Room.HALF and x > 5 and z == 20).toBe(true)
+			local line = Room.start(2)
+			expect(select(2, Room.push(0, line - 0.5, 3, 1)) < line - 3).toBe(true)
+			expect({ Room.push(0, line - 0.5, 3, 2) }).toEqual({ 0, line - 0.5, 0 })
+			expect(select(2, Room.push(8, line - 0.5, 3, 2)) < line - 3).toBe(true)
+			expect(select(2, Room.push(8, line + 0.5, 3, 2)) > line + 3).toBe(true)
+			expect(select(2, Room.push(0, -9, 3, 1)) > 0).toBe(true)
+		end)
+
 		it("upside: a table and a skylight take turns, never the same twice", function()
 			for seed = 1, 20 do
 				local state = Plan.KINDS.upside.new(t.Package("Rng").new(seed))
