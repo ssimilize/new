@@ -2,7 +2,6 @@
 -- python tools/shot.py home/umble --strip 3 --size 568x320
 return function(s)
 	local Set = require("./Set")
-	local Giant = require(game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Walk.Giant)
 	local set = Set.new(s, { "hills", "walk" }, function(h, p)
 		local Home = h:System("Home")
 		for _, one in { { "toon/cottage", 10, 2 }, { "decor_tree", -14, 8 }, { "decor_fountain", 0, 14 } } do
@@ -13,6 +12,7 @@ return function(s)
 		save.seen.friend = true
 	end, 13)
 	local h, p = set.h, set.p
+	local Giant = require(game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Walk.Giant) -- there only once the set stands
 	set.real:Size(0)
 	set.s.Core.World.Kit:Ready(Giant.Names(true), 90)
 	local frame = set.home:Yard().plot
