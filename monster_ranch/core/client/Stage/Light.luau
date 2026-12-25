@@ -6,6 +6,7 @@
 		light:Which() -> look            the one it has now or is on its way to: whoever borrows the sky gives it back with it
 		light:Push("fever", nil, 0.6) -> handle       lays Looks.Changes.fever over it (storm, birth, morning, dark), or
 		light:Push("mine", { exposure = -1 }, 0.6)    your own numbers; handle:Release(seconds)
+		handle:To(0.3, 1)                only so much of it lies over the look, 0 to 1 (a shade one walks into); seconds for all of it
 		light:Push("burn", { exposure = 1 }, 0.02):Release(0.5)      a flash: all of it at once, gone in half a second
 		light:Hours(function(look) -> look)     the hour and the weather of a wide land (systems/land/src/shared/Air): asked twice a
 		                                 second, under all pushes, instead of the slow day of a look. nil: the look itself again. A look may
@@ -125,6 +126,12 @@ function Light:Push(name: string, change: any?, seconds: number?): any
 		end
 		push.goal, push.speed = 0, 1 / math.max(out or 0.6, 0.01)
 		self:_wake()
+	end
+	function handle.To(_, share: number, all: number?)
+		if push.goal ~= share then
+			push.goal, push.speed = share, 1 / math.max(all or 0.6, 0.01)
+			self:_wake()
+		end
 	end
 	handle.Destroy = handle.Release
 	return handle

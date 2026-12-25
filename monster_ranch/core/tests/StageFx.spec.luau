@@ -391,6 +391,23 @@ return function(t)
 			expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
 		end)
 
+		it("lays only so much of a change over a look as it is told", function()
+			local c, Stage = client()
+			Stage.Light:Look("moon", 0)
+			c:Advance(0.2)
+			local exposure = Stage.Light.Now.exposure
+			local shade = Stage.Light:Push("shade", { exposure = exposure - 1 }, 0.3)
+			shade:To(0.5, 0.3)
+			c:Advance(0.5, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(exposure - 0.5, 0.001)
+			shade:To(1, 0.3)
+			c:Advance(0.5, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(exposure - 1, 0.001)
+			shade:Release(0.2)
+			c:Advance(0.4, 1 / 30)
+			expect(Stage.Light.Now.exposure).toBeNear(exposure, 0.001)
+		end)
+
 		it(
 			"shows a flash that is let go in the same frame, and a slow change that was let go not at all",
 			function()
