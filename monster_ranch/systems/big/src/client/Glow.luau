@@ -9,7 +9,8 @@
 		light:Show(share)                               0 gone .. 1 there
 		light:Tail(on)                                  a ribbon of light behind it, for as long as it flies
 		light:Stop()                                    back into the pool
-		glow:Lamp(name, at | nil, reach?, bright?)      real light that falls on what is around: LAMPS of them, the first come
+		glow:Lamp(name, at | nil, reach?, bright?)      real light that falls on what is around: LAMPS of them, the first come;
+		                                                by day a fifth of `bright` (Light.falls)
 		glow:Step(dt)     glow:Count() -> lights that are out
 
 	A light is a part that is not seen, with a picture that always looks at the eye: the glow, which turns, and the light before it. A
@@ -349,8 +350,12 @@ function Glow:Lamp(name: string, at: Vector3?, reach: number?, bright: number?)
 	if reach and math.abs(reach - lamp.light.Range) > 0.5 then
 		lamp.light.Range = min(reach, 60)
 	end
-	if bright and math.abs(bright - lamp.light.Brightness) > 0.05 then
-		lamp.light.Brightness = bright
+	if bright then
+		local now = self.ctx.Stage.Light.Now
+		bright *= if now then Light.falls(now.bright) else 1
+		if math.abs(bright - lamp.light.Brightness) > 0.02 then
+			lamp.light.Brightness = bright
+		end
 	end
 end
 

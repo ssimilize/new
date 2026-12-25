@@ -8,6 +8,7 @@
 		Light.HANDS                                { false = gold, colours }: the glow of the first hand in a thing, the second ..
 		Light.CORE_WIDE, RIM_WIDE, HALO_WIDE       shares of the diameter of the light
 		Light.BREATH                               seconds of one breath; Light.TURN degrees a second of the rays
+		Light.falls(sun) -> share                  how much of its shine one sees on the grass under a sun of this strength (Stage.Light.Now.bright)
 		Light.orb(x, y) -> r, g, b, alpha          the light itself in a square from -1 to 1, y up; its edge is a circle of radius ORB
 		Light.glow(x, y) -> r, g, b, alpha         what shines around it; the edge of the light is a circle of radius 1 / HALO_WIDE
 
@@ -48,6 +49,12 @@ end
 local function smooth(from: number, to: number, x: number): number
 	local k = clamp((x - from) / (to - from), 0, 1)
 	return k * k * (3 - 2 * k)
+end
+
+-- From morning to evening (3.3 to 4.5) a fifth: more burns the lawn to a neon green.
+-- At dusk half, under the moon (2.5), in a thunderstorm (2) and in a cave all of it.
+function Light.falls(sun: number): number
+	return 1 - 0.8 * smooth(2.6, 3.2, sun)
 end
 
 function Light.orb(x: number, y: number): (number, number, number, number)

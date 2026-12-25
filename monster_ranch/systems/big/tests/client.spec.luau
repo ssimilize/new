@@ -144,6 +144,25 @@ return function(t)
 		end)
 	end)
 
+	it("her lights shine on the grass at night, by day they leave it green", function()
+		local w = game(1, 12)
+		local Land = w.h:System("Land")
+		Land:SetWeather("toon", "clear", 1e5)
+		local function shine(hour: number): number
+			w.h:Advance((hour - Land:Hour()) % 24 * 60)
+			w.c:Advance(4)
+			for _, lamp in w.c.world.workspace.Glow:GetDescendants() do
+				if lamp:IsA("PointLight") and lamp.Enabled then
+					return lamp.Brightness
+				end
+			end
+			error("no lamp")
+		end
+		local noon, night = shine(12), shine(23)
+		expect(noon < 0.45).toBe(true)
+		expect(night > noon * 4).toBe(true)
+	end)
+
 	it("a slow line: her body changes at once, and what the server refuses goes back softly", function()
 		local w = game(1, 4, { network = { lag = 0.4 } })
 		w.c.world:Run(function()
