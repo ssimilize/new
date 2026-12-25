@@ -3,22 +3,24 @@
 -- the ground is level for 50 studs around. The words: shared/Things.luau (at and on). A line starting with "or" takes turns with the
 -- one before it from side to side.
 return {
-	-- A pond with a king in it.
+	-- A pond with a king in it, and a slide that ends in his water.
 	[[
 at pond 0,-6 x1.7
 on frog_king -2.6,0.7,2.4 x0.9 turn20 breathe0.05
+at decor_slide 0,-33 x1.6
 at lily 19,14 x1.6
 at lily 9,23 x1.9
 at lily -6,25 x1.5
 at daisies -26,8 x1.6
 at daisies_blue 27,-14 x1.4
 ]],
-	-- A carpet of flowers to roll in.
+	-- A carpet of flowers to roll in; the tree beside it has hay fever, and apples.
 	[[
 at carpet_heart 0,0 x0.8 y0.35 flat
 or carpet_paw
 or carpet_rainbow
 or carpet_daisy
+at decor_tree 24,-26 x2
 ]],
 	-- Two swings that look over the seam.
 	[[
