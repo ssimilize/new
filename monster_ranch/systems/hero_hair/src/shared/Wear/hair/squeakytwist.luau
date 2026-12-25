@@ -23,6 +23,56 @@ local TAIL = {
 }
 local FAT = { 0.21, 0.26, 0.25, 0.21 }
 
+-- What both halves need: a place on her head, and a sausage.
+local function kit(w: any): (any, any, any, any)
+	local c, HEAD = w.colours, w.M.head
+	local far, near = w.far, w.Head.near
+	local _, whole = Act.heap(w, { quick = 14, much = 0.45 })
+	local light = Tone.mix(w, OWN, c.hair, 0xFFFFFF, 0.72)
+	-- On her head, `out` above the skin: across = degrees to her right, along = degrees from the brow over the top to the nape.
+	local function skin(way: Vector3, out: number): Vector3
+		local low, high = 0.3, 1.8
+		for _ = 1, 16 do
+			local m = (low + high) / 2
+			local p = way * m
+			if near(p.X, p.Y, p.Z) < out then
+				low = m
+			else
+				high = m
+			end
+		end
+		return way * low
+	end
+	local function on(across: number, along: number, out: number): Vector3
+		local a, b = rad(across), rad(along)
+		return skin(V(sin(a), cos(a) * sin(b), -cos(a) * cos(b)), out)
+	end
+	local function sausage(list: { any }, name: string, bind: any, odd: boolean)
+		local places, r = Foil.links(list)
+		for i, p in places do
+			places[i] = HEAD + p
+		end
+		w:Put(
+			Foil.twist(w, places, r, {
+				colour = if odd then c.tip else c.hair,
+				light = light,
+				sides = if far then 5 else 9,
+				ink = if far then 4 else 6,
+			}),
+			{
+				name = name,
+				bind = bind,
+				home = "neck",
+				line = 0.03,
+				thin = false,
+				tones = { tint = Foil.tone },
+				far = true,
+			}
+		)
+	end
+	return on, skin, sausage, whole
+end
+
 return {
 	id = "squeakytwist",
 	slot = "hair",
@@ -33,51 +83,8 @@ return {
 	line = { front = 0.7, side = 0.3, shade = 0.12 },
 	cap = { back = -0.72, lift = 0.05, cell = 0.24, ink = false, ring = 200, ears = false },
 	back = function(w, _hair)
-		local c, HEAD = w.colours, w.M.head
-		local far, near = w.far, w.Head.near
-		local _, whole = Act.heap(w, { quick = 14, much = 0.45 })
-		local light = Tone.mix(w, OWN, c.hair, 0xFFFFFF, 0.72)
-		-- On her head, `out` above the skin: across = degrees to her right, along = degrees from the brow over the top to the nape.
-		local function skin(way: Vector3, out: number): Vector3
-			local low, high = 0.3, 1.8
-			for _ = 1, 16 do
-				local m = (low + high) / 2
-				local p = way * m
-				if near(p.X, p.Y, p.Z) < out then
-					low = m
-				else
-					high = m
-				end
-			end
-			return way * low
-		end
-		local function on(across: number, along: number, out: number): Vector3
-			local a, b = rad(across), rad(along)
-			return skin(V(sin(a), cos(a) * sin(b), -cos(a) * cos(b)), out)
-		end
-		local function sausage(list: { any }, name: string, bind: any, odd: boolean)
-			local places, r = Foil.links(list)
-			for i, p in places do
-				places[i] = HEAD + p
-			end
-			w:Put(
-				Foil.twist(w, places, r, {
-					colour = if odd then c.tip else c.hair,
-					light = light,
-					sides = if far then 5 else 9,
-					ink = if far then 4 else 6,
-				}),
-				{
-					name = name,
-					bind = bind,
-					home = "neck",
-					line = 0.03,
-					thin = false,
-					tones = { tint = Foil.tone },
-					far = true,
-				}
-			)
-		end
+		local HEAD, far = w.M.head, w.far
+		local on, skin, sausage, whole = kit(w)
 		-- ── Over the head ──
 		for row = -3, 3 do
 			local across = row * 25
@@ -104,15 +111,17 @@ return {
 			local middle = skin(V(side, -0.06, -0.01).Unit, 0.13)
 			sausage({ { a, b, 0.165, middle - (a + b) / 2 } }, "sidelock", whole(HEAD + a), false)
 		end
-		-- ── The fringe: three short ones, side by side over the brow ──
+	end,
+	front = function(w, _hair)
+		local c, HEAD, far = w.colours, w.M.head, w.far
+		local on, _, sausage, whole = kit(w)
+		-- ── The fringe: three short ones, side by side over the brow (here and not in the back: there they came through the
+		-- fringe of whoever wears another front) ──
 		for i = -1, 1 do
 			local a, b = on(i * 27, 58, 0.1), on(i * 33, 27, 0.12)
 			sausage({ { a, b, 0.135, (a + b).Unit * 0.08 } }, "fringe", whole(HEAD + a), i == 0)
 		end
-	end,
-	front = function(w, _hair)
 		-- ── The pigtails: they pull upwards. Each piece is a cork on the one before ──
-		local c, HEAD, far = w.colours, w.M.head, w.far
 		local list = {}
 		for side = 1, -1, -2 do
 			for i = 1, 3 do
