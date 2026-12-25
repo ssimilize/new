@@ -76,7 +76,7 @@ return function(t)
 
 	describe("Home, waking", function()
 		it(
-			"tells one after the other, gives the hands back, and a light stays until she was there",
+			"tells of one thing, lights the others, gives the hands back, and a light stays until she was there",
 			function()
 				local h, at = boot()
 				local Home = h:System("Home")
@@ -113,15 +113,106 @@ return function(t)
 				expect(wake.On).toBe(true)
 				c:Advance(10, FRAME)
 				expect(wake.On).toBe(false)
-				table.sort(told)
+				expect(#told).toBe(1) -- one voice
 				expect(told[1]).toBe("egg rock")
-				expect(told[2]).toBe("mill ring")
 				expect(lights(yard.folder)).toBe(4) -- and the two scenes of the night
 				c.character.PrimaryPart.CFrame = frame * CFrame.new(-20, 3, -8)
 				c:Advance(0.5, FRAME)
 				expect(lights(yard.folder)).toBe(3)
 				c:Advance(2, FRAME)
 				expect(wake.On).toBe(false) -- once is enough
+			end
+		)
+
+		it(
+			"only shines when the work has had its own film, and is quick when nothing has happened",
+			function()
+				local h, at = boot()
+				local p = h:Join()
+				at[p.UserId] = { x = 0, y = 0, z = 0 }
+				h:Advance(1)
+				local c = t.ClientHarness.new(h, p)
+				local home = c.kernel:Get("Home")
+				c:Advance(0.5, FRAME)
+				local frame = Rules.frame(home:Mine())
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(0, 3, 40)
+				local yard = home:Yard(p.UserId)
+				local wake, told = yard.extras.wake, 0
+				yard.ctx.Cue:Subscribe("Home.Tells", function()
+					told += 1
+				end)
+				c:Advance(8, FRAME)
+				local real = yard.ctx.Get
+				local film: any = { works = {} }
+				local store = yard.ctx.Store.Get
+				yard.ctx = setmetatable({
+					Get = function(self, name)
+						return if name == "Work" then {} else real(self, name)
+					end,
+					Store = setmetatable({
+						Get = function(self, path)
+							if path == "session.Work.morning" then
+								return film
+							elseif path == "session.Home.morning" then
+								return { { name = "egg", x = 0, z = 0 }, { name = "mill", x = 9, z = 0 } }
+							end
+							return store(self, path)
+						end,
+					}, { __index = yard.ctx.Store }),
+				}, { __index = yard.ctx })
+				wake.ctx, wake.seen = yard.ctx, nil
+				c:Advance(1, FRAME)
+				expect(wake.On or lights(yard.folder) > 0).toBe(false) -- it lets the film of the work go first
+				film = nil
+				c:Advance(0.5, FRAME)
+				expect(wake.On).toBe(false)
+				expect(lights(yard.folder)).toBe(2)
+				expect(told).toBe(0)
+			end
+		)
+
+		it(
+			"runs to her from the whole ranch when she was away for days, and drops what it was doing",
+			function()
+				local h, at = boot()
+				local p = h:Join()
+				at[p.UserId] = { x = 0, y = 0, z = 0 }
+				h:Advance(1)
+				local c = t.ClientHarness.new(h, p)
+				local home = c.kernel:Get("Home")
+				c:Advance(0.5, FRAME)
+				local frame = Rules.frame(home:Mine())
+				c.character.PrimaryPart.CFrame = frame * CFrame.new(0, 3, 44)
+				local yard = home:Yard(p.UserId)
+				friends(yard)
+				c:Advance(6, FRAME)
+				local folk, pranks = yard.extras.folk, yard.extras.pranks
+				local names = { "m4", "m5" }
+				c.world:Run(function()
+					pranks:_begin(3, { id = "doll", who = names, x = 0, z = 16 })
+				end)
+				pranks._sync = function() end
+				c:Advance(1, FRAME)
+				expect(folk.all.m4.held).toBe(true)
+				local far = folk.all.m6
+				c.world:Run(function()
+					far.critter:Place(frame * CFrame.new(0, 0, -40)) -- at the other end
+					h:Session(p, "Home").missed = 1
+					h.kernel.State:Dirty(p, { "session", "Home", "missed" })
+				end)
+				c:Advance(0.3, FRAME)
+				c.world:Run(function()
+					yard.extras.wake:_run()
+				end)
+				expect(folk.all.m4.held).toBeNil()
+				expect(pranks.all[3] ~= nil).toBe(true) -- what they have built stands there
+				c:Advance(12, FRAME)
+				local me = c.character.PrimaryPart.Position
+				for _, name in { "m4", "m5", "m6" } do
+					local way = folk.all[name].critter.place.Position - me
+					expect(math.sqrt(way.X ^ 2 + way.Z ^ 2) < 16).toBe(true)
+				end
+				expect(c:Problems()).toEqual({})
 			end
 		)
 

@@ -59,6 +59,14 @@ local function large(row: any): number
 	return row.size or row.body or 0
 end
 
+-- On its head.
+function Folk:_present(one: any)
+	one.present = self.ctx.World.Kit:Put("toon/home_present", one.critter.place, {
+		parent = self.yard.folder,
+		scale = math.clamp(one.studs / STUDS * 0.5, 0.6, 2.6),
+	})
+end
+
 function Folk:_enter(name: string, row: any, index: number)
 	local size = large(row)
 	local studs = if row.size or size > 0 then Big.SIZES[size + 1].studs else STUDS
@@ -99,10 +107,7 @@ function Folk:_enter(name: string, row: any, index: number)
 		state = "looks",
 	}
 	if row.gift then
-		one.present = self.ctx.World.Kit:Put("toon/home_present", CFrame.new(at), {
-			parent = self.yard.folder,
-			scale = math.clamp(studs / STUDS * 0.5, 0.6, 2.6),
-		})
+		self:_present(one)
 	end
 	self.all[name] = one
 	self:_aboard(one, self.yard.plot)
@@ -188,7 +193,7 @@ function Folk:_sync(at: Vector3)
 					one.critter:Resize(one.studs, 0.6)
 				end
 			end
-			if not row.gift and one.present then
+			if not row.gift and not one.kept and one.present then
 				self.ctx.World.Kit:Drop(one.present)
 				one.present = nil
 			end
@@ -210,9 +215,11 @@ function Folk:_sync(at: Vector3)
 	end
 end
 
+local HURRY = 14 -- studs a second, for who comes from the other end of the ranch: she has been away for days
+
 local function run(one: any, to: Vector3, clock: number, done: () -> ())
 	one.state, one.next = "walks", clock + 12
-	one.critter:WalkTo(to, { speed = "run" }):Then(function(cut)
+	one.critter:WalkTo(to, { speed = if one.called == "all" then HURRY else "run" }):Then(function(cut)
 		if not cut and one.state == "walks" then
 			done()
 		end
@@ -274,8 +281,15 @@ function Folk:_idle(one: any, at: Vector3)
 	if me.Magnitude > 90 then
 		one.met = false
 	end
-	local meets = one.called or one.row.gift or one.row.size and not one.met
-	if meets and yard.own and one.size < 2 and me.Magnitude < COME and not self.ctx:Get("Home"):Placing() then
+	local meets = one.called or one.row.gift or one.kept or one.row.size and not one.met
+	local reach = if one.called == "all" or one.kept then 90 else COME
+	if
+		meets
+		and yard.own
+		and one.size < 2
+		and me.Magnitude < reach
+		and not self.ctx:Get("Home"):Placing()
+	then
 		one.asleep = false
 		local side, before = beside(at, here)
 		if me.Magnitude > 5 + one.studs or before then
@@ -343,7 +357,13 @@ function Folk:Greet(name: string): (boolean, any)
 		return false, "Not just now."
 	end
 	self.busy = true
-	local ok, news = ctx.Net:Request(if one.row.gift then "Greet" else "Feed", { guest = name })
+	local ok, news
+	if one.kept then
+		ok, news = ctx.Net:Request("Kept")
+		news = if ok then { likes = 3, gift = news.gift } else news
+	else
+		ok, news = ctx.Net:Request(if one.row.gift then "Greet" else "Feed", { guest = name })
+	end
 	self.busy = false
 	if not ok then
 		ctx.UI.Toast({ Text = tostring(news), Icon = "gift", Kind = "bad" })
@@ -381,12 +401,13 @@ function Folk:_ask(at: Vector3)
 	local treats, best, found = self:_treats(), 11, nil
 	for name, one in self.all do
 		local far = ((one.critter.place.Position - at) * Vector3.new(1, 0, 1)).Magnitude - one.studs * 0.4
-		local wants = one.row.gift or treats and not one.row.size and not one.row.fed
+		local wants = one.row.gift or one.kept or treats and not one.row.size and not one.row.fed
 		if wants and far < best then
 			best, found = far, name
 		end
 	end
-	local icon = if found and self.all[found].row.gift then "gift" else "bowl"
+	local gives = found and (self.all[found].row.gift or self.all[found].kept)
+	local icon = if gives then "gift" else "bowl"
 	if (self.offer and self.offer.name) == found and (not found or self.offer.icon == icon) then
 		return
 	end
@@ -464,11 +485,53 @@ function Folk:Free(one: any)
 	end
 end
 
--- The bell at the gate: all who live here look up and come.
-function Folk:Called()
+-- The bell at the gate: all who live here look up and come. all = from the whole ranch, and who is too large for it cheers.
+function Folk:Called(all: boolean?)
 	for _, one in self.all do
 		if not one.guest and not one.deck and not one.held and not one.cover then
-			one.called, one.next = true, self.clock + self.rng:NextNumber() * 0.6
+			one.called, one.next = if all then "all" else true, self.clock + self.rng:NextNumber() * 0.6
+			if all and one.size >= 2 then
+				one.called, one.next = nil, self.clock + 4
+				one.asleep = false
+				one.critter:Do("cheer")
+			end
+		end
+	end
+	if all and self.first and self.all[self.first] then
+		self.all[self.first].next = self.clock -- who has the most memories with her is there first
+	end
+end
+
+-- After weeks one of them has kept something for her (profile.Home.kept): who has the most memories with her. It carries it to her and
+-- waits beside her.
+function Folk:_keeps()
+	local yard = self.yard
+	local kept = yard.own and self.ctx.Store:Get("profile.Home.kept")
+	local missed = yard.own and (self.ctx.Store:Get("session.Home.missed") or 0) > 0
+	local Friends = self.ctx:Get("Friends")
+	if (kept or missed) and not (self.first and self.all[self.first]) then
+		local most = -1
+		for name, one in self.all do
+			if one.row.size and one.size < 2 and not one.cover then
+				local row = Friends and Friends:Get(name)
+				local n = 0
+				for _ in row and row.memories or {} do
+					n += 1
+				end
+				if n > most or n == most and name < self.first then
+					most, self.first = n, name
+				end
+			end
+		end
+	end
+	for name, one in self.all do
+		local has = if kept and name == self.first and not one.held then kept else nil
+		one.kept = has
+		if has and not one.present then
+			self:_present(one)
+		elseif not has and one.present and not one.row.gift then
+			self.ctx.World.Kit:Drop(one.present)
+			one.present = nil
 		end
 	end
 end
@@ -480,6 +543,7 @@ function Folk:Step(dt: number)
 	if at and self.look <= 0 then
 		self.look = LOOK
 		self:_sync(at)
+		self:_keeps()
 		self.near = at
 		self:_ask(at)
 		self:_murmur(at)

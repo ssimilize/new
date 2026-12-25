@@ -1,10 +1,12 @@
 --[[
 	Wake: she comes back and wakes at her own gate (design/wild/NUMBERS.md 20.11). Her friend stretches, the eye of the one underneath goes
-	up, and what has happened meanwhile says so itself, one after the other, four at most: the camera looks there, a light goes up over
-	it, it does something. Each light stays until she has been there. Nothing to press; a finger anywhere ends it. No list, no number.
+	up, and ONE thing that has happened meanwhile says so itself: the camera looks there, a light goes up over it, it does something. The
+	others, three at most, only get their light. Each light stays until she has been there. Nothing to press; a finger anywhere ends it.
+	No list, no number. Was there work, its film is the whole morning: then there are only the lights. After three days or more
+	(session.Home.missed) they have built her and dance round it; then everybody lets go of everything and runs to her.
 
 		local wake = Wake.new(ctx, yard)      an Extra of my own yard; reads session.Home.morning = { { name, x, z, y?, act? } }
-		wake.On                               it plays; after the morning of system work only the telling is left
+		wake.On                               it plays
 	Cue Tells { name, act, at }: whoever owns the thing lets it do that now
 ]]
 
@@ -44,17 +46,13 @@ function Wake:_begin(tells: { any })
 		self.seen = nil
 		return -- something holds her fast: once more in the next frame
 	end
-	self.On, self.clock, self.tells, self.told = true, 0, tells, 0
-	self.stop = YARD + #tells * EACH + LAST
-	if self.second then -- she is awake already
-		self.clock, self.from, self.looked = YARD, YARD, true
-	else
-		local body = Mount and Mount.Body and Mount:Body()
-		if body then
-			body:Do("stretch")
-		end
-		ctx.Stage.Sound:Play("morning", { at = self.yard.me() })
+	self.On, self.clock, self.tells, self.told = true, 0, tells, false
+	self.stop = YARD + (if tells[1] then EACH + LAST else 0)
+	local own = Mount and Mount.Body and Mount:Body()
+	if own then
+		own:Do("stretch")
 	end
+	ctx.Stage.Sound:Play("morning", { at = self.yard.me() })
 	ctx.UI.Hud:Only("wake", {})
 	self.camera = ctx.Stage.Camera:Take({
 		name = "Home.Wake",
@@ -63,7 +61,7 @@ function Wake:_begin(tells: { any })
 		film = true,
 		subject = function()
 			local t, tall = self.clock, self.yard:_tall()
-			local tell = self.tells[math.max(1, (t - YARD) // EACH + 1)]
+			local tell = self.tells[1]
 			if t >= YARD and tell then
 				return self:_at(tell), 4
 			elseif t < UP then
@@ -79,7 +77,7 @@ function Wake:_begin(tells: { any })
 	})
 	self.glass = ctx.UI.Glass({
 		Down = function()
-			if self.clock > (self.from or 0) + 0.6 then
+			if self.clock > 0.6 then
 				self:_end()
 			end
 		end,
@@ -107,21 +105,17 @@ function Wake:_eye(): (CFrame, number)
 	if t < YARD then
 		return face:Lerp(over, smooth((t - UP) / (YARD - UP))), 55
 	end
-	-- From over her shoulder toward each thing, a little nearer to it.
-	local function toward(index: number): CFrame
-		local tell = self.tells[index]
-		if not tell then
-			return over
-		end
-		local at = self:_at(tell)
-		local way = (at - over.Position) * FLAT
-		local far = way.Magnitude
-		local from = if far > 26 then over.Position + way.Unit * math.min(far - 22, 60) else over.Position
-		return CFrame.lookAt(V(from.X, math.max(from.Y, at.Y + 5), from.Z), at)
+	-- From over her shoulder toward the thing, a little nearer to it, and back.
+	local tell = self.tells[1]
+	if not tell then
+		return over, 55
 	end
-	local index = math.min((t - YARD) // EACH + 1, #self.tells + 1)
-	local u = smooth((t - YARD - (index - 1) * EACH) / 0.6)
-	return toward(index - 1):Lerp(toward(index), u), 55
+	local at = self:_at(tell)
+	local way = (at - over.Position) * FLAT
+	local far = way.Magnitude
+	local from = if far > 26 then over.Position + way.Unit * math.min(far - 22, 60) else over.Position
+	local there = CFrame.lookAt(V(from.X, math.max(from.Y, at.Y + 5), from.Z), at)
+	return over:Lerp(there, smooth((t - YARD) / 0.6) - smooth((t - YARD - EACH) / LAST)), 55
 end
 
 function Wake:_light(tell: any)
@@ -135,14 +129,33 @@ function Wake:_light(tell: any)
 	table.insert(self.lights, { part = bead, tell = tell })
 end
 
+-- All that has something to say, also when a finger has cut it short.
+function Wake:_lights()
+	for index, tell in self.tells do
+		if index > 1 or not self.told then
+			self:_light(tell)
+		end
+	end
+end
+
+-- She was away for days: the ones who built her drop it, and all run.
+function Wake:_run()
+	local folk, pranks = self.yard.extras.folk, self.yard.extras.pranks
+	if folk and (self.ctx.Store:Get("session.Home.missed") or 0) > 0 then
+		if pranks then
+			pranks:Let("doll")
+		end
+		folk:Called(true)
+	end
+end
+
 function Wake:_end(lost: boolean?)
 	if not self.On then
 		return
 	end
 	self.On = false
-	for index = self.told + 1, #self.tells do
-		self:_light(self.tells[index]) -- cut short: the lights are there all the same
-	end
+	self:_lights()
+	self:_run()
 	self.camera:Release(0.6)
 	self.glass()
 	self.camera, self.glass = nil, nil
@@ -172,15 +185,18 @@ function Wake:_wait()
 	end
 	local Work = self.ctx:Get("Work")
 	if self.ctx.Store:Get("session.Work.morning") and Work then
-		self.second = true
 		self.since = self.since or self.clock
-		if self.clock - self.since < PATIENCE then
-			return
+		self.worked = self.clock - self.since < PATIENCE
+		if self.worked then
+			return -- its film is the morning
 		end
-		self.second = false
 	end
 	self.seen = true
-	if #tells > 0 or not self.second then
+	if self.worked then -- one film, one voice: what else there is only shines
+		self.tells, self.told = tells, false
+		self:_lights()
+		self:_run()
+	else
 		self:_begin(tells)
 	end
 end
@@ -195,13 +211,12 @@ function Wake:Step(dt: number)
 				place:Peek(2)
 			end
 		end
-		local index = (self.clock - YARD - 0.45) // EACH + 1
-		if index > self.told and self.tells[index] then
-			self.told = index
-			local tell = self.tells[index]
+		local tell = self.tells[1]
+		if tell and not self.told and self.clock > YARD + 0.45 then
+			self.told = true
 			local at = self:_at(tell)
 			self:_light(tell)
-			self.ctx.Stage.Sound:Play("morning.tells", { count = index, at = at })
+			self.ctx.Stage.Sound:Play("morning.tells", { count = 1, at = at })
 			self.ctx.Stage.Fx:Burst("sparkle", at, { size = 2 })
 			self.ctx.Cue:Publish("Tells", { name = tell.name, act = tell.act, at = at })
 		end

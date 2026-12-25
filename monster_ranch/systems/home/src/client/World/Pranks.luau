@@ -4,7 +4,7 @@
 	little larger as long as they play, so that they are seen from the gate. A touch, and the scene goes to its end; then they are free.
 
 		local pranks = Pranks.new(ctx, yard)      an Extra of my own yard; reads session.Home.pranks
-		pranks.all[n] = { row, at, cast, state = "on" | "ends", t }        pranks:Touch(n)
+		pranks.all[n] = { row, at, cast, state = "on" | "ends", t }        pranks:Touch(n)      pranks:Let(id): they run off
 	While Wake tells of them (cue Tells, act = the id) each does its joke once more.
 ]]
 
@@ -585,6 +585,10 @@ function Pranks:_drop(n: number)
 	for _, one in scene.things do
 		self.ctx.World.Kit:Drop(one.thing)
 	end
+	self:_free(scene)
+end
+
+function Pranks:_free(scene: any)
 	for _, one in scene.cast do
 		scene.folk.cast[one.name] = nil
 		if scene.folk.all[one.name] == one and not one.deck then
@@ -594,6 +598,7 @@ function Pranks:_drop(n: number)
 		end
 		scene.folk:Free(one)
 	end
+	scene.cast = {}
 end
 
 function Pranks:Touch(n: number)
@@ -623,6 +628,15 @@ function Pranks:Touch(n: number)
 		end
 	end
 	scene.state, scene.t, scene.was, scene.joke = "ends", 0, 0, nil
+end
+
+-- Whoever plays in this scene drops it and is free; what they have built stands there still and is touched as before.
+function Pranks:Let(id: string)
+	for _, scene in self.all do
+		if scene.row.id == id and scene.state == "on" then
+			self:_free(scene)
+		end
+	end
 end
 
 -- They were called, but it is over before it could begin: they live on as usual.

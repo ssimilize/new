@@ -42,7 +42,7 @@ return {
 		[3] = { "note", "comet" },
 		[4] = { "home" },
 		[5] = { "hammer", { "bag", "shops" } },
-		[6] = { "cut" },
+		[6] = { "rainbow" },
 		[7] = { "comet", "gift" },
 		[8] = { "flag" },
 		[9] = { "comet" },
@@ -62,7 +62,12 @@ return {
 	} :: { [string]: number },
 
 	AWAY = 600, -- seconds she has been away: then she wakes at home, else where she was
-	TELLS = 4, -- so many things say something when she wakes
+	TELLS = 4, -- so many things get a light when she wakes; the eye and a sound go to the first alone
+	-- Who comes first, by the name it said to Home:Morning. Somebody not named here comes after the village, before the pranks.
+	TOLD = { "bowl", "sack", "nests", "visitor", "bloom", "village" },
+	-- Seconds she was away: from the first on somebody has missed her (they have built her and dance round it), from the second on
+	-- somebody has kept something for her. Never more for more days, and nobody says how long it was.
+	MISSED = { 3 * 86400, 14 * 86400 },
 	BRICKS = { { 0, 0 }, { 2, 1 }, { 8, 0 }, { 28, 0 } }, -- the present: studs along the row and size; the last two would like to be larger
 
 	-- By step. `kinds` stuffs, `n` of each, and stars, bring the home to this step.
