@@ -4,6 +4,11 @@
 	curled up blob every body begins with (Wear.egg), so nobody who asks her for a place on her body has to know of it.
 
 		Here.of(line) -> boolean      false: it has been sent for; ask again
+		Here.want(line)               somebody sees her, or she is somebody's own: she is sent for even in the first seconds
+		Here.begin()                  the world of monsters is there: for QUIET seconds only who is wanted is sent for
+
+	The first seconds belong to what stands before her: activities all over the land put their monsters in place at once, of any line,
+	and each would fetch 60 to 400 KB for a blob on the horizon. The server begins to send the rest by itself after as long (Shelves).
 
 	Where nothing lies on a shelf (specs, scenes, rojo serve) this is always true.
 ]]
@@ -15,7 +20,19 @@ local Here = {}
 
 Here.STAND = "staticat" -- her files are always sent (core/server/ShelfList)
 
+local QUIET = 5
+
 local known: { [string]: boolean } = {}
+local wanted: { [string]: boolean } = {}
+local began = -math.huge
+
+function Here.begin()
+	began = os.clock()
+end
+
+function Here.want(line: string)
+	wanted[line] = true
+end
 
 function Here.of(line: string): boolean
 	if known[line] then
@@ -26,6 +43,7 @@ function Here.of(line: string): boolean
 	local hero = script.Parent.Parent:FindFirstChild("Hero")
 	local fur = hero and hero:FindFirstChild("Fur")
 	local all = true
+	local send = wanted[line] or os.clock() - began >= QUIET
 	for _, folder: any in
 		{
 			pets and pets:FindFirstChild(line) or false,
@@ -33,14 +51,18 @@ function Here.of(line: string): boolean
 		}
 	do
 		if folder then
-			Shelf.soon(folder)
+			if send then
+				Shelf.soon(folder)
+			end
 			for _, name in Shelf.names(folder) do
 				all = all and folder:FindFirstChild(name) ~= nil
 			end
 		end
 	end
 	if fur then -- where a rider sits on her
-		Shelf.soon(fur, { line })
+		if send then
+			Shelf.soon(fur, { line })
+		end
 		all = all and (fur:FindFirstChild(line) ~= nil or not Shelf.has(fur, line))
 	end
 	if all then

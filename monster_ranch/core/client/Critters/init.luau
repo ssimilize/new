@@ -104,6 +104,7 @@ local Critters = {}
 
 local THIN = { 0.35, 0.7, 1 }
 local FAR = 420 -- studs, for a pet of 3 studs; bigger ones are seen from further away
+local SEEN = 45 -- pixels high: from there on a blob is no monster (Here.want)
 local RANK_EVERY = 0.25
 local TIDY = 10 -- seconds between two looks at what nobody wears
 -- A body from the workshop costs about eight times what an old one does (its solver), so small ones move at a lower rate
@@ -556,6 +557,9 @@ function World:_rank()
 		local behind = away > size * 2 and to:Dot(look) < -size
 		local pixels = size * focal / max(1, away - size * 0.5)
 		critter.pixels = if behind then pixels * 0.05 else pixels
+		if critter.waiting and critter.pixels > SEEN then
+			Here.want(critter.line) -- she is sent for with the next look
+		end
 		critter.range = away
 		critter.score = if critter.portrait
 			then 1e9
@@ -806,6 +810,7 @@ function Critters.Attach(kernel)
 	folder.Name = "Critters"
 	folder.Parent = Workspace
 	bin:Add(folder)
+	Here.begin()
 	world = setmetatable({
 		kernel = kernel,
 		bin = bin,
@@ -1025,6 +1030,7 @@ function Critters.List()
 end
 
 function Critters.Preload(line: string, form: number, stuff: string?)
+	Here.want(line)
 	if world and Here.of(line) then
 		local name = Rig.formOf(line, form)
 		world.meshes:Get(name, false, nil, if Rig.get(name).kit then Stuffs.dress(line, stuff) else nil)
@@ -1036,6 +1042,9 @@ local function four(whose: string, line: string?, stuff: string?, form: number?)
 		return false
 	end
 	local list = {}
+	if line then
+		Here.want(line)
+	end
 	if line and not Here.of(line) then
 		return false
 	elseif line then

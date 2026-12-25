@@ -101,8 +101,17 @@ return function(t)
 				local Critters = c:require(c.core.Critters)
 				local Fur = c:require(c.core.Hero.Fur)
 				local pet: any
+				local sends = #asked
 				c.world:Run(function()
-					pet = Critters.New({ line = "castlet", form = 2 })
+					pet = Critters.New({ line = "castlet", form = 2, own = false })
+					pet:Place(c.world.workspace.CurrentCamera.CFrame * c:_env(nil).CFrame.new(0, 0, -300))
+				end)
+				c:Advance(0.6, 1 / 30)
+				for i = sends + 1, #asked do -- a blob on the horizon fetches nothing in the first five seconds
+					expect(string.find(asked[i], "castlet", 1, true)).toBeNil()
+				end
+				c.world:Run(function()
+					pet:Place(c.world.workspace.CurrentCamera.CFrame * c:_env(nil).CFrame.new(0, 0, -20))
 				end)
 				expect(pet.waiting).toBe(true)
 				expect(pet.egg ~= nil).toBe(true)

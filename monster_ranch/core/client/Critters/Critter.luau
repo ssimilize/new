@@ -155,6 +155,9 @@ function Critter.new(world, options)
 	self.nextIdea = 4 + rng:Next() * 9
 	self.gulpSlot = 1
 
+	if self.own or self.portrait or options.detail == "full" then
+		Here.want(self.line)
+	end
 	self:_wearForm(form)
 	self.height, self.heightV = self:_wanted(), 0
 	self:_scale()
