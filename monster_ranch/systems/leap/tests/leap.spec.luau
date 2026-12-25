@@ -262,6 +262,29 @@ return function(t)
 		)
 
 		it(
+			"begins to pay again at five in the morning with the rest of the game, not at midnight",
+			all(function()
+				local w = world(86400 * 20000 - 3600)
+				local p = w:Join({ line = "staticat", size = 1, x = 28, z = -590 })
+				local function fly()
+					w.riders[p].x, w.riders[p].z = 28, -590
+					w.h:Advance(2)
+					local flight = w.h:Call(p, "Leap.Jump", { seam = "fluff_toon", off = 0 }).flight
+					w.h:Advance(flight.seconds + 0.2)
+					return w.h:Call(p, "Leap.Land", { flight = flight.id, stars = 60 }).stars
+				end
+				for _ = 1, 30 do
+					expect(fly() > 0).toBe(true)
+				end
+				expect(fly()).toBe(0)
+				w.h:Advance(5400)
+				expect(fly()).toBe(0)
+				w.h:Advance(4.5 * 3600)
+				expect(fly()).toBe(84)
+			end)
+		)
+
+		it(
 			"needs the seesaw, and nobody who has her",
 			all(function()
 				local w = world()

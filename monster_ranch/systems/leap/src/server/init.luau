@@ -22,13 +22,14 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Rules = require(ReplicatedStorage.Systems.Leap.Rules)
 
 local NEAR = 34 -- studs from the seesaw
 local FRIEND = 6
 local FULL, LATER = 10, 0.1 -- flights a game day that pay all their stars; after them this share
-local MOST, REAL = 30, 86400 -- flights a real day that pay at all
+local MOST = 30 -- flights a real day (Calendar.day: it turns at 05:00 UTC) that pay at all
 local EARLY, LATE = 0.8, 6 -- seconds a client may be before the end; after the end the server lands her
 
 local Leap = {
@@ -99,7 +100,7 @@ end
 -- What this flight may still pay.
 local function share(player: any, stars: number): number
 	local save, now = ctx:Section(player).paid, ctx:Now()
-	local day, real = math.floor(now / Lands.DAY), math.floor(now / REAL)
+	local day, real = math.floor(now / Lands.DAY), Calendar.day(now)
 	if save.day ~= day then
 		save.day, save.n = day, 0
 	end
@@ -179,7 +180,10 @@ function Leap.Init(context)
 		ctx:DirtySession(player, "now")
 		local Friends = ctx:GetSystem("Friends")
 		if Friends then
-			Friends:Remember(player, "seesaw", lead)
+			local _, id = Friends:Of(lead) -- the lead is a body, a memory belongs to a monster
+			if id then
+				Friends:Remember(player, "seesaw", id)
+			end
 		end
 		ctx.Bus:Publish("Leapt", player, { seam = board.seam, to = flight.land, size = size, with = with })
 		ctx:After(flight.seconds + LATE, function()

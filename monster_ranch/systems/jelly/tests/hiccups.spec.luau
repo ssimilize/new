@@ -179,6 +179,23 @@ return function(t)
 			expect(Friends:Get(p, "m1").trust).toBe(trust)
 			expect(#Friends:List(q)).toBe(2) -- the friend is ready: she gets hers
 		end)
+		it("rests before it gives: an answer that is asked twice gives one", function()
+			local h, p, at, way = world()
+			local Wild = h:System("Wild")
+			local give, ready = Wild.Give, {}
+			Wild.Give = function(...)
+				table.insert(ready, Wild:Ready(p, Hic.WAY))
+				return give(...)
+			end
+			local key = way:Begin(p, { x = 40, z = 1300 - 360 })
+			creep(h, p, at, key, Hic.LISTENS + 2)
+			way.runs[key].tries[p.UserId] = 2
+			creep(h, p, at, key, 1)
+			grow(p, at, way)
+			Wild.Give = give
+			expect(ready).toEqual({ false })
+			expect(#h:System("Friends"):List(p)).toBe(2)
+		end)
 		it("looks at whoever makes faces in front of it, and she gets one too", function()
 			local h, p, at, way = world()
 			local q = h:Join()

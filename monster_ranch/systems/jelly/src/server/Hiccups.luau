@@ -131,8 +131,8 @@ local function cured(self: any, key: string, run: any, player: any)
 	for _, friend in env.Mount:Within(one.x, one.z, HELPED) do
 		if env.Wild:Ready(friend, Hic.WAY) then
 			local wish = env.Friends:Wish(friend, { run.line, table.unpack(Hic.LINES) }, run.land)
+			env.Wild:Rest(friend, Hic.WAY) -- first: whatever asks again meanwhile finds the way closed
 			env.Wild:Give(friend, Hic.WAY, wish or { line = run.line, known = true }, 0)
-			env.Wild:Rest(friend, Hic.WAY)
 		end
 	end
 	env.ctx.Bus:Publish("Cured", player, { line = run.line })
