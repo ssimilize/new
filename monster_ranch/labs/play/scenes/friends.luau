@@ -1,4 +1,4 @@
--- Two friends (lane body): the first becomes a house, the second climbs up behind, they ride, one lends a light, the front one
+-- Two friends (lane body): the first becomes a house, the second asks and climbs up behind, they ride, one lends a light, the front one
 -- gets small with somebody on her back. The notes say what each of them saw of the other and how long every answer took.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -85,7 +85,11 @@ return {
 		stage.note("sees the other", string.format("%s, worst jump %.2f studs", tostring(last), worst))
 		workspace:SetAttribute("PlayStep", 1)
 		if not first then
-			ask("climbs up", "Mount.Climb", { user = other.UserId })
+			ask("asks to climb up", "Mount.Climb", { user = other.UserId })
+		end
+		task.wait(1.5)
+		if first then
+			ask("says yes", "Mount.Lift", { user = other.UserId })
 		end
 		task.wait(3)
 		worst = 0

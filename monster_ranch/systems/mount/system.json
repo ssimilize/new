@@ -16,7 +16,7 @@
 	],
 	"events": [
 		"Topics Crossed, Dipped, Footed, Freed",
-		"Actions Walk, Foot, Climb, Off"
+		"Actions Walk, Foot, Climb, Lift, Off"
 	],
 	"extension_points": [
 		"content/Stuffs.luau move: how a stuff moves",
