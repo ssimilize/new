@@ -83,9 +83,9 @@ end
 
 -- What ties a quilt: a pompon of wool in the colour of its square, two wreaths of short fat strands, lighter towards their tips, and a bob
 -- in cream on top. Its light comes from above, whatever way a strand looks (loops of yarn lay on the cloth like dark crumbs).
-local WREATHS = { -- strands, turned by, and the line of one of them from below: how far, how high
-	{ 9, 0, { { 0.35, -0.25 }, { 1.62, 0.18 }, { 1.5, 0.62 }, { 0.5, 0.95 } } },
-	{ 6, 17, { { 0.3, 0.55 }, { 1.06, 0.95 }, { 0.92, 1.34 }, { 0, 1.5 } } },
+local WREATHS = { -- strands, turned by, and the line of one of them from above: how far, how high
+	{ 9, 0, { { 0.5, 0.72 }, { 1.48, 0.5 }, { 1.64, 0.14 }, { 0.35, -0.25 } } },
+	{ 6, 17, { { 0, 1.02 }, { 0.86, 0.92 }, { 1.02, 0.62 }, { 0.3, 0.35 } } },
 }
 local function pile(colour: number): any
 	return function(make)
@@ -94,7 +94,7 @@ local function pile(colour: number): any
 		local out = Shape.new()
 		for _, one in WREATHS do
 			local many, line = one[1], one[3]
-			local far = line[2][1]
+			local far = line[3][1]
 			local wreath = Shape.lathe(line, { sides = many * 2, soft = 180, colour = colour, open = true })
 			local function between(
 				x: number,
@@ -106,7 +106,7 @@ local function pile(colour: number): any
 				local away = math.sqrt(x * x + z * z) / far
 				local fold = between(x, z) * math.min(away * 1.4, 1)
 				local long = 1 - 0.36 * fold + 0.07 * math.sin(math.atan2(z, x) * 2.6)
-				return x * long, y - 0.22 * fold, z * long
+				return x * long, y - 0.16 * fold, z * long
 			end)
 			wreath:Paint(function(x, _, z)
 				local share = math.clamp(math.sqrt(x * x + z * z) / far, 0, 1)
@@ -116,7 +116,7 @@ local function pile(colour: number): any
 		end
 		out:Add(
 			Shape.lathe(
-				{ { 0.3, 1.3 }, { 0.44, 1.62 }, { 0.26, 1.9 }, { 0, 1.98 } },
+				{ { 0, 1.4 }, { 0.27, 1.34 }, { 0.42, 1.08 }, { 0.3, 0.8 } },
 				{ sides = 6, soft = 180, colour = 0xFFF6E6, open = true }
 			)
 		)

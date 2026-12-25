@@ -44,6 +44,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `client/Glitter` | the way of light on the water from the eye to the moon, and to a low sun |
 | `server/Lost` | what lies under the dog and is only there while he stands (rows with `lost`) |
 | fields of blossoms | one in each open land, where a cloud becomes candy floss: the place in `content/Skies` BLOOMS, the swirl in `Ground.Field` and `Palette.Field`, the flowers in `Kit/blossom` and at the end of the rows |
+| `Kit/farm` | rows of a vegetable garden, 26 long: carrots, cabbages; one of each row sleeps. Set side by side, 8.8 apart: a lane for a kitten |
 
 ## Looking at it without Studio (from `monster_ranch/`)
 

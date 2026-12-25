@@ -28,14 +28,15 @@ return function(t)
 				local toys = client._toys
 				local function mine()
 					for one, toy in toys._all do
-						if one.row == swing then
+						local row = one.row -- the client reads the rows for itself
+						if row.recipe == swing.recipe and row.x == swing.x and row.z == swing.z then
 							return toy
 						end
 					end
 					return nil
 				end
 				put(0, 70, 6)
-				local toy = assert(mine(), "Stream has not shown the swing")
+				local toy = assert(mine(), "Stream has not shown the swing, all: " .. toys:Count())
 				expect(toy.piece).toBeNil()
 				expect(toy.one.thing ~= nil).toBe(true)
 
@@ -44,7 +45,7 @@ return function(t)
 				put(0, 20, 1)
 				assert(toy.piece, "it did not wake")
 				expect(toy.one.thing).toBeNil()
-				expect(client:RootOf(swing) == toy.piece.order[1].thing).toBe(true)
+				expect(client:RootOf(toy.one.row) == toy.piece.order[1].thing).toBe(true)
 				expect((toy.piece.order[1].thing:GetPivot().Position - was.Position).Magnitude < 1.5).toBe(
 					true
 				)

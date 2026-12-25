@@ -113,7 +113,7 @@ local function cabbage(Shape, size: number): any
 	local out = wreath(
 		Shape,
 		6,
-		{ { 0.5, -0.3 }, { 2.3, 0.35 }, { 2.75, 1.35 }, { 2.5, 1.5 }, { 1.7, 0.75 }, { 0.6, 0.6 } },
+		{ { 0.6, 0.6 }, { 1.7, 0.75 }, { 2.5, 1.5 }, { 2.75, 1.35 }, { 2.3, 0.35 }, { 0.5, -0.3 } },
 		0x2F9E4A,
 		0xA6EA5C
 	)
@@ -121,7 +121,7 @@ local function cabbage(Shape, size: number): any
 		wreath(
 			Shape,
 			5,
-			{ { 0.6, 0.3 }, { 1.75, 0.9 }, { 1.95, 2.1 }, { 1.7, 2.2 }, { 1.3, 1.5 }, { 0.5, 1.3 } },
+			{ { 0.5, 1.3 }, { 1.3, 1.5 }, { 1.7, 2.2 }, { 1.95, 2.1 }, { 1.75, 0.9 }, { 0.6, 0.3 } },
 			0x55BE4C,
 			0xD6F58A
 		):Turn(0, 31, 0)
@@ -132,28 +132,30 @@ end
 
 local function row(make, seed: number, one: any, many: number, sleeper: number, face: any): any
 	local Shape = make.Shape
-	local out = ridge(Shape, seed)
+	local out, sleepy = ridge(Shape, seed), nil
 	for i = 1, many do
 		local x = ((i - 0.5) / many - 0.5) * (LONG - 2.4) + 0.4 * sin(i * 2.1 + seed)
 		local size = 0.92 + 0.14 * sin(i * 1.7 + seed)
 		local y, z = hump(x, seed) - 0.35, 0.35 * sin(x * 0.4 + seed)
 		out:Add(one(Shape, size, i + seed):Turn(0, if i == sleeper then 0 else i * 67, 0), x, y, z)
 		if i == sleeper then
-			face(Shape, out, size, x, y, z)
+			sleepy = face(Shape, size, x, y, z)
 		end
 	end
-	return make.Craft.toon(out, { unit = 5, line = 0.13, strokes = 0, shine = false, shade = 0.22 })
+	local pieces = make.Craft.toon(out, { unit = 5, line = 0.13, strokes = 0, shine = false, shade = 0.22 })
+	pieces[1].shape:Add(sleepy:Minor()) -- after the ink, or its lines get a rim of their own
+	return pieces
 end
 
 return {
 	["toon/row_carrots"] = function(make)
-		return row(make, 0.4, carrot, 6, 3, function(Shape, out, size, x, y, z)
-			out:Add(asleep(Shape, 2.3 * size):Minor(), x, y + 0.86 * size, z + 1.06 * size)
+		return row(make, 0.4, carrot, 6, 3, function(Shape, size, x, y, z)
+			return asleep(Shape, 2.3 * size):Move(x, y + 0.86 * size, z + 1.08 * size)
 		end)
 	end,
 	["toon/row_cabbage"] = function(make)
-		return row(make, 2.2, cabbage, 4, 3, function(Shape, out, size, x, y, z)
-			out:Add(asleep(Shape, 3 * size):Turn(-24, 0, 0):Minor(), x, y + 2.35 * size, z + 1.24 * size)
+		return row(make, 2.2, cabbage, 4, 3, function(Shape, size, x, y, z)
+			return asleep(Shape, 3 * size):Turn(-24, 0, 0):Move(x, y + 2.4 * size, z + 1.27 * size)
 		end)
 	end,
 }

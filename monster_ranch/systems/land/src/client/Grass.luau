@@ -332,16 +332,16 @@ local function grown(gx: number, gz: number, step: any): (string?, CFrame?, numb
 		name = "jelly/tuft_sugar"
 	end
 	if id == "plush" and not blossoms then
-		d = 0.45 + 0.55 * d -- loops of one size, more or less
+		d = 0.45 + 0.55 * d -- knots of one size, more or less
 	end
 	local scale = step.low + (step.high - step.low) * d * d
 	if (id == "jelly" or id == "plush") and not blossoms then
-		scale *= 0.72 -- a gumdrop and a loop of yarn fill what a blade of grass only crosses
+		scale *= if id == "plush" then 0.56 else 0.72 -- a gumdrop and a knot of wool fill what a blade of grass only crosses
 	end
 	if mown then
 		scale = math.min(scale, OVER / (HIGH[string.match(name, "/(.+)$")] or TUFT))
 	end
-	-- The loops of the carpet lie in rows, which wind slowly over the hills; everything else looks where it likes.
+	-- The knots of the quilt lie in rows, which wind slowly over the hills; everything else looks where it likes.
 	local turn = if id == "plush" and not blossoms
 		then 2.4 * noise(x / 90, z / 90, 5.3) + 0.25 * (a - 0.5)
 		else a * 6.28

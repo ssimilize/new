@@ -28,6 +28,7 @@ local INK = 0.02 -- the line lies over what it goes around
 local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
 local BEND = 0.12 -- studs: an edge that bends less than this between two sides of a cell stays straight there
 local STITCH, GAP = 2.7, 1.7 -- studs: of a running stitch, and up to the next one
+local STEEP = 0.78 -- how far up a cloth has to look to be sewn: on the wall of a pit threads hang like rags
 local THREAD = 0.05 -- a stitch is a thread: higher in its middle
 
 -- The line around a thing: colour, studs wide, dashed? One for each layer: greens, blooms, prints, banks, roads.
@@ -194,7 +195,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			local x2, y2, z2 = at(from + STITCH)
 			local dx, dz = x2 - x1, z2 - z1
 			local size = sqrt(dx * dx + dz * dz)
-			if size > 0.8 then
+			if size > 0.8 and up.Y > STEEP then
 				dx, dz = dx / size, dz / size
 				local sx, sz = -dz * wide, dx * wide
 				local dy = (y2 - y1) / size
