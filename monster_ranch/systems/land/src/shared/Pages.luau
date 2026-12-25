@@ -32,6 +32,21 @@ gap west_brook -318 30 19 0; gap south_brook -36 430 19 0; gap toe_a 32 104 52 0
 ]],
 }
 
+-- Where a quilt lies flat, besides the places its page names: x z r (design/wild/lands/TAKEN.md), and a strip along x: from, to, half.
+local CALM: { [string]: any } = {
+	plush = {
+		rounds = {
+			{ -200, -500, 76 },
+			{ 325, 193, 36 },
+			{ -276, -245, 36 },
+			{ 407, -458, 36 },
+			{ -30, -205, 16 },
+			{ -70, 0, 62 },
+		},
+		strip = { -420, 744, 46 },
+	},
+}
+
 local PLAIN = {
 	ground = [[
 base 22
@@ -55,7 +70,7 @@ for _, land in Lands.List do
 	local folder = Content:FindFirstChild("lands")
 	local own = folder and folder:FindFirstChild(land.id)
 	local page = table.clone(if own then require(own) :: any else PLAIN)
-	page.wide, page.plain, page.more = WIDE[land.id], own == nil, MORE[land.id]
+	page.wide, page.plain, page.more, page.calm = WIDE[land.id], own == nil, MORE[land.id], CALM[land.id]
 	-- Beds for ranches that walk are in content/Lands, all of them; those the page does not level are levelled here.
 	local level, beds = {}, {}
 	for _, bed in Lands.BEDS do

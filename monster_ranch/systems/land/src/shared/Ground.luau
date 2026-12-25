@@ -92,6 +92,76 @@ local function meets(road: any, roads: { any })
 	end
 end
 
+-- What is quilted into the squares of the quilt, in studs from its line, above 0 inside: around the square, and the figure in its middle.
+local function quilted(x: number, z: number): (number, number)
+	local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
+	local a, b = floor(u), floor(v)
+	local n = (a * 7 + b * 13 + a * b * 5) % 8
+	local p, q = (u - a - 0.5) * 60, (v - b - 0.5) * 60
+	local around = 28.4 - max(abs(p), abs(q))
+	local r = sqrt(p * p + q * q)
+	if n == 0 or n == 5 then -- a heart
+		local side = abs(p) / 16
+		return around, 16 * (1 - sqrt(side * side + (q / 14 + 0.1 - 0.8 * sqrt(side)) ^ 2))
+	elseif n == 1 or n == 4 then -- a star
+		return around, 15 + 4.5 * math.cos(5 * math.atan2(p, q)) - r
+	elseif n == 2 or n == 7 then -- a diamond
+		return around, 15 - (abs(p) + abs(q)) * 0.707
+	end
+	return around, 14 + 3.4 * math.cos(6 * math.atan2(p, q)) - r -- a flower
+end
+
+-- The quilt is stuffed: between its threads the cloth stands up like a cushion, and every thread lies in a fold. Flat where something
+-- wants to stand or play: every place its page names, the beds of the ranches, Pages.calm. -> fn(x, z) -> studs, from the middle of the land
+local PUFF, THREAD, AWAY = 2.6, 1.1, 18 -- studs a cushion is high; how deep the figure in it is sewn; from flat to full
+local CALM = { bath = 22, champion = 26, hole = 14, gate = 34, seesaw = 34, hill = 92, print = 30, bed = 0 }
+local function stuffed(id: string, page: any): (number, number) -> number
+	local cells: { [number]: { any } } = {}
+	local function calm(x: number, z: number, r: number)
+		local far = r + AWAY
+		for cx = floor((x - far) / EVERY), floor((x + far) / EVERY) do
+			for cz = floor((z - far) / EVERY), floor((z + far) / EVERY) do
+				local key = cx * 1000 + cz
+				cells[key] = cells[key] or {}
+				table.insert(cells[key], { x, z, r })
+			end
+		end
+	end
+	for _, row in Words.rows(page.spots .. "\n" .. (page.more or "")) do
+		local room = CALM[row[1]] or 30
+		if room > 0 then
+			calm(row[3] :: any, row[4] :: any, max(room, (tonumber(row[5]) or 0) + 6))
+		end
+	end
+	local land, own = Lands.ById[id], page.calm or {}
+	for _, bed in Lands.BEDS do
+		if bed.land == id then
+			calm(bed.x - land.x, bed.z - land.z, Lands.BED * 0.72)
+		end
+	end
+	for _, one in own.rounds or {} do
+		calm(one[1], one[2], one[3])
+	end
+	local strip = own.strip
+	return function(x: number, z: number): number
+		local share = 1
+		for _, one in cells[floor(x / EVERY) * 1000 + floor(z / EVERY)] or {} do
+			local dx, dz = x - one[1], z - one[2]
+			share = min(share, (sqrt(dx * dx + dz * dz) - one[3]) / AWAY)
+		end
+		if strip then
+			share = min(share, max(abs(z) - strip[3], strip[1] - x, x - strip[2]) / AWAY)
+		end
+		if share <= 0 then
+			return 0
+		end
+		local around, figure = quilted(x + land.x, z + land.z)
+		local u = clamp((around + 1.6) / 13, 0, 1) -- 0 on the thread between two squares
+		local fold = clamp(1 - abs(figure) / 5, 0, 1)
+		return share * share * (3 - 2 * share) * (PUFF * (u * (2 - u) - 0.72) - THREAD * fold * fold * u)
+	end
+end
+
 -- One land with its roads: Height(x, z) -> studs, road. x and z from the middle of the land.
 local function build(id: string): any
 	local page = Pages[id]
@@ -151,8 +221,12 @@ local function build(id: string): any
 		end
 	end
 	local own = { roads = roads, field = field }
+	local puff = if Palette.Of[id].weave == "quilt" then stuffed(id, page) else nil
 	function own.Height(x: number, z: number): (number, number, number)
 		local h = field.Height(x, z)
+		if puff and h > 3 then
+			h += puff(x, z) * min((h - 3) / 5, 1)
+		end
 		local near = cells[floor(x / EVERY) * 1000 + floor(z / EVERY)]
 		if not near then
 			return h, 0, SOFT
@@ -287,25 +361,6 @@ local function woven(look: any, i: number, x: number, z: number): number
 		across, along = 120, 15
 	end
 	return noise(x / across + 31.7 * i, z / along - 17.3 * i, 2.9 * i) - 0.3 - (look.rare or 0)
-end
-
--- What is quilted into the squares of the quilt, in studs from its line, above 0 inside: around the square, and the figure in its middle.
-local function quilted(x: number, z: number): (number, number)
-	local u, v = (x * 0.966 + z * 0.259) / 60, (z * 0.966 - x * 0.259) / 60
-	local a, b = floor(u), floor(v)
-	local n = (a * 7 + b * 13 + a * b * 5) % 8
-	local p, q = (u - a - 0.5) * 60, (v - b - 0.5) * 60
-	local around = 28.4 - max(abs(p), abs(q))
-	local r = sqrt(p * p + q * q)
-	if n == 0 or n == 5 then -- a heart
-		local side = abs(p) / 16
-		return around, 16 * (1 - sqrt(side * side + (q / 14 + 0.1 - 0.8 * sqrt(side)) ^ 2))
-	elseif n == 1 or n == 4 then -- a star
-		return around, 15 + 4.5 * math.cos(5 * math.atan2(p, q)) - r
-	elseif n == 2 or n == 7 then -- a diamond
-		return around, 15 - (abs(p) + abs(q)) * 0.707
-	end
-	return around, 14 + 3.4 * math.cos(6 * math.atan2(p, q)) - r -- a flower
 end
 
 -- What a spoon has drawn into the glaze of Jelly: here and there a swirl as on a lolly, in studs from its line, above 0 inside.
