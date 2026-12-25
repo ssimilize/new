@@ -123,6 +123,18 @@ return function(t)
 			expect((Pull.still(up, Pull.where(up)))).toBe("on")
 		end)
 
+		it("calls back to the story of Toon only when nothing is left in the land where she plays", function()
+			local Lands = t.Content("Lands")
+			local jelly = Lands.ById.jelly
+			local here = { x = jelly.x + 100, z = jelly.z }
+			local open = { sweet = { kind = "bridge", x = here.x + 200, z = here.z } }
+			local there = state({ seen = after("eye"), hearts = 3, step = 5, at = here, open = open })
+			expect(Pull.where(there).task).toBe("sweet")
+			there.paid = { sweet = 3 }
+			expect(Pull.where(there).id).toBe("stolen")
+			expect((Pull.still(there, Pull.where(there)))).toBe("on")
+		end)
+
 		it("leads home first when something waits there, then to the land with a new family", function()
 			local all = after("eye")
 			local there = Pull.where(state({ seen = all, waits = true, came = { "jelly" } }))

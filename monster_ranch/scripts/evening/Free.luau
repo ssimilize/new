@@ -547,25 +547,26 @@ return function(bot, t, hands)
 			if key then
 				called[key] = (called[key] or 0) + 1
 			end
-			if call then
-				if call.whom then
-					bot.company[call.whom] = true
+			local goes = call or light -- she follows it wherever it flies, also to what is not new
+			if goes then
+				if goes.whom then
+					bot.company[goes.whom] = true
 				end
-				local to = bot.Lands.at(call.x, call.z)
+				local to = bot.Lands.at(goes.x, goes.z)
 				if not bot.stays and not led and to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
 					table.insert(list, {
 						kind = "over the border",
 						id = "over " .. to,
-						x = call.x,
-						z = call.z,
+						x = goes.x,
+						z = goes.z,
 						run = function() end,
 					})
-				elseif not led and bot:Far(call.x, call.z) > SIGHT then -- further than she sees: she rides after it, and then she sees what it is
+				elseif not led and bot:Far(goes.x, goes.z) > SIGHT then -- further than she sees: she rides after it, and then she sees what it is
 					table.insert(list, {
 						kind = "looks round",
 						id = "after it",
-						x = call.x,
-						z = call.z,
+						x = goes.x,
+						z = goes.z,
 						near = 80,
 						follows = true,
 						run = function() end,

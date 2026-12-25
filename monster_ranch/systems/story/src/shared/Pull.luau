@@ -859,11 +859,16 @@ function Pull.where(state: any): any
 	if dark and welcome(state, "wild " .. dark.line) then
 		return { id = "lamp", x = dark.x, z = dark.z, whom = "wild " .. dark.line, line = dark.line }
 	end
+	-- What the story of Toon wants next. From another land only when nothing is left where she is: she has come here to play here.
 	local at, why, more = deed(state)
+	local later: any = nil
 	if at then
 		more = more or {}
 		more.step = state.step
-		return to(why, at, more)
+		if Lands.at(at.x, at.z) == here then
+			return to(why, at, more)
+		end
+		later = { why, at, more }
 	end
 	at = fresh(state, "champion") and here and champion(state, here)
 	if at then
@@ -883,7 +888,10 @@ function Pull.where(state: any): any
 	elseif open then
 		return to("task", open)
 	end
-	-- Nothing is left here: over the border, to the nearest thing that waits there.
+	-- Nothing is left here: over the border, to the story, else to the nearest thing that waits there.
+	if later then
+		return to(later[1], later[2], later[3])
+	end
 	open = task(state, nil, nil, math.huge)
 	if open then
 		return to("over", open)
