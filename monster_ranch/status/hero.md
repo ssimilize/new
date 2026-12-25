@@ -122,3 +122,8 @@ Newest last. A session that takes this lane over reads the tail first.
       picture of the whole lap yet), offered to ring (#2896); `Mount:Aside` (body), viewer files of engine (#2583), engine's shelf in `Make.luau` and `Worn.luau` (theirs, uncommitted, #2884).
   Since then (01:42Z): `Hero:Hands(true)` says true when they are there (319b34c3, client_hands 2 of 2); on the lowest quality hair and cloth swing in every second of thirty pictures
   (5ed9fb2a); the scene `heroes` measures with the new dealing (2d40db68); all 36 lines have their fur map and none has changed its shape since; balancing looked at (`totter2.png`): good.
+  Hair (02:16Z, the lead's batch): medusacut weighed up to 10,430 triangles before heavy fronts, now under 10,000; squeakytwist had bare skin where the ears were before 44 fronts, now a
+  short balloon hangs there; the caps of blazehair, stormhair and goldlocs lie off the skin (9238df57). The nine worst fronts before all five: no fault; all five and one mixed head
+  looked at: good. mix_1 to mix_4 themselves stand in the line. client_ride 2, client_hero 7, client_awaken 2, client_crowd 2, client_deeds 4, client_everybody 2 green after all
+  changes of today. client_memory was red by the engine's weaker sun, mended (afeb12fd), client_soon only by a half-written contract of `train`: both stand in the line again.
+  The film `hero/love` died after an hour in the line: a hundred pictures of a whole meadow were 849 MB in one string. It keeps now what its lens sees (32544789) and is the next picture.
