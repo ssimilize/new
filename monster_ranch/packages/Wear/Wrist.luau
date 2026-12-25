@@ -5,7 +5,7 @@
 	they are to be hers: her skin or her gloves, and the sleeve of what she wears.
 
 		Wrist.see(w, shape, options)          what w:Put calls for everything she puts on, before it is painted
-		Wrist.of(w) -> { hand, sleeve, trim?, skin }       0xRRGGBB: what most of it shows. Without a sleeve it is her skin;
+		Wrist.of(w) -> { hand, sleeve, trim?, skin, hair }       0xRRGGBB: what most of it shows. Without a sleeve it is her skin;
 		                                      trim: the other colour of a sleeve, if it has one that is seen (a hem, stripes)
 
 	A thing counts by its area: a ring or a hoop does not make a glove. What a fabric makes of a colour nobody knows here.
@@ -153,7 +153,7 @@ function Wrist.of(w: any): any
 			out.trim = trim
 		end
 	end
-	out.skin = w.colours.skin
+	out.skin, out.hair = w.colours.skin, w.colours.hair
 	return out
 end
 

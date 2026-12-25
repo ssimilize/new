@@ -61,6 +61,15 @@ return function(t)
 						b.buttons[props.Name] = props
 						return c.globals.Instance.new("TextButton")
 					end,
+					Icon = function(name)
+						local picture = c.globals.Instance.new("Frame")
+						picture.Name = name
+						return picture
+					end,
+					Stuff = function()
+						local tone = { base = c.globals.Color3.new(1, 0, 0), text = c.globals.Color3.new() }
+						return { main = tone, soft = tone }
+					end,
 				},
 				Put = function(_, id, build, how)
 					b.at, b.buttons, b.back = id, {}, how.Back
@@ -139,7 +148,7 @@ return function(t)
 				b.wheel:Step(0.1)
 			end
 			expect(b.wheel.Open).toBe(false)
-			-- With a studio there is a ninth in the middle: her own dances and poses.
+			-- With a studio there is a ninth at the end: her own dances and poses.
 			local strips = 0
 			b.others.HeroStudio = {
 				Moves = {
@@ -152,16 +161,25 @@ return function(t)
 			b.buttons.Feel_more.Do()
 			expect(strips).toBe(1)
 			expect(b.wheel.Open).toBe(false)
-			b.others.HeroStudio = nil
-			-- Eight thumbs side by side, none over another, all on a phone.
+			-- Nine thumbs side by side, none over another, all on a phone; and none on a face of the two.
 			b.wheel:Toggle(true)
 			for _ = 1, 30 do
 				b.wheel:Step(1 / 30)
 			end
-			local places = {}
+			local places, camera = {}, b.c.globals.workspace.CurrentCamera
+			local faces = {}
+			for _, high in { 11, 7 } do
+				local point = camera:WorldToViewportPoint(b.V3.new(0, high, 0))
+				table.insert(faces, b.V3.new(point.X - 284, point.Y - 160, 0))
+			end
 			for _, props in b.buttons do
 				local at = props.Position()
 				expect(math.abs(at.Y.Offset) + props.Size / 2 <= 160).toBe(true)
+				for _, face in faces do
+					expect((face - b.V3.new(at.X.Offset, at.Y.Offset, 0)).Magnitude > props.Size / 2 + 20).toBe(
+						true
+					)
+				end
 				for _, other in places do
 					expect((other - b.V3.new(at.X.Offset, at.Y.Offset, 0)).Magnitude >= props.Size).toBe(true)
 				end
@@ -227,6 +245,36 @@ return function(t)
 			b.busy = "film"
 			b.wheel:Step(0.1)
 			expect(b.wheel.Open).toBe(false)
+		end)
+
+		it("stands round the thumb that opened it, and the two step aside", function()
+			local b = bench()
+			local asides = {}
+			b.others.Mount.Aside = function(_, share)
+				table.insert(asides, share or "back")
+			end
+			b.wheel:Toggle(true, b.c.globals.Vector2.new(330, 150))
+			for _ = 1, 30 do
+				b.wheel:Step(1 / 30)
+			end
+			local wave, thank = b.buttons.Feel_wave.Position(), b.buttons.Feel_thank.Position()
+			expect(math.abs(wave.X.Offset + thank.X.Offset) / 2 > 20).toBe(true) -- no longer around them
+			local share = asides[#asides]
+			-- They stand to the left of the whole ring, and still in the picture.
+			local least = math.huge
+			for _, props in b.buttons do
+				least = math.min(least, props.Position().X.Offset - props.Size / 2)
+			end
+			expect(share * 160 < least).toBe(true)
+			expect(share * 160 > -284 + 30).toBe(true)
+			b.wheel:Toggle(false)
+			expect(asides[#asides]).toBe("back")
+			-- With a mouse nothing steps anywhere.
+			local n = #asides
+			b.wheel:Toggle(true)
+			b.wheel:Step(0.1)
+			b.wheel:Toggle(false)
+			expect(#asides).toBe(n)
 		end)
 	end)
 end
