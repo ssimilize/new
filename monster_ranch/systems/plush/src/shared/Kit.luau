@@ -6,6 +6,7 @@ local BUTTER, LILAC, CREAM = Plush.BUTTER, Plush.LILAC, Plush.CREAM
 -- ─── The headboard ───────────────────────────────────────────────────────────────────
 
 local HALF, COLUMNS, ROWS, SEAM = 118, 6, 4, 2.2 -- SEAM: half as wide as the rose band one sees
+local BACK = { columns = 4, rows = 3 }
 local ARCH = { { -118, 112 }, { -98, 146 }, { -54, 168 }, { 0, 176 }, { 54, 168 }, { 98, 146 }, { 118, 112 } }
 
 local function arch(x: number): number
@@ -75,8 +76,86 @@ local function headboard(make: any): any
 		warm = 0.4,
 	})
 
+	-- The other side, which everybody sees who comes from the west: larger pillows in butter and lilac, held by fat cross-stitches, and in the
+	-- middle a heart that somebody has sewn on.
+	local back = Shape.new()
+	local bx, bv = sewn(-HALF, HALF, BACK.columns, 4, SEAM), sewn(0, 1, BACK.rows, 4, SEAM / 150)
+	local wide, high = 2 * HALF / BACK.columns, 1 / BACK.rows
+	local behind = {}
+	for i, x in bx do
+		behind[i] = {}
+		for k, v in bv do
+			local dx = math.abs((x[1] + HALF) / wide - math.round((x[1] + HALF) / wide)) * wide
+			local dy = if v[1] < high / 2
+				then math.huge
+				else math.abs(v[1] / high - math.round(v[1] / high)) * high * arch(x[1])
+			local deep = 11.5 + 15 * (1 - math.exp(-(math.min(dx, dy) / 11) ^ 1.3))
+			behind[i][k] = back:Vertex(x[1], v[1] * arch(x[1]), -deep)
+		end
+	end
+	for i = 1, #bx - 1 do
+		for k = 1, #bv - 1 do
+			local seam = bx[i][2] ~= bx[i + 1][2] or bv[k][2] ~= bv[k + 1][2]
+			local colour = if seam
+				then 0xE58FB0
+				elseif (bx[i][2] + bv[k][2]) % 2 == 0 then 0xFFE3A0
+				else 0xDCC4FF
+			back:Quad(behind[i + 1][k], behind[i][k], behind[i][k + 1], behind[i + 1][k + 1], colour, -1, 0)
+		end
+	end
+	back:Soft(60)
+	back:Shade({
+		top = 0.06,
+		bottom = 0.1,
+		hollow = 0.35,
+		contact = 0.08,
+		edge = 0.04,
+		fall = 0.04,
+		warm = 0.5,
+	})
+
 	local more = Shape.new()
 	more:Add(Shape.slab(edge, 14, { puff = 0, rings = 1, colour = 0xF394B6 }), 0, 0, -4)
+	for i = 1, BACK.columns - 1 do
+		for k = 1, BACK.rows - 1 do
+			local x = -HALF + i * wide
+			for _, turn in { -45, 45 } do
+				more:Add(
+					Shape.box(Vector3.new(24, 3.6, 3), { colour = CREAM, round = 1.2 })
+						:Turn(0, 0, turn)
+						:Minor(),
+					x,
+					k * high * arch(x),
+					-14.5
+				)
+			end
+		end
+	end
+	local heart, sews = {}, {}
+	for i = 0, 27 do
+		local a = i / 28 * 2 * math.pi
+		local hx = 16 * math.sin(a) ^ 3
+		local hy = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+		heart[i + 1] = { hx * 1.9, hy * 1.9 }
+		sews[i + 1] = { hx * 1.62, hy * 1.62 + 0.6 }
+	end
+	more:Add(
+		Shape.slab(heart, 9, { puff = 3, rings = 2, colour = Plush.CORAL }):Turn(0, 180, 0),
+		0,
+		high * 1.5 * arch(0),
+		-27
+	)
+	for i = 1, #sews, 2 do
+		local a, b = sews[i], sews[i % #sews + 1]
+		more:Add(
+			Shape.box(Vector3.new(4.4, 1.5, 1.6), { colour = CREAM })
+				:Turn(0, 0, math.deg(math.atan2(b[2] - a[2], -(b[1] - a[1]))))
+				:Minor(),
+			-(a[1] + b[1]) / 2,
+			high * 1.5 * arch(0) + (a[2] + b[2]) / 2,
+			-33.5
+		)
+	end
 	-- Stitches lie in the seams, one after the other.
 	local function stitch(x0: number, v0: number, x1: number, v1: number)
 		local y0, y1 = v0 * arch(x0), v1 * arch(x1)
@@ -117,12 +196,15 @@ local function headboard(make: any): any
 	for _, side in { -1, 1 } do
 		more:Add(Plush.pompom(Shape, 38, CREAM, 3, 2), side * HALF, 114, 2)
 	end
-	return make.Craft.pieces({ make.Craft.piece(front, "Snow", { grain = 2.4 }) }, Plush.plain(make, more))
+	return make.Craft.pieces({
+		make.Craft.piece(front, "Snow", { grain = 2.4 }),
+		make.Craft.piece(back, "Snow", { grain = 2.4 }),
+	}, Plush.plain(make, more))
 end
 
 return {
 	-- The headboard of the bed, one field of it, 236 wide and 178 high: rows of pillows in two pinks, sewn along true seams, with a button
-	-- where they cross, and a roll along its curved top. Looks to +z; what stands beside it carries on.
+	-- where they cross, and a roll along its curved top. Behind it larger pillows with a heart sewn on. Looks to +z; what stands beside it carries on.
 	["plush/headboard"] = { landmark = true, make = headboard },
 	-- What somebody knits up there: the scarf hangs over the rim of the cushion all the way down to the grass, 357 high.
 	-- Whoever is of plush climbs it. The origin is the middle of the tower on the ground; it hangs on the side of +x.

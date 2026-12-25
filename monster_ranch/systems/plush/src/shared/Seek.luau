@@ -12,6 +12,7 @@
 	  Seek.passes(size, x, z, hides) -> hide | nil          she is taken for this, or for something behind it
 	  Seek.sit(state, dt, x, z) -> "soon" | "giggle" | nil  too long in one place and one has to laugh; the second time (state.laughs) no
 	                                                        hiding place helps any more
+	  Seek.left(state) -> seconds                           until she has to laugh if she stays where she is
 	  Seek.stars(round, survived, looks, found) -> n
 ]]
 
@@ -97,6 +98,10 @@ function Seek.sit(state: any, dt: number, x: number, z: number): string?
 		return "giggle"
 	end
 	return if before < at - SEEK.soon and state.t >= at - SEEK.soon then "soon" else nil
+end
+
+function Seek.left(state: any): number
+	return if state.t then SEEK.sits + state.laughs * SEEK.again - state.t else math.huge
 end
 
 function Seek.stars(round: Round, survived: number, looks: number, found: boolean): number

@@ -3,6 +3,7 @@
 	as she has somebody she is only a time (global mother), and every client lets her walk by it.
 
 		local mother = Mother.new(shelf)     shelf = { ctx, Mount, Land, Wild | nil, Friends, size(player), tell(fact), has(player, cord), anybody() }
+		mother:Meet()                        Wild is there now: it asks for her every five seconds
 		mother:Step(dt, folk)                mother:Tend(player)        mother:Gone(player)
 	Global    mother = false | { began, who = { user id } }
 	Session   nest = false | { n, wish }
@@ -23,11 +24,15 @@ function Mother.new(shelf: any): any
 	local self = setmetatable({ shelf = shelf, key = nil, trip = nil, still = {}, spot = 0 }, Mother)
 	shelf.ctx:Global().mother = false
 	if shelf.Wild then
-		shelf.Wild:RegisterWay(WAY, function()
-			self:_look()
-		end)
+		self:Meet()
 	end
 	return self
+end
+
+function Mother:Meet()
+	self.shelf.Wild:RegisterWay(WAY, function()
+		self:_look()
+	end)
 end
 
 -- Every five seconds: she comes in the morning, goes from hat to hat, and has gone by nine.
@@ -190,6 +195,12 @@ function Mother:Step(dt: number, folk: any)
 		self:_arrive()
 	else
 		self:_wishes(dt, folk)
+		-- Whoever only sits there may stay, but no longer keeps her from all the others.
+		if self.shelf.ctx:Exact() - trip.began > MOTHER.longest then
+			for player in table.clone(trip.who) do
+				self:_drop(player)
+			end
+		end
 	end
 	if next(trip.who) == nil then
 		self.trip = nil

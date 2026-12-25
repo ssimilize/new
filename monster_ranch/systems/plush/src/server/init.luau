@@ -64,6 +64,7 @@ local pals: any = nil
 local mother: any = nil
 local sledges: any = nil
 local tug = Tug.new()
+local shelf: any = nil -- what the parts of this system share
 local walks: { [any]: boolean } = {} -- [player] = who has the thick rope
 local shown = { rope = 0, heaves = false }
 
@@ -554,13 +555,12 @@ function Plush.Init(context)
 	state.turns, state.night, state.lit, state.sock = 0, 0, 0, 0
 	state.giggle = ctx:Exact() - Config.GIGGLE.seconds -- she does not laugh while the server is still being born
 
-	local shelf: any = {
+	shelf = {
 		ctx = ctx,
 		Bag = Bag,
 		Mount = Mount,
 		Land = Land,
 		Friends = Friends,
-		Wild = ctx:GetSystem("Wild"),
 		size = size,
 		tell = tell,
 		has = has,
@@ -585,12 +585,12 @@ function Plush.Init(context)
 		end
 		local up = Giggle.lift(began, ctx:Exact(), x - Config.LAND.x, z - Config.LAND.z)
 		return if up > 0.05 then Land:Floor(x, z) + up else nil
-	end)
+	end, Config.LAND.x + 25, Config.LAND.z, 760)
 
 	Land:RegisterTop("slope", function(x, z)
 		local up = Slope.up(ctx:Global().seek, ctx:Exact())
 		return Slope.over(up, x, z, Land)
-	end)
+	end, Config.LAND.x + 176, Config.LAND.z, 640)
 
 	ctx.Net:Handle("Grab", grab)
 	ctx.Net:Handle("Let", function(player)
@@ -636,6 +636,14 @@ function Plush.Init(context)
 		end
 	end)
 	ctx:Every(STEP, step)
+end
+
+function Plush.Start()
+	-- Wild begins after this system: in Init there is no Wild yet.
+	shelf.Wild = ctx:GetSystem("Wild")
+	if shelf.Wild then
+		mother:Meet()
+	end
 end
 
 function Plush.PlayerAdded(player)

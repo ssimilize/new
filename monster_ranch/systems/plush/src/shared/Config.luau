@@ -347,6 +347,7 @@ Config.MOTHER = {
 	reach = 34,
 	sits = 2, -- seconds a kitten sits still beside her
 	most = 3, -- fit on her feet, and into the nest
+	longest = 600, -- seconds: whoever sits up there longer has no wishes left, and she looks for others the next morning
 	road = {
 		{ 470, -390 },
 		{ 500, -215 },

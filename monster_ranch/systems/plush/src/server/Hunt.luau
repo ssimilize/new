@@ -39,7 +39,9 @@ function Hunt:_hides(): { any }
 end
 
 function Hunt:_start(kind: string, began: number)
-	self.round = { kind = kind, began = began }
+	-- The day it counts for is the one it began on: when everybody is found early, `began` moves back, maybe over the change of day.
+	local day = if kind == "week" then Calendar.day(began) else self.shelf.ctx:Now() // Lands.DAY
+	self.round = { kind = kind, began = began, day = day }
 	self.rng = Rng.new(math.floor(began))
 	self.who, self.n, self.waved, self.paid = {}, 0, 0, false
 	local ctx = self.shelf.ctx
@@ -173,12 +175,11 @@ function Hunt:_pay(folk: any)
 		if not me.found and me.survived > 0 then
 			table.insert(users, player.UserId)
 		end
-		local stamp = if round.kind == "week" then Calendar.day(round.began) else ctx:Now() // Lands.DAY
 		local stars = 0
-		if save.seek[round.kind] ~= stamp then
+		if save.seek[round.kind] ~= round.day then
 			stars = Seek.stars(round, me.survived, self.n, me.found == true)
 			if stars > 0 then
-				save.seek[round.kind] = stamp
+				save.seek[round.kind] = round.day
 				ctx:Dirty(player, "seek", round.kind)
 				shelf.Bag:Add(player, "star", "all", stars, "seek")
 			end

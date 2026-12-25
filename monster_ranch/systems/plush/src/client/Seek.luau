@@ -150,6 +150,18 @@ function Seek:_mine(dt: number, me: any, found: boolean)
 		self.ctx.Stage.Buzz("medium")
 		self.ctx.Stage.Sound:Play("breath", { at = me.at, pitch = 1.4 })
 	end
+	-- She will giggle: three rings of dust round her feet, each smaller than the one before. Whoever moves away has none.
+	local left = if found then math.huge else Rules.left(self.sit)
+	local ring = if left > 0 and left <= SEEK.soon then 3 - math.ceil(left / SEEK.soon * 3) + 1 else 0
+	if ring ~= self.ring then
+		self.ring = ring
+		if ring > 0 then
+			local Fx, wide = self.ctx.Stage.Fx, (4 - ring) * (0.7 + me.size * me.size * 0.7)
+			Fx:Burst("ring", me.at + Vector3.new(0, 0.6, 0), { size = wide })
+			Fx:Burst("dust", me.at, { size = wide * 0.7 })
+			self.ctx.Stage.Buzz("light")
+		end
+	end
 end
 
 function Seek:Step(dt: number, now: number, state: any, me: any, sees: boolean?)
