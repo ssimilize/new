@@ -103,7 +103,15 @@ function Near:Step(dt: number)
 	if eye then
 		for slot, piece in yard.pieces do
 			local skin = Near.SKINS[piece.Id]
-			if skin and not piece.gone and piece.Scale > LEAST and yard.open ~= slot and Kit:Has(skin) then
+			local grows = piece.growing and not self.all[slot] -- the second skin comes when it has its size
+			if
+				skin
+				and not grows
+				and not piece.gone
+				and piece.Scale > LEAST
+				and yard.open ~= slot
+				and Kit:Has(skin)
+			then
 				local far = (piece.At.Position - eye).Magnitude - piece.Size * piece.Scale
 				if far < (if self.all[slot] then TILL else FROM) then
 					table.insert(close, { slot = slot, piece = piece, skin = skin, far = far })
