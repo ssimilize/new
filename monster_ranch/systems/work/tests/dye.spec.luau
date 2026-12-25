@@ -191,15 +191,17 @@ return function(t)
 		return w.h:Invoke(p, "Work.Use", { what = what })
 	end
 
-	-- Puts her so many studs beside a spot in the frame of an owner's ranch.
-	local function stand(w, owner, x, z, off)
+	-- Puts her at a spot in the frame of an owner's ranch.
+	local function stand(w, owner, x, z)
 		local wx, wz = w.h:System("Home"):Spot(owner, x, z)
-		w.at = { x = wx + (off or 0), z = wz, r = 0 }
+		w.at = { x = wx, z = wz, r = 0 }
 	end
 
+	-- At a piece of hers, or so many studs from it toward the middle: so she is still on that ranch.
 	local function beside(w, owner, recipe, off)
 		local _, piece = w.h:System("Home"):Find(owner, recipe)
-		stand(w, owner, piece.x, piece.z, off)
+		local x = piece.x + (if piece.x > 0 then -1 else 1) * (off or 0)
+		stand(w, owner, x, piece.z)
 		return piece
 	end
 
@@ -320,7 +322,7 @@ return function(t)
 			w.lead = "m_999_2" -- somebody else's
 			expect(use(w, p, "dye").err).toBe("Ride the one who will wear it.")
 			w.lead = nil
-			stand(w, p, Config.LINE.x, Config.LINE.z, Config.LINE.near + 4)
+			stand(w, p, Config.LINE.x + Config.LINE.near + 4, Config.LINE.z)
 			expect(use(w, p, "dye").err).toBe("It is too far away.")
 			expect(h:System("Work"):Line(p).dye).toBe(1)
 			expect(seen(w, p, "dyes")).toBeNil()
@@ -332,7 +334,7 @@ return function(t)
 			expect(h:System("Work"):Line(p).paint).toBe(3)
 
 			made(w, p, 2)
-			beside(w, p, "made_fountain", 60)
+			beside(w, p, "made_fountain", 40)
 			expect(use(w, p, "fountain").err).toBe("It is too far away.")
 			w.at = { x = 9000, z = 9000, r = 0 } -- on nobody's ranch
 			expect(use(w, p, "fountain").err).toBe("There is no such place here.")
