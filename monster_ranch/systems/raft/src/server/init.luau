@@ -17,6 +17,7 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Opening = require(ReplicatedStorage.Content.Opening)
 local Shared = ReplicatedStorage.Systems.Raft
@@ -29,6 +30,7 @@ local Tail = require(script.Tail)
 local Raft = {
 	Name = "Raft",
 	Dependencies = { "Big", "Bag", "Jelly", "Land", "Mount" },
+	OptionalDependencies = { "Caps" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -251,6 +253,16 @@ function Raft.Init(context)
 	})
 	ctx.Net:Handle("Hop", hop)
 	ctx:Every(LOOKS, look)
+end
+
+function Raft.Start()
+	local Caps = ctx:GetSystem("Caps")
+	if Caps and Firsts.ById.raft then -- his cap flies over his own hat, wherever he swims
+		Caps:Register("raft", function(_player, land)
+			local at = if land == nil or land == "jelly" then Raft:Where() else nil
+			return if at then { x = at.X, z = at.Z } else nil
+		end)
+	end
 end
 
 function Raft.PlayerRemoving(player)

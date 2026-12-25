@@ -390,6 +390,14 @@ local List: { Row } = {
 		cap = { 0x7A3FD0, 0xFFC52E, "rails" },
 	},
 	{
+		id = "raft",
+		name = "The hill that swims",
+		when = "Raft.Aboard",
+		opens = "raft",
+		built = false,
+		cap = { 0x35CFC2, 0xFFF1DC, "anchors" },
+	},
+	{
 		id = "bell",
 		name = "The bell nobody reaches",
 		when = "Tasks.Done",
