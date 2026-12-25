@@ -6,8 +6,8 @@
 		Bots.new(see, count, pool?) -> folk            around him, as horses; pool = lights of each
 		Bots.step(folk, see, now, dt)                  one moment further; every wish has its way below
 ]]
-local SPEED = { [0] = 20, 60, 36, 44 }
-local COST = { [0] = 0, 1, 3, 8 }
+local SPEED = { [0] = 20, [1] = 60, [2] = 36, [3] = 44 }
+local COST = { [0] = 0, [1] = 1, [2] = 3, [3] = 8 }
 
 return function(Wishes: any): any
 	local Bots = {}
