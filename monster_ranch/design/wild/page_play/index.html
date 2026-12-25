@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play the first version</title>
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="edges.css">
+</head>
+<body>
+<main>
+
+<section class="patch cotton seam-a" id="top" style="z-index:9">
+  <div class="cloth"></div>
+  <img class="opening" src="img/cover.webp" width="1600" height="782" alt="Inside Roblox: the hero rides a cat as large as a horse over the sleeping white elephant of Plush Hills">
+  <div class="headline wrap">
+    <h1>You can play it now</h1>
+    <p class="lead">Every picture here was taken inside Roblox last night. This version runs on your PC only. Nobody else can see it.</p>
+  </div>
+</section>
+
+<section class="patch jelly seam-b" id="start" style="z-index:8">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <h2>How to start</h2>
+    <ol class="steps">
+      <li><h3>Open it</h3><p>In the chat with Claude, press Run under “Open the game”. Roblox Studio opens with the game in it.</p></li>
+      <li><h3>Press Play</h3><p>The blue triangle at the top of Studio, or the key F5.</p></li>
+      <li><h3>Wait about twenty seconds</h3><p>A sleeping face shows first. Then you sit on a friend as tall as a hill, and you steer.</p></li>
+    </ol>
+    <ul class="keys" aria-label="Keys">
+      <li><kbd class="wide">W A S D</kbd><span>walk</span></li>
+      <li><kbd class="wide">Mouse</kbd><span>look around</span></li>
+      <li><kbd class="wide">Space</kbd><span>jump</span></li>
+      <li><kbd>E</kbd><span>the round button in front of you</span></li>
+      <li><kbd class="wide">1 2 3 4</kbd><span>kitten, horse, house, hill</span></li>
+      <li><kbd>Q</kbd><span>your monster’s power</span></li>
+      <li><kbd>B</kbd><span>home</span></li>
+      <li><kbd>M</kbd><span>map</span></li>
+    </ul>
+    <p class="note">Nothing is kept when you press Stop. Every start is the first day again.</p>
+  </div>
+</section>
+
+<section class="patch grass seam-c" id="try" style="z-index:7">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <h2>Ten minutes, six things</h2>
+    <ul class="tries">
+      <li><figure><img src="img/try_1.webp" width="960" height="469" loading="lazy" alt="Riding on the giant cat's head past the sleeping dog with a railway on its back"></figure><h3>Ride a hill, then lose it</h3><p>You sit on Mama Mountain and steer. A thief sucks her small.</p></li>
+      <li><figure><img src="img/try_2.webp" width="960" height="469" loading="lazy" alt="A kitten between blades of grass as tall as trees"></figure><h3>Press 1 and walk through the grass</h3><p>1 is a kitten, 2 a horse, 3 a house. The hill comes back when you have found enough light.</p></li>
+      <li><figure><img src="img/try_3.webp" width="960" height="469" loading="lazy" alt="A fight on the bridge"></figure><h3>Pick a fight</h3><p>Walk up to a wild one. House beats horse, horse beats kitten, and a kitten tickles a house until it falls over.</p></li>
+      <li><figure><img src="img/try_4.webp" width="960" height="469" loading="lazy" alt="The new friend sits in your hand"></figure><h3>Hold your new friend</h3><p>Rub its belly the way it likes, and it comes along.</p></li>
+      <li><figure><img src="img/try_5.webp" width="960" height="469" loading="lazy" alt="The gate of the home with a goose as a guest"></figure><h3>Go home</h3><p>Press B. Open the bag and put something on your lawn.</p></li>
+      <li><figure><img src="img/try_6.webp" width="960" height="469" loading="lazy" alt="The jelly sea at night with two huge eyes in it"></figure><h3>See the jelly sea at night</h3><p>Press M. The pink patch is made of jelly: ride there. A day takes 24 minutes, and after dark the sea glows.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="patch paper seam-d" id="gaps" style="z-index:6">
+  <div class="cloth"></div>
+  <div class="wrap">
+    <h2>Not done yet</h2>
+    <ul class="gaps">
+      <li><b>Three of nine lands are open:</b> Toon, Plush and Jelly. The other six are still folded up.</li>
+      <li><b>You are alone in it.</b> Friends can only join once the game is on Roblox, and that waits for your yes.</li>
+      <li><b>Nobody has heard it yet.</b> There are songs, growls and footsteps in it, but the tests run without sound. Please tell me how it sounds.</li>
+      <li><b>Only a PC so far.</b> The buttons are made for phones too, but no real phone has run it.</li>
+      <li><b>No shop.</b> Nothing costs real money. What the game may sell is your decision.</li>
+      <!--GAPS-->
+    </ul>
+  </div>
+</section>
+
+<section class="patch cotton last" id="vote" style="z-index:5">
+  <div class="cloth"></div>
+  <form class="wrap" id="form" onsubmit="return false">
+    <h2>After you played</h2>
+    <fieldset><legend>Was it fun to make your monster big and small?</legend>
+      <label><input type="radio" name="size" value="a"><i class="knob"></i><span>Yes, I kept doing it</span></label>
+      <label><input type="radio" name="size" value="b"><i class="knob"></i><span>Fun once</span></label>
+      <label><input type="radio" name="size" value="c"><i class="knob"></i><span>No</span></label>
+    </fieldset>
+    <fieldset><legend>What did you want to do next? <small>As many as you like</small></legend>
+      <label><input type="checkbox" name="next" value="a"><i class="knob"></i><span>Win more fights</span></label>
+      <label><input type="checkbox" name="next" value="b"><i class="knob"></i><span>Find more monsters</span></label>
+      <label><input type="checkbox" name="next" value="c"><i class="knob"></i><span>Build my home</span></label>
+      <label><input type="checkbox" name="next" value="d"><i class="knob"></i><span>Wake a giant</span></label>
+      <label><input type="checkbox" name="next" value="e"><i class="knob"></i><span>See the other lands</span></label>
+      <label><input type="checkbox" name="next" value="f"><i class="knob"></i><span>I did not know what to do</span></label>
+    </fieldset>
+    <fieldset><legend>Is this the game you want?</legend>
+      <label><input type="radio" name="game" value="a"><i class="knob"></i><span>Yes, keep building</span></label>
+      <label><input type="radio" name="game" value="b"><i class="knob"></i><span>Yes, but change something</span></label>
+      <label><input type="radio" name="game" value="c"><i class="knob"></i><span>No, something else</span></label>
+    </fieldset>
+    <label class="words"><span>What annoyed you? What did you miss?</span><textarea id="words" rows="4"></textarea></label>
+    <p class="send"><b id="saved" role="status"></b> The button “Send to Claude” above the page sends it.</p>
+  </form>
+</section>
+
+</main>
+<script src="play.js"></script>
+</body>
+</html>
