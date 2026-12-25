@@ -10,6 +10,8 @@ return function(T, _Content)
 			-- One gesture in it: hold, find, ... The words of a kind: shared/Kinds/<Kind>.luau
 			Act = { args = T.struct({ task = T.id, what = T.id, n = T.optional(small) }), rate = 6 },
 			Leave = { args = T.none, rate = 2 },
+			-- In at one mouse hole, out at another (shared/Slide) -> { fit }; without `to` behind whoever has just gone in
+			Slide = { args = T.struct({ from = T.id, to = T.optional(T.id) }), rate = 2 },
 		},
 		Events = {
 			"Solved", -- { task, kind, stars, flags = { won, new, s }? }: one I helped with; stars 0 = paid already in this game day

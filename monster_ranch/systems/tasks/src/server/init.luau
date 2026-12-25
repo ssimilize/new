@@ -12,6 +12,7 @@
 	          ways = { [way] = { line, stuff, tries } }      who waits for me on this shelf (Ways)
 	                                                    house: which one breathes for me (House)
 	          hitch = false | { seed, land, x, z, act, wish, glad?, to? }     who rides along with me (Hitch)
+	          slide = false | { from, to, at }          on my way from hole to hole (shared/Slide; Global slides = who may follow)
 	          run = { [task] = unix }                   mouse holes I came through of late; all six of a land within Config.RUN
 	                                                    seconds are its silver piece "run"
 	Global    open = { [task] = { kind, land, x, z, seed, till = false | unix, now } }
@@ -64,6 +65,7 @@ local Hitch = require(script.Hitch)
 local Flags = require(script.Flags)
 local House = require(script.House)
 local Sleep = require(script.Sleep)
+local Slide = require(script.Slide)
 local Ways = require(script.Ways)
 
 local Tasks = {
@@ -654,6 +656,7 @@ function Tasks.Init(context)
 	Ways.Init(ctx, shelf, places)
 	House.Init(ctx, shelf)
 	Sleep.Init(ctx, shelf)
+	Slide.Init(ctx, shelf, places)
 
 	local last = ctx:Exact()
 	ctx:Every(Config.STEP, function()
@@ -667,6 +670,7 @@ end
 function Tasks.PlayerAdded(player)
 	local session = ctx:Session(player)
 	session.now, session.ways, session.run, session.hitch = false, {}, {}, false
+	session.slide = false
 	shelf.ShowMine(player)
 end
 

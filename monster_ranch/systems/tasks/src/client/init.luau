@@ -27,6 +27,7 @@ local Flags = require(script.Flags)
 local Hitch = require(script.Hitch)
 local House = require(script.House)
 local Sleep = require(script.Sleep)
+local Slide = require(script.Slide)
 local Tug = require(script.Tug)
 local Wet = require(script.Wet)
 
@@ -37,7 +38,7 @@ local BEHIND = 60 -- studs behind the eye: nobody sees it
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Hud", "Friends" },
-	OptionalDependencies = { "Dew", "Caps" },
+	OptionalDependencies = { "Dew", "Caps", "Story" },
 }
 
 local ctx: any
@@ -277,6 +278,7 @@ function Tasks.Init(context)
 	Hitch.Init(ctx, shelf)
 	Tug.Init(ctx, shelf, places)
 	House.Init(ctx, shelf)
+	Slide.Init(ctx, shelf, places)
 	local wait = 0
 	ctx:OnStep(function(real: number)
 		wait -= real

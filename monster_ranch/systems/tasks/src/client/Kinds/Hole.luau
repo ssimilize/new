@@ -9,6 +9,7 @@ local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Hole)
 local Ghost = require(script.Parent.Parent.Ghost)
 local Insides = require(script.Parent.Parent.Insides)
+local Slide = require(script.Parent.Parent.Slide)
 local Thing = require(script.Parent.Parent.Thing)
 local Through = require(script.Parent.Parent.Through)
 local Walls = require(script.Parent.Parent.Walls)
@@ -302,6 +303,15 @@ function Hole:Step(dt: number)
 		self.blink.Color = GLOW[2]
 	elseif self.blink.Color ~= GLOW[1] then
 		self.blink.Color = GLOW[1]
+	end
+end
+
+-- Somebody has just gone in to come out far away: after her.
+function Hole:Ask()
+	if Slide.after(self.place.id) then
+		Slide.go(self.place.id)
+	else
+		self.shelf.Begin(self.place.id)
 	end
 end
 
