@@ -103,12 +103,16 @@ return function(t)
 					end,
 				},
 			}
+			local low = ladder:FindFirstChild("Size0", true).Position
+			local own = ladder:FindFirstChild("Size1", true).Position
 			c:Advance(2)
 			expect(seen()).toEqual({ 1 })
+			expect(ladder:FindFirstChild("Size1", true).Position).toEqual(low) -- it rests in the lowest seat
 			expect(ladder:FindFirstChild("Light3", true).Visible).toBe(false)
 			c:Click(ladder:FindFirstChild("Size1", true)) -- the first touch only opens it
 			c:Advance(1)
 			expect(seen()).toEqual({ 0, 1, 2, 3 })
+			expect(ladder:FindFirstChild("Size1", true).Position).toEqual(own)
 			expect(taps).toEqual({})
 			c:Advance(10)
 			expect(seen()).toEqual({ 1 })

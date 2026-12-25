@@ -559,6 +559,8 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 			local closed, mine = folded(), now()
 			for index, face in faces do
 				face.Visible = not closed or index == mine + 1
+				local seat = spot(TURN[if closed then 1 else index], OUTER) -- folded, it rests by the thumb, low
+				face.Position = UDim2.fromOffset(seat.X, seat.Y)
 			end
 			for _, piece in spread do
 				piece.Visible = not closed

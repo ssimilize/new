@@ -1,5 +1,5 @@
 -- What the one dark hole says (an egg, the book, the giant's lamp, a sash), then the light that shows the way to a goal
--- behind her, to her left and to her right.
+-- behind her, to her left and to her right; then the ladder as it rests at home.
 return function(s)
 	s:Play({ systems = {}, clients = { "hud" } }, function(c)
 		local Hud = c.kernel:Get("Hud")
@@ -45,5 +45,18 @@ return function(s)
 			go(1.2)
 			s:Shot("the goal is " .. row[1])
 		end
+		-- At home, after eight quiet seconds: only the body she is.
+		Hud:Goal(nil)
+		Kit.Fits(nil)
+		c.kernel._systems.Home = {
+			state = "ready",
+			module = {
+				Where = function()
+					return c.localPlayer.Character.HumanoidRootPart.Position
+				end,
+			},
+		}
+		go(10)
+		s:Shot("at home, quiet")
 	end)
 end
