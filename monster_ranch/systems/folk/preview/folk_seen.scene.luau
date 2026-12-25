@@ -2,8 +2,9 @@
 	The three champions and the camp fire of a land where they really stand, as she sees them when she comes from the square: from fifty steps
 	(125 studs). Used by folk_seen_<land>.scene.luau:
 	  python tools/shot.py folk/folk_seen_toon --strip 3 --size 568x320
+	near = true: face to face instead, each champion from two sides, the camp from the road (folk_meet.scene.luau).
 ]]
-local FAR, NEAR = 125, 40
+local FAR, NEAR, FIRE = 125, 17, 15 -- studs; near: the person fills a third of the picture, the fire is seen from the road with the tent behind it
 local REACH = 450 -- studs of ground: more of it takes minutes and shows nothing of the people
 
 return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
@@ -52,7 +53,7 @@ return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
 	local fire
 	if not only or only.camp then
 		local at = camp()
-		table.insert(places, { name = "camp", x = at.x, z = at.z })
+		table.insert(places, { name = "camp", x = at.x, z = at.z, turn = near and at.turn or nil })
 		-- What a system gets as its ctx, for somebody who stands outside of one.
 		local ctx = setmetatable({
 			Get = function(_, name)
@@ -109,20 +110,29 @@ return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
 		local views = { { way, FAR, "from the square" } }
 		if near then
 			local other = CFrame.Angles(0, math.rad(130), 0):VectorToWorldSpace(way)
-			views = { views[1], { other, FAR, "from the other side" }, { way, NEAR, "near" } }
+			views = { { way, NEAR, "from the square" }, { other, NEAR, "from the other side" } }
+			if place.turn then
+				local road = CFrame.Angles(0, math.rad(place.turn), 0):VectorToWorldSpace(Vector3.zAxis)
+				views = { { road, FIRE, "from the road" } }
+			end
 		end
-		for index, view in views do
+		for _, view in views do
 			local stand = at + view[1] * view[2]
 			local function high(p: Vector3): number
 				return math.max(0, Ground.Height(p.X, p.Z))
 			end
 			-- She rides a horse: her eyes are seven studs over the ground.
-			local eye = Vector3.new(stand.X, high(stand) + 8, stand.Z)
-			local goal = Vector3.new(at.X, high(at) + 5, at.Z)
-			c.character:PivotTo(CFrame.new(stand.X, high(stand) + 3, stand.Z) - view[1] * 2)
-			if index ~= 3 then
-				ground(eye, goal)
+			local eye = Vector3.new(stand.X, high(stand) + (if near then 5 else 8), stand.Z)
+			local goal =
+				Vector3.new(at.X, high(at) + (if not near then 5 elseif place.turn then 3.5 else 6), at.Z)
+			if near then
+				eye = Vector3.new(eye.X, math.max(eye.Y, high(at) + 4), eye.Z)
 			end
+			-- near: behind the camera, else she stands in the picture
+			c.character:PivotTo(
+				CFrame.new(stand.X, high(stand) + 3, stand.Z) + view[1] * (if near then 4 else -2)
+			)
+			ground(eye, goal)
 			s:Camera(CFrame.lookAt(eye, goal), 60)
 			s:Step(0.4)
 			for _ = 1, 40 do
@@ -141,7 +151,7 @@ return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
 					fire:Step(1 / 30, stand)
 				end
 			end
-			s:Shot(place.name .. ", " .. view[3])
+			s:Shot(land .. " " .. place.name .. ", " .. view[3])
 		end
 	end
 end

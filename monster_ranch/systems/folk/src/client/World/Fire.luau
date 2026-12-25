@@ -47,7 +47,8 @@ function Fire.new(ctx: Any, row: Any): Any
 	host.CFrame = place * CFrame.new(0, 2.6, 0)
 	host.Parent = folder
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 176, 92), 22, 1.4
+	-- Less green in it than fire has: on grass that made a pool of neon.
+	light.Color, light.Range, light.Brightness = Color3.fromRGB(255, 128, 82), 22, 0.9
 	light.Parent = host
 	local self = setmetatable({
 		_ctx = ctx,
@@ -382,7 +383,7 @@ function Fire:Step(dt: number, feet: Vector3)
 	)
 	local dark = Me.dark(self._ctx)
 	self._light.Range = 22 + 16 * dark
-	self._light.Brightness = 1.1 + 0.8 * dark + 0.25 * sin(t * 9) + 0.12 * sin(t * 23)
+	self._light.Brightness = 0.72 + 0.7 * dark + 0.16 * sin(t * 9) + 0.08 * sin(t * 23)
 	if self._jar then
 		local up = 0.1 * math.abs(sin(t * 2.2))
 		self._jar:At(self._place * CFrame.new(3.4, 0.1 + up, 3.2) * CFrame.Angles(0, t * 0.5, 0), 1.2)
