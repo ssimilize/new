@@ -23,6 +23,26 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it("answers a tap: the ribbon stays half way down for a while, and a second tap ends it", function()
+			local w = world()
+			local BACK = t.Roblox.Enum.KeyCode.Backspace
+			local function tap()
+				w.c:KeyDown(BACK)
+				w.c:Advance(0.1, FRAME)
+				w.c:KeyUp(BACK)
+			end
+			w.until_("ride", 16)
+			tap()
+			w.c:Advance(4, FRAME) -- it has slipped back up: this was an accident
+			tap()
+			w.c:Advance(1.5, FRAME)
+			expect(w.story:Film()).toBe("ride")
+			tap()
+			w.c:Advance(0.2, FRAME)
+			expect(w.story:Film()).toBe(nil)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
 		it("gives her back also when it breaks", function()
 			local w = world()
 			w.until_("ride", 16)

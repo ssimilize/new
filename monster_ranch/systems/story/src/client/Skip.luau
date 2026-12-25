@@ -1,6 +1,7 @@
 --[[
 	Skip: the way past the first minute, for those who know it: Hud's ribbon in the upper right corner. Pulled for HOLD seconds it
-	ends the film: one tap by accident ends nothing, the ribbon slips back up. Also: hold Back / B.
+	ends the film. One tap by accident ends nothing, but it answers: the ribbon stays pulled half way down for RESTS seconds and
+	swings there, and a second tap ends the film. Also: Back / B, in the same way.
 
 		local skip = Skip.new(ctx, fn)      skip:Step(dt)      skip:Destroy()
 ]]
@@ -10,6 +11,8 @@ local UserInputService = game:GetService("UserInputService")
 local Live = require(ReplicatedStorage.Packages.Live)
 
 local HOLD = 0.7
+local RESTS = 3
+local HALF = 0.5 -- of the way
 local AFTER = 1.5 -- seconds until it is there: the first picture belongs to her
 
 local Skip = {}
@@ -17,12 +20,12 @@ Skip.__index = Skip
 
 function Skip.new(ctx: any, fn: () -> ()): any
 	local self = setmetatable(
-		{ ctx = ctx, fn = fn, time = 0, held = 0, down = false, pulled = Live.Value(0) },
+		{ ctx = ctx, fn = fn, time = 0, held = 0, rests = 0, down = false, pulled = Live.Value(0) },
 		Skip
 	) :: any
 	local function key(input: any, on: boolean)
 		if input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Backspace then
-			self.down = on
+			self:_press(on)
 		end
 	end
 	self.links = {
@@ -38,6 +41,15 @@ function Skip.new(ctx: any, fn: () -> ()): any
 	return self
 end
 
+function Skip:_press(on: boolean)
+	if on and not self.down and self.rests > 0 then
+		self.held = HOLD
+	elseif not on and self.down then
+		self.rests = RESTS
+	end
+	self.down = on
+end
+
 function Skip:_hang()
 	local Hud = self.ctx:Get("Hud")
 	if not Hud or not Hud.Kit then
@@ -49,10 +61,10 @@ function Skip:_hang()
 			Icon = "skip",
 			Pull = self.pulled,
 			Down = function()
-				self.down = true
+				self:_press(true)
 			end,
 			Up = function()
-				self.down = false
+				self:_press(false)
 			end,
 		})
 	end)
@@ -64,7 +76,13 @@ function Skip:Step(dt: number)
 		self.hung = true
 		self:_hang()
 	end
-	self.held = math.clamp(self.held + (if self.down then dt else -dt * 3), 0, HOLD)
+	self.rests = math.max(0, self.rests - dt)
+	if self.down then
+		self.held = math.min(HOLD, self.held + dt)
+	else
+		local to = if self.rests > 0 then HOLD * (HALF + 0.08 * math.sin(self.rests * 9)) else 0
+		self.held += math.clamp(to - self.held, -dt * 3, dt * 3)
+	end
 	local k = self.held / HOLD
 	if k ~= self.shown then
 		self.shown = k
