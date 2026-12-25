@@ -40,6 +40,7 @@ local LOG = 60
 local TRIANGLE = 0.09 / 1024 -- MB, measured (design/engine-facts.md)
 local PIXEL = 4 * 4 / 3 / 1024 / 1024 -- MB with the smaller copies the engine makes of a picture
 local SLICE, COVERED = 0.003, 0.012 -- seconds a frame for all bodies that are built here (Shapes), and behind the cover
+local NOW = 0.004 -- the same for a body she looks at and that is not there in any copy, also while frames are long
 
 function Meshes.new()
 	return setmetatable({
@@ -52,6 +53,7 @@ function Meshes.new()
 		dead = false,
 		mine = {},
 		foe = {},
+		soon = {}, -- mine, foe = the key of the small copy of the size it is in
 		running = {},
 		count = 0,
 		log = {},
@@ -123,6 +125,14 @@ function Meshes:_rank(job: any): number
 	return rank
 end
 
+-- Does somebody wait for this one who has no body at all, or stands there in the wrong size?
+function Meshes:_now(job: any): boolean
+	if not job.light then
+		return false
+	end
+	return self.soon.mine == job.key or self.soon.foe == job.key or self:_rank(job) < 1
+end
+
 function Meshes:_wanted(job: any): boolean
 	return not self.dead and (self.mine[job.key] ~= nil or self.foe[job.key] ~= nil or wish(job) ~= nil)
 end
@@ -181,7 +191,11 @@ function Meshes:_rest(job: any): () -> ()
 				return
 			else
 				task.wait()
-				more = Cover.Work(SLICE, COVERED)
+				-- Whoever makes the others wait takes the whole share: alone it had 1.4 of 2 ms, and the first body of the one she
+				-- met came later than without any order (lane wild, 24 Dec 2026).
+				more = if self:_now(job)
+					then Cover.Now(NOW, COVERED)
+					else Cover.Work(SLICE, COVERED, self:_rank(job) <= 2)
 			end
 		end
 	end
@@ -352,6 +366,7 @@ function Meshes:Mine(list: { any }, whose: string?)
 	local before = self[whose]
 	local order = {}
 	self[whose] = set
+	self.soon[whose] = if list[1] then Meshes.key(list[1][1], true, list[1][2]) else nil
 	for _, light in { true, false } do
 		for i, one in list do
 			local key = Meshes.key(one[1], light, one[2])

@@ -131,6 +131,55 @@ return function(t)
 			end
 		end)
 
+		it(
+			"shares a frame: a part for everybody, all of it for who makes the others wait, a fixed one for what she looks at",
+			function()
+				local c = start({ boot = true })
+				local Cover = c:require(c.core.Cover)
+				c.world.game:GetService("ReplicatedFirst"):SetAttribute("Covered", nil)
+				local clock = 0
+				Cover.Clock = function()
+					return clock
+				end
+				local function takes(dt: number, open: () -> () -> boolean): number
+					Cover.Frame(dt)
+					local more, steps = open(), 0
+					repeat
+						clock += 0.0001
+						steps += 1
+					until not more()
+					return steps / 10 -- milliseconds
+				end
+				local function near(a: number, b: number)
+					expect(math.abs(a - b) <= 0.11).toBe(true)
+				end
+				near(
+					takes(1 / 30, function()
+						return Cover.Work(0.003)
+					end),
+					1.4
+				)
+				near(
+					takes(1 / 30, function()
+						return Cover.Work(0.003, 0.012, true)
+					end),
+					2
+				)
+				near(
+					takes(1 / 30, function()
+						return Cover.Now(0.004, 0.012)
+					end),
+					4
+				)
+				near(
+					takes(1 / 60, function()
+						return Cover.Now(0.004, 0.012)
+					end),
+					4
+				)
+			end
+		)
+
 		it("a hundred plain things become real over several frames, faster behind the cover", function()
 			t.Loader.mount("core/tests/fixtures")
 			local function frames(closed: boolean): (number, number)

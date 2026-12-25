@@ -13,6 +13,10 @@
 		                                            else a game of 11 frames a second never gets its bodies (bus 3 filmed that)
 		    local more = Cover.Work(0.003, 0.012)               local more = Cover.Work(0.002)
 		    while #todo > 0 and more() do ... end               if not more() then task.wait() more = Cover.Work(0.002) end
+		Cover.Work(seconds, closed, true)           the same, and it takes all that is left: for who makes the others wait meanwhile,
+		                                            or a part of every frame would lie idle
+		Cover.Now(seconds, closed) -> more()        so many seconds of this frame whatever the others took and however long frames
+		                                            are: only for the one thing she looks at and that is not there yet
 		Cover.Rest()                                between two pieces of the start: lets a frame pass when this one is full
 ]]
 
@@ -46,10 +50,7 @@ function Cover.Frame(dt: number)
 	left = Cover.Share((if dt > LONG then POOR else PURSE) * more, CLOSED)
 end
 
-function Cover.Work(seconds: number, closed: number?): () -> boolean
-	local mine = if closed then Cover.Share(seconds * more, closed) else seconds * more
-	-- never all that is left: there may be somebody behind you
-	mine = math.max(math.min(mine, left * 0.7), LEAST)
+local function purse(mine: number): () -> boolean
 	local last = Cover.Clock()
 	return function(): boolean
 		local now = Cover.Clock()
@@ -59,6 +60,16 @@ function Cover.Work(seconds: number, closed: number?): () -> boolean
 		left -= spent
 		return mine > 0
 	end
+end
+
+function Cover.Work(seconds: number, closed: number?, all: boolean?): () -> boolean
+	local mine = if closed then Cover.Share(seconds * more, closed) else seconds * more
+	-- Never all that is left: there may be somebody behind you.
+	return purse(math.max(math.min(mine, left * (if all then 1 else 0.7)), LEAST))
+end
+
+function Cover.Now(seconds: number, closed: number): () -> boolean
+	return purse(Cover.Share(seconds * more, closed))
 end
 
 function Cover.Rest()
