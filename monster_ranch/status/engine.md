@@ -19,13 +19,14 @@ Page: `design/wild/lanes/engine.md`. Numbers: `design/engine-facts.md` ("The ope
 - **Taken at the start, client Lua, about 48 MB** (`labs/play` prints it): Land 9.4, Stage 6.0, Hero 4.1, Hero_studio 3.7, Mount 3.4, Critters 2.4, Story 1.7, Big 1.7 .. The whole heap in play is 114 to 142 MB.
 - **Frame report** (previews/reports/frame.md), before and after: `Store:Get` 2.18 to 0.063 us; critters nobody sees at quality 1: every sixth frame, posing 1 ms at most (was 2). `Rig.cache`: 48.4 KB a rig, 108 rigs 5.2 MB: stays. Open: a cold square of ground (land), a herd that wakes (wild), stream drops (land).
 - **Recipes:** 10,000 triangles at most; the field `most = n` sets a lower limit, never a higher one; Land 160,000 in all, Toon carved 80,000.
-- **Light:** night = the sun where the moon would stand, share 0.3 (ground 0.148). Noon 0.56, too much: `Stage/Measure` SUN 0.34, DEEP 0.24, the air half as thick when the sun is low; to be tuned in Studio.
+- **Light:** night = the sun where the moon would stand, share 0.3 (ground 0.148). Noon 0.56, too much: `Stage/Measure` SUN 0.34, DEEP 0.24, the air half as thick when the sun is low; to be tuned in Studio (bus 6, films: lit lawn still 0.48 to 0.50 at ten, 0.69 on the light meadow by the pond; aim 0.42).
 - **Words outside the interface:** `core/server/Farewell` (why a ranch could not be opened), `Critters/Cards` (cards of Film City), en, es, pt.
 - **`labs/play` scenes that act in a player's name** (`stage.call("call", ...)`) now reach her phone; before, `busy` stayed "film" and home, hammer and thumb did nothing.
 - **Specs of the old game** (tower of worlds) lie in `core/tests/sky`: by name or `--all`. KitWorlds and three cases of KitSoon are red there.
 - **Editable meshes alive when the land stands: 0; pictures 20, 1.6 MB** (`core/tests/Alive.spec`: at most 6 and 3 MB). `core/client/Editable` says in the console when a published game may draw none: the owner switches it on in the Creator Dashboard.
 - **Custom events** go out with their fields as CustomField01 to 03 (`core/server/Fields`). **A pad pulled out** lets go of what it held (`UI/Touch`); whoever reads a stick listens to `GamepadDisconnected` herself.
 - **`Kit:Expect(name)`** is served before the whole meadow. **Reduced motion:** the eye cuts instead of flying.
+- **What had only been asked for ahead is asked for once more when somebody needs it** (`Kit:_want`): the server then takes it out of its long line. Before, the room behind a door came after about ten seconds. **`packages/Trace`** is what `xpcall` gets, never `debug.traceback` alone.
 - **`yard check --fast` 25 Dec 01:50Z: not green, for want of time.** lint ran out of its 180 s, alone it takes 50 s: 0 errors. test ran out of 600 s with 15 lanes beside it. format: three files, all with their owners. To run on a quiet PC.
 - **Open:** Lua memory of the client (98 to 155 MB, budget 40); the crowd on the weakest quality measured in Studio; frames over 100 ms while riding.
 
@@ -51,5 +52,9 @@ Wishes to session `b2c8e4d6`. The place is built from HEAD: commit what you want
 | 5 | home | `bus5_home_1/2`: day, dusk, night; to size 3 = 21.8 ms median (was 103); 42 a second; blind 0.25 s; through the door one sees only the lawn (home) |
 | 5 | ride, feet, laws | `bus5_ride_1`, `bus5_feet_1`, `bus5_laws_1`: blind 0.25 to 0.5 s; 36 to 39 a second; the hill veiled (Inside, body mends) |
 | 5 | change of size, a wild one | `bus5_grow_1`, `bus5_meet_1`: staged badly, new scenes `grow` and `meet` are ready |
-| 5, last round | grow, meet, fight, home with the door, on a build with the eye of body | waits for Studio and body's commit |
+| 6, 02:35Z 25 Dec (quality 3) | sizes beside the dog | `bus6_grow_1`: kitten, horse, house, hill and back, 30 s in one piece; 36.8 a second, 95 % 68 ms, worst 516; blind 0.25 s |
+| 6 | a real meeting | `bus6_meet_1/2`: ride up, she wakes, 4 clashes in 19 s, on the lap, 3 hearts, she comes along, a ride on both; 43.7 a second; blind 1.0 s |
+| 6 | fight | `bus6_fight_1/2`: a house won in 6 beats in 20 s, then the little one on her palm |
+| 6 | home at dusk (hour 18.9) | `bus6_home_2`: up to the door, into the lit room, out again; 44.4 a second, `bus6_home_1` = 18.2: pale, and she slides past the door |
+| next | a lower quality, `Wild:Costs`, noon light live, shelves, wishes of the lanes | |
 - 2026-12-25T00:50:24Z doing: engine: Studio bus 5 from 19:56 (night, beside, fight, wild one, home, ride, feet, laws) | next: weights of the client's Lua, yard check

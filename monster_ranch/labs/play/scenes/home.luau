@@ -224,12 +224,14 @@ return {
 				* CFrame.new(house.x, 0, house.z)
 				* CFrame.Angles(0, (house.turn or 0) * math.pi / 4, 0)
 			push(door * Vector3.new(0, 0, 30), 8)
+			task.wait(if hour then 5 else 0) -- its room is on the way; who pushes meanwhile slides along the front
 			picture("before the door")
 			cost("in through the door", function()
-				push(door.Position, 6)
+				push(door.Position, 8)
 				task.wait(1)
 			end)
 			picture("in the room")
+			task.wait(if hour then 5 else 0)
 			push(door * Vector3.new(0, 0, 32), 6)
 			picture("out again")
 		end
