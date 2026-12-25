@@ -62,6 +62,17 @@ local TINY: { [string]: { any } } = {
 	},
 	moon = { { "moon/rock", 0.05, 0.25 }, { "moon/star", 0.02, 0.5 } },
 }
+local SOFT = { "clover", "luck", "flower", "feather" }
+local HARD: { [string]: boolean } = {} -- the others of these
+for _, list in TINY do
+	for _, one in list do
+		local soft = false
+		for _, word in SOFT do
+			soft = soft or string.find(one[1], word, 1, true) ~= nil
+		end
+		HARD[one[1]] = not soft
+	end
+end
 local PUT = 0.0008 -- seconds a frame
 -- Kit/near, and studs from the eye or from her at which it takes the place of the simple one, by Prefs.Quality; one in each look.
 local CLOSE = {
@@ -150,6 +161,14 @@ function Grass.fallen(at: CFrame, x: number, z: number, half: number, tall: numb
 		* at.Rotation
 end
 
+-- In a round that lies: what is a plant falls over; a mushroom, a stone or a star would lie there like a plate, so it goes into the ground.
+function Grass.laid(slot: any, x: number, z: number, share: number): CFrame
+	if slot.hard then
+		return slot.at - Vector3.new(0, (slot.tall + slot.half) * share, 0)
+	end
+	return Grass.fallen(slot.at, x, z, slot.half, slot.tall, share)
+end
+
 function Grass:_inside(slot: any): any
 	local p = slot.at.Position
 	for _, round in self._rounds do
@@ -199,7 +218,7 @@ function Grass:_fall(dt: number)
 		local share = if slot.lies
 			then u * u
 			else u * u * (3 - 2 * u) - 0.16 * math.sin(math.pi * u) * (1 - u)
-		slot.thing:PivotTo(Grass.fallen(slot.at, from.x, from.z, slot.half, slot.tall, share))
+		slot.thing:PivotTo(Grass.laid(slot, from.x, from.z, share))
 		if slot.lies and u >= 1 or slot.up and u <= 0 then
 			self._falls[slot] = nil
 			slot.up = nil
@@ -343,6 +362,7 @@ local function place(self: any, slot: any, step: any)
 	if name then
 		local kind = string.match(name, "/(.+)$")
 		slot.half, slot.tall = (WIDE[kind] or SLIM) * scale, (HIGH[kind] or TUFT) * scale
+		slot.hard = HARD[name] == true
 		if slot.thing then
 			slot.thing:PivotTo(at)
 		else
@@ -353,7 +373,7 @@ local function place(self: any, slot: any, step: any)
 		local round = next(self._rounds) and self:_inside(slot)
 		if round then -- it lies already
 			slot.lies, slot.low = { x = round.x, z = round.z }, 1
-			slot.thing:PivotTo(Grass.fallen(slot.at, round.x, round.z, slot.half, slot.tall, 1))
+			slot.thing:PivotTo(Grass.laid(slot, round.x, round.z, 1))
 		end
 	end
 end

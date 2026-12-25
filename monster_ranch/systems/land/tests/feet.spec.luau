@@ -117,5 +117,52 @@ return function(t)
 			expect(Grass.down(eye, her, Vector3.new(12, 0, -1), 1.4, 7)).toBe(0)
 			expect(Grass.down(eye, her, Vector3.new(3.6, 0, -1), 1.4, 2)).toBe(0)
 		end)
+
+		it(
+			"leaves no plate of a mushroom in a round of grass that lies: what is no plant is under the ground",
+			function()
+				local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+				local Big, Land, Mount = h:System("Big"), h:System("Land"), h:System("Mount")
+				local p = h:Join(13)
+				local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount" } })
+				c:Advance(0.5)
+				expect((Big:SetSize(p, Mount:Lead(p), 0))).toBe(true)
+				local x, z = -125, -383
+				Mount:Put(p, x, Land:Height(x, z), z, "spec")
+				c:Advance(5)
+				local grass = c.kernel:Get("Land")._grass
+				c.world:Run(function()
+					grass:Round("spec", { x = x, z = z, r = 40 })
+				end)
+				c:Advance(2)
+				local hard, soft, stick = 0, 0, {}
+				for _, slot in grass._slots do
+					if slot.thing and slot.lies then
+						local up = slot.thing:GetPivot().Position.Y + slot.tall - slot.at.Position.Y
+						if slot.hard then
+							hard += 1
+							if up > -0.1 then
+								table.insert(stick, slot.plain)
+							end
+						else
+							soft += 1
+						end
+					end
+				end
+				expect(hard > 2 and soft > 20).toBe(true)
+				expect(stick).toEqual({})
+				c.world:Run(function()
+					grass:Round("spec", nil)
+				end)
+				c:Advance(3)
+				for _, slot in grass._slots do
+					if slot.thing and slot.hard then
+						expect((slot.thing:GetPivot().Position - slot.at.Position).Magnitude < 0.05).toBe(
+							true
+						)
+					end
+				end
+			end
+		)
 	end)
 end
