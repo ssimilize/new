@@ -273,6 +273,11 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/oneisout` | One Is Out | - | 3 | 3648 | 992 | built, waits for its judge |
 | `hat/upanddown` | Up and Down | - | 3 | 3280 | 632 | built, waits for its judge |
 | `hat/whatwasit` | What Was I Saying | - | 3 | 3034 | 436 | built, waits for its judge |
+| `hair/earlybird` | Early Bird | - | 3 | 0 | 0 | built, waits for its judge |
+| `hair/evergreen` | Evergreen | - | 3 | 0 | 0 | built, waits for its judge |
+| `hair/giftwrapped` | Gift Wrapped | - | 3 | 0 | 0 | built, waits for its judge |
+| `hair/hairlift` | Hairlift | - | 3 | 0 | 0 | built, waits for its judge |
+| `hair/periscope` | Up Periscope | - | 3 | 5332 | 670 | built, waits for its judge |
 
 ## Not done
 

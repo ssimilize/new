@@ -223,6 +223,11 @@ return {
 		["One Is Out"] = "Falta una luz",
 		["Just Missed"] = "Casi, casi",
 		["Nothing to See Here"] = "Aquí no hay nada que ver",
+		["Up Periscope"] = "Arriba el periscopio",
+		["Hairlift"] = "Pelicóptero",
+		["Early Bird"] = "Al que madruga",
+		["Evergreen"] = "Siempre verde",
+		["Gift Wrapped"] = "Para regalo",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -446,5 +451,10 @@ return {
 		["One Is Out"] = "Falta uma luz",
 		["Just Missed"] = "Passou perto",
 		["Nothing to See Here"] = "Nada para ver aqui",
+		["Up Periscope"] = "Subir periscópio",
+		["Hairlift"] = "Cabelicóptero",
+		["Early Bird"] = "Quem cedo madruga",
+		["Evergreen"] = "Sempre verde",
+		["Gift Wrapped"] = "Para presente",
 	},
 }

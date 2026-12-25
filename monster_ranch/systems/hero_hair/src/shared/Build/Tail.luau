@@ -6,7 +6,7 @@
 		Tail.put(w, hair, {
 			path = { Vector3 }      from the middle of the head        wide = { radius ... }      along the way
 			mirror = false          to her other side
-			bones = 4, stiff, damp, heavy, wind
+			bones = 4, stiff, damp, heavy, wind;  chain = one that is there already, or a binding;  move = fn(i, s): it moves by itself
 			base, tip, tipFrom = 0.5, tipMuch = 1, lit = 0x        its colours
 			up = Vector3            across the plane in which it swings; flat = 0.8: how thick it is that way
 			sides = 12, rings = 30, strands = 10      so many lines run around it (Flow)
@@ -58,16 +58,18 @@ function Tail.put(w: any, hair: any, o: any): any
 	for i, p in o.path do
 		path[i] = head + Vector3.new(p.X * flip, p.Y, p.Z)
 	end
-	local chain = w:Chain({
-		name = "tail",
-		above = "neck",
-		points = w.Lock.along(w.Lock.soft(path, 6), (o.bones or 4) + 1),
-		stiff = o.stiff or 0.3,
-		damp = o.damp or 0.42,
-		heavy = o.heavy or 0.45,
-		wind = o.wind or 1,
-		kind = "tail",
-	})
+	local chain = o.chain
+		or w:Chain({
+			name = "tail",
+			above = "neck",
+			points = w.Lock.along(w.Lock.soft(path, 6), (o.bones or 4) + 1),
+			stiff = o.stiff or 0.3,
+			damp = o.damp or 0.42,
+			heavy = o.heavy or 0.45,
+			wind = o.wind or 1,
+			kind = if o.move then "own" else "tail",
+			move = o.move,
+		})
 	local base, tip, from, much = o.base or hair.base, o.tip or hair.tip, o.tipFrom or 0.5, o.tipMuch or 1
 	local dip = o.dip
 	local function paint(p: number): any
