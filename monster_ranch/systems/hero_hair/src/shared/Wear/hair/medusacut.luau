@@ -27,12 +27,18 @@ local ARMS = {
 }
 local RIBBONS = { { 136, -2.95, 1 }, { -142, -2.75, -1 } }
 
+local function w01(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
 -- The hem of the cap over the brow: three scallops, the middle one a little to the side.
 local function brow(a: number, b: number, c: number): number
 	local turn = math.deg(math.atan2(a, -c))
 	local t = abs(turn)
 	local line = if t < 62 then 0.5 - 0.2 * abs(sin(rad((turn - 8) * 3.1))) ^ 0.75 else 0.32 - (t - 62) * 0.05
-	return max(line, -0.72) - b
+	-- (Behind down into the neck: a bare strip of nape looked as if somebody had slipped with the scissors.)
+	return max(line, -0.72) - 0.3 * w01((t - 112) / 34) - b
 end
 
 local function under(turn: number, y: number, out: number): Vector3
@@ -62,7 +68,7 @@ return {
 			end,
 			{
 				HEAD.X - 1.15,
-				HEAD.Y - 0.8,
+				HEAD.Y - 1.12,
 				HEAD.Z - 1.15,
 				HEAD.X + 1.15,
 				HEAD.Y + 1.15,

@@ -177,18 +177,12 @@ return {
 		if far then
 			return
 		end
-		-- Threads of light: one down the middle of each lobe, a short one at both sides.
-		local threads, lights = {}, {}
+		-- One wet light on each lobe. (Threads of light ran down here once; from behind they were scratches.)
+		local lights = {}
 		for i = 1, LOBES do
-			local middle = FROM + (i - 0.5) * WIDE
-			table.insert(threads, { middle, 0.12, 0.84, 0.02, 0 })
-			table.insert(threads, { middle - 7, 0.44, 0.76, 0.013, -2 })
-			table.insert(threads, { middle + 7, 0.44, 0.76, 0.013, 2 })
-			table.insert(lights, { middle + 9, 0.16, 0.36, 0.03, 2 })
+			table.insert(lights, { FROM + (i - 0.5) * WIDE + 9, 0.16, 0.36, 0.03, 2 })
 		end
-		own.name, own.finish = "thread", "glow"
-		cape:Light(own, threads, c.glow)
-		own.name, own.finish = "light", nil
+		own.name = "light"
 		cape:Light(own, lights)
 		own.name = "bubble"
 		local list = {}
@@ -199,6 +193,10 @@ return {
 				{ 171, 0.5, 0.045 },
 				{ 200, 0.66, 0.055 },
 				{ 233, 0.48, 0.05 },
+				{ 126, 0.36, 0.035 },
+				{ 154, 0.4, 0.04 },
+				{ 206, 0.38, 0.035 },
+				{ 233, 0.3, 0.03 },
 			}
 		do
 			local p = cape:At(b[1], b[2], -0.09)
@@ -226,15 +224,33 @@ return {
 			local slice, base = Jelly.slice(w, one[3], { thick = 0.07 })
 			caught("slice", slice, base, FROM + (one[1] - 0.5) * WIDE, one[2], one[4])
 		end
-		for _, one in { { 2, 0.62 }, { 4, 0.6 } } do
-			local cherry = w.Loft.make({
-				{ -0.12, 0.02 },
-				{ -0.085, 0.09 },
-				{ 0, 0.125 },
-				{ 0.08, 0.1 },
-				{ 0.1, 0.03 },
-			}, { sides = 9, crisp = 180, colour = 0xE8163C })
-			caught("cherry", cherry, nil, FROM + (one[1] - 0.5) * WIDE, one[2], 0)
+		-- (A pair on its stalks, round by a shade and a light: one alone was a red spot.)
+		for _, one in { { 2, 0.6, -8 }, { 4, 0.58, 10 } } do
+			for side = -1, 1, 2 do
+				local cherry = w.Loft.make({
+					{ -0.12, 0.02 },
+					{ -0.085, 0.09 },
+					{ 0, 0.125 },
+					{ 0.08, 0.1 },
+					{ 0.1, 0.03 },
+				}, { sides = 10, crisp = 180, colour = 0xE8163C })
+				w.Cut.split(cherry, function(x, y)
+					return x * 0.6 - y - 0.035
+				end, 0xA80E3A)
+				w.Cut.split(cherry, function(x, y, z)
+					return math.min(0.034 - math.sqrt((x + 0.045) ^ 2 + (y - 0.04) ^ 2), -z)
+				end, 0xFFFFFF)
+				cherry:Move(CFrame.new(side * 0.115, side * 0.03, 0))
+				local degrees = FROM + (one[1] - 0.5) * WIDE
+				caught("cherry", cherry, nil, degrees, one[2], one[3])
+				local stalk = {}
+				for k = 0, 4 do
+					local t = k / 4
+					stalk[k + 1] =
+						V(side * 0.115 * (1 - t ^ 1.6), side * 0.03 + 0.09 + (0.3 - side * 0.03) * t, 0)
+				end
+				caught("stalk", Jelly.bead(w, stalk, false, 0.02, 4, 0x3E7A3A), nil, degrees, one[2], one[3])
+			end
 		end
 		-- The fringe: each arm with a bead at its end.
 		for i = 1, LOBES do
