@@ -2,7 +2,7 @@
 return {
 	es = {
 		["It is still getting up."] = "Todavía se está levantando.",
-		["Not while something is being built."] = "No mientras se construye.",
+		["Not while something is being built."] = "Cuando termine la obra.",
 		["It is too far away."] = "Está demasiado lejos.",
 		["tink"] = "tin",
 		["tonk"] = "ton",
@@ -12,7 +12,7 @@ return {
 	},
 	pt = {
 		["It is still getting up."] = "Ainda está se levantando.",
-		["Not while something is being built."] = "Não enquanto se constrói.",
+		["Not while something is being built."] = "Quando a obra acabar.",
 		["It is too far away."] = "Está longe demais.",
 		["tink"] = "tim",
 		["tonk"] = "tom",
