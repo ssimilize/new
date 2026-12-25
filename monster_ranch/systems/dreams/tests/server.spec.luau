@@ -36,6 +36,7 @@ return function(t)
 			end
 			return ids
 		end
+		Friends.List = Friends.Team
 		function Friends:Get(_, id)
 			return team[tonumber(string.sub(id, 2))]
 		end
@@ -253,6 +254,27 @@ return function(t)
 				w.h:Call(p, "Dreams.Wake")
 				w.h:Advance(2)
 			end
+		end)
+
+		it("knows which places hers would dream of where she has never been", function()
+			local w = world()
+			local p = w.join(2)
+			local Dreams, Places = w.h:System("Dreams"), shared("Places")
+			local first, all = Places.of(TEAM[1].line).id, {}
+			for _, one in TEAM do
+				all[Places.of(one.line).id] = true
+			end
+			local list, before = Dreams:Fresh(p), 0
+			for _, place in list do
+				expect(all[place]).toBe(true)
+			end
+			for _ in all do
+				before += 1
+			end
+			expect(#list).toBe(before)
+			w.h:Call(p, "Dreams.Begin", IDS)
+			expect(table.find(Dreams:Fresh(p), first)).toBe(nil)
+			expect(#Dreams:Fresh(p)).toBe(before - 1)
 		end)
 
 		it("goes from bed through three floors to the morning, and keeps everything", function()

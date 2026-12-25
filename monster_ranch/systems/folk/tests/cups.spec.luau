@@ -219,11 +219,14 @@ return function(t)
 				expect(w.fights[1].foe.brain ~= nil).toBe(true)
 				w:End(true, 1, nil, 1) -- a ring that was none
 				expect(w.h:Section(p, "Folk").cup.belt).toBeNil()
+				expect(w.h:System("Folk"):Rule(p)).toBe(law) -- caps asks: it can still be sewn on
 				play(w, function()
 					return true
 				end)
 				expect(w.h:Section(p, "Folk").cup.belt[Turns.key(law)] ~= nil).toBe(true)
 				expect(w.h:LastEvent(p, "Folk.Patch").payload).toEqual({ law = law, n = 1 })
+				expect(w.h:System("Folk"):Rule(p)).toBeNil()
+				expect(w.h:System("Folk"):Rule(q)).toBe(law)
 				expect(w.h:Client(q).global.Folk.belts.u5001).toEqual({ law })
 				-- Again under the same rule: nothing new.
 				local save = w.h:Section(p, "Folk").cup.belt

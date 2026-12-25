@@ -537,6 +537,11 @@ return function(t)
 				expect({ Friends:Page(p, "budling", "ink") }).toEqual({ false, false })
 				expect({ Friends:Page(p, "budling", "ink", Coats.List[2].id) }).toEqual({ true, false })
 				expect(h:Client(p).profile.Friends.book.budling_ink).toBe(1 + 4)
+				-- What the endless row of caps asks: this family, in this stuff, in this look.
+				expect(Friends:HasPage(p, "budling", "ink")).toBe(true)
+				expect(Friends:HasPage(p, "budling", "ink", Coats.List[2].id)).toBe(true)
+				expect(Friends:HasPage(p, "budling", "ink", Coats.List[3].id)).toBe(false)
+				expect(Friends:HasPage(p, "budling", "jelly", Coats.List[2].id)).toBe(false)
 				local had = Friends:Families(p)
 				Friends:Page(p, "budling", "clay")
 				expect(Friends:Families(p)).toBe(had) -- another stuff is not another family

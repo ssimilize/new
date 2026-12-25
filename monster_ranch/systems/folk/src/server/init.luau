@@ -24,6 +24,7 @@
 	  Folk:MayAsk(from, to) -> ok, why | nil          one question at a time: a system that asks a player something for another one
 	  Folk:Ask(from, to, kind, seconds, more?)        says so here, and World/Beside shows it; more = { cup }. Folk:Said(from, to, yes)
 	  Folk:Row(player) -> now, best                   fires in a row, see Rows; best = hands of her scarf (global.Folk.rows[u<id>])
+	  Folk:Rule(player) -> n | nil                    the rule of the cups this week (shared/Turns), while its patch is not on her belt
 	  Folk:Camp(land) -> { x, z } | nil               the fire of today (clouds drink its smoke)
 ]]
 
@@ -35,6 +36,7 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Cast = require(ReplicatedStorage.Systems.Folk.Cast)
 local Config = require(ReplicatedStorage.Systems.Folk.Config)
 local Rules = require(ReplicatedStorage.Systems.Folk.Rules)
+local Turns = require(ReplicatedStorage.Systems.Folk.Turns)
 require(ReplicatedStorage.Systems.Folk.Habits) -- six more brains for ring
 local Asks = require(script.Asks)
 local Camps = require(script.Camps)
@@ -155,6 +157,11 @@ end
 function Folk:Row(player: any): (number, number)
 	local row = save(player).row or { now = 0, best = 0 }
 	return row.now, row.best
+end
+
+function Folk:Rule(player: any): number?
+	local law = Turns.now(ctx:Now())
+	return if law and not (save(player).cup.belt or {})[Turns.key(law)] then law else nil
 end
 
 function Folk:Camp(land: string): any

@@ -19,6 +19,8 @@
 	  Dreams:Of(player) -> the row of open she is in, or nil
 	  Dreams:Wish(player, monster id, wish id) -> boolean      what that one dreams of next (shared/Wishes: moon, choir, party ..), whichever of the
 	                                                           three it is; false when it cannot: not hers, no such wish, hers do not dream yet
+	  Dreams:Fresh(player) -> { place id }             where she could dream today and has never been: what those at home dream of when they fall asleep
+	                                                   first (shared/Places); {} as long as hers do not dream
 	Cheats    a door from afar, of another size, before the rooms are done or within 20 s: refused. Standing about: stars only for done rooms,
 	          and only for whoever has come as far as the middle of a room on that floor. In and out of a dream whose wish came true: its
 	          presents only after a floor one has walked, and once a real day from each sleeper. Strangers do not get in, and the last
@@ -789,6 +791,20 @@ end
 local function mayDream(player: any): boolean
 	local now = ctx:Now()
 	return Opening.open("dreams", now, { day = Calendar.day(now) - ctx:Session(player).came })
+end
+
+function Dreams:Fresh(player: any): { string }
+	local list, seen = {}, table.clone(ctx:Section(player).seen)
+	for _, id in if mayDream(player) then Friends:List(player) else {} do
+		local one = Friends:Get(player, id)
+		local place = one and Places.of(one.line).id
+		if place and not seen[place] then
+			seen[place] = true
+			table.insert(list, place)
+		end
+	end
+	table.sort(list)
+	return list
 end
 
 function Dreams:Wish(player: any, id: string, wish: string): boolean
