@@ -68,6 +68,11 @@ local NAMED: { [string]: (any) -> string? } = {
 	["Hills.Over"] = function(detail)
 		return "the Hill " .. detail.key
 	end,
+	-- As systems/caps/shared/News has it, so that the cap that flies early and this report mean the same quiet.
+	["Ring.Over"] = function(detail)
+		local foe = detail.won and detail.first and detail.foe
+		return if foe then "first won against " .. tostring(foe.line) .. " " .. tostring(foe.stuff) else nil
+	end,
 	["Hills.WonderSeen"] = function(detail)
 		return "wonder " .. detail.land
 	end,
