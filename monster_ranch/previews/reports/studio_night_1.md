@@ -42,19 +42,19 @@ Sound I could not judge.
 | 2503 | swam in the lake of Jelly | a jelly wild one swims in front of the eye, two thirds of the picture olive | the eye goes round it | 40 | b |
 | 1720 | climbed onto the head of the sleeping plush giant | fur wall before the eye, then size 2 turned into 3 by itself | choose the size myself | 26 | c |
 | 859, 943 | mouse hole | green picture, black after the X (known, mended) | a small room | 15, 16 | b |
-| all | round buttons and pins that call (paw, heart, cat in a dish, curtain, red dot, camera) | they change about every minute: six times I ran to one and it was gone or somewhere else before I arrived | that it waits for me when I am on my way, or a word what it is | 36, 53 | c, important |
-| 2530 | reached the heart pin (sleeping blue giant in Jelly), pressed E once, held it, pressed four times | nothing that I could see; the heart stays | an answer | 41 | c, important |
-| 1430 | E with a heart at the giant beside home, three times | once a few sparks, else nothing | an answer | 28 | c |
+| all | round buttons and pins that call (paw, heart, cat in a dish, curtain, red dot, camera) | they change about every minute: again and again (I did not count) I ran to one and it was gone or somewhere else before I arrived | that it waits for me when I am on my way, or a word what it is | 36, 53 | c, important |
+| 2530 | reached the heart pin (sleeping blue giant in Jelly), pressed E once, held it 2.5 s, pressed five times | nothing that I could see; the heart stays | an answer | 41 | c, important |
+| 1430, 2085 | E with a heart at the giant beside home, more than once | nothing that I could see | an answer | 28 | c |
 | 2676 | E with a paw in Jelly | nothing that I could see | an answer | 45 | c |
 | 500, 1900 | E with a moon in the day | nothing, no word that it wants the night | "at night" | | c |
-| 2770 | the bed: hook with a moon at the gate, E | the eye goes up, all buttons go, evening light, four lamps and a moon. Nothing moves, no word. Pressing her or a lamp does nothing, pressing the moon ends it and the moon on the hook is yellow. I do not know whether I slept; the night went on | she lies down, and then it is morning | 47, 48 | c, important |
+| 2770 | what I take for the bed (a guess): hook with a moon at the gate, E | the eye goes up, all buttons go, evening light, four lamps and a moon. Nothing moves, no word. Pressing her or a lamp does nothing, pressing the moon ends it and the moon on the hook is yellow. I do not know whether I slept; the night went on | she lies down, and then it is morning | 47, 48 | c, important |
 | 2730 | same place | two round E buttons at once (friends and moon); the moon one is in another, white style and gate and giant hide her | one button | 47 | b |
-| 1150 | build at home | eight cards without a price, each I tried (oven, flower box, candy plant) says "Not enough for that yet" and not of what (known). So nothing could be set up | one thing I can have at once | 19 | c, important |
+| 1150 | build at home | eight cards without a price, each I tried says "Not enough for that yet" and not of what (known). So nothing could be set up | one thing I can have at once | 19 | c, important |
 | 1200 | "Who may come in" | old white window, broken words (known) | same style as the rest | 20 | b |
 | 1100 to 2840 | looked for a door | found none. The windmill has a painted one, its button changes the monster | a door | 31 | c |
 | 2130 | at the windmill, small | the mill fills half the picture | the eye steps aside | 31 | d |
-| 1621 | fight 3, lost on purpose | the fight just ends with a small bubble; nobody says who won. She stays in the saddle, so I never was on foot, and I found no button to get off | to be put on foot and get on again | 18, 24 | c |
-| 3030 | fight 4 at night, no key for about 35 s | the fight was over and the wild ones gone, without a word | it waits, or says it is getting bored | 52 | c |
+| 1621 | fight 3 | my cat is knocked over, a small bubble, and it is over; nobody says who won, I only suppose that I lost. She stays in the saddle, so I never was on foot, and I found no button to get off | to hear who won; after a lost fight to be on foot and get on again | 18, 24 | c |
+| 3030 | fight 4 at night, my third choice came about 30 s after the turn began | the fight was over and the wild ones gone, without a word | it waits, or says it is getting bored | 52 | c |
 | 1650 | fight 3 | the finger points at key 1 while that size sleeps | only at what I can press | 25 | c |
 | 2577 to 2700 | nothing, only walked | the lights went 3, 2, 4, 2, 3, 4 and size 3 slept and woke; I did not see who takes or gives them | see where a light goes | 42, 43, 44 | c |
 | often | stood near something at the lower right | E lies over the size keys 1 and 2 (known; also in Jelly) | free keys | 05, 45 | b |
