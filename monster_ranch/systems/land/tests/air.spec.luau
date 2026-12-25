@@ -9,7 +9,7 @@ return function(t)
 				for _, land in Lands.List do
 					local clear, kinds = 0, {}
 					for spell = 0, 599 do
-						local now = spell * 240 + 100
+						local now = spell * Lands.DAY / 6 + 100
 						local coat = Air.weather(land.id, now)
 						expect(Air.weather(land.id, now + 30)).toBe(coat)
 						clear += if coat == "clear" then 1 else 0
@@ -28,7 +28,7 @@ return function(t)
 		it("keeps what belongs to the evening in the evening", function()
 			for day = 0, 199 do
 				for hour = 0, 23 do
-					if Air.weather("toon", (day * 24 + hour) * 60 + 1) == "golden" then
+					if Air.weather("toon", (day * 24 + hour) * Lands.DAY / 24 + 1) == "golden" then
 						expect(hour >= 17 and hour < 21).toBe(true)
 					end
 				end
@@ -48,7 +48,7 @@ return function(t)
 				-- and every weather of the clock fits the hour in which it comes
 				for _, land in Lands.List do
 					for hour = 0, 24 * 60 do
-						local now = hour * 60 + 1
+						local now = hour * Lands.DAY / 24 + 1
 						local coat = Air.weather(land.id, now)
 						expect(coat == "clear" or Air.fits(land.id, coat, now / Lands.DAY * 24 % 24)).toBe(
 							true

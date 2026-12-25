@@ -3,7 +3,8 @@
 --[[
 	Stream: the things of all lands near by, each as far away as it is large, a little work every frame.
 
-		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, taken = fn(site) -> boolean, shown = fn(one), hidden = fn(one) }) -> stream
+		Stream.new(ctx, { factor = fn(row) -> number, gone = fn(key) -> boolean, taken = fn(site) -> boolean, shown = fn(one), hidden = fn(one),
+		                             moved = fn(one, move | nil) }) -> stream
 		                             one = { row, at, factor, long }: a thing that stands now, or not any more
 		stream:Step()
 		stream:Again(key, was?)      its size or being there has changed; it goes from `was` (a factor) to its size with a swing.
@@ -12,6 +13,7 @@
 		stream:Float(now)            what floats in a basin that runs dry goes down with the water (shared/Tide)
 		stream:Root(row) -> instance | nil
 		stream:Lay(row, move | nil)  the thing and all that is fastened to it stand at move * their place for now; nil: at their place again
+		stream:Carry(row, move | nil) somebody else moves it for a moment (client/Golden): what burns in it goes along
 		stream:Waiting() -> count    how many are wanted and not down yet
 		stream:Count() -> all, shown
 ]]
@@ -199,8 +201,16 @@ function Stream:Lay(row: any, to: CFrame?)
 			one.laid = to
 			if one.thing then
 				move(one, placed(one) + Vector3.new(0, one.deep or 0, 0))
+				self._ask.moved(one, to)
 			end
 		end
+	end
+end
+
+function Stream:Carry(row: any, to: CFrame?)
+	local one = self._of[row]
+	if one and one.thing then
+		self._ask.moved(one, if to and one.laid then to * one.laid else to or one.laid)
 	end
 end
 

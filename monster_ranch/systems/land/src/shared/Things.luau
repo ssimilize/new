@@ -318,6 +318,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 					elseif o.out then atan2(cos(a), sin(a))
 					else rad(o.turn or 0)
 				keep(add(name, px, pz, turn, o, rng:Float(o.low, o.high)), number(o))
+				rest()
 			end
 		elseif verb == "line" then
 			local every, points, i = words[3], {}, 4
@@ -339,6 +340,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 						add(name, a[1] + dx * t, a[2] + dz * t, turn, o, rng:Float(o.low, o.high)),
 						number(o)
 					)
+					rest()
 					left += every
 				end
 				left -= long
@@ -354,6 +356,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 				local n = number(o)
 				local scale, turn = own:Float(o.low, o.high), own:Float(0, 2 * math.pi)
 				for _ = 1, TRIES do
+					rest() -- a row of sixty flowers was one long frame
 					local a, far = own:Float(0, 2 * math.pi), sqrt(own:Next()) * r
 					local row = add(pick, x + cos(a) * far, z + sin(a) * far, turn, o, scale)
 					local room = min(row.wide * 0.4, 30)
@@ -410,15 +413,9 @@ local function get(id: string, rest: (() -> ())?): any
 		return FOLDED
 	end
 	if not made[id] then
-		if rest then -- most of the time goes into the ground under it: square by square
-			local home = Lands.ById[id]
-			for x = home.x - EDGE, home.x + EDGE, 32 do
-				Ground.Floor(x, home.z)
-				for z = home.z - EDGE, home.z + EDGE, 64 do
-					Ground.Floor(x, z)
-					rest()
-				end
-			end
+		if rest then
+			Ground.Own(id, rest) -- its hills and roads first
+			rest()
 		end
 		local new = build(id, rest or nothing)
 		made[id] = made[id] or new -- somebody who could not wait was faster: there is only one list

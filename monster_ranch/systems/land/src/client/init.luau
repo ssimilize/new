@@ -216,6 +216,9 @@ function Land.Init(context)
 		hidden = function(one)
 			lamps:Hidden(one)
 		end,
+		moved = function(one, move)
+			lamps:Moved(one, move)
+		end,
 	})
 	ctx.Cue:Subscribe("Big.Sized", function(key)
 		if string.sub(key, 1, 2) == "t_" then

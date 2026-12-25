@@ -163,7 +163,7 @@ local function stuffed(id: string, page: any): (number, number) -> number
 end
 
 -- One land with its roads: Height(x, z) -> studs, road. x and z from the middle of the land.
-local function build(id: string): any
+local function build(id: string, rest: () -> ()): any
 	local page = Pages[id]
 	local field = Words.ground(page.ground)
 	local cells: { [number]: { any } } = {}
@@ -178,6 +178,9 @@ local function build(id: string): any
 		for i, p in points do
 			raw[i] = field.Height(p[1], p[2])
 			wet[i] = raw[i] < 1
+			if i % 40 == 0 then
+				rest()
+			end
 		end
 		-- Hills and hollows of a road are gentler than those of the meadow. Over water there is no road, but a bridge.
 		for i, p in points do
@@ -199,11 +202,15 @@ local function build(id: string): any
 	end
 	for _, road in roads do
 		meets(road, roads)
+		rest()
 	end
 	for _, road in roads do
 		local points, count, wet, wide = road.points, #road.points, road.wet, road.wide
 		for i = 1, if road.closed then count else count - 1 do
 			local j = i % count + 1
+			if i % 20 == 0 then
+				rest()
+			end
 			if not (wet[i] or wet[j]) then
 				local segment = Words.segments({ points[i], points[j] }, false)[1]
 				if segment then
@@ -251,10 +258,16 @@ local function build(id: string): any
 	return own
 end
 
-local function ownOf(id: string): any
+local function nothing() end
+
+-- With rest a land that nobody stands in yet is read a little at a time; who could not wait meanwhile was faster, and his is the one.
+local function ownOf(id: string, rest: (() -> ())?): any
 	local own = owns[id]
 	if not own then
-		own = build(id)
+		own = build(id, rest or nothing)
+		if owns[id] then
+			return owns[id]
+		end
 		owns[id] = own
 	end
 	return own

@@ -35,6 +35,7 @@ function Mesh._fill(mesh: any, it: any, rest: () -> ()): MeshPart
 	for i, place in it.places do
 		places[i] = place - middle
 	end
+	rest()
 	local v = mesh:BatchAdd(Attribute.Vertex, places)
 	rest()
 	local n = mesh:BatchAdd(Attribute.Normal, it.normals)

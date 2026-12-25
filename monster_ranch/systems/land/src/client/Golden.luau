@@ -125,7 +125,7 @@ function Golden:Play(fact: any)
 			local root = self._stream:Root(part)
 			if root and root.Parent then
 				local life = Life:Add(root, { far = 900 })
-				table.insert(roots, { root = root, life = life, base = life:Home() })
+				table.insert(roots, { root = root, life = life, base = life:Home(), row = part })
 			end
 		end
 	end
@@ -170,6 +170,7 @@ function Golden:_end(key: string, act: any)
 	for _, one in act.roots do
 		if one.root.Parent then
 			one.life:Move(one.base)
+			self._stream:Carry(one.row, nil)
 		end
 		one.life:Stop()
 	end
@@ -257,6 +258,7 @@ function Golden:Step(dt: number)
 			for _, one in act.roots do
 				if one.root.Parent then
 					one.life:Move(move * one.base)
+					self._stream:Carry(one.row, move)
 				end
 			end
 		end

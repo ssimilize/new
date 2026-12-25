@@ -3,6 +3,7 @@
 	other, in the morning out. The glass is a piece of its own, dark or of light; only the nearest few throw real light.
 
 		Lamps.new(ctx) -> lamps       lamps:Shown(one)  lamps:Hidden(one)     Stream says which stand: one = { row, at, factor, long }
+		lamps:Moved(one, move | nil)  the thing stands at move * its place just now: its glass and its light go along
 		lamps:Step(dark, eye)         a few times a second; dark = Air.dark(hour)          lamps:Count() -> all, burning
 ]]
 
@@ -58,6 +59,13 @@ function Lamps.new(ctx: any): any
 	return setmetatable({ _ctx = ctx, _all = {}, _count = 0 }, Lamps)
 end
 
+-- The middle of its glass now.
+local function middle(lamp: any): CFrame
+	local one = lamp.one
+	local at = one.at * CFrame.new(lamp.row.at * one.row.scale * one.factor)
+	return if lamp.move then lamp.move * at else at
+end
+
 local function glass(self: any, lamp: any)
 	local Kit, row, one = self._ctx.World.Kit, lamp.row, lamp.one
 	if lamp.glass then
@@ -66,7 +74,7 @@ local function glass(self: any, lamp: any)
 	local size = one.row.scale * one.factor
 	local recipe = if lamp.on then row.on else row.off
 	lamp.glass = recipe
-		and Kit:Put(recipe, one.at * CFrame.new(row.at * size), {
+		and Kit:Put(recipe, middle(lamp), {
 			scale = size,
 			colour = if lamp.on then row.lit else row.dark,
 			shadow = false,
@@ -85,7 +93,7 @@ local function glass(self: any, lamp: any)
 	local where = Instance.new("Attachment")
 	where.Name = "LampGlow"
 	where.Parent = workspace.Terrain
-	where.WorldPosition = (one.at * CFrame.new(row.at * size)).Position
+	where.WorldPosition = middle(lamp).Position
 	local glow = Instance.new("ParticleEmitter") -- one slow ball of light at a time: it breathes
 	self._ctx.Stage.Fx:Sprite(glow, "glow")
 	glow.Color = ColorSequence.new(row.tone or WARM)
@@ -109,9 +117,30 @@ function Lamps:Shown(one: any)
 		return
 	end
 	local n = Rng.seed("lamp", one.row.x, one.row.z)
-	local lamp = { one = one, row = row, when = 0.25 + n % 100 / 100 * 0.45, on = (self._dark or 0) > 0.5 }
+	local lamp = {
+		one = one,
+		row = row,
+		when = 0.25 + n % 100 / 100 * 0.45,
+		on = (self._dark or 0) > 0.5,
+		move = one.laid,
+	}
 	self._all[one] = lamp
 	glass(self, lamp)
+end
+
+function Lamps:Moved(one: any, move: CFrame?)
+	local lamp = self._all[one]
+	if not lamp or lamp.move == move then
+		return
+	end
+	lamp.move = move
+	local at = middle(lamp)
+	if lamp.glass then
+		lamp.glass:PivotTo(at)
+	end
+	if lamp.glow then
+		lamp.glow.WorldPosition = at.Position
+	end
 end
 
 function Lamps:Hidden(one: any)

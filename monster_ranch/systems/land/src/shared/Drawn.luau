@@ -324,9 +324,12 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	end
 
 	local lx, ly, lz, hx, hy, hz = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
-	for _, p in places do
+	for i, p in places do
 		lx, ly, lz = min(lx, p.X), min(ly, p.Y), min(lz, p.Z)
 		hx, hy, hz = max(hx, p.X), max(hy, p.Y), max(hz, p.Z)
+		if i % 1500 == 0 then
+			pause()
+		end
 	end
 	return {
 		places = places,
