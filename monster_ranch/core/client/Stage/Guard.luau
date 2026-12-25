@@ -18,6 +18,7 @@
 		scene = {
 			height = fn(x, z) -> studs | nil,
 			cast = fn(from, way, far, fat, fn(thing, distance, broad))      all solid things on a line; thing = { recipe, tall, soft }
+			ink = fn(x, z, more?)    -> studs | nil      the lowest the eye may be there because of a black line around what lies there
 			bodies = fn() -> { { at = middle, r = radius, who = critter } },
 		}      each of the three may be missing
 
@@ -36,6 +37,7 @@ local LOOKS = 12 -- at the ground along a line
 local SOFT = 0.08 -- seconds; three of them are the quarter of a second
 local ASKS = 0.045 -- seconds between two looks along the line in play: every third frame. What they say goes through SOFT anyway
 local INNER, LONG = 0.8, 0.5 -- of the picture, and how long somebody may be outside of it
+local SOON = 2.5 -- studs: so far off a black line lifts the eye already
 local NEAREST = 0.12 -- share of the way it never comes nearer than
 
 local function wrap(angle: number): number
@@ -167,6 +169,13 @@ function Guard.step(state: any, scene: any, shot: any, cframe: CFrame, fov: numb
 		local h = scene.height(at.X, at.Z)
 		if h and at.Y < h + over then
 			at = V(at.X, h + over, at.Z)
+		end
+		if scene.ink then -- over the black line of what lies there, and on the way up before it is there
+			local low, soon = scene.ink(at.X, at.Z), scene.ink(at.X, at.Z, SOON)
+			local want = if soon then clamp(soon - SOON * 0.5 - at.Y, 0, SOON * 2) else 0
+			state.line = (state.line or 0)
+				+ (want - (state.line or 0)) * (if shot.film then 1 else 1 - exp(-dt * 12))
+			at = V(at.X, max(at.Y + state.line, low or at.Y), at.Z)
 		end
 	end
 

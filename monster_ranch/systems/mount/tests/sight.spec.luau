@@ -303,5 +303,48 @@ return function(t)
 				end
 			end
 		)
+
+		it("on the dog the eye is never between his skin and his black line", function()
+			local Ink, Dog = t.Shared("Mount", "Ink"), t.Shared("Land", "Dog")
+			local Guard = t.Core("client", "Stage.Guard")
+			local function height(x: number, z: number): number
+				return Ground.Height(x, z)
+			end
+			local worst = math.huge
+			for size = 0, 1 do
+				local tall, far = Rules.SIZES[size + 1].studs, Config.EYE[size + 1].far
+				for i = 1, 24 do
+					local x, z, a = Dog.line(0.04 + i / 27)
+					local state = {}
+					for step = -40, 40 do -- across him, from the grass on one side to the grass on the other
+						local px, pz = x + math.cos(a) * step, z + math.sin(a) * step
+						local subject = V3(px, height(px, pz) + tall * 0.6, pz)
+						local back = V3(math.cos(a + i), 0.12, math.sin(a + i)).Unit * far
+						local shot =
+							{ subject = subject, size = tall, film = false, things = false, bodies = false }
+						local eye
+						for _ = 1, 3 do
+							eye = Guard.step(
+								state,
+								{ height = height, ink = Ink },
+								shot,
+								t.Roblox.CFrame.new(subject + back),
+								65,
+								1 / 60
+							).Position
+						end
+						for dx = -1.5, 1.5, 0.5 do
+							for dz = -1.5, 1.5, 0.5 do
+								local top = Dog.top(eye.X + dx, eye.Z + dz)
+								if top then
+									worst = math.min(worst, V3(dx, eye.Y - top, dz).Magnitude)
+								end
+							end
+						end
+					end
+				end
+			end
+			expect(worst > 1.2).toBe(true) -- his line is 1.5 thick at his sides, 0.8 on his back
+		end)
 	end)
 end

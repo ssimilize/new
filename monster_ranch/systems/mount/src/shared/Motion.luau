@@ -443,6 +443,9 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	end
 
 	-- ── fall ──
+	if me.climbs and act ~= "climb" then -- halfway up the wall her fur has changed: she lets go
+		me.climbs, me.air, me.vy = false, true, 0
+	end
 	local wasy = me.y
 	local glides = act == "glide" and me.air and me.vy < 0 and input.hold and not me.slam
 	if glides and not me.glides then

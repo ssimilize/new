@@ -65,6 +65,7 @@ local Lines = require(ReplicatedStorage.Content.Lines)
 local Stuffs = require(ReplicatedStorage.Content.Stuffs)
 local Config = require(ReplicatedStorage.Systems.Mount.Config)
 local Seats = require(ReplicatedStorage.Systems.Mount.Seats) :: any
+local Ink = require(ReplicatedStorage.Systems.Mount.Ink)
 local Sight = require(ReplicatedStorage.Systems.Mount.Sight)
 local Frames = require(ReplicatedStorage.Systems.Mount.Frames)
 local Motion = require(ReplicatedStorage.Systems.Mount.Motion)
@@ -1838,6 +1839,9 @@ function Mount.Start()
 				(if elsewhere or world.inside then all else solids):Cast(from, way, far, fat, fn)
 			end)
 		end
+		Camera:Ink(function(x: number, z: number, more: number?): number?
+			return if elsewhere or world.inside then nil else Ink(x, z, more)
+		end)
 		ctx:OnStep(function(dt)
 			rises(dt)
 			step(min(dt, 0.1))
@@ -1864,6 +1868,7 @@ function Mount.Start()
 				air = me.air,
 				head = if size >= 2 and not me.foot then headOf(seen) else nil,
 				seats = Seats[seen.line],
+				hull = if seen.critter then Sight.hull(seen.critter.line, seen.critter.form) else nil,
 				critter = seen.critter,
 				aim = if elsewhere then elsewhere.aim else nil,
 			}

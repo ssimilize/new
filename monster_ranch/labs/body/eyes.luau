@@ -6,67 +6,14 @@
 		lune run labs/body/eyes [places = 50] [frames = 300] [only this place]
 ]]
 local process = require("@lune/process")
-local roblox = require("@lune/roblox")
-local Loader = require("../../scripts/runtime/Loader")
-Loader.init(string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", ""))
-
-local quiet = setmetatable({}, {
-	__index = function()
-		return {
-			Connect = function()
-				return { Disconnect = function() end }
-			end,
-		}
-	end,
-})
-local true_ = Loader.game
-Loader.setGlobal("game", {
-	GetService = function(_, name: string)
-		return if name == "UserInputService" then quiet else true_:GetService(name)
-	end,
-})
-
-local seen = { CurrentCamera = { CFrame = roblox.CFrame.new(0, 900, 0), ViewportSize = roblox.Vector2.new(844, 390) } }
-Loader.setGlobal("workspace", seen)
-local Sight, Solids = Loader.get("Systems.Mount.Sight"), Loader.get("Systems.Mount.Solids")
-local Hulls, Rules = Loader.get("Systems.Mount.Hulls"), Loader.get("Content.Big")
-local Ground, Things = Loader.get("Systems.Land.Ground"), Loader.get("Systems.Land.Things")
-local Guard = Loader.get("ClientCore.Stage.Guard")
-local Eye = Loader.require(true_:GetService("StarterPlayer").StarterPlayerScripts.Systems.Mount.Eye)
-local V3, FRAME = roblox.Vector3.new, 1 / 60
+local bench = require("./bench")
+local Sight, Rules, lines, solids, height, FRAME =
+	bench.Sight, bench.Rules, bench.lines, bench.solids, bench.height, bench.FRAME
+local V3 = bench.roblox.Vector3.new
 local PLACES = tonumber(process.args[1]) or 50
 local FRAMES = tonumber(process.args[2]) or 300
 local ONLY = tonumber(process.args[3])
 local GUARD = process.args[4] ~= "alone" -- alone: the eye without the guard
-
-local solids = Solids.new()
-for index, row in Things.of("toon") do
-	local shape = Solids.Shape(row.recipe)
-	if shape then
-		local place, scale = Things.place(row, 1), row.scale or 1
-		local _, yaw = place:ToOrientation()
-		solids:Set(row.key or "toon" .. index, row.recipe, place.X, place.Y + shape.foot * scale, place.Z, yaw, scale, row)
-	end
-end
-local function height(x: number, z: number): number
-	return math.max(Ground.Height(x, z), 0)
-end
-local lines = {}
-for line in Hulls do
-	if Sight.hull(line, 2) and Sight.hull(line, 3) and Sight.hull(line, 4) then
-		table.insert(lines, line)
-	end
-end
-table.sort(lines)
-
--- As core/client/Stage/Camera does it.
-local Camera = {}
-function Camera.look(from: any, at: any, yaw: number?): any
-	local way = at - from
-	local flat = math.sqrt(way.X * way.X + way.Z * way.Z)
-	local heading = if flat > 0.01 then math.atan2(-way.X, -way.Z) else yaw or 0
-	return roblox.CFrame.new(from) * roblox.CFrame.fromOrientation(math.clamp(math.atan2(way.Y, flat), -1.5, 1.5), heading, 0)
-end
 
 local STORIES = { "shrinks", "passes", "grows" }
 local bad, worst, turns, glazed, changes = {}, 0, 0, 0, 0
@@ -111,25 +58,12 @@ for place = 1, PLACES do
 			one.y = height(one.x, one.z)
 			others[i] = one
 		end
-		local list, look = {}, nil
-		look = { solids = solids, height = height, bodies = list, through = function() return true end, tall = 2 }
-		local take
-		local ctx = {
-			Bin = { Add = function() end },
-			Critters = { Through = function() end },
-			Stage = { Camera = { look = Camera.look, Take = function(_, options)
-				take = options
-				return { Filming = function() return true end, Release = function() end }
-			end } },
-		}
-		local eye = Eye.new(ctx, height, function()
-			look.tall = who.tall
-			return look
-		end, function() end)
-		local guard, balls = {}, {}
-		local scene = { height = height, bodies = function() return balls end, cast = function(...) solids:Cast(...) end }
+		local list, look = {}, nil :: any
+		local balls = {}
+		local ride = bench.start(who, list, balls, not GUARD)
+		local eye = ride.eye
+		look = ride.look
 		who.tall = Rules.SIZES[who.size + 1].studs
-		eye:Follow(function() return who end)
 		local before, way, sign, flips, inside, jump = nil, nil, 0, 0, 0, 0
 		local first
 		for frame = -90, FRAMES do
@@ -154,13 +88,13 @@ for place = 1, PLACES do
 				if one.tall > who.tall * 0.5 then
 					table.insert(list, one)
 				end
-				table.insert(balls, { at = V3(one.x, one.y + one.tall * 0.45, one.z), r = one.tall * 0.36, who = one.critter })
+				table.insert(
+					balls,
+					{ at = V3(one.x, one.y + one.tall * 0.45, one.z), r = one.tall * 0.36, who = one.critter }
+				)
 			end
-			local cframe, fov, focus = take.step(FRAME)
-			local subject, size, critter = take.subject()
-			local shot = { name = "Mount", film = false, subject = subject, size = size, who = critter, things = true, through = take.through, bodies = take.bodies, horizon = take.horizon() }
-			local at = if GUARD then Guard.step(guard, scene, shot, cframe, fov, FRAME).Position else cframe.Position
-			seen.CurrentCamera.CFrame = roblox.CFrame.new(at)
+			local cframe, _, focus = ride.step(FRAME)
+			local at = cframe.Position
 			local far = (at - focus).Magnitude
 			if frame > 0 then
 				-- seen: whoever is around the eye without being glass
@@ -182,17 +116,60 @@ for place = 1, PLACES do
 				end
 				-- the eye against her: when she moves it moves along
 				if ONLY and ONLY > 0 and frame % 3 == 0 then
-					local from = Sight.from(Sight.rig(who.size, 0, who.tall), focus, eye.yaw, eye.pitch, height)
+					local from =
+						Sight.from(Sight.rig(who.size, 0, who.tall), focus, eye.yaw, eye.pitch, height)
 					look.skip = eye.glass
 					local share, _, least, most = Sight.clear(look, focus, from)
 					for _, one in others do
 						if Sight.within(one, at, 0) then
-							print("   in", one.line, eye.glass[one.critter], "distance eye to focus", far, "wanted", eye.share * (from - focus).Magnitude, "at", at - focus, "cam", cframe.Position - focus)
+							print(
+								"   in",
+								one.line,
+								eye.glass[one.critter],
+								"distance eye to focus",
+								far,
+								"wanted",
+								eye.share * (from - focus).Magnitude,
+								"at",
+								at - focus,
+								"cam",
+								ride.clean.Position - focus
+							)
 						end
 					end
-					print(string.format("%s %4d far %5.2f share %.2f least %.2f most %.2f eye %.2f lift %.0f yaw %.2f %s", story, frame, far, share, least, most, eye.share, eye.lift, eye.yaw, if Sight.inside(look, at, 0) then "INSIDE" else ""))
+					print(
+						string.format(
+							"%s %4d far %5.2f share %.2f least %.2f most %.2f eye %.2f lift %.0f yaw %.2f %s",
+							story,
+							frame,
+							far,
+							share,
+							least,
+							most,
+							eye.share,
+							eye.lift,
+							eye.yaw,
+							if Sight.inside(look, at, 0) then "INSIDE" else ""
+						)
+					)
 				end
 				local step = ((at - focus) - before).Magnitude / math.max((before :: any).Magnitude, 1)
+				if ONLY and ONLY > 0 and step > 0.3 then
+					print(
+						string.format(
+							"   STEP %.2f at %d: eye off %.1f %.1f %.1f, clean %.1f %.1f %.1f, over ground %.1f ",
+							step,
+							frame,
+							(at - focus).X,
+							(at - focus).Y,
+							(at - focus).Z,
+							(ride.clean.Position - focus).X,
+							(ride.clean.Position - focus).Y,
+							(ride.clean.Position - focus).Z,
+							at.Y - height(at.X, at.Z)
+						)
+					)
+				end
 				if step > jump then
 					jump = step
 				end
@@ -214,11 +191,35 @@ for place = 1, PLACES do
 			for _, one in others do
 				table.insert(names, one.line)
 			end
-			table.insert(bad, string.format("place %d %s (%.0f, %.0f): %d frames inside (first %s), largest step %.2f, %d times in and out; %s", place, story, x, z, inside, tostring(first), jump, flips, table.concat(names, " ")))
+			table.insert(
+				bad,
+				string.format(
+					"place %d %s (%.0f, %.0f): %d frames inside (first %s), largest step %.2f, %d times in and out; %s",
+					place,
+					story,
+					x,
+					z,
+					inside,
+					tostring(first),
+					jump,
+					flips,
+					table.concat(names, " ")
+				)
+			)
 		end
 	end
 end
 for _, line in bad do
 	print(line)
 end
-print(string.format("%d of %d stories bad; largest step %.2f of the way, %d turns in all; %d times somebody becomes glass, %.1f s in all", #bad, PLACES * #STORIES, worst, turns, changes, glazed / 60))
+print(
+	string.format(
+		"%d of %d stories bad; largest step %.2f of the way, %d turns in all; %d times somebody becomes glass, %.1f s in all",
+		#bad,
+		PLACES * #STORIES,
+		worst,
+		turns,
+		changes,
+		glazed / 60
+	)
+)

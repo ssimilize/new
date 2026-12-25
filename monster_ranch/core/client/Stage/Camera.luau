@@ -178,8 +178,16 @@ local function homeStep(self: any): () -> (CFrame?, number, Vector3?)
 end
 
 -- Somebody else films from now on, `seconds` until it is all theirs.
+-- With reduced motion nobody flies: it is a cut, and the first picture comes out of a short shade (Soften, Stage/init).
 function Camera:_cut(seconds: number)
-	if self._pose and seconds > 0 then
+	local flies = self._pose and seconds > 0
+	if flies and not self._prefs.Motion() then
+		flies = false
+		if self.Soften then
+			self.Soften()
+		end
+	end
+	if flies then
 		local speed = if self._before and self._gap > 0
 			then plus(ZERO, minus(self._pose, self._before), 1 / self._gap)
 			else ZERO
@@ -194,10 +202,15 @@ function Camera:Solids(fn: any?)
 	self._solids = fn
 end
 
+-- fn(x, z, more?) -> the lowest an eye may be there, or nil: things have a black line around them, and nobody looks out of it.
+function Camera:Ink(fn: any?)
+	self._ink = fn
+end
+
 function Camera:_asks(): any
 	local scene = self._scene and self._scene()
 	if scene then
-		scene.cast = self._solids
+		scene.cast, scene.ink = self._solids, self._ink
 	end
 	return scene
 end

@@ -12,6 +12,9 @@ end
 function t.Content(name)
 	return Loader.get("Content." .. name)
 end
+function t.Core(side, path)
+	return Loader.get((if side == "client" then "ClientCore." else "Core.") .. path)
+end
 function t.Package(name)
 	return Loader.get("Packages." .. name)
 end

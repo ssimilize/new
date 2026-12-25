@@ -327,7 +327,14 @@ function Pair.play(first: any, t: any, options: any): string
 				best = me:Need(best, "land", "no house to fill within 700 studs")
 				pair.thing = best
 				me:Walk(best.x, best.z, 30)
-				local fine, why = me:Try("Big.Size", { key = best.key, size = 3 })
+				local fine, why
+				for _ = 1, 8 do -- alone she has not enough for it: it begins when her friend stands there as well
+					fine, why = me:Try("Big.Size", { key = best.key, size = 3 })
+					if fine then
+						break
+					end
+					me:Wait(1.5)
+				end
 				me:Wait(8)
 				me:Need(fine, "big", "the first hand on a house: " .. tostring(why))
 			end,
