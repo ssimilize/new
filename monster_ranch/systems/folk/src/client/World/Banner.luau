@@ -1,5 +1,5 @@
 --[[
-	Banner: a champion is as tall as a child, and from fifty steps he is ten pixels. So a tall pole stands beside him with a cloth in his colour and
+	Banner: a champion is as tall as a child, and from fifty steps he is ten pixels, behind a cottage nothing. So a pole that looks over the roofs stands beside him with a cloth in his colour and
 	the picture of the rule of the week on it. It turns to whoever comes. The cloth hangs down when he has something for her: the land has the hearts
 	he asks for, and he has not paid yet this week; else it is rolled up. So one sees across a land whom to visit, without an arrow.
 
@@ -22,9 +22,9 @@ Banner.__index = Banner
 
 local ASIDE = 5 -- studs from him to the pole
 local ROOM = 1.6 -- of the pole: nothing of the land stands there
-local ARM = 19.4 -- where the cloth hangs
+local ARM = 37.4 -- where the cloth hangs
 local ROLLED = 0.09
-local BADGE, SIGN = 3.4, 2.1 -- the picture: under the arm, and how large
+local BADGE, SIGN = 5, 3 -- the picture: under the arm, and how large
 
 -- The first free place around him, behind him before any other.
 local function place(ctx: Any, x: number, z: number): (number, number)
@@ -126,14 +126,14 @@ function Banner:Step(dt: number, me: Vector3)
 	local long = math.max(ROLLED, soft.x)
 	local sway = math.sin(t * 1.3) * 5 + math.sin(t * 2.9) * 2
 	local cloth = pole
-		* CFrame.new(0, ARM, 0.42)
+		* CFrame.new(0, ARM, 0.6)
 		* CFrame.Angles(math.rad(sway * long), 0, math.rad(math.sin(t * 0.9) * 2 * long))
 	self._cloth:At(cloth, 1, Vector3.new(1, long, 1 + (1 - math.min(1, long)) * 3))
 	if sign then
 		local seen = long > 0.6
 		sign:Show(seen)
 		if seen then
-			sign:At(cloth * CFrame.new(0, -BADGE * long, 0.2), SIGN)
+			sign:At(cloth * CFrame.new(0, -BADGE * long, 0.28), SIGN)
 		end
 	end
 end

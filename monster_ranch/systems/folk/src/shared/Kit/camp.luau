@@ -4,6 +4,7 @@
 	  folk/camp             stones in a ring, logs, three cushions of moss around them (SEATS of client/World/Fire), and the tent: a
 	                        patchwork blanket over two crossed crayons, with a sock for a flag
 	  folk/camp_flame       one tongue of the fire, origin = its foot; it flickers by its size
+	  folk/camp_moon        a paper lantern that the warm air holds up, asleep with a smile, on 27 studs of string; origin = the foot of the string
 ]]
 local TAU = math.pi * 2
 local WOOD, MOSS = 0xB9753C, 0x55C04B
@@ -100,6 +101,61 @@ kit["folk/camp_flame"] = function(make)
 		return 1.05 - y
 	end, 0xFFE07A)
 	return { make.Craft.piece(flame, "Neon", { light = true }) }
+end
+
+kit["folk/camp_moon"] = function(make)
+	local Shape = make.Shape
+	local all = Shape.lathe({
+		{ 0, 5.2 },
+		{ 1.6, 5.0 },
+		{ 4.2, 2.9 },
+		{ 5.0, 0.4 },
+		{ 4.0, -2.6 },
+		{ 2.3, -4.6 },
+		{ 1.9, -4.6 },
+		{ 0, -3.4 },
+	}, { sides = 14, smooth = 1, colour = 0xFFF1C9 }):Move(0, 32, 0)
+	all:Split(function(_, y)
+		return 0.75 - math.abs(y - 35.1)
+	end, 0xFF7A59)
+	all:Split(function(_, y)
+		return 0.55 - math.abs(y - 29.0)
+	end, 0xFF7A59)
+	local ink = 0x3B2A4A
+	for _, side in { -1, 1 } do
+		all:Add(
+			Shape.tube(
+				{ { -0.85, 0.3, 0 }, { 0, -0.25, 0.18 }, { 0.85, 0.3, 0 } },
+				0.2,
+				{ sides = 5, smooth = 1, colour = ink }
+			),
+			side * 1.75,
+			32.7,
+			4.65
+		)
+		all:Add(Shape.ball(Vector3.new(1.2, 0.8, 0.3), 1):Paint(0xFF9FB0), side * 2.7, 31.5, 4.1)
+	end
+	all:Add(
+		Shape.tube(
+			{ { -0.8, 0.2, 0 }, { 0, -0.35, 0.1 }, { 0.8, 0.2, 0 } },
+			0.2,
+			{ sides = 5, smooth = 1, colour = ink }
+		),
+		0,
+		31.6,
+		4.9
+	)
+	all:Add(
+		Shape.tube(
+			{ { 0, 0, 0 }, { 0.5, 14, 0 }, { 0, 27.4, 0 } },
+			0.13,
+			{ sides = 4, smooth = 1, colour = 0x8A5A3C }
+		)
+	)
+	local list = make.Craft.toon(all, { unit = 6, line = 0.16, strokes = 0, shine = false, shade = 0.16 })
+	local warm = Shape.ball(Vector3.new(2.6, 1.6, 2.6), 1):Paint(0xFFC65A):Move(0, 27.6, 0)
+	table.insert(list, make.Craft.piece(warm, "Neon", { light = true }))
+	return list
 end
 
 return kit

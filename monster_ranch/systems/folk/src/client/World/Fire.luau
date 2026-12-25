@@ -1,5 +1,5 @@
 --[[
-	Fire: a camp of today. A fire whose smoke one sees from the road, a tent, and around the fire somebody's own three. They look into
+	Fire: a camp of today. A fire whose smoke one sees from the road, a paper lantern over the trees, a tent, and around the fire somebody's own three. They look into
 	the flames, sleep at night, and look up when I come. The jar beside the fire is what I can win, as long as I have not won it.
 
 		local fire = Fire.new(ctx, row)      row = global.Folk.camps[land]      fire.Day, fire.Host
@@ -65,6 +65,8 @@ function Fire.new(ctx: Any, row: Any): Any
 	for index = 1, 3 do
 		self._flames[index] = Thing.new(Kit, "folk/camp_flame", folder)
 	end
+	-- Trees stand between a fire and the road: this one looks over them.
+	self._moon = Thing.new(Kit, "folk/camp_moon", folder, { shadow = true })
 	self._smoke = ctx.Stage.Fx:Loop("smoke", host, { size = 1.5, life = 2.6, count = 0.7 })
 	self:Row(row)
 	return self
@@ -296,6 +298,11 @@ function Fire:Step(dt: number, feet: Vector3)
 			* CFrame.Angles(0.1 * sin(t * 3 + a), a, 0.12 * sin(t * 4.1 + a))
 		flame:At(at, if index == 1 then 1.15 else 0.8, Vector3.new(1, tall, 1))
 	end
+	self._moon:At(
+		self._place
+			* CFrame.new(1.4, 7.6, -4.4)
+			* CFrame.Angles(0.05 * sin(t * 0.7), 0.12 * sin(t * 0.4), 0.06 * sin(t * 0.9 + 1))
+	)
 	self._light.Brightness = 1.3 + 0.25 * sin(t * 9) + 0.12 * sin(t * 23)
 	if self._jar then
 		local up = 0.1 * math.abs(sin(t * 2.2))
@@ -315,6 +322,7 @@ function Fire:Destroy()
 	for _, flame in self._flames do
 		flame:Destroy()
 	end
+	self._moon:Destroy()
 	self:Jar(false)
 	self._folder:Destroy()
 end

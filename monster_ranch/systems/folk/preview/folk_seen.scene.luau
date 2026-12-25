@@ -1,12 +1,12 @@
 --[[
 	The three champions and the camp fire of a land where they really stand, as she sees them when she comes from the square: from fifty steps
-	(125 studs), the same from the other side, and near. Used by folk_seen_<land>.scene.luau:
+	(125 studs). Used by folk_seen_<land>.scene.luau:
 	  python tools/shot.py folk/folk_seen_toon --strip 3 --size 568x320
 ]]
 local FAR, NEAR = 125, 40
 local REACH = 900
 
-return function(s, land: string, only: { [string]: boolean }?)
+return function(s, land: string, only: { [string]: boolean }?, near: boolean?)
 	local c = s:Play({ systems = { "big", "land" }, clients = { "big", "land", "folk" } })
 	c.kernel.Core.UI.Hud:Mode("off")
 	local RS = s.game:GetService("ReplicatedStorage")
@@ -82,7 +82,7 @@ return function(s, land: string, only: { [string]: boolean }?)
 				local way = Vector3.new(x + 128 - eye.X, 0, z + 128 - eye.Z)
 				local far = way.Magnitude
 				if far < 200 or (way.Unit:Dot(look) > 0.35 and far < REACH) then
-					local tile = Far.tile(x, z, 256, if far < 330 then 64 else 20)
+					local tile = Far.tile(x, z, 256, if far < 330 then 40 else 16)
 					tile.CastShadow = true
 					tile.Parent = s.workspace
 					table.insert(tiles, tile)
@@ -105,14 +105,13 @@ return function(s, land: string, only: { [string]: boolean }?)
 		end
 		local way = from - at
 		way = if way.Magnitude > 1 then way.Unit else Vector3.new(0, 0, 1)
-		local other = CFrame.Angles(0, math.rad(130), 0):VectorToWorldSpace(way)
-		for index, view in
-			{
-				{ way, FAR, "from the square" },
-				{ other, FAR, "from the other side" },
-				{ way, NEAR, "near" },
-			}
-		do
+		-- One view for each: seven minutes is all a scene may take, and a land is large. near = true (only one place then) for a closer look.
+		local views = { { way, FAR, "from the square" } }
+		if near then
+			local other = CFrame.Angles(0, math.rad(130), 0):VectorToWorldSpace(way)
+			views = { views[1], { other, FAR, "from the other side" }, { way, NEAR, "near" } }
+		end
+		for index, view in views do
 			local stand = at + view[1] * view[2]
 			local function high(p: Vector3): number
 				return math.max(0, Ground.Height(p.X, p.Z))
@@ -126,7 +125,7 @@ return function(s, land: string, only: { [string]: boolean }?)
 			end
 			s:Camera(CFrame.lookAt(eye, goal), 60)
 			s:Step(0.4)
-			for _ = 1, 100 do
+			for _ = 1, 40 do
 				s:Step(0.1)
 				if fire then
 					fire:Step(0.1, stand)

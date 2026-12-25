@@ -237,18 +237,14 @@ kit["folk/pole"] = function(make)
 		{ { 0, 1 }, { 0.7, 0.8 }, { 1.3, 0 }, { 0, 0 } },
 		{ sides = 8, smooth = 1, colour = PLUM }
 	)
-	all:Add(Shape.tube({ { 0, 0.4, 0 }, { 0, 20.6, 0 } }, 0.3, { sides = 6, smooth = 0, colour = CREAM }))
+	all:Add(Shape.tube({ { 0, 0.4, 0 }, { 0, 38.8, 0 } }, 0.42, { sides = 6, smooth = 0, colour = CREAM }))
 	all:Add(
-		Shape.tube(
-			{ { -3.7, 19.4, 0.42 }, { 3.7, 19.4, 0.42 } },
-			0.24,
-			{ sides = 6, smooth = 0, colour = SUN }
-		)
+		Shape.tube({ { -5, 37.4, 0.6 }, { 5, 37.4, 0.6 } }, 0.34, { sides = 6, smooth = 0, colour = SUN })
 	)
 	for _, side in { -1, 1 } do
-		all:Add(Shape.ball(Vector3.new(0.9, 0.9, 0.9), 1):Paint(SUN), side * 3.8, 19.4, 0.42)
+		all:Add(Shape.ball(Vector3.new(1.3, 1.3, 1.3), 1):Paint(SUN), side * 5.2, 37.4, 0.6)
 	end
-	all:Add(Shape.ball(Vector3.new(1.7, 1.7, 1.7), 1):Paint(SUN), 0, 21.2, 0)
+	all:Add(Shape.ball(Vector3.new(2.6, 2.6, 2.6), 1):Paint(SUN), 0, 39.8, 0)
 	return dress(make, all, 0.1)
 end
 
@@ -257,8 +253,8 @@ kit["folk/cloth"] = function(make)
 	local function cut(w: number, h: number, notch: number): { any }
 		return { { -w, 0 }, { -w, -h }, { 0, -h + notch }, { w, -h }, { w, 0 } }
 	end
-	local all = Shape.slab(cut(3.2, 9.6, 2), 0.16, { colour = 0xFFFFFF })
-	all:Add(Shape.slab(cut(2.7, 8.6, 1.8), 0.1, { colour = 0xD9D2E4 }), 0, -0.3, 0.1)
+	local all = Shape.slab(cut(4.5, 14, 2.8), 0.2, { colour = 0xFFFFFF })
+	all:Add(Shape.slab(cut(3.8, 12.6, 2.5), 0.12, { colour = 0xD9D2E4 }), 0, -0.4, 0.13)
 	return dress(make, all, 0.1)
 end
 
