@@ -8,6 +8,7 @@
 	          enough = { [land] = hearts it took until its Hill could be called },
 	          poured = nil | { old, new } | true: the first new friend had all the light, once (server/Pour)
 	          feet = true: she has come home for the first time and hopped off (HERO.md 7)
+	          under = true: she has been under a Hill; until then the story asks for one (her ranch only grows after that)
 	          began = when the first evening began, seconds since 1970, as long as its eye has not been seen,
 	          lands = { [land] = { step = 0.., done = { [name] = true } } }: how far the story of a land is for this player
 	Session   hands = { what her hands did last, before that }: a word each (shared/Pull)
@@ -89,6 +90,7 @@ local party: any -- who is on the bridge with whom
 local joined: { [any]: number } = {}
 local filmed: { [any]: number } = {} -- when the eye was last sent
 local wanted: { [any]: number } = {} -- not before then she asks for a Hill again
+local booked = 0 -- until then the time of somebody's first Hill is kept
 local prints: any -- the footprints
 local pours: any -- all the light into the first new friend
 local ahead: any -- what she could do and perhaps never has
@@ -412,17 +414,24 @@ local function played(player: any, now: number): number
 	return ((ctx:Meta(player).playSeconds or 0) + now - (joined[player] or now)) / 60
 end
 
--- Only in a first evening; later the gong of the world is enough.
+-- Only in a first evening; later the gong of the world is enough. The time is booked as soon as she begins: a wonder that chose the same
+-- minutes would leave her without a Hill for half an hour, and what lies under one opens the next step of her ranch.
 local function gong(player: any, now: number)
 	local save, Hills, at = ctx:Section(player), ctx:GetSystem("Hills"), Mount:Where(player)
+	if Hills and save.began and not (save.seen.hill and save.under) and booked < now then
+		local due = math.max(now + (Config.GONG.minutes - played(player, now)) * 60, wanted[player] or now)
+		booked = Hills:Claim(due, Config.GONG.long, "first") + Config.GONG.long
+	end
 	if
 		Hills
 		and at
 		and save.began
 		and now >= (wanted[player] or 0)
-		and Rules.gong(save.seen, played(player, now))
+		and Rules.gong(save.seen, played(player, now), save.under)
 	then
 		wanted[player] = now + Config.GONG.again
+		Hills:Claim(now, 0, "first") -- it is hers now: the booking makes room for it
+		booked = now + Config.GONG.long
 		Hills:Want(player, Lands.at(at.x, at.z), 1, Config.GONG.within)
 	end
 end
@@ -551,6 +560,11 @@ local function listen()
 	end)
 	on("Hills.Over", function(player)
 		did(player, "hill")
+	end)
+	on("Friends.Remembered", function(player, news)
+		if news.kind == "hollow" then
+			ctx:Section(player).under = true
+		end
 	end)
 	for _, topic in Pull.TOPICS do
 		on(topic, function(player, what)

@@ -279,8 +279,10 @@ return {
 	EYE = { needs = { "friend", "place", "hill" }, minutes = 20 },
 
 	-- The first Hill she sees get up: when `after` has happened and she has played for so many minutes, the story asks for one in the
-	-- land she is in (Hills:Want): the gong that is due within `within` seconds, else one turns over now. If she missed it, again.
-	GONG = { after = "team", minutes = 15, within = 480, again = 600 },
+	-- land she is in (Hills:Want): one turns over now. If she missed it, again. within = 0: it waits for no gong, a wonder could push that
+	-- one away for ten minutes. long = the seconds that are booked for it as soon as she begins (Hills:Claim): no wonder takes them. A minute
+	-- more than a Hill lasts, because it only turns over first, and she may ask for it a little later.
+	GONG = { after = "team", minutes = 17, within = 0, again = 600, long = 480 },
 
 	-- The biggest underpants of the world (server/Toon, client/Toon; lands/toon.md 5): four ropes, one for each size of a body.
 	TOON = {

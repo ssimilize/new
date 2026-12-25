@@ -3,8 +3,17 @@
 return function(t)
 	return function(options)
 		options = options or {}
-		local w: any =
-			{ at = {}, busy = {}, friends = {}, spawned = {}, fights = {}, put = {}, sites = {}, wants = {} }
+		local w: any = {
+			at = {},
+			busy = {},
+			friends = {},
+			spawned = {},
+			fights = {},
+			put = {},
+			sites = {},
+			wants = {},
+			claims = {},
+		}
 		local stubs = {
 			Mount = {
 				Where = function(_, p)
@@ -95,6 +104,10 @@ return function(t)
 				end,
 			},
 			Hills = {
+				Claim = function(_, from, long, who)
+					w.claims[who] = if long > 0 then { from = from, long = long } else nil
+					return from
+				end,
 				Want = function(_, _, land, hill, within)
 					table.insert(w.wants, { land = land, hill = hill, within = within })
 					return 0

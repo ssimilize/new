@@ -227,7 +227,11 @@ return function(t)
 			local p = h:Join()
 			h:Call(p, "Story.Seen", { step = "mama" })
 			w.go(p, { x = 5, z = 5 })
-			h:Advance(60 * G.minutes + 5)
+			local began = h.adapters.Clock.Unix()
+			h:Advance(5)
+			expect(w.claims.first.long).toBe(G.long) -- its time is booked from the first minute on: no wonder takes it
+			expect(math.abs(w.claims.first.from - began - 60 * G.minutes) < 5).toBe(true)
+			h:Advance(60 * G.minutes)
 			expect(#w.wants).toBe(0) -- she is not three yet
 			for _ = 1, 3 do
 				w.h:System("Friends"):Join(p, { line = "budling", way = "giveBack" })
@@ -236,13 +240,17 @@ return function(t)
 			expect(w.Story:Did(p, "team")).toBe(true)
 			h:Advance(3)
 			expect(w.wants).toEqual({ { land = "toon", hill = 1, within = G.within } })
+			expect(w.claims.first).toBe(nil) -- the booking has made room for it
 			h:Advance(G.again - 10)
 			expect(#w.wants).toBe(1)
 			h:Advance(12)
 			expect(#w.wants).toBe(2)
 			h.kernel.Bus:Publish("Hills.Over", p, {})
 			h:Advance(G.again + 5)
-			expect(#w.wants).toBe(2)
+			expect(#w.wants).toBe(3) -- she helped one, but the hole below it had shut before she came: another one
+			h.kernel.Bus:Publish("Friends.Remembered", p, { id = "m1", kind = "hollow" })
+			h:Advance(G.again + 5)
+			expect(#w.wants).toBe(3)
 		end)
 
 		it("opens the eye at home, in the evening, and only then", function()
