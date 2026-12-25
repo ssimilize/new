@@ -171,7 +171,7 @@ end
 -- Stars are paid for whatever one plays: the nearest that is awake and has not paid her today.
 function Errand:_task(at: Vector3): any
 	local Store = self.ctx.Store
-	local done, day = Store:Get("profile.Tasks.done") or {}, Lands.DAY and self.ctx:Now() // 86400
+	local done, day = Store:Get("profile.Tasks.done") or {}, self.ctx:Now() // Lands.DAY
 	local best, near = nil, math.huge
 	for id, row in Store:Get("global.Tasks.open") or {} do
 		if row.x and row.z and not row.till and done[id] ~= day and not self.skip[id] then
