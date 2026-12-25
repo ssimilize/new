@@ -671,6 +671,31 @@ function Home.Start()
 				Kind = "good",
 			})
 		end)
+		-- A new kind of thing has found its place: out of it hops a small purse, to her, or into the lens while she builds.
+		ctx.Net:On("First", function(news)
+			local yard = Home:Yard(news.user)
+			local tries = 0
+			local function fly()
+				local piece, me = yard and yard.pieces[news.slot], yard and yard.me()
+				tries += 1
+				if yard and not piece and tries < 10 then
+					yard.later(0.15, fly) -- it is only just hopping onto the lawn
+				elseif piece then
+					local builds = build.yard == yard
+						and Live.Untrack(function()
+							return build.On()
+						end)
+					local to = if builds then workspace.CurrentCamera.CFrame * Vector3.new(0, -4, -9) else me
+					local from = piece.At.Position + Vector3.new(0, 2 + piece.Size * piece.Scale, 0)
+					ctx.Stage.Fx:Burst("stars", from, { size = 1 })
+					ctx.Stage.Sound:Play("star", { at = from })
+					if to then
+						ctx.Stage.Fx:Fly({ from = from, to = to, count = 6, kind = "star", seconds = 0.8 })
+					end
+				end
+			end
+			fly()
+		end)
 		-- A friend has found the light I left at the gate.
 		ctx.Net:On("Found", function(news)
 			local friend, character = Players:GetPlayerByUserId(news.user), ctx.Player.Character

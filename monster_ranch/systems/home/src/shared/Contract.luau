@@ -6,6 +6,7 @@ return function(T, _Content)
 	local cell = T.integer(-48, 48)
 	local turn = T.integer(0, 7)
 	local slot = T.id
+	local ask = T.optional(T.integer(1, 1e9)) -- the same number once more: the first answer got lost
 	-- On the ground x and z are studs; on = slot of what carries it (shared/Stack): then they are cells of its top
 	local function where(more)
 		more.x, more.z, more.turn = cell, cell, turn
@@ -19,21 +20,25 @@ return function(T, _Content)
 			-- A kitten-sized thing of a land goes into the bag -> { recipe }
 			Pocket = { args = T.struct({ key = T.id }), rate = 2 },
 			-- One out of the bag -> { slot }. case = a suitcase (save, cases): everything that was in and on it comes along
-			Place = { args = where({ recipe = T.string(48, 3), case = T.optional(slot) }), rate = 6 },
+			Place = {
+				args = where({ recipe = T.string(48, 3), case = T.optional(slot), ask = ask }),
+				rate = 6,
+			},
 			Move = { args = where({ slot = slot }), rate = 6 },
 			-- Into the bag -> { slot, case? }: what carries something goes as a suitcase, furnished
-			Away = { args = T.struct({ slot = slot, user = T.optional(T.userId) }), rate = 6 },
+			Away = { args = T.struct({ slot = slot, user = T.optional(T.userId), ask = ask }), rate = 6 },
 			-- More of the same, one after the other as long as bag, stars and ground reach -> { slots }
 			Row = {
 				args = T.struct({
 					slot = slot,
 					user = T.optional(T.userId),
 					to = T.array(T.struct({ x = cell, z = cell, turn = turn }), 10, 1),
+					ask = ask,
 				}),
 				rate = 2,
 			},
 			-- A second one beside it, with all that is on and in it, as large as the lights allow -> { slot, slots }
-			Copy = { args = T.struct({ slot = slot, user = T.optional(T.userId) }), rate = 2 },
+			Copy = { args = T.struct({ slot = slot, user = T.optional(T.userId), ask = ask }), rate = 2 },
 			-- One of three sets of sizes for the whole ranch; keep = this is how it is now -> { sizes = n }
 			Mood = { args = T.struct({ n = T.integer(1, 3), keep = T.boolean }), rate = 1 },
 			-- A finished piece of content/Decor, made of stuff and stars, into the bag -> { count }. have = how many I know of,
@@ -58,9 +63,9 @@ return function(T, _Content)
 			Gate = { args = T.struct({ who = T.enum({ "all", "friends", "none" }) }), rate = 2 },
 			-- One thing out of my bag into the letterbox of a ranch (step 7), once a day for each
 			Post = { args = T.struct({ site = T.id, id = T.string(48, 3) }), rate = 2 },
-			-- All that lies in mine, as far as the bag has room -> { got = { { id, from } } }
+			-- All that lies in mine, as far as the bag has room -> { got = { { id, from? = name } } }
 			Mail = { args = T.struct({}), rate = 2 },
-			-- A guest of mine is walked out of the gate
+			-- A guest of mine is walked out of the gate, and stays out until tomorrow or until I invite her
 			Out = { args = T.struct({ user = T.userId }), rate = 2 },
 			-- I have the hammer out: so long the toys here rest for my guests (global: sites[..].rests)
 			Hammer = { args = T.struct({ on = T.boolean }), rate = 3 },
@@ -77,6 +82,7 @@ return function(T, _Content)
 			"Rises", -- { user }: to everybody: the one underneath gets up for the first time
 			"Brings", -- { recipe, line }: a guest of the week gave this, it lies in the bag (or stands at home when that is full)
 			"Picture", -- { user }: a friend's light made one of us a hill for the first time; the picture hangs at home
+			"First", -- { user, slot, stars }: this kind of thing has found its place for the first time; whose ranch, where
 			"Found", -- { user }: this friend has found the light I left at the gate
 			"Lights", -- { families = { line } }: a land has opened and the lights of these come home
 		},

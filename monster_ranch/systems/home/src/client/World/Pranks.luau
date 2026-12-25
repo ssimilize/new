@@ -31,7 +31,7 @@ local COLOURS = {
 local PAINT = Color3.fromRGB(79, 180, 255)
 
 function Pranks.new(ctx: any, yard: any): any
-	local self = setmetatable({ ctx = ctx, yard = yard, all = {}, clock = 0, look = 0 }, Pranks)
+	local self = setmetatable({ ctx = ctx, yard = yard, all = {}, asked = {}, clock = 0, look = 0 }, Pranks)
 	self.told = ctx.Cue:Subscribe("Home.Tells", function(tell)
 		for _, one in self.all do
 			if one.row.id == tell.act and one.state == "on" then
@@ -522,6 +522,7 @@ function Pranks:_begin(n: number, tell: any)
 	for _, name in tell.who do
 		folk.cast[name] = true
 	end
+	self.asked[n] = tell.who
 	for _, name in tell.who do
 		if not folk.all[name] or folk.all[name].size >= 2 then
 			return -- they come one after the other
@@ -577,7 +578,7 @@ end
 
 function Pranks:_drop(n: number)
 	local scene = self.all[n]
-	self.all[n] = nil
+	self.all[n], self.asked[n] = nil, nil
 	if scene.offer then
 		scene.offer()
 	end
@@ -624,6 +625,15 @@ function Pranks:Touch(n: number)
 	scene.state, scene.t, scene.was, scene.joke = "ends", 0, 0, nil
 end
 
+-- They were called, but it is over before it could begin: they live on as usual.
+function Pranks:_dismiss(n: number)
+	local folk, who = self.yard.extras.folk, self.asked[n]
+	self.asked[n] = nil
+	for _, name in folk and who or {} do
+		folk.cast[name] = nil
+	end
+end
+
 function Pranks:_sync()
 	local list = self.ctx.Store:Get("session.Home.pranks")
 	local yard = self.yard
@@ -636,6 +646,11 @@ function Pranks:_sync()
 	for n in table.clone(self.all) do
 		if not here or not list[n] then
 			self:_drop(n)
+		end
+	end
+	for n in table.clone(self.asked) do
+		if not self.all[n] and (not here or not list[n] or list[n].done) then
+			self:_dismiss(n)
 		end
 	end
 	if here then

@@ -49,6 +49,7 @@ return function(t)
 					size = if n % 10 == 0 then 1 else 0,
 				}
 			end
+			h.kernel.State:Dirty(player, { "profile", "Home" })
 		end
 		h:Step()
 		local c = t.ClientHarness.new(h, p)

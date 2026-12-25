@@ -24,6 +24,7 @@ return {
 	POCKET = { 12, 18, 24, 30, 36, 42, 48, 54, 60, 60 }, -- things in the bag, by step
 	INVITED = 50,
 	CASES = 20, -- suitcases
+	KIND = 45, -- stars for each new kind of thing that finds its place, once for ever
 	BRICK = 5, -- stars for one more brick
 	COPY = { stars = 40, stuff = 2 }, -- one more of what was found in a land
 	HILLS = 3, -- things as large as a hill on one ranch
@@ -31,20 +32,22 @@ return {
 	-- The letterbox, seen from the gate; from this step on, and so much fits into it.
 	BOX = { x = -5.4, z = -5, step = 7, most = 12 },
 	-- The one underneath gets up at the next Hill after the home has so many lights: the lamps on his collar.
-	GIANT = { lights = 8 },
-	-- What a step brings, as pictures on his sign (UI.Icon): room and a workplace; bell and light; rooms; a shop; the hem; light and letterbox;
+	-- He dreams of one after so many seconds of play without.
+	GIANT = { lights = 8, dreams = 3600 },
+	-- What a step brings, as pictures on his sign (UI.Icon): room and a workplace; bell and light; rooms; one more
+	-- workplace, and a shop as soon as shops are open (content/Opening); the hem; light and letterbox;
 	-- the flag of the parade; light; a little one on his back.
 	BRINGS = {
 		[2] = { "hammer", "comet" },
 		[3] = { "note", "comet" },
 		[4] = { "home" },
-		[5] = { "bag" },
+		[5] = { "hammer", { "bag", "shops" } },
 		[6] = { "cut" },
 		[7] = { "comet", "gift" },
 		[8] = { "flag" },
 		[9] = { "comet" },
 		[10] = { "egg" },
-	} :: { [number]: { string } },
+	} :: { [number]: { any } }, -- an icon, or { icon, what has to be open for it }
 	-- One colour for each land: roofs of its rooms, its stuff on the sign.
 	HUE = {
 		toon = 0xF0553F,
@@ -81,8 +84,8 @@ return {
 
 	-- Visitors come every so many hours, one for each so many pieces, three at most; a call tower at work calls one more.
 	GUESTS = { hours = 6, each = 6, most = 3, stay = 3 }, -- stay = so often it has to have liked it here
-	-- A gift: { kind, how many, how often }
-	GIFTS = { { "stuff", 12, 5 }, { "treat", 2, 4 }, { "star", 120, 3 }, { "thing", 1, 2 }, { "seed", 1, 2 } },
+	-- A gift: { kind, how many, how often }. Things, never stars (NUMBERS 21.28); stuff is what the visitor itself is made of.
+	GIFTS = { { "stuff", 12, 5 }, { "treat", 2, 4 }, { "stuff", 10, 3 }, { "thing", 1, 2 }, { "seed", 1, 2 } },
 
 	-- A slow seed (ACTIVITIES 56) grows as long as a light of the home shines in it, here or away. Hours of light, and how strong
 	-- the light of each size is: 48, 16 or 6 hours. It becomes a bell flower in the stuff of its nearest neighbour.

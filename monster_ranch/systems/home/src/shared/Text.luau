@@ -45,6 +45,7 @@ return {
 		["This is somebody's home. Ask for an invitation."] = "Esta es la casa de alguien. Pide una invitación.",
 		["Somebody has to find this one."] = "Este solo se encuentra por ahí.",
 		["This one stays here."] = "Este se queda aquí.",
+		["Something nice for you."] = "Algo lindo para ti.",
 		["Your basket is empty."] = "Tu canasta está vacía.",
 	},
 	pt = {
@@ -92,6 +93,7 @@ return {
 		["This is somebody's home. Ask for an invitation."] = "Esta é a casa de alguém. Peça um convite.",
 		["Somebody has to find this one."] = "Este só se acha por aí.",
 		["This one stays here."] = "Este fica aqui.",
+		["Something nice for you."] = "Uma coisa legal para você.",
 		["Your basket is empty."] = "Sua cesta está vazia.",
 	},
 }

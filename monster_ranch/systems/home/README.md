@@ -109,6 +109,13 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section home. Messages: 
 42. **The room before the front**: its meshes are asked for from 30 studs on, the front goes in one puff when they are all here (after 4 s at the
     door floor and walls will do; without them nobody goes in). Never half seen through: skin and ink are one mesh, that makes a black house. The floor lies 0.8 over the numbers of the ground (`Stack.FLOOR`).
 43. **A suitcase from an older game** gives back everything the game still knows, also when the thing it stood on is gone (spec `save_home`).
+44. **People** (design/wild/PEOPLE.md, spec `people`): whoever hides somebody ends everything between the two (invitation with its last ten
+    minutes, light, blanket, picture on the wall); letterbox, light, blanket and gate say "not just now" and no more. Out is out until the next
+    real day or an invitation. The save knows ids, never names; a present passes from bag to letterbox through `ctx.Handover`.
+45. **Each new kind of thing pays 45 stars** the first time it finds its place, once for ever; the purse hops out of the thing itself.
+46. **Asked twice is done once:** Place, Copy, Row and Away carry a number (`ask`); the same number again gets the same answer.
+47. **The one underneath dreams** of a Hill after an hour of play without a gong, or by the next day. His sign draws only what comes today.
+48. **Costs** (spec `far`, on this PC): a far ranch of 110 pieces 0.072 ms a frame, dozing 0.017; mine with 301 pieces 8.8 ms, on a weak phone 4.7.
 
 ## Decided here
 

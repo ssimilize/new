@@ -7,6 +7,7 @@
 local replicated = game:GetService("ReplicatedStorage")
 local Live = require(replicated.Packages.Live)
 local Lands = require(replicated.Content.Lands)
+local Opening = require(replicated.Content.Opening)
 local Config = require(replicated.Systems.Home.Config)
 local Rules = require(replicated.Systems.Home.Rules)
 
@@ -113,9 +114,16 @@ function Sign:_sheet(plate: any)
 				if not brings then
 					return {}
 				end
-				local list = {}
-				for index, icon in brings do
-					local x = 0.5 + (index - (#brings + 1) / 2) * 0.36
+				local list, icons = {}, {}
+				for _, one in brings do -- never more than what really comes with it today
+					if type(one) == "string" then
+						table.insert(icons, one)
+					elseif Opening.open(one[2], ctx:Now(), { step = to }) then
+						table.insert(icons, one[1])
+					end
+				end
+				for index, icon in icons do
+					local x = 0.5 + (index - (#icons + 1) / 2) * 0.36
 					table.insert(
 						list,
 						UI.Icon(icon, {

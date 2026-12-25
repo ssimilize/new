@@ -290,7 +290,7 @@ return {
 		idle = {},
 		touch = function(p, who)
 			p:Busy(2.6)
-			p:Sound("coin")
+			p:Sound("jar")
 			p:Kick("gumball", "roll", 7)
 			local n = (p.State.n or 0) + 1
 			p.State.n = n
@@ -301,12 +301,15 @@ return {
 				p:Burst("stars", V(0, 1.4, 3.4), { size = 0.7 })
 				local colours = { 0xFF4FA0, 0x4DB8FF, 0xFFD13D, 0x7BE04A, 0xB07BFF }
 				if many then
-					p:Say("JACKPOT!")
-					p:Sound("rare")
+					p:Say("GUM STORM!")
+					p:Sound("cheer")
 				end
 				for index = 1, if many then 14 else 1 do
 					p:After(index * 0.06, function()
 						local a = index * 2.4
+						if index > 1 then
+							p:Sound("pop", 0.7 + index * 0.06, 0.5) -- each a tone higher
+						end
 						p:Throw("jelly/decor_gum", {
 							from = p:Spot(0, 1, 3),
 							to = if many

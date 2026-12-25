@@ -117,6 +117,7 @@ return function(t)
 			end
 			expect(no(h, p, "Row", { slot = slot, to = to })).toBe("Not enough for that yet.")
 			Bag:Add(p, "thing", HOUSE, 1, "test")
+			Bag:Take(p, "star", "all", Bag:Count(p, "star", "all"), "test") -- a new kind of thing has paid
 			Bag:Add(p, "star", "all", price * 2 + 5, "test")
 			Bag:Add(p, "stuff", stuff, n * 9, "test")
 			local answer = call(h, p, "Row", { slot = slot, to = to })

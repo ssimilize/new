@@ -198,9 +198,15 @@ function Build:_say(why: any)
 	self.ctx.UI.Toast({ Text = tostring(why), Icon = "hand", Kind = "bad" })
 end
 
+local ONCE = { Place = true, Copy = true, Row = true, Away = true }
+
 -- Every answer may get lost once or twice on a train.
 function Build:_ask(action: string, args: any): (boolean, any)
 	local ok, data
+	if ONCE[action] then
+		self.asks = (self.asks or 0) + 1
+		args.ask = self.asks -- asked again it is the same question: one thing, not two
+	end
 	args.user = self.yard.user -- whose ranch I mean, also when I am elsewhere by the time it arrives
 	for try = 1, 3 do
 		ok, data = self.ctx.Net:Request(action, args)

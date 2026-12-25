@@ -9,23 +9,26 @@
 	          that was in them
 	          moods = { m1..m3 = { [slot] = size } }      only what was not as by nature
 	          by = user id of a guest who gave it; whoever puts it away while she is here gets her own things back
-	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
-	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
+	          giant = { at, day = when he opened his eye, dream = seconds of play since }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
+	          2 = he has seen it, or dreamt of it after an hour of play or on another day, and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
 	          gave = { day, got = { prank1, prank2, light_<guest> } }: what has paid today (once a day, on whatever server)
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
-	          mail = { { id, from = name } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
+	          mail = { { id, user, day } }: lies in the letterbox      posted = { [u<id>] = day }: into whose she has put something today
+	          kinds = { [recipe] = true }: what has found its place once: the first time pays Config.KIND stars, once for ever
+	          outs = { [u<id>] = day }: walked out of the gate, till the next real day or an invitation
 	          hill = true: she has been a hill once; pairs = { user, .. }: with whom, when it was a friend's light: a picture with both faces
 	          hangs on both walls (PAIRS at most, the newest first)
 	          down = true: she has been inside a Hollow; before that the second step is not offered
-	          tucks = { [m<n>] = { user, from = name } }: a guest has tucked this sleeper in; until she takes the blanket off
+	          tucks = { [m<n>] = { user } }: a guest has tucked this sleeper in; until she takes the blanket off
 	Session   site = id | false, lights, free, stones, held = false | why the next step has to wait, morning = { { name, x, z, y?, act? } } (Morning),
 	          pranks = { { id, who = { m<n> }, x, z, done? } }: what those at home did over night (shared/Pranks), x and z in the frame of the ranch
 	          friends = { [u<id>] = true }: friends on Roblox who are here; they live beside each other, and carry a lantern for each other
 	Global    sites = { [s<n>] = false | { user, name, step, rev } }        rev grows with every change of pieces
 	          sites[..].left = { { user, till, found? } }: lights guests have left at the gate      .tucks = { [m<n>] = user id }
-	Hears     Hold.Held, Big.Sized, Friends.Team, Friends.Home, Friends.Remembered, Hills.Up
+	Handover  gift: a thing out of her bag into the letterbox of somebody who is here
+	Hears     Hud.Hid (PEOPLE.md 1: what is between the two ends), Hold.Held, Big.Sized, Friends.Team, Friends.Home, Friends.Remembered, Hills.Up
 
 	API
 	  Home:Site(player) -> { id, x, z } | nil        Home:Owner(x, z, y?) -> player | nil     whose ranch is here
@@ -101,6 +104,8 @@ local Home = {
 				hill = false,
 				pairs = {},
 				gave = { day = 0, got = {} },
+				kinds = {},
+				outs = {},
 			}
 		end,
 	},
@@ -127,6 +132,10 @@ local PRANK = "made_cake" -- as much room as this, as large as a horse
 local undo = Undo.new()
 local shining: { [number]: any } = {} -- guest's user id -> { owner = user id, till }: her light burns at that gate
 local visited: { [string]: number } = {} -- "guest_owner" = day
+local answers: { [any]: { any } } = {} -- the last answers of each: a question that comes again gets the same one
+local ANSWERS = 8
+local MINUTE = 20 -- seconds between two looks at visitors, seeds and the one underneath
+local LETTER = 30 -- days: after that nobody knows any more who a present was from
 
 -- ─── Where ───────────────────────────────────────────────────────────────────────────
 
@@ -219,6 +228,21 @@ local function underway()
 	end
 end
 
+-- One of the two does not want the other: everything between them says "not now" and nobody learns why.
+local function hides(a: any, b: any): boolean
+	local Hud = ctx:GetSystem("Hud")
+	return Hud ~= nil and Hud.Hidden ~= nil and Hud:Hidden(a, b)
+end
+
+-- The save knows ids, never names. Nobody is called by name to whom she does not want to see.
+local function nameOf(player: any, user: number?): string?
+	local other = user and ctx:PlayerByUserId(user)
+	if not user or other and hides(player, other) then
+		return nil
+	end
+	return if other then other.DisplayName else ctx.Services.Players.NameOf(user)
+end
+
 -- Friends on Roblox. Asking takes time: once for each pair.
 local function befriended(a: any, b: any): boolean
 	local pair = math.min(a.UserId, b.UserId) .. "_" .. math.max(a.UserId, b.UserId)
@@ -249,7 +273,7 @@ local function beside(player: any): string?
 	local sites = ctx:Global().sites
 	for _, other in ctx:Players() do
 		local row = other ~= player and Home:Site(other)
-		if row and befriended(player, other) then
+		if row and befriended(player, other) and not hides(player, other) then
 			local best, near = nil, math.huge
 			for _, site in Lands.SITES do
 				local far = (site.x - row.x) ^ 2 + (site.z - row.z) ^ 2
@@ -349,12 +373,14 @@ end
 
 -- Everybody, friends (of Roblox, or who builds here), nobody. Asking Roblox takes time: once for each pair.
 function Home:Open(player: any, owner: any): boolean
-	local who = ctx:Section(owner).gate
-	local Hud = ctx:GetSystem("Hud")
+	local save = ctx:Section(owner)
+	local who = save.gate
 	if player == owner then
 		return true
-	elseif Hud and Hud.Hidden and Hud:Hidden(player, owner) then
+	elseif hides(player, owner) then
 		return false -- one of the two hides from the other: that holds at the gate as well
+	elseif save.outs["u" .. player.UserId] == Calendar.day(ctx:Now()) then
+		return false -- out is out, until tomorrow
 	elseif who == "all" then
 		return true
 	elseif who == "none" then
@@ -383,14 +409,25 @@ local function gate(player: any, args: any)
 	return { who = args.who }
 end
 
+local uninvite: (owner: any, user: number) -> number
+
+-- She stays out until the next real day, or until she is invited again (PEOPLE.md 3).
 local function lead(player: any, args: any)
-	local guest = ctx:PlayerByUserId(args.user)
+	local guest, save = ctx:PlayerByUserId(args.user), ctx:Section(player)
 	local at = guest and guest ~= player and Mount:Where(guest)
 	if not at or Home:Owner(at.x, at.z, at.y) ~= player then
 		ctx:Fail("They are not here just now.")
-	elseif not out(guest, player) then
-		ctx:Fail("Not just now.")
 	end
+	local today = Calendar.day(ctx:Now())
+	for user, day in save.outs do
+		if day ~= today then
+			save.outs[user] = nil
+		end
+	end
+	save.outs["u" .. args.user] = today
+	ctx:Dirty(player, "outs")
+	uninvite(player, args.user)
+	out(guest, player) -- busy, or the ranch is on its way: `guests` does it as soon as it can be done
 	return {}
 end
 
@@ -464,7 +501,8 @@ local function gifts(player: any): boolean
 end
 
 function Home:May(player: any, owner: any): boolean
-	return player == owner or ctx:Section(owner).invited["u" .. player.UserId] == true
+	return player == owner
+		or ctx:Section(owner).invited["u" .. player.UserId] == true and not hides(player, owner)
 end
 
 function Home:Find(player: any, recipe: string): (string?, any)
@@ -608,6 +646,18 @@ local function put(owner: any, recipe: string, where: Where, by: number?): strin
 	return slot
 end
 
+-- It stands: the others hear of it, and a kind of thing that finds its place for the first time pays, once for ever.
+local function placed(player: any, owner: any, slot: string, recipe: string)
+	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = recipe, owner = owner.UserId })
+	local kinds, thing = ctx:Section(player).kinds, Things.get(recipe)
+	if thing and thing.kind ~= "work" and not kinds[recipe] then
+		kinds[recipe] = true
+		ctx:Dirty(player, "kinds")
+		local stars = Bag:Add(player, "star", "all", Config.KIND, "first")
+		ctx.Net:Fire(player, "First", { user = owner.UserId, slot = slot, stars = stars })
+	end
+end
+
 function Home:Add(player: any, recipe: string, x: number, z: number, turn: number?): string?
 	local thing, save = Things.get(recipe), ctx:Section(player)
 	if not thing then
@@ -618,13 +668,18 @@ function Home:Add(player: any, recipe: string, x: number, z: number, turn: numbe
 		return nil
 	end
 	local slot = put(player, recipe, { x = toX, z = toZ, turn = turn or 0 })
-	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = recipe, owner = player.UserId })
+	placed(player, player, slot, recipe)
 	return slot
 end
 
 -- A suitcase is called by what lies on top. When an update took that out of the game, the next one that is still in it takes its place.
 local function mend(save: any): boolean
 	local changed = false
+	for _, list in { save.mail, save.tucks } do -- names of other children do not stay in a save
+		for _, one in list do
+			one.from = nil
+		end
+	end
 	for name, list in save.cases do
 		if Things.get(list[1].recipe) then
 			continue
@@ -757,11 +812,7 @@ local function unwrap(player: any)
 		if one.size ~= save.pieces[slots[index]].size then
 			Big:SetSize(player, Rules.key(player.UserId, slots[index]), one.size)
 		end
-		ctx.Bus:Publish(
-			"Placed",
-			player,
-			{ slot = slots[index], recipe = "home_brick", owner = player.UserId }
-		)
+		placed(player, player, slots[index], "home_brick")
 	end
 	return { slots = slots }
 end
@@ -795,7 +846,7 @@ local function place(player: any, args: any)
 	Bag:Take(player, kind, id, 1, "home")
 	local by = if owner ~= player then player.UserId else nil
 	local slot = put(owner, args.recipe, args, by)
-	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = args.recipe, owner = owner.UserId })
+	placed(player, owner, slot, args.recipe)
 	dew(player, "build")
 	if owner == player then
 		remember(player, "house")
@@ -951,7 +1002,7 @@ local function again(player: any, owner: any, recipe: string, size: number, wher
 		end
 	end
 	local slot = put(owner, recipe, where, if owner ~= player then player.UserId else nil)
-	ctx.Bus:Publish("Placed", player, { slot = slot, recipe = recipe, owner = owner.UserId })
+	placed(player, owner, slot, recipe)
 	return slot, nil
 end
 
@@ -1121,6 +1172,8 @@ local function post(player: any, args: any)
 	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
 	if not owner or owner == player or Home:Step(owner) < Config.BOX.step then
 		ctx:Fail("Nobody lives there.")
+	elseif not Home:Open(player, owner) then
+		ctx:Fail("Not just now.")
 	end
 	local x, z = Home:Spot(owner, Config.GATE.x + Config.BOX.x, Config.GATE.z + Config.BOX.z)
 	local mail, name = ctx:Section(owner).mail, "u" .. owner.UserId
@@ -1130,7 +1183,7 @@ local function post(player: any, args: any)
 		ctx:Fail("One a day for each ranch.")
 	elseif #mail >= Config.BOX.most then
 		ctx:Fail("The letterbox is full.")
-	elseif not Things.get(args.id) or not Bag:Take(player, "thing", args.id, 1, "post") then
+	elseif not Things.get(args.id) or Bag:Count(player, "thing", args.id) < 1 then
 		ctx:Fail("It is not in your bag.")
 	end
 	for user, day in save.posted do
@@ -1139,14 +1192,40 @@ local function post(player: any, args: any)
 		end
 	end
 	save.posted[name] = today
-	ctx:Dirty(player, "posted")
-	table.insert(mail, { id = args.id, from = player.DisplayName })
-	ctx:Dirty(owner, "mail")
-	flag(owner)
-	ctx:RequestSave(player)
-	ctx:RequestSave(owner)
+	ctx:Dirty(player, "posted") -- before it goes: a second tap meanwhile is the second one of this day
+	local got, why = ctx.Handover:Give("gift", player, args.id, owner)
+	if not got and why ~= "later" then
+		if ctx:Section(player) then
+			save.posted[name] = nil
+			ctx:Dirty(player, "posted")
+		end
+		ctx:Fail("Not just now.")
+	end
 	return {}
 end
+
+-- Out of her bag into the letterbox of the other one: never in both, never in none, whenever the server dies.
+local letter = {
+	leave = function(player: any, id: string): (any, string?)
+		if not Bag:Take(player, "thing", id, 1, "post") then
+			return nil, "gone"
+		end
+		return { id = id }
+	end,
+	take = function(player: any, what: any, from: number): any
+		local list = ctx:Section(player).mail
+		if #list >= Config.BOX.most + ANSWERS then -- a few may have been on their way at once
+			return false
+		end
+		table.insert(list, { id = what.id, user = from, day = Calendar.day(ctx:Now()) })
+		ctx:Dirty(player, "mail")
+		flag(player)
+		return true
+	end,
+	back = function(player: any, what: any): boolean
+		return Bag:Add(player, "thing", what.id, 1, "post") == 1
+	end,
+}
 
 local function mail(player: any)
 	local save, got = ctx:Section(player), {}
@@ -1164,6 +1243,11 @@ local function mail(player: any)
 	end
 	ctx:Dirty(player, "mail")
 	flag(player)
+	local today = Calendar.day(ctx:Now())
+	for index, one in got do -- asking for a name takes time: everything is in her bag before that
+		got[index] =
+			{ id = one.id, from = if today - (one.day or 0) <= LETTER then nameOf(player, one.user) else nil }
+	end
 	return { got = got }
 end
 
@@ -1311,20 +1395,42 @@ local function setBack(owner: any, user: number): number
 	return count
 end
 
+-- Not hers any more, and what she did here in the last ten minutes goes back -> how much
+function uninvite(owner: any, user: number): number
+	local invited, name = ctx:Section(owner).invited, "u" .. user
+	if not invited[name] then
+		return 0
+	end
+	invited[name] = nil
+	ctx:Dirty(owner, "invited", name)
+	local back = setBack(owner, user)
+	changed(owner) -- she asks again, and hears that she may not
+	return back
+end
+
 local function invite(player: any, args: any)
-	local invited, name = ctx:Section(player).invited, "u" .. args.user
-	if args.on and not invited[name] then
-		if args.user == player.UserId or not ctx:PlayerByUserId(args.user) then
+	local save, name = ctx:Section(player), "u" .. args.user
+	local invited = save.invited
+	if not args.on then
+		return { on = false, back = uninvite(player, args.user) }
+	elseif not invited[name] then
+		local other = ctx:PlayerByUserId(args.user)
+		if other == player or not other then
 			ctx:Fail("They are not here just now.")
+		elseif hides(player, other) then
+			ctx:Fail("Not just now.")
 		elseif Rules.count(invited) >= Config.INVITED then
 			ctx:Fail("So many friends! Take one off the list first.")
 		end
 	end
-	invited[name] = if args.on then true else nil
+	invited[name] = true
 	ctx:Dirty(player, "invited", name)
-	local back = if args.on then 0 else setBack(player, args.user)
+	if save.outs[name] then
+		save.outs[name] = nil
+		ctx:Dirty(player, "outs")
+	end
 	changed(player) -- she asks again, and hears that she may
-	return { on = args.on, back = back }
+	return { on = true, back = 0 }
 end
 
 -- ─── What a guest leaves behind ──────────────────────────────────────────────────────
@@ -1411,7 +1517,7 @@ local function light(player: any, args: any)
 		return { on = false }
 	elseif mine and mine.owner == args.user then
 		return { on = true } -- the answer got lost
-	elseif Mount:Busy(player) then
+	elseif Mount:Busy(player) or not Home:Open(player, owner) then
 		ctx:Fail("Not just now.")
 	elseif row.left and #row.left >= Config.LIGHT.most then
 		ctx:Fail("Three lights burn here already.")
@@ -1529,7 +1635,9 @@ local function tuck(player: any, args: any)
 		tucks[args.name] = nil
 		ctx:Dirty(owner, "tucks")
 		blankets(owner)
-		return { from = one and one.from, user = one and one.user }
+		return { from = one and nameOf(player, one.user), user = one and one.user }
+	elseif not Home:Open(player, owner) then
+		ctx:Fail("Not just now.")
 	elseif one then
 		if one.user ~= player.UserId then
 			ctx:Fail("Somebody was faster.")
@@ -1538,10 +1646,37 @@ local function tuck(player: any, args: any)
 	elseif not Home:Pals(owner)[args.name] then
 		ctx:Fail("It is not there any more.")
 	end
-	tucks[args.name] = { user = player.UserId, from = player.DisplayName }
+	tucks[args.name] = { user = player.UserId }
 	ctx:Dirty(owner, "tucks")
 	blankets(owner)
 	return {}
+end
+
+-- One of the two has hidden the other: what one has at the home of the other goes, both ways. The invitation is taken back only by
+-- whoever hides: the other one's list would tell her (May says no to her all the same).
+local function parts(by: number, who: number)
+	for home, guest in { [by] = who, [who] = by } do
+		local owner = owners[home]
+		local save = owner and ctx:Section(owner)
+		if save then
+			if home == by then
+				uninvite(owner, guest)
+			end
+			local some = false
+			for name, one in save.tucks do
+				if one.user == guest then
+					save.tucks[name], some = nil, true
+				end
+			end
+			if some then
+				ctx:Dirty(owner, "tucks")
+				blankets(owner)
+			end
+		end
+		if shining[guest] and shining[guest].owner == home then
+			flies(guest)
+		end
+	end
 end
 
 -- Inside this gate, looking over the ranch, wherever it is.
@@ -1760,14 +1895,21 @@ local function stirs(player: any, at: number)
 	ctx:Dirty(player, "giant")
 end
 
--- As soon as the home has eight lights he wants to get up at the next Hill that does, wherever it is.
-local function giant(player: any, seen: boolean)
+-- As soon as the home has eight lights he wants to get up at the next Hill that does, wherever it is. Who hears no gong for an hour of
+-- play, or comes back on another day: he has dreamt of one. `seconds` since the last time he was asked.
+local function giant(player: any, seen: boolean, seconds: number?)
 	local save = ctx:Section(player).giant
 	if save.at == 0 then
 		local Story = ctx:GetSystem("Story")
 		if Story and Story:Did(player, "eye") and Home:Lights(player) >= Config.GIANT.lights then
+			save.day, save.dream = Calendar.day(ctx:Now()), 0
 			stirs(player, 1)
 		end
+	elseif save.at == 1 and seconds then
+		save.day = save.day or Calendar.day(ctx:Now())
+		save.dream = (save.dream or 0) + seconds
+		ctx:Dirty(player, "giant")
+		seen = seen or save.dream >= Config.GIANT.dreams or Calendar.day(ctx:Now()) > save.day
 	end
 	if save.at == 1 and seen then
 		stirs(player, 2)
@@ -1929,10 +2071,37 @@ end
 -- So far the hand of somebody who is not invited may fill this thing: a visitor wishes for it.
 local function wished(player: any, owner: any, slot: string): number?
 	local most = 0
+	if hides(player, owner) then
+		return nil
+	end
 	for _, size in hands:List(player, owner, slot) do
 		most = math.max(most, size)
 	end
 	return if most > 0 then math.min(most, 3) else nil
+end
+
+-- Every answer may get lost on the way, and the phone asks again with the same number (`ask`): done once, answered twice.
+local function once(fn: (any, any) -> any): (any, any) -> any
+	return function(player, args)
+		local had = answers[player] or {}
+		for _, one in if args.ask then had else {} do
+			if one.ask == args.ask then
+				for _, slot in one.answer.slots or { one.answer.slot } do
+					ctx:Dirty(player, "pieces", slot) -- what came with the lost answer is lost as well
+				end
+				return one.answer
+			end
+		end
+		local answer = fn(player, args)
+		if args.ask then
+			table.insert(had, { ask = args.ask, answer = answer })
+			if #had > ANSWERS then
+				table.remove(had, 1)
+			end
+			answers[player] = had
+		end
+		return answer
+	end
 end
 
 function Home.Init(context)
@@ -1991,11 +2160,11 @@ function Home.Init(context)
 	end)
 
 	ctx.Net:Handle("Pocket", pocket)
-	ctx.Net:Handle("Place", place)
+	ctx.Net:Handle("Place", once(place))
 	ctx.Net:Handle("Move", move)
-	ctx.Net:Handle("Away", away)
-	ctx.Net:Handle("Row", row)
-	ctx.Net:Handle("Copy", copy)
+	ctx.Net:Handle("Away", once(away))
+	ctx.Net:Handle("Row", once(row))
+	ctx.Net:Handle("Copy", once(copy))
 	ctx.Net:Handle("Mood", mood)
 	ctx.Net:Handle("Make", make)
 	ctx.Net:Handle("Step", step)
@@ -2057,6 +2226,15 @@ function Home.Init(context)
 			lights(player)
 		end
 	end)
+	ctx.Handover:Kind("gift", letter)
+	if ctx:GetSystem("Hud") then
+		ctx.Bus:Subscribe("Hud.Hid", function(news)
+			if news.on then
+				parts(news.by, news.who)
+				guests() -- and whoever stands inside is outside
+			end
+		end)
+	end
 	ctx.Bus:Subscribe("Hold.Held", brings)
 	ctx.Bus:Subscribe("Hills.Up", function()
 		for _, player in ctx:Players() do
@@ -2103,7 +2281,7 @@ function Home.Init(context)
 	end)
 	ctx:Every(1, underway)
 	ctx:Every(3, guests)
-	ctx:Every(20, function()
+	ctx:Every(MINUTE, function()
 		for _, player in ctx:Players() do
 			visitors(player)
 			sprout(player)
@@ -2113,7 +2291,7 @@ function Home.Init(context)
 					remember(player, "nap", id) -- it sleeps at home for the first time
 				end
 			end
-			giant(player, false)
+			giant(player, false, MINUTE)
 		end
 	end)
 end
@@ -2139,6 +2317,9 @@ function Home.PlayerAdded(player, info)
 		for _, row in Config.START do
 			put(player, row[1], { x = row[2], z = row[3], turn = row[4] })
 		end
+	end
+	for _, piece in save.pieces do -- what stands here has found its place already
+		save.kinds[piece.recipe] = true
 	end
 	visitors(player)
 	-- What was big is big again, the largest first; what the lights do not reach any more stays small.
@@ -2198,7 +2379,7 @@ function Home.PlayerRemoving(player)
 	for slot in Home:Pieces(player) do
 		Big:Forget(Rules.key(player.UserId, slot)) -- the save keeps how large it was
 	end
-	owners[player.UserId], wakes[player], stood[player] = nil, nil, nil
+	owners[player.UserId], wakes[player], stood[player], answers[player] = nil, nil, nil, nil
 	local site = Home:Site(player)
 	if site then
 		ctx:Global().sites[site.id] = false

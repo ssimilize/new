@@ -12,14 +12,24 @@ local WIDE, HIGH, DOTS = 4.6, 2.3, 30
 
 return function(ctx: any, folder: Instance, frames: { CFrame }, scale: number): (({ CFrame }?) -> ())?
 	local UI = ctx.UI
-	local pairs = ctx.Store:Get("profile.Home.pairs") or {}
-	local wall = table.move(
-		ctx.Store:Get("profile.Night.wall") or {},
-		1,
-		math.max(0, #frames - math.min(#pairs, 1)),
-		1,
-		{}
-	)
+	-- Whom she has hidden hangs nowhere; shown again, the picture hangs again.
+	local function seen(user: number): boolean
+		local uid = ".u" .. user
+		return ctx.Store:Get("profile.Hud.hides" .. uid) == nil
+			and ctx.Store:Get("session.Hud.hidden" .. uid) == nil
+	end
+	local pairs, nights = {}, {}
+	for _, user in ctx.Store:Get("profile.Home.pairs") or {} do
+		if seen(user) then
+			table.insert(pairs, user)
+		end
+	end
+	for _, one in ctx.Store:Get("profile.Night.wall") or {} do
+		if seen(one.user) then
+			table.insert(nights, one)
+		end
+	end
+	local wall = table.move(nights, 1, math.max(0, #frames - math.min(#pairs, 1)), 1, {})
 	for _, user in pairs do
 		table.insert(wall, { user = user })
 	end

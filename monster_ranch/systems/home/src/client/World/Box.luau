@@ -82,6 +82,10 @@ function Box:_open()
 	local ctx = self.ctx
 	local UI, Hud = ctx.UI, ctx:Get("Hud")
 	local list = self:_things()
+	local there = Hud:Find("tray")
+	if self.tray and not (there and there.Name == "HomePost") then
+		self:_shut() -- another tray lies over mine: that is not "open", and one tap brings mine back
+	end
 	if self.tray then
 		self:_shut()
 		return
@@ -120,7 +124,11 @@ function Box:_empty()
 		self.yard.later((index - 1) * 0.35, function()
 			ctx.Stage.Fx:Burst("confetti", from, { size = 1.5 })
 			ctx.Stage.Sound:Play("pop", { at = from })
-			ctx.UI.Toast({ Text = { "From %s", one.from }, Icon = "gift", Kind = "good" })
+			ctx.UI.Toast({
+				Text = if one.from then { "From %s", one.from } else "Something nice for you.",
+				Icon = "gift",
+				Kind = "good",
+			})
 		end)
 	end
 end
