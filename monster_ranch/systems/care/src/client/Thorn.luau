@@ -246,7 +246,7 @@ function Thorn:_throw(play: any, now: number)
 		if since > T.LIFT.throw and not self.thrown then
 			self.thrown = true
 			self.ctx.Stage.Sound:Play("whoosh", { at = self:_paw(1).Position, volume = 1 })
-			if d < 21 and me.at.Y > s.site.y + 12 and not Mount:Busy() then
+			if d < 21 and me.at.Y > s.site.y + 5 and not Mount:Busy() then
 				local look = workspace.CurrentCamera.CFrame.LookVector
 				local way = V3(look.X, 0, look.Z)
 				way = if way.Magnitude > 0.05 then way.Unit else V3(0, 0, 1)
@@ -271,7 +271,7 @@ function Thorn:_film(play: any, now: number)
 		self.filmed = true
 		s:Film("Care", function()
 			-- over the shoulder of whoever stands on its paw, into its eye
-			local paw = self:_paw(1) + V3(0, T.lift(play, self.ctx:Now()), 0)
+			local paw = self:_paw(1) + V3(0, T.lift(play, self.ctx:Now(), s.site), 0)
 			local face = s:Mouth(0, 24).Position
 			local back = (paw.Position - face) * V3(1, 0, 1)
 			back = if back.Magnitude > 1 then back.Unit else V3(0, 0, 1)
@@ -359,7 +359,7 @@ function Thorn:Mood(play: any, now: number): any
 	elseif play.step == "thanks" then
 		local k = clamp((since - 0.6) / 2, 0, 1) * (1 - clamp((since - 9) / 1.6, 0, 1))
 		pose.face = if since < 9.6 then "awake" else "asleep"
-		pose.paw1 = T.lift(play, now)
+		pose.paw1 = T.lift(play, now, s.site)
 		local px = T.paw(s.site, 1)
 		pose.look = k * clamp(px * 0.32, -16, 16)
 		pose.nod = k * (5 + 2 * sin(t * 1.6))

@@ -14,7 +14,7 @@
 		Thorn.lands(round) -> x, z                     where it comes down, in the frame of the site
 		Thorn.breath(now) -> out, share                 does it breathe out, and how far is it in this half
 		Thorn.twitch(site, now) -> seconds             until the next one; 0 to TWITCH.long while it lasts, below 0: -seconds since it began
-		Thorn.lift(play, now) -> studs                 of the paw, in thanks
+		Thorn.lift(play, now, site) -> studs              of the paw, in thanks
 		Thorn.hill(hx, hz, play, now, site) -> studs | nil      ground that is there because of that
 	play.stage 0..3 = how far it is out; play.inn = { ["u" .. user] = size } who is wedged; play.things = { name, name }
 ]]
@@ -39,12 +39,22 @@ local Thorn = {
 	THANKS = 11,
 	LIFT = { from = 1.2, up = 4.6, throw = 8.2, down = 10.4, high = 22 },
 	ROUNDS = 2,
+	-- Whose soles stand upright, or who has arms: where one can stand; and they lift nobody, one is before their eye already.
+	OTHER = {
+		posy = { { -56, 44 }, { 56, 44 } },
+		blot = { { -12, 76 }, { 26, 76 } },
+	} :: { [string]: { { number } } },
 	RING = 70, -- studs from the paw
 	OWNER = { 0, -4 }, -- where he stands, in the frame of the site
 }
 local T = Thorn
 
 function T.paw(site: any, round: number): (number, number)
+	local other = T.OTHER[site.row.form]
+	if other then
+		local at = other[(round - 1) % 2 + 1]
+		return at[1], at[2]
+	end
 	local p = site.form.paws[(round - 1) % #site.form.paws + 1]
 	local form, best, bx, bz = site.form, -1, p[1], p[3]
 	-- on the paw itself, not where the head begins
@@ -95,8 +105,8 @@ function T.need(play: any): number
 	return if play.stage == 0 then 1 elseif play.stage == 1 then 3 else clamp(3 * play.hands, 3, 8)
 end
 
-function T.lift(play: any, now: number): number
-	if play.step ~= "thanks" then
+function T.lift(play: any, now: number, site: any): number
+	if play.step ~= "thanks" or T.OTHER[site.row.form] then
 		return 0
 	end
 	local t, l = now - play.at, T.LIFT
@@ -111,7 +121,7 @@ function T.top(_x: number, _z: number, _play: any): number?
 end
 
 function T.hill(hx: number, hz: number, play: any, now: number, site: any): number?
-	local up = T.lift(play, now)
+	local up = T.lift(play, now, site)
 	if up <= 0 then
 		return nil
 	end
