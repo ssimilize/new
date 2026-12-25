@@ -5,6 +5,8 @@
 		local pinwheel = Pinwheel.new(ctx)      pinwheel:Step(dt)      pinwheel:Destroy()
 		Pinwheel.pace(far) -> turns a second    Pinwheel.nearest(at, open) -> { x, z } | nil, far
 ]]
+local Rain = require(game:GetService("ReplicatedStorage").Systems.Work.Rain)
+
 local Pinwheel = {}
 Pinwheel.__index = Pinwheel
 
@@ -23,14 +25,8 @@ end
 
 -- open = global.Tasks.open: what rests just now is no secret.
 function Pinwheel.nearest(at: Vector3, open: { [string]: any }): (any, number)
-	local best, far = nil, math.huge
-	for _, state in open do
-		local away = math.sqrt((state.x - at.X) ^ 2 + (state.z - at.Z) ^ 2)
-		if not state.till and away < far then
-			best, far = state, away
-		end
-	end
-	return best, far
+	local best = Rain.ways(open, at.X, at.Z, math.huge)[1]
+	return best, if best then best.far else math.huge
 end
 
 function Pinwheel.new(ctx: any): any

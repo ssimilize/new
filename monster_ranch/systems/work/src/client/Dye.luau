@@ -350,7 +350,7 @@ function Dye:_offers(me: CFrame?)
 	if what and over then
 		self.offer = {
 			key = key,
-			stop = Hud:Offer("work.dye", {
+			stop = self.prompts:Offer(Hud, "work.dye", {
 				icon = ICON[what],
 				at = over,
 				reach = HomeConfig.ROUND[4] + Config.DYE.hill.beyond,

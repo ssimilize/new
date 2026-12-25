@@ -68,10 +68,10 @@ When: **1** first evening and first night (8), **2** home steps 3 to 5 (20), **3
 | | horse | **Three of a kind** | B: lay one piece on it, three more come out | line | 3 |
 | | house | **Mirror**: your own team steps out of it | R: a fight against yourself, with your own habits (`Ring:Habit`), so you see them. N *light*: they stare | yard | 3 |
 | | hill | **Home in a glass ball:** your whole ranch, moving, as small as a fist | O: put it on a friend's shelf; whoever touches it stands at your gate. It snows when you shake it | bag, a friend's home | 3 |
-| **Rain** (slow cloud) garden twice as quick | kitten | **Dew drop**, a lens on a stalk of grass | W: what is not what it seems wobbles in it (ways 9, 13, 14, 16, 17, 28) | line | 3 |
-| | horse | **Three watering cans** | W: fills a footprint pond at once, wakes a slow seed for a day | line | 3 |
-| | house | **Bath cloud** on a string **1x** | M: showers a giant who lies down; who hides in the fur comes out (way 6). N *wet*: soap | plate, yard | 3 |
-| | hill | **Weather on a string:** lead the cloud where you like and let go **1x** | W O: ten minutes of rain on that land for everybody, ponds, water families; then a rainbow stands for two minutes, and an egg that is carried through it wears it | plate, bag | 3 |
+| **Rain** (slow cloud) garden twice as quick | kitten | **Dew drop**, a lens on a stalk of grass | W: what is not what it seems wobbles in it (ways 9, 13, 14, 16, 17, 28) **Built:** a lens wobbles over every hidden way within 220 studs for a game day. | line | 3 |
+| | horse | **Three watering cans** | W: fills a footprint pond at once, wakes a slow seed for a day **Built:** the garden twice as quick for a game day; the pond waits for `Tasks:Water`. | line | 3 |
+| | house | **Bath cloud** on a string **1x** | M: showers a giant who lies down; who hides in the fur comes out (way 6). N *wet*: soap **Built:** everybody at home remembers a bath and a visitor comes. | plate, yard | 3 |
+| | hill | **Weather on a string:** lead the cloud where you like and let go **1x** | W O: ten minutes of rain on that land for everybody, ponds, water families; then a rainbow stands for two minutes, and an egg that is carried through it wears it **Built:** rainbow rain where she stands, ten minutes, once. | plate, bag | 3 |
 
 **Why each column feels like one thing:** fine things find secrets, sets help on the road, all twelve engines have a job on Suction Night (one for each act there), all twelve hill works change what one sees from far away.
 **In a ring:** one thing for each fight, in the paw from the start, seen by the other; rivals bring one as well; never in cups. None gives a star.

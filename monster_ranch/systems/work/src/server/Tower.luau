@@ -78,7 +78,7 @@ function Tower:_shell(player: any, wish: any): (boolean, any)
 	end
 	local id = self:_lead(player)
 	if not id or tools.Mount:Afoot(player) or tools.Mount:Busy(player) then
-		return false, "Ride the one who shall dream."
+		return false, "Ride the one who will dream."
 	end
 	local x, z = tools.Home:Spot(player, Config.LINE.x, Config.LINE.z)
 	if not x or not tools.Mount:Near(player, x, z, Config.LINE.near) then

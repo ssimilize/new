@@ -46,6 +46,7 @@ return {
 		dye = true,
 		tower = true,
 		post = true,
+		rain = true,
 	},
 	FRUIT = 3, -- treats in a basket
 	NEAR = 16, -- studs from the place to show it something
@@ -92,6 +93,13 @@ return {
 		-- room = things more in the bag; full = so many she carries before the chest is offered far from home
 		chest = { seconds = 1440, room = 6, full = 12, beyond = 12 },
 		camp = { seconds = 1440, near = 14, scale = 2.5, mark = 120 },
+	},
+	-- What comes out of the rain cloud (shared/Rain, server/Rain). A day = a game day in seconds
+	RAIN = {
+		dew = { seconds = 1440, reach = 220 },
+		cans = { seconds = 1440, times = 2, reach = 40 }, -- reach = studs to a pond they could fill
+		bath = { beyond = 12 },
+		weather = { seconds = 600 },
 	},
 	-- What comes out of the fetching post (shared/Fetching, server/Fetching).
 	CART = { seconds = 720, room = 3 }, -- one ride lasts half a game day; so many things more find room in the bag meanwhile

@@ -402,7 +402,7 @@ function Post:_offers(me: CFrame?)
 	if what and over then
 		self.offer = {
 			key = what,
-			stop = Hud:Offer("work.post", {
+			stop = self.prompts:Offer(Hud, "work.post", {
 				icon = ICON[what],
 				at = over,
 				reach = HomeConfig.ROUND[4] + Config.POST.chest.beyond,

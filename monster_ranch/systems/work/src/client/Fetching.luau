@@ -155,7 +155,7 @@ function Fetching:_offers(me: CFrame?)
 	if what and over then
 		self.offer = {
 			key = key,
-			stop = Hud:Offer("work.fetching", {
+			stop = self.prompts:Offer(Hud, "work.fetching", {
 				icon = ICON[what],
 				at = over,
 				reach = NestConfig.NEAR + 20,

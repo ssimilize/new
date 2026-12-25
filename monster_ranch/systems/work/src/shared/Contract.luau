@@ -24,7 +24,9 @@ return function(T, Content)
 			-- rides at the washing line, war paint near a wild one, the paint fountain she runs through, the hill's colour at the great
 			-- one; out of the call tower: the lullaby shell with one of three pictures (key = the wish) at the washing line, fanfares near a wild
 			-- one (spent when the fight begins), the dinner bell and the horn at the great one in her yard; out of the post: the invitation (key = the family of one she has met) and parcels at the washing line, the flying chest
-			-- and the camp of a great one of hers -> { n, key?, till?, coat?, x?, z?, id?, user? }
+			-- and the camp of a great one of hers; out of
+			-- the rain cloud: the dew drop and the watering cans (at the washing line), the bath cloud at the great one, weather on a string out
+			-- in the land -> { n, key?, till?, coat?, x?, z?, id?, user?, pond? }
 			Use = {
 				args = T.struct({
 					what = T.key({
@@ -49,6 +51,10 @@ return function(T, Content)
 						parcels = true,
 						chest = true,
 						camp = true,
+						dew = true,
+						cans = true,
+						bathcloud = true,
+						weather = true,
 					}),
 					key = T.optional(T.id),
 				}),
@@ -77,7 +83,7 @@ return function(T, Content)
 			"Fetched", -- player, { works = { { id, uses } } }
 			"Partied", -- player, { owner = user id, till }: she was there until the cake was eaten, once for everybody who was
 		},
-		-- session: { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
+		-- session (rain: dew, cans, ponds): { morning = false | { works = { { place, size } }, short }, lamp = hours, speed = { [place] = n } }: with the save enough to count along (Tables.later)
 		-- global: crews = { [u<id>] = { [place] = { id, line, stuff, coat, hat, size, away?, done?, on? } } }, heaps = { [u<id>] = { [good] = 0..5 } },
 		--          lines = { [u<id>] = { [work id] = uses } }, out = { [u<id>] = { id, till } }: the tray or flower she carries now, party = { [u<id>] = { till, slot } }: they dance around the cake, medals = { [body key] = { kind, land, size } }, bridges = { [u<id>] = { x, y, z, yaw, rise, till } }, carts = { [u<id>] = { till } }, dyes, faces, hills (server/Dye), lullabies, songs (server/Tower), chests, camps (server/Post)
 		State = { profile = true, session = true, global = true },

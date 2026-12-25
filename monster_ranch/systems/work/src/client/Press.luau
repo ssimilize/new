@@ -369,7 +369,7 @@ function Press:_offers(me: CFrame?, wearers: { [any]: any })
 			{ medal = "star", dominoes = "hammer", bridge = "hammer", picture = "star", stone = "hammer" }
 		self.offer = {
 			key = key,
-			stop = Hud:Offer("work.press", {
+			stop = self.prompts:Offer(Hud, "work.press", {
 				icon = icons[what],
 				at = over,
 				reach = Config.MEDAL.near + 20,

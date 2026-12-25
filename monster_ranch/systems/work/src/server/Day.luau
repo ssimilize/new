@@ -110,7 +110,8 @@ function Day:_speeds(player: any, all: boolean): { [string]: number }
 		if weather and weather == Tables.WEATHER[place] then
 			notes += 1
 		end
-		speeds[place] = Tables.speed(notes, times[place])
+		local boost = if not all and self.Boost then self.Boost(player, place) else 1
+		speeds[place] = Tables.speed(notes, times[place]) * boost
 	end
 	return speeds
 end

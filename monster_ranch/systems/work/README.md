@@ -127,16 +127,27 @@ What the page asks for and no system offers yet, so it is not there:
 - the chest snapping at hats: system hero_studio or folk;
 - bed, table and door in the camp: system home, e.g. `Home:Camp(player, at)`.
 
+## The rain cloud (open)
+
+| work | used | what it does |
+|---|---|---|
+| Dew drop | washing line | for a game day a lens wobbles over every hidden way of the land within 220 studs, for her eyes only |
+| Three watering cans | washing line | the garden works twice as quickly for a game day (not counted while she is away). Filling a footprint pond waits for `Tasks:Water(player) -> boolean`; the call and the offer at a pond are there |
+| Bath cloud | great one in the yard, once | everybody who lies at home remembers a bath, and a visitor comes (`Home:Call`) |
+| Weather on a string | out in the land, standing still, once | rainbow rain on that land for ten minutes, for everybody (`Clouds:Rain`); not while a cloud is up |
+
+Not built: leading the cloud by its string, soap, showering one giant.
+
 ## Decided here
 
 - Whoever walks in the team pauses at its place and works while the player is away, as large as the home has light for.
 - Another size in the middle of a work: the hours count, not how far she was. So nobody turns nineteen minutes of a kitten into a cake house.
-- Only garden, mill, fetching post, oven, press, dye tub, call tower and post can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
+- Only garden, mill, fetching post, oven, press, dye tub, call tower, post and rain cloud can be built so far (`Config.OPEN`): a thought never promises a work that is not there.
 - The very first great one is there whenever one comes back, after two hours.
 - Each place has its own price, 100 to 600 stars (`Config.PRICE`); none grows dearer because more of them stand. As many as one likes may stand; the step of the home says how many work.
 
 ## Checks
 
 `lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
-work/tests/post`; pictures: `python tools/shot.py work/evening
+work/tests/post work/tests/rain`; pictures: `python tools/shot.py work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

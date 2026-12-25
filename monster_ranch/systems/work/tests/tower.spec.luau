@@ -387,9 +387,9 @@ return function(t)
 			expect(use(w, p, "shell", "sock").err).toBe("Not just now.")
 			expect(use(w, p, "shell").err).toBe("Not just now.")
 			w.lead = "m_999_2" -- somebody else's
-			expect(use(w, p, "shell", "moon").err).toBe("Ride the one who shall dream.")
+			expect(use(w, p, "shell", "moon").err).toBe("Ride the one who will dream.")
 			w.lead, w.afoot = nil, true
-			expect(use(w, p, "shell", "moon").err).toBe("Ride the one who shall dream.")
+			expect(use(w, p, "shell", "moon").err).toBe("Ride the one who will dream.")
 			w.afoot = false
 			stand(w, p, Config.LINE.x + Config.LINE.near + 4, Config.LINE.z)
 			expect(use(w, p, "shell", "moon").err).toBe("It is too far away.")

@@ -341,7 +341,7 @@ function Tower:_offers(me: CFrame?)
 	if what and over then
 		self.offer = {
 			key = what,
-			stop = Hud:Offer("work.tower", {
+			stop = self.prompts:Offer(Hud, "work.tower", {
 				icon = ICON[what],
 				at = over,
 				reach = HomeConfig.ROUND[4] + Config.TOWER.horn.beyond,

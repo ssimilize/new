@@ -1113,4 +1113,103 @@ return {
 	["toon/work_moon_lit"] = function(make)
 		return { make.Craft.lamp(moon(make.Shape, 0xFFE27A), { depth = 0.25 }) }
 	end,
+
+	-- ─── What the rain cloud makes: a lens of dew, three cans, a bath on a string, weather on a string ──
+	["toon/made_dew"] = function(make)
+		local Shape = make.Shape
+		local stalk = Shape.tube({ { 0, 0, 0 }, { 0.2, 0.9, 0 }, { 0, 1.7, 0 } }, function(t)
+			return 0.16 - 0.08 * t
+		end, { sides = 5, smooth = 1, cap = "round", colour = GREEN })
+		stalk:Add(ball(Shape, 1.3, 1.3, 1.3, BLUE, 1), 0, 2.25, 0)
+		return toon(
+			make,
+			stalk,
+			ball(Shape, 0.36, 0.36, 0.2, WHITE, 1):Move(-0.25, 2.5, 0.6),
+			{ line = 0.08 }
+		)
+	end,
+	["toon/made_cans"] = function(make)
+		local Shape = make.Shape
+		local all = Shape.new()
+		for i, colour in { RED, BLUE, ORANGE } do
+			local x = (i - 2) * 1.5
+			all:Add(open(Shape, { { 0, 0 }, { 0.55, 0.05 }, { 0.5, 1.1 }, { 0, 1.15 } }, colour, 6), x, 0, 0)
+			all:Add(
+				Shape.tube(
+					{ { 0.35, 0.3, 0 }, { 1, 1.25, 0 } },
+					0.12,
+					{ sides = 3, smooth = 1, colour = colour }
+				),
+				x,
+				0,
+				0
+			)
+			all:Add(
+				Shape.tube(
+					{ { -0.45, 0.4, 0 }, { -0.8, 0.9, 0 }, { -0.3, 1.45, 0 } },
+					0.09,
+					{ sides = 3, smooth = 1, colour = INK }
+				),
+				x,
+				0,
+				0
+			)
+		end
+		return toon(make, all, nil, { line = 0.07 })
+	end,
+	["toon/made_bathcloud"] = landmark(function(make)
+		local Shape = make.Shape
+		local cloud = Shape.new()
+		for _, at in
+			{
+				{ 0, 5.4, 0, 5.2 },
+				{ -2.6, 5, 0.2, 3.4 },
+				{ 2.7, 5.1, 0, 3.6 },
+				{ -0.9, 6.9, -0.3, 3.2 },
+				{ 1.4, 6.6, 0.3, 2.8 },
+			}
+		do
+			cloud:Add(ball(Shape, at[4], at[4] * 0.8, at[4] * 0.8, WHITE, 1), at[1], at[2], at[3])
+		end
+		cloud:Add(
+			Shape.tube(
+				{ { 0.4, 3.4, 0 }, { -0.3, 1.8, 0.2 }, { 0, 0, 0 } },
+				0.08,
+				{ sides = 4, smooth = 1, colour = CREAM }
+			)
+		)
+		for _, side in { -1, 1 } do
+			cloud:Add(ball(Shape, 0.5, 0.7, 0.4, INK, 1), side * 0.9, 5.6, 2.15)
+		end
+		for _, at in { { -3.8, 2.4, 0.7 }, { 3.4, 3, 1 }, { 2.3, 1.4, 0.6 } } do
+			cloud:Add(ball(Shape, at[3], at[3], at[3], PINK, 1), at[1], at[2], 1.2)
+		end
+		return toon(make, cloud)
+	end),
+	["toon/made_weather"] = landmark(function(make)
+		local Shape = make.Shape
+		local cloud = Shape.new()
+		for _, at in { { 0, 6.4, 3.8 }, { -1.9, 6, 2.6 }, { 1.9, 6.1, 2.8 } } do
+			cloud:Add(ball(Shape, at[3], at[3] * 0.75, at[3] * 0.75, 0xB8D4FF, 1), at[1], at[2], 0)
+		end
+		for i, colour in { RED, GOLD, PURPLE } do
+			local r, line = 4.3 - 0.45 * i, {}
+			for k = 0, 4 do
+				local a = math.rad(k * 45)
+				line[k + 1] = { r * math.cos(a), 1.2 + r * math.sin(a), -0.6 }
+			end
+			cloud:Add(Shape.tube(line, 0.19, { sides = 4, colour = colour }))
+		end
+		cloud:Add(
+			Shape.tube(
+				{ { 0, 5, 0.6 }, { 0.5, 2.6, 0.8 }, { -0.2, 0, 0.6 } },
+				0.08,
+				{ sides = 4, smooth = 1, colour = CREAM }
+			)
+		)
+		for _, side in { -1, 1 } do
+			cloud:Add(ball(Shape, 0.4, 0.55, 0.3, INK, 1), side * 0.7, 6.6, 1.45)
+		end
+		return toon(make, cloud)
+	end),
 }

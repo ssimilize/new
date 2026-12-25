@@ -5,7 +5,7 @@
 	Hears     Friends.Team, Friends.Joined, Big.Sized, Home.Stepped, Home.Changed, Tasks.Done
 	Besides   Party.luau (the cake), Uses.luau (from the line, out in the land), Press.luau (medal, dominoes, bridge), Fetching.luau (egg
 	          cap, cart), Dye.luau (colour, war paint, paint fountain, the hill's colour), Tower.luau (shell, fanfares, dinner bell,
-	          horn): each with its own save
+	          horn), Post.luau (invitation, parcels, chest, camp), Rain.luau (dew, cans, bath cloud, weather): each with its own save
 
 	API
 	  Work:Busy(player, id) -> string?        the workplace of this monster, also while it is out with you
@@ -31,16 +31,18 @@ local Tables = require(replicated.Systems.Work.Tables)
 local Day = require(script.Day)
 local Dye = require(script.Dye)
 local Fetching = require(script.Fetching)
+local Great = require(script.Great)
 local Party = require(script.Party)
 local Post = require(script.Post)
 local Press = require(script.Press)
+local Rain = require(script.Rain)
 local Tower = require(script.Tower)
 local Uses = require(script.Uses)
 
 local Work = {
 	Name = "Work",
 	Dependencies = { "Home", "Friends", "Bag", "Big", "Mount" },
-	OptionalDependencies = { "Wild", "Dew", "Land", "Nests", "Ring", "Hills", "Dreams" },
+	OptionalDependencies = { "Wild", "Dew", "Land", "Nests", "Ring", "Hills", "Dreams", "Clouds", "Tasks" },
 	Profile = {
 		Version = 2,
 		Default = function()
@@ -75,12 +77,14 @@ local fetching: any
 local dye: any
 local tower: any
 local post: any
+local rain: any
 
 local OF_PRESS = { medal = true, dominoes = true, bridge = true }
 local OF_FETCH = { cap = true, cart = true }
 local OF_DYE = { dye = true, paint = true, fountain = true, hillcolour = true }
 local OF_TOWER = { shell = true, fanfares = true, dinnerbell = true, horn = true }
 local OF_POST = { invitation = true, parcels = true, chest = true, camp = true }
+local OF_RAIN = { dew = true, cans = true, bathcloud = true, weather = true }
 
 local function recipe(place: string): string
 	return "work_" .. place
@@ -352,6 +356,28 @@ function Work.Init(context)
 			return Work:Use(player, id)
 		end,
 	})
+	local great = Great.new(ctx, { Mount = Mount, Home = Home, Big = ctx:GetSystem("Big") })
+	rain = Rain.new(ctx, {
+		great = great,
+		Friends = Friends,
+		Home = Home,
+		Mount = Mount,
+		Clouds = other("Clouds"),
+		Tasks = other("Tasks"),
+		Again = function(player)
+			day:Again(player)
+		end,
+		Have = function(player, id)
+			return (Work:Line(player)[id] or 0) > 0
+		end,
+		Use = function(player, id)
+			return Work:Use(player, id)
+		end,
+	})
+	-- What makes places quicker for a while. Never for the hours she is away.
+	function day.Boost(player, place)
+		return rain:Boost(player, place)
+	end
 	-- Heard only if there is a ring: it may start after us, so nothing is asked of it here.
 	ctx.Bus:Subscribe("Ring.Began", function(player)
 		tower:Fight(player)
@@ -369,6 +395,7 @@ function Work.Init(context)
 		else
 			tower:Fresh(player, work)
 			post:Fresh(player, work)
+			rain:Fresh(player, work)
 		end
 	end
 	ctx:Global().out = {}
@@ -400,6 +427,8 @@ function Work.Init(context)
 			ok, news = tower:Do(player, args.what, args.key)
 		elseif OF_POST[args.what] then
 			ok, news = post:Do(player, args.what, args.key)
+		elseif OF_RAIN[args.what] then
+			ok, news = rain:Do(player, args.what)
 		else
 			ok, news = uses:Do(player, args.what, args.key)
 		end
@@ -430,6 +459,7 @@ function Work.Init(context)
 		dye:Step()
 		tower:Step()
 		post:Step()
+		rain:Step()
 	end)
 	-- Whoever works at home is large with the lights of the home, wherever its player is.
 	local function post(player, id)
@@ -532,6 +562,7 @@ function Work.PlayerAdded(player)
 	dye:Come(player)
 	tower:Come(player)
 	post:Come(player)
+	rain:Come(player)
 	ctx:Dirty(player)
 end
 

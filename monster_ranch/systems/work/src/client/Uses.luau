@@ -158,7 +158,7 @@ function Uses:Look(at: Vector3?)
 	self:_quiet()
 	if what then
 		local offer: any = { key = key, at = over }
-		offer.stop = Hud:Offer("work.use", {
+		offer.stop = self.prompts:Offer(Hud, "work.use", {
 			icon = ICON[what],
 			at = function()
 				return offer.at
