@@ -425,6 +425,9 @@ return function(t)
 			w.away[b] = nil
 			w.h:Section(b, "Folk").since += 30 -- her first day
 			expect((Folk:MayAsk(d, b))).toBe(false)
+			w.h.adapters.friends[d.UserId] = { [b.UserId] = true } -- closed for strangers only
+			expect((Folk:MayAsk(d, b))).toBe(true)
+			w.h.adapters.friends[d.UserId] = nil
 			w.h:Section(b, "Folk").since -= 30
 			w.h:Call(b, "Folk.Asks", { who = "none" })
 			expect((Folk:MayAsk(d, b))).toBe(false)
@@ -490,6 +493,7 @@ return function(t)
 					shake(w, a)
 					shake(w, b)
 				else
+					w.h:Section(a, "Folk").swaps = {} -- twenty swaps have pushed them out of the list
 					w.h:Reject(a, "Folk.Shake", {})
 				end
 			end

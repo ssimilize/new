@@ -16,11 +16,11 @@
 	"api": [
 		"server Village:Call(player), Village:Asks(player), Village:RegisterLive(name, fn)",
 		"client Village:Near()",
-		"shared Rules.comes(pieces, step, shops, user, day), Rules.shelf(who, size), Streets.lay(pieces, shops, day), Fits.now(wish, guest, pieces, live), Wishes.pick(...)"
+		"shared Rules.comes(pieces, step, shops, user, day), Rules.shelf(who, size), Streets.lay(pieces, shops, day), Fits.now(wish, guest, pieces, live), Fits.fair(wish, guest, live), Wishes.pick(...)"
 	],
 	"events": [
 		"Actions Fit",
-		"Events Fitted",
+		"Events Fitted, Lent",
 		"Topics Fitted"
 	],
 	"extension_points": [

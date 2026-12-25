@@ -2,23 +2,6 @@
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local Layout = require("../../../scripts/lib/layout")
-	local process = require("@lune/process")
-
-	-- SAVE_FAULTS=1 runs a known fault as a plain case, which fails with what is wrong today. Without it the case passes as long as the
-	-- fault is there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/saves.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.SAVE_FAULTS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this fault is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
 
 	local function boot(coat: any)
 		local Release = t.Content("Release")
@@ -63,7 +46,7 @@ return function(t)
 			expect(h:Section(p, "Nests").eggs[id]).toBeNil()
 		end)
 
-		known("in a weather that is not in the game any more opens once", "expected 3 to be 1", function()
+		it("in a weather that is not in the game any more opens once", function()
 			local h, p, id = boot("not_in_the_game")
 			local before = friends(h, p)
 			for _ = 1, 3 do

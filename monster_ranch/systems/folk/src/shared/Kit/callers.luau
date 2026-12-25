@@ -3,12 +3,9 @@
 
 	  folk/basket     a washing basket with a towel that looks out and three pegs on the rim
 	  folk/case       a suitcase of two colours with a patch and a sticker
-	  folk/thought    a flat cloud, 8 wide and 5.4 high, origin in its middle, front +z; two puffs lead down to whoever thinks it
 ]]
 local TAU = math.pi * 2
 local WOOL, TEAL, ROSE, SUN = 0xF2B35E, 0x5CC8E8, 0xFF8FB3, 0xFFD84D
-
-local PALE = 0xF4F1E6 -- the thought
 
 local kit = {}
 
@@ -88,29 +85,6 @@ kit["folk/case"] = function(make)
 		)
 	end
 	return dress(make, all, 2, 0.07)
-end
-
-kit["folk/thought"] = function(make)
-	local Shape = make.Shape
-	local cloud = Shape.puff({
-		{ -2.5, -0.3, 0, 1.55 },
-		{ -1.2, 0.95, 0, 1.6 },
-		{ 0.6, 1.15, 0, 1.55 },
-		{ 2.3, 0.4, 0, 1.6 },
-		{ 1.7, -1.0, 0, 1.5 },
-		{ -0.2, -1.2, 0, 1.45 },
-		{ -1.8, -1.2, 0, 1.3 },
-		{ 0, 0, 0, 1.9 },
-	}, { detail = 3 }):Scale(1, 1, 0.2)
-	cloud:Add(Shape.ball(Vector3.new(1.1, 0.95, 0.3), 2), -0.9, -3.3, 0)
-	cloud:Add(Shape.ball(Vector3.new(0.62, 0.55, 0.22), 2), -0.45, -4.15, 0)
-	cloud:Paint(PALE)
-	-- It is drawn, not lit: with the sun behind it a cloud of cloth was grey, and one could hardly read it.
-	local list = make.Craft.toon(cloud, { unit = 3, line = 0.1, strokes = 0, shine = false, shade = 0.08 })
-	for _, one in list do
-		one.material, one.light = "Neon", true
-	end
-	return list
 end
 
 return kit

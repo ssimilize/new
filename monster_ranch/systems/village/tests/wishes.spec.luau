@@ -57,6 +57,29 @@ return function(t)
 		return h:System("Village"):Asks(p)
 	end
 
+	describe("The cloud over a head", function()
+		it(
+			"never lies under the buttons in the upper corners, and stays where it is anywhere else",
+			function()
+				local Shown = t.Shared("Village", "Shown")
+				expect({ Shown.clear(0, 0, 0.1, 0.12) }).toEqual({ 0, 0 })
+				expect({ Shown.clear(-0.9, 0.2, 0.1, 0.12) }).toEqual({ 0, 0 })
+				for _, half in { 0.08, 0.2, 0.5, 0.7 } do
+					for x = -1, 1, 0.05 do
+						for y = -0.9, 1.6, 0.05 do
+							local aside, up = Shown.clear(x, y, half, half)
+							local atX, atY = x + aside, y + up
+							expect(atY + half <= 0.97).toBe(true)
+							if atY + half > 0.601 then
+								expect(atX - half >= -0.561 and atX + half <= 0.681).toBe(true)
+							end
+						end
+					end
+				end
+			end
+		)
+	end)
+
 	describe("A wish at a ranch", function()
 		it("is brought by the washer-goose first: a tub one size larger than she is", function()
 			local h, p, _, Home = boot()
@@ -253,6 +276,30 @@ return function(t)
 			end
 			expect(shown > 40).toBe(true)
 			expect(borrowed > 0).toBe(true)
+		end)
+
+		it("what is lent for a thing goes home when the thing is made smaller again", function()
+			local h, p, _, Home = boot({ { "toon_fountain", 10, -8 }, { "toon/cottage", -14, 6 } })
+			local Big = h:System("Big")
+			Big.Pool = function()
+				return 8
+			end
+			Home.Lights = function()
+				return 0
+			end
+			local slot = Home:Find(p, "toon_fountain")
+			Big:SetSize(p, Rules.key(p.UserId, (Home:Find(p, "toon/cottage"))), 2) -- her lights lie somewhere else
+			h:Section(p, "Village").asks.f1 = { wish = "boat", g = 0, who = "washer" }
+			h:Advance(1.2)
+			expect(asks(h, p).f1.size).toBe(3)
+			for _ = 1, 3 do
+				h:Call(p, "Village.Fit", { user = p.UserId, name = "f1" })
+				expect(#h:Session(p, "Big").loans > 0).toBe(true)
+				Big:SetSize(p, Rules.key(p.UserId, slot), 1)
+				expect(h:Session(p, "Big").loans).toEqual({})
+				expect(Big:Free(p) <= 8).toBe(true)
+				h:Advance(1.2)
+			end
 		end)
 
 		it("thinks of something else when she has fewer lights than before", function()

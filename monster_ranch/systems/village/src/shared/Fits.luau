@@ -381,6 +381,9 @@ local LARGE = { tidy = 3, wrong = 3, largest = 3 }
 
 function Fits.fair(id: string, g: number, live: Live): boolean
 	local row = Wishes.ById[id]
+	if not row then
+		return false -- from before an update that took it out of the game
+	end
 	local most = if row.rule then LARGE[row.rule] or g elseif row.sizes then 2 else Wishes.size(row, g) or 0
 	if row.beside and row.beside.add then
 		most = math.max(most, Wishes.size(row.beside, g) or 0)

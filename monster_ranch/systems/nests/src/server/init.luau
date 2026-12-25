@@ -31,6 +31,7 @@ local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Toys = require(ReplicatedStorage.Content.Toys)
+local Ways = require(ReplicatedStorage.Content.Ways)
 local Config = require(ReplicatedStorage.Systems.Nests.Config)
 local Rules = require(ReplicatedStorage.Systems.Nests.Rules)
 
@@ -366,6 +367,19 @@ local function bed(player: Any, args: Any): Any
 	return { till = egg.till }
 end
 
+-- A weather or a way that is no more in the game stays written down, but does not count: the egg opens as any other one, once. When it
+-- comes back before that, so does the coat.
+local function known(egg: Any)
+	for name, list in { coat = Coats.ById, way = Ways.ById } :: { [string]: any } do
+		local gone = "gone" .. name
+		if egg[gone] and list[egg[gone]] then
+			egg[name], egg[gone] = egg[gone], nil
+		elseif egg[name] and not list[egg[name]] then
+			egg[name], egg[gone] = if name == "way" then "nest" else false, egg[name]
+		end
+	end
+end
+
 local function open(player: Any, args: Any): Any
 	local save = ctx:Section(player)
 	local egg = mine(player, args.egg)
@@ -382,6 +396,7 @@ local function open(player: Any, args: Any): Any
 	if not stuff then
 		ctx:Fail("It is not ready yet.")
 	end
+	known(egg)
 	local hat = if egg.cap and Toys.HatById[Config.HAT] then Config.HAT else nil
 	-- What it has seen out of its hole it remembers; the rest it grows up by, with you
 	local id = Friends:Join(player, {
@@ -887,6 +902,9 @@ local function sort(player: Any)
 		if Lines.ById[egg.line] then
 			save.eggs[id], lost[id] = egg, nil
 		end
+	end
+	for _, egg in save.eggs do
+		known(egg)
 	end
 	save.lost = if next(lost) then lost else nil
 	for _, where in { "carry", "tail" } do

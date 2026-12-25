@@ -448,5 +448,45 @@ return function(t)
 			expect(find(c, "folk/blanket")).toBeNil()
 			expect(#c.kernel.Core.Critters.List()).toBe(0)
 		end)
+
+		it(
+			"somebody at the foot of my hill would like to come up: a yes lifts her, also out of the picture",
+			function()
+				local w = World.new(t)
+				local p, q = w:Join(1001), w:Join(1002)
+				w.at[q] = { x = 60, z = 0 }
+				local c = screen(w, p, { "hud", "folk" })
+				stand(w, c, p, 0, 0)
+				other(c, q, 60, 0)
+				c:Advance(0.5)
+				expect(c.playerGui:FindFirstChild("player", true)).toBeNil() -- too far for a gift
+				local lifted, get = {}, c.kernel.Get
+				c.kernel.Get = function(self, name)
+					if name ~= "Mount" then
+						return get(self, name)
+					end
+					return {
+						Place = function() end,
+						Size = function()
+							return 0
+						end,
+						Lead = function() end,
+						Busy = function() end,
+						Where = function() end,
+						Lift = function(_, user)
+							table.insert(lifted, user)
+						end,
+					}
+				end
+				w.h:System("Folk"):Ask(q, p, "ride", 20)
+				w.h.kernel.State:FlushAll()
+				c:Advance(1)
+				expect(c:Problems()).toEqual({})
+				c:Click(soon(c, "BesideYes"))
+				c:Advance(0.5)
+				expect(lifted).toEqual({ 1002 })
+				expect(c:Problems()).toEqual({})
+			end
+		)
 	end)
 end

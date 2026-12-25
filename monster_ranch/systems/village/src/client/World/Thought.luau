@@ -1,6 +1,7 @@
 --[[
 	Thought: a cloud over a head, and in it what somebody wishes for: the thing itself, and beside it the one who wishes. It always looks
-	at the lens and stays as large on the glass from near and from far, so that one can read it from the other end of the ranch.
+	at the lens and stays as large on the glass from near and from far, so that one can read it from the other end of the ranch, and it
+	steps aside from the buttons in the upper corners (Shown.clear).
 
 		local thought = Thought.new(ctx, folder, { recipe | pal = { line, stuff }, thing = 0..1, body = 0..1, doll = look | { line, stuff } })
 		thought:Step(dt, at, share)      at = the top of the head; share = 0..1: how nearly it is true (it hops, faster and faster)
@@ -20,7 +21,7 @@ Thought.__index = Thought
 local HIGH = 3.7 -- studs of what is drawn at 1
 local FLOOR = -1.75 -- where both stand in the cloud
 local READ = 30 -- studs: from there on the cloud grows with the distance
-local MOST = 5
+local LEAST, MOST = 0.35, 5
 local BACK = CFrame.Angles(0, math.pi, 0) -- critters look along -Z
 
 -- How high and wide the parts of a thing are together, seen from their pivot.
@@ -50,9 +51,10 @@ function Thought.new(ctx: Any, folder: Instance, picture: Any): Any
 		_time = 0,
 		_grow = 0,
 		_picture = picture,
-		_cloud = Folk:Thing("folk/thought", folder),
+		_cloud = Folk:Thing("village/thought", folder),
 		_things = {},
 		_doll = {},
+		_side = Vector2.zero,
 		At = Vector3.zero,
 	}, Thought)
 	local id = picture.recipe
@@ -116,14 +118,30 @@ local function put(mini: Any, spot: CFrame, k: number)
 	mini.it:Place(spot)
 end
 
+-- So far it has to go to the side or down, for the buttons: not in one jump.
+function Thought:_aside(camera: any, middle: Vector3, k: number, dt: number): Vector3
+	local place, glass = camera.CFrame, camera.ViewportSize
+	local seen = place:PointToObjectSpace(middle)
+	local deep, x, y = -seen.Z, 0, 0
+	local high = math.max(1, deep) * math.tan(math.rad(camera.FieldOfView) / 2)
+	local wide = high * glass.X / math.max(1, glass.Y)
+	if deep > 1 then
+		x, y = Shown.clear(seen.X / wide, seen.Y / high, 4 * k / wide, 2.8 * k / high)
+	end
+	self._side = self._side:Lerp(Vector2.new(x, y), 1 - math.exp(-dt * 8))
+	return place.RightVector * (self._side.X * wide) + place.UpVector * (self._side.Y * high)
+end
+
 function Thought:Step(dt: number, at: Vector3, share: number)
 	self._time += dt * (1 + 2.5 * share)
 	self._grow += (1 - self._grow) * (1 - math.exp(-dt * 9))
 	local t = self._time
-	local lens = workspace.CurrentCamera.CFrame.Position
+	local camera = workspace.CurrentCamera
+	local lens = camera.CFrame.Position
 	local far = (lens - at).Magnitude
-	local k = math.clamp(far / READ, 0.8, MOST) * self._grow
+	local k = math.clamp(far / READ, LEAST, MOST) * self._grow
 	local middle = at + Vector3.new(0, (4.9 + 0.12 * math.sin(t * 1.7)) * k, 0)
+	middle += self:_aside(camera, middle, k, dt)
 	local to = (lens - middle) * Vector3.new(1, 0.6, 1)
 	local face = if to.Magnitude > 0.1 then CFrame.lookAt(middle, middle - to) else CFrame.new(middle)
 	self.At = middle

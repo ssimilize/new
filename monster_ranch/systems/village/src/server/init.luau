@@ -53,7 +53,8 @@ local Big: any, Home: any, Bag: any, Mount: any, Friends: any
 local moments = Providers.new("Village.Live")
 local grown: { [string]: any } = {} -- [key of a monster] = { was, at }: what it was a moment ago
 local hands: { [number]: { [string]: number } } = {} -- [owner][name] = who gave the light
-local lent: { [number]: { [string]: { n: number, till: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
+local lent: { [number]: { [string]: { n: number, till: number, key: string, size: number } } } = {} -- [who has them][why]: lights of a neighbour, for a wish
+local stuck: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- whose ranch could not be looked at: said once
 local FOLK = "f1"
 local NAMES = { "stuff", "treat", "star", "thing", "seed" }
 
@@ -337,10 +338,13 @@ end
 
 local function back(player: any, why: string)
 	local mine = lent[player.UserId]
-	if mine and mine[why] then
-		ctx.Net:Fire(player, "Lent", { n = -mine[why].n })
+	local row = mine and mine[why]
+	if row then
 		mine[why] = nil
-		Big:Shine(player, 0, why)
+		if row.till > ctx:Exact() then
+			ctx.Net:Fire(player, "Lent", { n = -row.n })
+			Big:Shine(player, 0, why)
+		end
 	end
 end
 
@@ -474,6 +478,11 @@ local function look(owner: any)
 		if not answer and not Fits.fair(ask.wish, ask.g, live) then
 			-- She has fewer lights than when it was asked: it thinks of something else.
 			local other = choose(owner, name, ask.g)
+			if not other and not Wishes.ById[ask.wish] then
+				save.asks[name] = nil -- it is not in the game any more, and just now nothing else comes to its mind
+				ctx:Dirty(owner, "asks")
+				continue
+			end
 			if other then
 				ask.wish, ask.wants = other, elsewhere(owner, other)
 				ctx:Dirty(owner, "asks")
@@ -524,20 +533,42 @@ local function fit(player: any, args: any): any
 	end
 	-- A wish is never refused for want of light: a neighbour lends the rest, until it is met or 90 seconds are over.
 	local lack = lacks(player, owner, row.slot, row.size)
+	local thing = HomeRules.key(owner.UserId, row.slot)
+	local undo: (() -> ())? = nil
 	if lack then
 		local why = "wish_" .. owner.UserId .. "_" .. args.name
 		local mine = lent[player.UserId] or {}
 		lent[player.UserId] = mine
 		-- What was lent before for the same wish has come home by itself when its time was over.
 		local before = mine[why]
-		local n = lack + (if before and before.till > ctx:Exact() then before.n else 0)
-		mine[why] = { n = n, till = ctx:Exact() + Config.HAND + 2 }
+		if before and before.till <= ctx:Exact() then
+			before = nil
+		end
+		-- Never more than the thing itself costs, whatever she has done with those of a moment ago.
+		local n = lack + (if before then before.n else 0)
+		if before and before.key == thing then
+			n = math.min(n, BigRules.cost(row.size))
+		end
+		mine[why] = { n = n, till = ctx:Exact() + Config.HAND + 2, key = thing, size = row.size }
 		Big:Shine(player, n, why, Config.HAND + 2) -- the hand lets go of the thing first
-		ctx.Net:Fire(player, "Lent", { n = lack })
+		undo = function()
+			mine[why] = before
+			Big:Shine(
+				player,
+				if before then before.n else 0,
+				why,
+				if before then before.till - ctx:Exact() else nil
+			)
+		end
 	end
-	local ok, why = Big:SetSize(player, HomeRules.key(owner.UserId, row.slot), row.size, true)
+	local ok, why = Big:SetSize(player, thing, row.size, true)
 	if not ok then
+		if undo then
+			undo() -- nobody is lent anything for what does not happen, from afar for example
+		end
 		ctx:Fail(why or "Not just now.")
+	elseif undo then
+		ctx.Net:Fire(player, "Lent", { n = lack })
 	end
 	if player ~= owner then
 		hands[owner.UserId] = hands[owner.UserId] or {}
@@ -576,6 +607,15 @@ function Village.Init(context)
 		if string.sub(news.key, 1, 2) == "m_" then
 			grown[news.key] = { was = news.was, at = ctx:Exact() }
 		end
+		-- What was lent for a thing is for that thing: when it is made smaller again, the light flies home and is no hill for a monster.
+		for borrower, mine in lent do
+			for why, row in table.clone(mine) do
+				local who = row.key == news.key and news.size < row.size and ctx:PlayerByUserId(borrower)
+				if who then
+					back(who, why)
+				end
+			end
+		end
 		-- With the ladder instead of the button: it was her light as well.
 		local user, slot = HomeRules.of(news.key)
 		local owner = user and ctx:PlayerByUserId(user)
@@ -598,7 +638,12 @@ function Village.Init(context)
 	ctx:Every(1, function()
 		for _, player in ctx:Players() do
 			if Home:Site(player) then
-				look(player)
+				-- A ranch that cannot be looked at (a save from before an update) stops nobody else's.
+				local ok, why = pcall(look, player)
+				if not ok and not stuck[player] then
+					stuck[player] = true
+					warn("[Village] " .. tostring(player.UserId) .. ": " .. tostring(why))
+				end
 			end
 		end
 	end)

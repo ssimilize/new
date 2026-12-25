@@ -22,12 +22,13 @@
     "Folk:Row(player) -> now, best",
     "Folk:MayAsk(from, to) -> ok, why | nil; Folk:Ask(from, to, kind, seconds, more?); Folk:Said(from, to, yes)",
     "Folk:Camp(land) -> { x, z } | nil",
-    "client: Folk:Near(), Folk:Where(who), Folk:Body(parent, look), Folk:Thing(name, parent, options?)"
+    "client: Folk:Near(), Folk:Where(who), Folk:Body(parent, look), Folk:Thing(name, parent, options?), Folk:Belt(user)",
+    "shared: Turns.now(unix), Turns.patch(n), Turns.key(...): the rule of the week and its patch; Rules.back(champion, seen): what a champion says when they meet again"
   ],
   "events": [
     "Topics Beaten, Freed, Swapped, Camp, Cup, Row",
     "Actions Greet, Untie, Cup, Offer, Put, Shake, Leave, Return, Wave, Asks",
-    "Events Met, Swapped"
+    "Events Met, Swapped; the kinds of an ask are swap, ring, ride"
   ],
   "extension_points": [
     "a Muchling or champion is a row in shared/Cast, a row in shared/Looks and its recipes in shared/Kit"

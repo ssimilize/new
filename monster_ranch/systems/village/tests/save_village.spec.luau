@@ -1,23 +1,6 @@
 -- A wish from before an update that took it out of content/Wishes: what it does to everybody else on the server.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-	local process = require("@lune/process")
-
-	-- SAVE_FAULTS=1 runs a known fault as a plain case, which fails with what is wrong today. Without it the case passes as long as the
-	-- fault is there (`says` = how it fails), and fails once it is mended: then make it an `it`. previews/reports/saves.md
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.SAVE_FAULTS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this fault is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
 
 	local function boot(wish: string?)
 		local at = {}
@@ -98,7 +81,7 @@ return function(t)
 			expect(seen(t.Shared("Village", "Wishes").List[2].id)).toBe(true)
 		end)
 
-		known("that is not in the game any more hides nobody else's", "expected false to be true", function()
+		it("that is not in the game any more hides nobody else's", function()
 			expect(seen("not_in_the_game")).toBe(true)
 		end)
 	end)

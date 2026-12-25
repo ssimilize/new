@@ -11,7 +11,7 @@
 	Save (profile.Folk.asks)        "all" | "friends" | "none": who may ask me
 	Session (session.Folk.asked)    false | { user, kind, till, cup? }
 
-	Nobody is asked by whom she has hidden (or who has hidden her), on her first day, in a film, a night, a dream, a ring, or with the hammer in her hand.
+	Nobody is asked by whom she has hidden (or who has hidden her), by a stranger on her first day (friends on Roblox may from the first minute), in a film, a night, a dream, a ring, or with the hammer in her hand.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -60,16 +60,20 @@ function Asks:May(from: Any, to: Any): (boolean, string?)
 		return false, SOON
 	end
 	local save = ctx:Section(to)
+	-- On Roblox; asked for only when it matters.
+	local function friends(): boolean
+		return ctx.Services.Players.IsFriendsWith(from, to.UserId) == true
+	end
 	if
 		self._rows[to]
-		or save.since == Calendar.day(ctx:Now())
+		or save.since == Calendar.day(ctx:Now()) and not friends() -- the first day is closed for strangers only
 		or self._deal(to)
 		or self._Hud and self._Hud:Hidden(from, to) -- one of the two does not want to see the other
 		or self._Mount:Busy(to)
 		or self._Ring:Of(to)
 		or self._Home and self._Home.Busy and self._Home:Busy(to)
 		or save.asks == "none"
-		or save.asks == "friends" and not ctx.Services.Players.IsFriendsWith(from, to.UserId)
+		or save.asks == "friends" and not friends()
 	then
 		return false, NOT_NOW
 	end

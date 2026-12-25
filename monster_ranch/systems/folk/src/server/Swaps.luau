@@ -11,6 +11,7 @@
 	Save (profile.Folk.swaps, newest first, HISTORY rows)
 	    { at, user = false after a day, gave = false | { id, line, stuff }, got = false | { id, line, stuff }, back = false }
 	    ids are those of today: gave.id in the ranch of the other, got.id in mine
+	    presents = { day, n } | nil: so many has she given away on this day
 	Session (session.Folk.swap)     false | { user, mine = false | body, theirs = false | body, ready, theirReady, opens, x, z, turn, first }
 	Who has asked whom: Asks
 
@@ -289,18 +290,19 @@ function Swaps:Shake(player: Any): any
 	return self:_carry(deal)
 end
 
+-- Counted by themselves: twenty swaps push the presents of the morning out of the list.
 function Swaps:_gifts(player: Any): number
-	local n, today = 0, Calendar.day(self._ctx:Now())
-	for _, row in self._ctx:Section(player).swaps do
-		if row.gave and not row.got and Calendar.day(row.at) == today then
-			n += 1
-		end
-	end
-	return n
+	local row = self._ctx:Section(player).presents
+	return if row and row.day == Calendar.day(self._ctx:Now()) then row.n else 0
 end
 
 function Swaps:_note(player: Any, friend: Any, gave: any, got: any)
 	local list = self._ctx:Section(player).swaps
+	if gave and not got then
+		self._ctx:Section(player).presents =
+			{ day = Calendar.day(self._ctx:Now()), n = self:_gifts(player) + 1 }
+		self._ctx:Dirty(player, "presents")
+	end
 	table.insert(list, 1, {
 		at = self._ctx:Now(),
 		user = friend.UserId,
