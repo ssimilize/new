@@ -241,4 +241,41 @@ at plush/toy_ball 184,-121 up14.7 x2.4 turn0 within260
 at decor_bowl 206,-55 up8.1 x1.5 turn20 within260
 at lost_key 230,9 up11.0 x0.6 turn80 within260
 at lost_boot 211,57 up5.3 x0.55 turn20 within260
+
+at copse -604,600 x0.6 turn45
+ring sunflower 6 -552,552 50 house x0.8-1.1 in from15 to255 sway2
+ring daisies 7 -491,491 11 kitten x1.5
+ring daisies_pink 10 -418,418 15 kitten x1.6
+at bale -590,528 horse x1 turn20
+at bale -582,517 horse x0.8 turn70
+at sheep -510,580 horse x0.9 turn-70 breathe0.04
+at sheep -520,592 horse x0.8 turn-60 breathe0.04
+at sheep -502,566 kitten x1.4 turn-80 breathe0.04
+at gnome -524,512 kitten x1.4 turn-45 breathe0.03
+
+at copse -600,-606 x0.55 turn-60
+at goose -508,-512 horse x0.9 turn225 breathe0.04
+at goose -499,-502 horse x0.8 turn225 breathe0.04
+at sheep -489,-492 horse x0.9 turn225 breathe0.04
+at snail -480,-483 horse x0.3 turn225 breathe0.05
+at decor_box -516,-498 horse x0.5 turn30
+at decor_box -520,-490 horse x0.35 turn-15
+ring flowers 7 -552,-552 58 kitten x1.5 from-60 to200
+
+at copse 604,-600 x0.6 turn-140
+ring decor_bouncer 7 552,-552 54 horse x0.6-1 from60 to330
+ring flowers 6 552,-552 36 kitten x1.4 from40 to330
+at duck 520,-512 horse x0.9 turn45 breathe0.05
+at gnome 511,-530 kitten x1.3 turn60 breathe0.03
+
+at bale 560,510 horse x0.5 turn45
+at bale 547,523 horse x0.5 turn45
+at bale 535,535 horse x0.5 turn45
+at bale 523,547 horse x0.5 turn45
+at bale 510,560 horse x0.5 turn45
+at sheep 531,515 horse x0.8 turn45 breathe0.04
+at snail 519,531 horse x0.25 turn45 breathe0.05
+at gnome 507,543 kitten x1.4 turn45 breathe0.03
+at decor_bowl 541,506 kitten x1.4
+ring sunflower 5 575,575 54 house x0.8-1.1 in from-40 to130 sway2
 ]]
