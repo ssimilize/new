@@ -41,6 +41,7 @@ local Yard = {}
 Yard.__index = Yard
 
 local SHOW = { 70, 170, 620, 4000 } -- studs, by size
+local OWN = { 150, 320, 620, 4000 } -- of her own ranch: all of it, from its far edge as well
 local LEAVE = 1.18 -- so much further it goes away again
 local WAVE = { long = 1.5, wait = 1.2 } -- seconds: of a mood over the ranch; so long its sizes may take to arrive
 local FULL, HALF = 50, 150 -- studs beyond its rim: every frame, every third frame; further only what is in the middle of something
@@ -774,6 +775,8 @@ function Yard:_choose(at: Vector3)
 		local seen = SHOW[spot.size + 1]
 		if seen > TOY and not self.own and (Things.get(spot.recipe) :: any).kind ~= "land" then
 			seen = TOY
+		elseif self.own then
+			seen = math.max(seen, OWN[spot.size + 1]) -- she grows and steps back: what is hers stays
 		end
 		local share = there.Magnitude / seen
 		if piece then

@@ -129,6 +129,30 @@ return function(t)
 			expect(w.c:Problems()).toEqual({})
 		end)
 
+		it("what others make here says what is missing too, and never stands before the present", function()
+			local w = boot()
+			w.home:Makes("test", {
+				list = function()
+					return { { id = "toon/cottage", can = false, price = 100 } }
+				end,
+				make = function()
+					return false, "Not enough for that yet."
+				end,
+			})
+			w.stand(0, 20)
+			w.press("HomeBuild")
+			local first, left = nil, math.huge
+			for _, one in w.c.playerGui:GetDescendants() do
+				if string.sub(one.Name, 1, 6) == "Shelf_" and one.LayoutOrder < left then
+					first, left = one.Name, one.LayoutOrder
+				end
+			end
+			expect(first).toBe("Shelf_" .. Config.FIRST_TOY)
+			expect(w.c:HasText("0/100")).toBe(true)
+			expect(w.c:HasText("Not enough for that yet.")).toBe(false)
+			expect(w.c:Problems()).toEqual({})
+		end)
+
 		it("the very first toy is a present, once", function()
 			local w = boot()
 			w.stand(0, 20)

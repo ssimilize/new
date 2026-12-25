@@ -385,8 +385,25 @@ end
 -- What can be made of the stuffs one has (and of the ink that lies round every ranch): the possible ones first, then what is nearest. first: the very
 -- first one is a present.
 local NEXT = 8 -- so many she cannot make yet are enough to dream of
-local function toys(stuffs: { [string]: number }, stars: number, first: boolean, wish: any): { any }
+-- more = what the others make here (Home:Makes): it stands in the same row, and says in the same way what is missing.
+local function toys(
+	stuffs: { [string]: number },
+	stars: number,
+	first: boolean,
+	wish: any,
+	more: { any }
+): { any }
 	local list = {}
+	for _, row in more do
+		local can = row.can or not row.price or stars >= row.price
+		table.insert(list, {
+			id = row.id,
+			share = if can then (if row.id == wish then 3 else 1) else stars / row.price,
+			can = can,
+			price = row.price or 0,
+			lack = not can and { kind = "star", id = "all", have = stars, need = row.price } or nil,
+		})
+	end
 	for _, row in Decor.List do
 		local price, stuff, n = Rules.price(row.id)
 		if price and stuff and n and ((stuffs[stuff] or 0) > 0 or stuff == "ink") then
@@ -420,8 +437,22 @@ local function toys(stuffs: { [string]: number }, stars: number, first: boolean,
 	return table.move(list, 1, math.min(#list, can + NEXT, 40), 1, {})
 end
 
+local function elsewhere(): { any }
+	local list = {}
+	for _, maker in makers() do
+		local more = maker.list()
+		table.move(more, 1, #more, #list + 1, list)
+	end
+	return list
+end
+
 local function fetch(id: string)
 	local stars, stuff, n = Rules.price(id)
+	for _, row in if stars then {} else elsewhere() do
+		if row.id == id then
+			stars = row.price
+		end
+	end
 	if stars then
 		build:Close()
 		errand:For(id, stars, stuff, n)
@@ -517,7 +548,8 @@ local function controls()
 						ctx.Store:Get("profile.Bag.stuff") or {},
 						(ctx.Store:Get("profile.Bag.star") or {}).all or 0,
 						ctx.Store:Get("profile.Home.toy") == false,
-						nil
+						nil,
+						elsewhere()
 					)
 				do
 					local row = if index <= 5 then Rows.get(one.id) else nil
@@ -545,13 +577,13 @@ local function controls()
 				return things(bag() or {}, dreams() or {}, cases() or {})
 			end),
 			toys = Live.Map(function()
-				local list = {}
-				for _, maker in makers() do
-					local more = maker.list()
-					table.move(more, 1, #more, #list + 1, list)
-				end
-				local made = toys(stuffs() or {}, (stars() or {}).all or 0, toy() == false, errand.Wish())
-				return table.move(made, 1, #made, #list + 1, list)
+				return toys(
+					stuffs() or {},
+					(stars() or {}).all or 0,
+					toy() == false,
+					errand.Wish(),
+					elsewhere()
+				)
 			end),
 			lights = function()
 				local hand = ctx:Use("session.Big.free")() -- counts for it as well, for a while

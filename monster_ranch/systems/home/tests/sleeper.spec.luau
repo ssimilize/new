@@ -97,6 +97,9 @@ return function(t)
 		it("opens one eye for whoever walks against him, and smiles when his nose is stroked", function()
 			local w = boot({ seen = { eye = true } })
 			local him = w.him()
+			w.yard.away = function() -- the film of the first evening has no client here that ends it
+				return false
+			end
 			w.stand(30, -20) -- out of his reach
 			w.c:Advance(8, FRAME) -- he has looked who is coming
 			expect(him:Face()).toBeNil()
@@ -109,8 +112,21 @@ return function(t)
 			w.c.world:Run(offer.fn)
 			w.c:Advance(0.2, FRAME)
 			expect(him:Face()).toBe("happy")
+			expect(him.film ~= nil).toBe(true) -- his whole face is in the picture
+			expect(him.heave > 0).toBe(true)
 			w.c:Advance(4, FRAME)
 			expect(him:Face()).toBeNil()
+			expect({ him.film, him.heave }).toEqual({ nil, 0 })
+			-- Who looks for the way in at his mouth hears once where doors are.
+			local way = w.offers["home.mouth"]
+			expect(way ~= nil and way.order > offer.order).toBe(true)
+			w.c.world:Run(way.fn)
+			w.c:Advance(1, FRAME)
+			expect(w.c:HasText("No door here: he is asleep. A house you build has one.")).toBe(true)
+			expect(w.offers["home.mouth"]).toBeNil()
+			expect(w.offers["home.nose"] ~= nil).toBe(true)
+			w.stand(nose.X + 12, nose.Z + 20)
+			expect(him.film).toBeNil() -- she walked on
 			w.stand(30, -20)
 			local cheek = w.frame:PointToObjectSpace((him.Head * CFrame.new(38, 0, 20)).Position)
 			w.stand(cheek.X, cheek.Z) -- from the side it is him, too
