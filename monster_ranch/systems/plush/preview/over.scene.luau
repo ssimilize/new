@@ -1,6 +1,10 @@
 -- The game is over: she sits up with the quilt in her paws, and everybody sledges down to Toon.
 -- python tools/shot.py plush/over --size 568x320 --scale 1 --strip 2
-return function(s)
+-- Asked for by itself it shows all of Plush (all.scene): a place in the queue of pictures takes an hour and a half, a scene less than a minute.
+return function(s, one: boolean?)
+	if not one then
+		return require("./all.scene")(s)
+	end
 	local w = require("../../../labs/plush/Setup")(s)
 	local C = w.Config
 	local SLOPE = C.SLOPE
