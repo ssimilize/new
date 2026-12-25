@@ -348,3 +348,9 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 14. **Champions walk only the roads of open lands** (built: `Calendar.champions`).
 15. **The heart "the game only this land has" is never sewn by a race.**
 16. **Two minutes stay two minutes.** The evening bot's longest quiet stretches (4:13 on the first evening, 6:31 on the second) are faults, not a rest; day seven may have five minutes, day thirty nine.
+
+**D. The ring, after 600 model fights a row (`previews/reports/hill_fights.md`)**
+
+17. **Alone is the hard way, and it shows.** With all three friends a wild Hill is won at the first try, with one alone it is the hardest fight there is. Whoever wins with one monster that stood there alone gets its paw print in gold on that Hill's page, once for each family and Hill. Nothing else hangs on it and nobody asks for it: the bench simply lets places stay empty.
+18. **The second of patience melts.** In her first ten fights a beat waits a whole second for her; from the tenth to the twenty-fifth this second grows shorter evenly. Today it ends at once, and a win against a Hill falls from 89 to 60 of 100.
+19. **A Hill she has beaten knows her.** When she comes by it turns its nose to her and bows, and at home it tells her family's young about her (one line of murmurs, no words needed).
