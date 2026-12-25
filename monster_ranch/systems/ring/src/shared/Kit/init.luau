@@ -21,9 +21,17 @@ return {
 			return y > 0.255
 		end)
 		local step = math.pi / 10
-		drum:Paint(0xFF8FB8, function(x, y, z)
-			return y > 0.05 and y < 0.2 and (math.atan2(z, x) + math.pi) // step % 2 == 0
-		end)
+		-- Every second panel of its side in pink: whole faces, so that the edge is crisp (Paint goes by corners).
+		for i = 1, #drum.f, 3 do
+			local x, y, z = 0, 0, 0
+			for k = i, i + 2 do
+				local n = drum.f[k]
+				x, y, z = x + drum.x[n] / 3, y + drum.y[n] / 3, z + drum.z[n] / 3
+			end
+			if y > 0.06 and y < 0.19 and (math.atan2(z, x) + math.pi) // step % 2 == 0 then
+				drum.c[i], drum.c[i + 1], drum.c[i + 2] = 0xFF8FB8, 0xFF8FB8, 0xFF8FB8
+			end
+		end
 		return make.Craft.toon(drum, { unit = 1, line = 0.012, strokes = 0, shine = false, seed = 5 })
 	end,
 
