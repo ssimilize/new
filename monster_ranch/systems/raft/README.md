@@ -14,11 +14,15 @@ A giant swims on his back through the Jelly Lagoon, hat over his eyes, and one l
 - Who is heavy has the helm. When he makes no headway for seven seconds he swims out of the corner by himself, then she has it again: with somebody heavy always on one side he used to stand for up to five minutes, now about one.
 - The tail goes in by itself after a second of standing still at his rim. A hop pulls it out. Missing costs nothing, the next one comes.
 - Kitten: button, letter, fish. Horse: boot, teapot. House: the whale if none came in the last four minutes, else an armchair. Hill: the moon.
-- What is caught lies round his navel until the game day is over, six at most.
+- What is caught lies round his navel until the game day is over, four at most.
 - Everybody's steps on an islet count together. Whoever did one of them is paid when it is done.
 - Stars, 130 for a minute of play, in full once a day of the land: an islet 43, a catch 65 (three times), the whale 130 for all on board, a laugh 22 (twice). Then a tenth.
 - Nothing here comes to the whole server, only to whoever is there, so nothing is booked with `Hills:Claim`.
 - The leaf at his toes belongs to nobody: whoever is beside it may size it. Its Big kind is the letter `b`.
+
+## What it costs
+
+Counted from the models (`build/raft_count.py`, not measured in the engine): he and his water 15,900 triangles in 23 pieces. On the worst day, with the islets in sight, 38,600 in 53 pieces. Four large catches round his navel can add up to 9,900, which is over the 40,000 of the plan; most catches are small ones.
 
 ## Checks
 

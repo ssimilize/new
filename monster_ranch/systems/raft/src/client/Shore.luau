@@ -14,7 +14,8 @@ local Scenes = require(script.Parent.Scenes)
 local Shore = {}
 Shore.__index = Shore
 
-local SEES, HIDES = 330, 380 -- studs
+local SEES, HIDES = 330, 380 -- studs: the islet itself
+local SCENE = 140 -- and what stands on it: three at once would be too much to draw
 local STAY = 1 -- seconds between two words of one who only stands there
 
 function Shore.new(near: any): any
@@ -62,12 +63,22 @@ function Shore:_look(me: Vector3, day: number)
 			}
 			one.base = self.near:Thing("jelly/raft_isle", true)
 			one.base:At(at)
-			for name, recipe in one.scene.things do
-				one.things[name] = self.near:Thing("jelly/raft_" .. recipe, true)
-			end
 			self.seen[n] = one
 		elseif far > HIDES then
 			gone(self, n)
+		end
+		local one = self.seen[n]
+		if one and not one.full and far < SCENE then
+			one.full = true
+			for name, recipe in one.scene.things do
+				one.things[name] = self.near:Thing("jelly/raft_" .. recipe, true)
+			end
+		elseif one and one.full and far > SCENE + 30 then
+			one.full = false
+			for _, thing in one.things do
+				thing:Destroy()
+			end
+			table.clear(one.things)
 		end
 	end
 end
@@ -134,7 +145,7 @@ function Shore:Fact(fact: any)
 		return
 	end
 	one.hit, one.key, one.user = self.ctx:Now(), fact.key, fact.user
-	if one.scene.did then
+	if one.scene.did and one.full then
 		one.scene.did(self.ctx, one, fact)
 	end
 	if fact.done then
@@ -160,14 +171,16 @@ function Shore:Step(dt: number, now: number)
 		local since = state.at and now - state.at or nil
 		-- how far it is, softly
 		one.share = (one.share or 0) + (state.p / one.row.need - (one.share or 0)) * (1 - math.exp(-dt * 5))
-		one.scene.step(one, now, {
-			p = state.p,
-			since = since,
-			share = one.share,
-			dt = dt,
-			ctx = ctx,
-			dark = ctx:Get("Land"):Dark(),
-		})
+		if one.full then
+			one.scene.step(one, now, {
+				p = state.p,
+				since = since,
+				share = one.share,
+				dt = dt,
+				ctx = ctx,
+				dark = ctx:Get("Land"):Dark(),
+			})
+		end
 	end
 end
 

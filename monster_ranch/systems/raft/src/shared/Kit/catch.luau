@@ -219,12 +219,12 @@ return {
 		local Shape = make.Shape
 		local pot = Shape.lathe(
 			{ { 0, 0 }, { 1.2, 0 }, { 1.4, 0.3 }, { 2.1, 1.3 }, { 2.05, 2.3 }, { 1.4, 3.1 }, { 0, 3.25 } },
-			{ sides = 24, smooth = 1, colour = 0x4FD8C8, soft = 180 }
+			{ sides = 18, smooth = 1, colour = 0x4FD8C8, soft = 180 }
 		)
 		pot:Add(
 			Shape.lathe(
 				{ { 0, 3.1 }, { 1.25, 3.2 }, { 1.1, 3.55 }, { 0.5, 3.85 }, { 0, 3.9 } },
-				{ sides = 24, smooth = 1, colour = 0xFFF6EC, soft = 180 }
+				{ sides = 18, colour = 0xFFF6EC, soft = 180 }
 			)
 		)
 		pot:Add(Shape.ball(0.62, 3):Paint(0xFF4FA0):Soft(180), 0, 4.1, 0)

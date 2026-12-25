@@ -17,7 +17,7 @@ local function box(Shape: Any, x: number, y: number, z: number, colour: number):
 end
 
 local function rod(Shape: Any, points: { { number } }, r: number, colour: number, smooth: number?): Any
-	return Shape.tube(points, r, { sides = 9, smooth = smooth or 2, colour = colour, soft = 180 })
+	return Shape.tube(points, r, { sides = 7, smooth = smooth or 2, colour = colour, soft = 180 })
 end
 
 local function shut(Shape: Any, size: number): Any
@@ -42,12 +42,12 @@ return {
 			{ 11.8, -4.5 },
 			{ 12.4, -10 },
 			{ 14, -16.5 },
-		}, { sides = 30, smooth = 1, colour = SAND, soft = 180, open = true })
+		}, { sides = 24, smooth = 1, colour = SAND, soft = 180, open = true })
 		isle:Split(function(x, y, z)
 			return -1.05 + 0.25 * math.sin(math.atan2(z, x) * 5) - y
 		end, WET)
 		local solid = Shape.new()
-		solid:Add(ball(Shape, 1.5, 0.7, 1.3, 0xFFB3CF):Turn(0, 30, 0), 6.6, 0.05, 4.2)
+		solid:Add(ball(Shape, 1.5, 0.7, 1.3, 0xFFB3CF, 2):Turn(0, 30, 0), 6.6, 0.05, 4.2)
 		for i = 0, 4 do
 			local a = i / 5 * TAU
 			solid:Add(
@@ -64,7 +64,7 @@ return {
 						{ i * 0.4, -0.3, 0 },
 						{ i * 0.75, 1, 0.2 },
 						{ i * 1.3 + 0.2, 1.9 - math.abs(i) * 0.4, 0 },
-					}, 0.22, if i == 0 then LIME else 0x5CC96A, 3),
+					}, 0.22, if i == 0 then LIME else 0x5CC96A, 1),
 					at[1],
 					0,
 					at[2]
@@ -123,7 +123,7 @@ return {
 	end,
 	["jelly/raft_crab"] = function(make: Any)
 		local Shape = make.Shape
-		local crab = ball(Shape, 2.6, 1.6, 1.9, 0xFF6A4D, 4):Move(0, 1.3, 0)
+		local crab = ball(Shape, 2.6, 1.6, 1.9, 0xFF6A4D, 3):Move(0, 1.3, 0)
 		local solid = Shape.new()
 		for _, side in { -1, 1 } do
 			solid:Add(rod(Shape, { { side * 0.45, 1.9, 0.3 }, { side * 0.52, 2.6, 0.4 } }, 0.12, 0xFF6A4D))
@@ -137,13 +137,13 @@ return {
 					3
 				)
 			)
-			solid:Add(ball(Shape, 1.15, 0.95, 0.6, 0xFF8A6B):Turn(0, 0, side * 30), side * 2.05, 2.8, 0.6)
+			solid:Add(ball(Shape, 1.15, 0.95, 0.6, 0xFF8A6B, 2):Turn(0, 0, side * 30), side * 2.05, 2.8, 0.6)
 			for leg = -1, 1 do
 				solid:Add(rod(Shape, {
 					{ side * 1, 0.9, leg * 0.5 },
 					{ side * 1.8, 0.8, leg * 0.8 },
 					{ side * 2.1, 0, leg },
-				}, 0.14, 0xE0502F, 3))
+				}, 0.14, 0xE0502F, 1))
 			end
 			solid:Add(Goo.disc(Shape, 0.5, 0.3, Goo.CHEEK, 12), side * 0.85, 1.25, 0.93)
 		end
@@ -182,7 +182,7 @@ return {
 		local solid = Shape.new()
 		for _, x in { -1, 1 } do
 			for _, z in { -1, 1 } do
-				solid:Add(ball(Shape, 1.2, 1.3, 1.2, GOLD), x * 3.1, 0.4, z * 1.7)
+				solid:Add(ball(Shape, 1.2, 1.3, 1.2, GOLD, 2), x * 3.1, 0.4, z * 1.7)
 			end
 		end
 		solid:Add(
@@ -208,12 +208,12 @@ return {
 	["jelly/raft_suds"] = function(make: Any)
 		local Shape = make.Shape
 		local out = Shape.new()
-		for i = 0, 12 do
+		for i = 0, 8 do
 			local a, far = i * 2.4, 0.5 + (i % 4) * 0.95
 			out:Add(
 				ball(
 					Shape,
-					2.2 - i % 3 * 0.45,
+					2.5 - i % 3 * 0.45,
 					1.9 - i % 3 * 0.4,
 					2.2 - i % 3 * 0.45,
 					if i % 4 == 1 then 0xDDF6FF else 0xFFFFFF,
@@ -350,7 +350,7 @@ return {
 		local Shape = make.Shape
 		local out = Shape.tube({ { 0, -0.4, 0 }, { 0.3, 3, 0 }, { -0.2, 6, 0 }, { 0, 9.4, 0 } }, function(k)
 			return 1 - 0.55 * k
-		end, { sides = 14, smooth = 3, colour = WOOD, soft = 180 })
+		end, { sides = 12, smooth = 2, colour = WOOD, soft = 180 })
 		for i = 0, 5 do
 			local a, y = i * 2.2, 3.4 + i * 0.95
 			local x, z, far = math.cos(a), math.sin(a), 3.3 - i * 0.28
@@ -551,7 +551,7 @@ return {
 		for i = 0, 2 do -- cushions of jelly to sit on
 			local a = (i / 3 + 0.08) * TAU
 			out:Add(
-				ball(Shape, 3, 1.5, 3, ({ TEAL, GOLD, GRAPE })[i + 1], 4),
+				ball(Shape, 3, 1.5, 3, ({ TEAL, GOLD, GRAPE })[i + 1], 3),
 				math.cos(a) * 6,
 				0.5,
 				math.sin(a) * 6
@@ -578,11 +578,11 @@ return {
 			{ 0.75, 1.05 },
 			{ 0.62, 0.7 },
 			{ 0, 0.62 },
-		}, { sides = 20, smooth = 1, colour = TEAL, soft = 180 })
+		}, { sides = 14, colour = TEAL, soft = 180 })
 		out:Add(
 			Shape.lathe(
 				{ { 0, 0 }, { 0.9, 0.05 }, { 1.2, 0.22 }, { 0, 0.12 } },
-				{ sides = 20, smooth = 1, colour = CREAM, soft = 180 }
+				{ sides = 14, colour = CREAM, soft = 180 }
 			)
 		)
 		out:Add(

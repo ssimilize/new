@@ -81,7 +81,7 @@ return {
 	PULLS = 2.8, -- so long it pulls: a hop, and it is out
 	LATE = 0.5, -- seconds a slow line may be behind
 	WHALES = 240, -- seconds between two whales
-	KEEPS_CATCH = 6, -- so many lie round his navel, until the day is over
+	KEEPS_CATCH = 4, -- so many lie round his navel, until the day is over
 
 	-- ── tickling ──
 	HOPS = 4, -- hops on his belly within TICKLE seconds; a horse counts as two, a house as four
