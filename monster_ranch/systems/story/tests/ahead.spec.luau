@@ -44,7 +44,7 @@ return function(t)
 			"are, last of all, a family she has never met and the Hill that gets up next, wherever that is",
 			function()
 				local names = table.clone(Phone.SERVER)
-				for _, id in { "bag", "caps", "toon", "hills" } do
+				for _, id in { "bag", "caps", "toon", "home", "powers", "ring", "hold", "nests", "hills" } do
 					if not table.find(names, id) then
 						table.insert(names, id)
 					end
@@ -77,7 +77,7 @@ return function(t)
 				local got = away()
 				expect(got.hill).toBe("g_" .. wakes.land .. "_" .. wakes.hill)
 				expect(type(got.wild)).toBe("string")
-				Friends:Join(p, { line = got.wild, stuff = "ink", way = "fight" })
+				Friends:Join(p, { line = got.wild, stuff = "ink", way = "giveBack" })
 				local later = away()
 				expect(later.wild ~= got.wild).toBe(true) -- she knows it now: somebody else
 				Hills.Next = function() -- in half an hour: nobody walks to a Hill that sleeps

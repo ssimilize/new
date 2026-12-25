@@ -33,6 +33,9 @@ return function(t)
 					Team = function()
 						return {}
 					end,
+					Key = function(_, player, id)
+						return "m_" .. player.UserId .. "_" .. tostring(id)
+					end,
 				},
 			},
 		})
