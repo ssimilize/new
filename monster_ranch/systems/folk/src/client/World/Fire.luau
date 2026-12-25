@@ -27,6 +27,8 @@ Fire.__index = Fire
 
 local SEES = 26
 local STRETCH, RISE = 1.7, 0.42 -- studs forward, and how far it tips up (radians)
+local STAYS = 1.6 -- seconds it leans against her after the noses have touched
+local KNOT = Vector3.new(0.95, 8.5, -10.2) -- where the string of the lantern is tied: the end of a pole of the tent (Kit folk/camp)
 local PACK, COMES = 1.6, 0.9 -- seconds: they wave and go, the next ones come
 local sin = math.sin
 
@@ -63,6 +65,7 @@ function Fire.new(ctx: Any, row: Any): Any
 		_awake = nil,
 		_glad = 0,
 		_reach = 0, -- 0 sits, 1 stretches
+		_stay = 0,
 		Host = host,
 		Day = row.day,
 	}, Fire) :: Any
@@ -260,6 +263,7 @@ end
 function Fire:Nose(at: Vector3)
 	local critter = self._bodies[1]
 	if critter and not critter.gone and not self._goes then
+		self._stay = STAYS
 		critter:LookAt(at)
 		critter:Squash(0.4)
 		critter:Do("cheer", { seconds = 1.4 })
@@ -272,12 +276,12 @@ function Fire:Reach(to: (() -> Vector3?)?)
 	end
 	self._to = to
 	local critter = self._bodies[1]
-	if critter and not critter.gone then
+	if critter and not critter.gone and (to or self._stay <= 0) then
 		critter:Stop()
 		critter:Mood(if to then "excited" else "calm")
 		critter:LookAt(to or self.Host)
 	end
-	if not to then
+	if not to and self._stay <= 0 then
 		self._awake = nil
 	end
 end
@@ -287,8 +291,12 @@ function Fire:_stretch(dt: number)
 	local to = self._to and not self._goes and not self._away and self._to()
 	local Big = self._ctx:Get("Big")
 	local Lights = Big and Big.Lights and Big:Lights()
-	local was = self._reach
-	self._reach += ((if to then 1 else 0) - was) * (1 - math.exp(-dt * 5))
+	local was, stay = self._reach, self._stay
+	self._stay = math.max(0, stay - dt)
+	if stay > 0 and self._stay == 0 and not self._to then
+		self._awake = nil -- now it sits down again
+	end
+	self._reach += ((if to or self._stay > 0 then 1 else 0) - was) * (1 - math.exp(-dt * 5))
 	if not to and self._reach < 0.01 then
 		self._reach = 0
 	end
@@ -338,7 +346,7 @@ function Fire:_mood(feet: Vector3)
 	end
 	self._awake = how
 	for index, critter in self._bodies do
-		if index == 1 and self._to then
+		if index == 1 and (self._to or self._stay > 0) then
 			continue
 		end
 		critter:Stop()
@@ -369,7 +377,7 @@ function Fire:Step(dt: number, feet: Vector3)
 	end
 	self._moon:At(
 		self._place
-			* CFrame.new(1.4, 7.6, -4.4)
+			* CFrame.new(KNOT)
 			* CFrame.Angles(0.05 * sin(t * 0.7), 0.12 * sin(t * 0.4), 0.06 * sin(t * 0.9 + 1))
 	)
 	local dark = Me.dark(self._ctx)

@@ -49,7 +49,7 @@ return function(s)
 	-- Hers is a house: it comes up to the one that sits nearest to the road.
 	local mine = c.kernel.Core.Critters.New({ line = "staticat", form = 1, size = 16, stuff = "ink" })
 	local seat = fire._seats[1].Position
-	local out = ((seat - fire.Host.Position) * Vector3.new(1, 0, 1)).Unit
+	local out = -((seat - fire.Host.Position) * Vector3.new(1, 0, 1)).Unit -- from the road, over the fire: the tent is behind them
 	local side = Vector3.new(-out.Z, 0, out.X)
 	local function stand(far)
 		local spot = seat + out * far

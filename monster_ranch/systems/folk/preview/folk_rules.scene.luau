@@ -19,7 +19,13 @@ return function(s)
 	local Laws = c:require(shared.Systems.Ring.Laws)
 	local Turns = c:require(shared.Systems.Folk.Turns)
 	local Lanterns = c:require(me.PlayerScripts.Systems.Folk.World.Lanterns)
-	local ring = Lanterns.new(c.kernel.Core, "toon", at.X, at.Z)
+	-- What a system gets as its ctx, for somebody who stands outside of one.
+	local ctx = setmetatable({
+		Get = function(_, name)
+			return c.kernel:Get(name)
+		end,
+	}, { __index = c.kernel.Core })
+	local ring = Lanterns.new(ctx, "toon", at.X, at.Z)
 	s.Core.World.Kit:Ready(nil, 60)
 	s:Camera(CFrame.lookAt(at + Vector3.new(6, 12, 44), at + Vector3.new(0, 5, 0)), 60)
 	for n in Turns.List do
