@@ -119,6 +119,17 @@ return function(t)
 	end)
 
 	describe("What the hands do", function()
+		it("says for every kind what it sews and pays, or the reward breaks off in the middle", function()
+			local Config = t.Shared("Tasks", "Config")
+			local sews = { wrong = true, hole = true, game = true, shape = true }
+			for id, kind in Config.KINDS do
+				expect({ id, sews[kind.sew], type(kind.stars) }).toEqual({
+					id,
+					true,
+					"number",
+				})
+			end
+		end)
 		it("is said in one of eight words for every kind", function()
 			local words = { "fit", "steer", "drive", "look", "still", "time", "pull", "carry" }
 			for id, kind in t.Shared("Tasks", "Config").KINDS do

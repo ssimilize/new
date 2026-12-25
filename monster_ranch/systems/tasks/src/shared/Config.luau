@@ -494,6 +494,7 @@ return {
 			stars = 100,
 			stuff = 6,
 			takes = 60,
+			sew = "game",
 			rest = 60,
 		},
 		sneeze = {
