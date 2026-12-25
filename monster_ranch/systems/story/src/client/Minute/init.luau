@@ -792,7 +792,7 @@ end
 
 function Minute:_rides(dt: number)
 	-- Wherever the eye flies, "forward" on the stick still means where she goes.
-	local x, z = Steer.read(self.ctx, self.turned or 0)
+	local x, z = Steer.read(self.ctx, (self.turned or 0) + (self.leans or 0))
 	self.pushed += if x ~= 0 or z ~= 0 then dt else 0
 	local met = Ride.step(self.me, x, z, if self.deep then dt * SLOW else dt, self.size)
 	self:_walk(dt)
@@ -1770,10 +1770,12 @@ function Minute:_makeRoom(at: CFrame, fov: number, dt: number): CFrame
 		then (self.aside or 0) + (want - (self.aside or 0)) * (1 - exp(-dt * 4))
 		else want
 	if self.aside < 1e-3 then
+		self.leans = 0
 		return at
 	end
 	local glass = Workspace.CurrentCamera.ViewportSize
-	return at * CFrame.Angles(0, -math.atan(2 * self.aside * math.tan(rad(fov / 2)) * glass.X / glass.Y), 0)
+	self.leans = -math.atan(2 * self.aside * math.tan(rad(fov / 2)) * glass.X / glass.Y)
+	return at * CFrame.Angles(0, self.leans, 0)
 end
 
 function Minute:_eye(dt: number): (CFrame, number)

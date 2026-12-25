@@ -45,6 +45,7 @@ local Config = require(ReplicatedStorage.Systems.Story.Config)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Ahead = require(script.Ahead)
+local Back = require(script.Back)
 local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
 local Party = require(script.Party)
@@ -58,7 +59,7 @@ local Toon = require(script.Toon)
 local Story = {
 	Name = "Story",
 	Dependencies = { "Big", "Mount", "Land", "Friends", "Bag" },
-	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush", "Caps" },
+	OptionalDependencies = { "Ring", "Wild", "Hold", "Home", "Hills", "Hud", "Plush", "Caps", "Tasks" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -241,7 +242,13 @@ local function bridge(player: any, now: number)
 	end
 	local foe = foes[player]
 	if not foe then
-		foe = { tries = 0, lost = 0, at = 0 }
+		-- Whoever has won and gone before it was in her hands: it still sits there and waits for her, and nobody fights twice.
+		foe = {
+			tries = 0,
+			lost = if save.seen.bridge then Config.LOSES else 0,
+			at = 0,
+			waits = save.seen.bridge,
+		}
 		foes[player] = foe
 	end
 	local first, Wild, Ring = Config.FIRST, ctx:GetSystem("Wild"), ctx:GetSystem("Ring")
@@ -269,6 +276,12 @@ local function bridge(player: any, now: number)
 			way = first.way, -- so it stays where it is put and runs from nobody
 			only = player.UserId,
 		})
+	end
+	if foe.waits and not Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR) then
+		if Wild and foe.key then
+			hiccup(foe, Wild, now)
+		end
+		return
 	end
 	if foe.lost >= Config.LOSES then -- it has rolled about long enough: as after a won fight
 		if now >= foe.at and not Mount:Busy(player) then
@@ -579,6 +592,10 @@ function Story.PlayerAdded(player)
 	if not save.seen.mama then
 		Mount:Take(player, FILM)
 		Mount:Put(player, Config.START.x, Land:Height(Config.START.x, Config.START.z), Config.START.z, FILM)
+	end
+	local x, z, r = Back.to(player, { ctx = ctx, Land = Land, save = save })
+	if x and z then
+		Mount:Put(player, x, Land:Height(x, z), z, "back", r)
 	end
 end
 

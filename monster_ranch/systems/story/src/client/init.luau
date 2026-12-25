@@ -785,6 +785,10 @@ function Story.Start()
 			end
 		end
 		looked = true
+		local put = ctx.Store:Get("session.Mount.put")
+		if put and put.why == "back" then -- she has come back in the middle of it: the light says at once where it goes on
+			stood, led = Config.LEAD.stands, Config.LEAD.again
+		end
 		washing = Washing.new(ctx, shelf("Washing"), mill, Story)
 		for land in Config.BEDS do
 			if Lands.open(land) then
