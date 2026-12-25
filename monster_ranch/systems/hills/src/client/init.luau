@@ -18,12 +18,16 @@ local Touch = require(Players.LocalPlayer.PlayerScripts.Core.UI.Touch)
 local Shared = game:GetService("ReplicatedStorage").Systems.Hills
 local Clock = require(Shared.Clock)
 local Config = require(Shared.Config)
+local Cords = require(Shared.Cords)
+local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
+local Hearts = require(game:GetService("ReplicatedStorage").Content.Hearts)
 local Event = require(Shared.Event)
 local Lie = require(Shared.Lie)
 local Actor = require(script.Actor)
 local Bed = require(script.Bed)
 local Cave = require(script.Cave)
 local Chord = require(script.Chord)
+local Cord = require(script.Cord)
 local Doodle = require(script.Doodle)
 local Fellow = require(script.Fellow)
 local Gulp = require(script.Gulp)
@@ -49,6 +53,8 @@ local wanted: number? = nil
 local cave: any = nil
 local omen: any
 local chords: { any } = {}
+local cords: { any } = {}
+local turned: any = nil -- { at, since }: the pulled wonder towards which my light has flown
 local holding, sent, tapped = false, 0, 0
 local keys = false -- E, X and R2 are mine: while one pulls, no prompt, power or nudge hears them
 
@@ -416,10 +422,33 @@ local function chord(now: number, see: any)
 	end
 end
 
+-- The cords of the lands whose ten hearts I have, and my light when somebody has pulled one.
+local function threads(now: number, dt: number)
+	local Story, wonder = ctx:Get("Story"), ctx.Store:Get("global.Hills.wonder") or nil
+	local at, day = me(), Calendar.day(now)
+	for _, one in cords do
+		local land = one.row.land
+		one:Step(now, dt, at, size(), {
+			full = Story ~= nil and Story:Hearts(land) >= Hearts.ENOUGH,
+			spent = ctx.Store:Get("profile.Hills.pulls." .. land) == day,
+			wonder = wonder,
+			flowers = ctx.Store:Get("global.Hills.flowers." .. land),
+		})
+	end
+	if wonder and wonder.by and now < wonder.at and (not turned or turned.at ~= wonder.at) then
+		turned = { at = wonder.at, since = now, next = 0 }
+	end
+	if turned and at and now - turned.since < 3 and now >= turned.next then
+		turned.next = now + 0.12
+		Cord.lights(ctx, at, if wonder then wonder.land else "toon", now - turned.since)
+	end
+end
+
 local function step(dt: number)
 	local now, see = ctx:Now(), Hills:Awake()
 	omen:Step(now, ctx.Store:Get("global.Hills.wonder"))
 	chord(now, see)
+	threads(now, dt)
 	under(now)
 	drawn(now, dt)
 	asleep(dt, now, see)
@@ -541,6 +570,11 @@ function Hills.Start()
 		ctx:Get("Land"):RegisterTop("hills", function(x, z)
 			return Lie.top(Hills:Awake(), ctx:Now(), x, z)
 		end)
+		for _, row in Cords.List do
+			if Lands.open(row.land) then
+				table.insert(cords, Cord.new(ctx, row))
+			end
+		end
 		omen, gulp = Omen.new(ctx), Gulp.new(ctx)
 		ctx:OnStep(step, { name = "Hills" })
 		ctx.Bin:Add(function()
@@ -549,6 +583,9 @@ function Hills.Start()
 				dew = nil
 			end
 			omen:Destroy()
+			for _, one in cords do
+				one:Destroy()
+			end
 			gulp:Destroy()
 			waiting(0, nil)
 			for _, one in doodles do

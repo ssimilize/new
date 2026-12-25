@@ -1,0 +1,275 @@
+--[[
+	Cord: the cord of a land (shared/Cords), for whoever has its ten hearts. Ten threads out of the ten beds, each in the colour of its heart,
+	run together high over the middle and hang down there as one cord with a tassel.
+
+		local cord = Cord.new(ctx, row)                 row of Cords.List
+		cord:Step(now, dt, me, size, state)             me = where I am, state = { full, spent, wonder, flowers }: ten hearts; pulled today; global.Hills
+		cord:Destroy()
+
+	- Whoever is under it has hold of it: a kitten hangs from the tassel, a hill has it between two fingers. It gives way with a rising note; let go
+	  in time and it springs back. After Cords.HOLD it has been pulled: light runs up the cord and out along all ten threads into the beds.
+	- When the land has to rest longer than it may wait the tassel winds itself up, so high as it takes, and comes down again by itself.
+	- Pulled today it hangs high and sways; tomorrow it is down again.
+	- While the land does its wonder the threads are out of the way. Round the foot of the cord lies a flower for each guest who has stayed.
+	- When somebody has pulled, for three seconds the light out of everybody's hand flies the way of that land (Cord.lights).
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cords = require(ReplicatedStorage.Systems.Hills.Cords)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Worlds = require(ReplicatedStorage.Content.Worlds)
+local Beds = require(ReplicatedStorage.Systems.Story.Config).BEDS
+
+local Cord = {}
+Cord.__index = Cord
+
+local C, A, V = CFrame.new, CFrame.Angles, Vector3.new
+local sin, cos, exp, clamp = math.sin, math.cos, math.exp, math.clamp
+local FAR = 950
+local ROPE, ROPES = 12, 9 -- studs of one piece of the cord, and so many
+local BITS = 5 -- pieces of a thread
+local KNOT = 8 -- studs over a bed where its thread begins
+local UP = 46 -- so high it hangs when it has been pulled
+local RISES = 2.6 -- seconds of the light from the tassel to the beds
+local NOTES = { 1, 1.26, 1.5, 2 }
+local HUES =
+	{ 0xFF4A5C, 0xFF8328, 0xFFC21F, 0xB9E34B, 0x4FD07A, 0x35CDF2, 0x4A84FF, 0x8757F2, 0xD65BFF, 0xFF6DB4 }
+
+local function hue(n: number): Color3
+	local c = HUES[n]
+	return Color3.fromRGB(c // 65536, c // 256 % 256, c % 256)
+end
+
+function Cord.new(ctx: any, row: any): any
+	local Land = ctx:Get("Land")
+	local function high(x: number, z: number): number
+		return math.max(Land:Height(x, z), Land:Water(x, z))
+	end
+	local self = setmetatable({
+		ctx = ctx,
+		row = row,
+		foot = V(row.x, high(row.x, row.z), row.z),
+		beds = {},
+		flowers = {},
+		there = false,
+		give = 0, -- how far it has been pulled, 0 to 1
+		up = 0, -- how far it is wound up, studs
+		rest = 0, -- the land rests until then
+		note = 0,
+	}, Cord)
+	for n, bed in Beds[row.land] do
+		self.beds[n] = V(bed.x, high(bed.x, bed.z) + KNOT, bed.z)
+	end
+	return self
+end
+
+function Cord.names(land: string): { string }
+	return { "cord/rope", "cord/knot", "cord/" .. land, "cord/flower" }
+end
+
+function Cord:_show(on: boolean)
+	if on == self.there then
+		return
+	end
+	local Kit = self.ctx.World.Kit
+	if on and not Kit:Expect(Cord.names(self.row.land)) then
+		return
+	end
+	self.there = on
+	if not on then
+		for _, one in self.ropes do
+			Kit:Drop(one)
+		end
+		Kit:Drop(self.knot)
+		Kit:Drop(self.tassel)
+		self.folder:Destroy()
+		self.ropes, self.tassel, self.folder, self.threads = nil, nil, nil, nil
+		return
+	end
+	self.ropes = {}
+	for i = 1, ROPES do
+		self.ropes[i] = Kit:Put("cord/rope", C(0, -500, 0))
+	end
+	self.knot = Kit:Put("cord/knot", C(self.foot + V(0, Cords.TOP, 0)))
+	self.tassel = Kit:Put("cord/" .. self.row.land, C(0, -500, 0))
+	self.folder = Instance.new("Folder")
+	self.folder.Name = "HillCord"
+	self.threads = {}
+	local top = self.foot + V(0, Cords.TOP, 0)
+	for n, from in self.beds do
+		-- A thread hangs through a little; it does not move, only its light does.
+		local pieces, was = {}, from
+		for i = 1, BITS do
+			local u = i / BITS
+			local at = from:Lerp(top, u) - V(0, 0.09 * (top - from).Magnitude * 4 * u * (1 - u), 0)
+			local part = Instance.new("Part")
+			part.Shape = Enum.PartType.Cylinder
+			part.Size = V((at - was).Magnitude + 0.6, 1.3, 1.3)
+			part.CFrame = CFrame.lookAt((at + was) / 2, at) * A(0, math.pi / 2, 0)
+			part.Color, part.Material = hue(n), Enum.Material.SmoothPlastic
+			part.Anchored, part.CastShadow = true, false
+			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+			part.Parent = self.folder
+			pieces[i], was = part, at
+		end
+		self.threads[n] = pieces
+	end
+	self.folder.Parent = workspace
+end
+
+-- Light on its way up the cord and out to the beds.
+function Cord:_shines(now: number)
+	local s = now - (self.pulled or -99)
+	if s > RISES + 1.2 then
+		if self.lit then
+			self.lit = false
+			for _, pieces in self.threads do
+				for _, part in pieces do
+					part.Material = Enum.Material.SmoothPlastic
+				end
+			end
+		end
+		return
+	end
+	self.lit = true
+	local Stage = self.ctx.Stage
+	local u = (s - RISES * 0.35) / (RISES * 0.65) -- 0 at the knot, 1 in the bed
+	for _, pieces in self.threads do
+		for i, part in pieces do
+			local here = u - (BITS - i) / BITS
+			part.Material = if here > 0 and here < 0.5
+				then Enum.Material.Neon
+				else Enum.Material.SmoothPlastic
+		end
+	end
+	if u >= 1 and not self.rang then
+		self.rang = true
+		for n, bed in self.beds do
+			Stage.Fx:Burst(if n % 2 == 0 then "sparkle" else "stars", bed, { size = 4 })
+		end
+		Stage.Sound:Play("bell", { at = self.foot + V(0, 30, 0), pitch = 0.5 })
+	end
+end
+
+function Cord:_holds(dt: number, me: Vector3?, size: number, state: any): boolean
+	local Stage, foot = self.ctx.Stage, self.foot
+	local far = if me then ((me - foot) * V(1, 0, 1)).Magnitude else math.huge
+	local near = me ~= nil and far < Cords.REACH[size + 1] and me.Y < foot.Y + 40
+	if not near then
+		self.free = true
+	end
+	local down = self.up < 2
+	local holds = near
+		and down
+		and self.free == true
+		and not state.spent
+		and not state.wonder
+		and not self.asks
+	if holds then
+		self.give = math.min(1, self.give + dt / Cords.HOLD)
+		local note = math.floor(self.give * #NOTES + 0.001)
+		if note > self.note then
+			self.note = note
+			Stage.Sound:Play("bell", { at = foot + V(0, 10, 0), pitch = 0.8 * NOTES[note], volume = 0.6 })
+			Stage.Buzz("light")
+		end
+		if self.give >= 1 then
+			self.asks, self.free = true, false
+			local ctx = self.ctx
+			task.spawn(function()
+				local said = ctx.Net:Request("Cord", { land = self.row.land })
+				local at = ctx:Now()
+				self.asks = false
+				if said and said.at then
+					self.pulled, self.rang = at, false
+					Stage.Sound:Play("hill.gong", { at = foot + V(0, 20, 0), pitch = 1.8 })
+					Stage.Fx:Burst("stars", foot + V(0, Cords.LOW + 6, 0), { size = 5 })
+				elseif said and said.rest then
+					self.rest, self.whole = at + said.rest, said.rest
+					Stage.Sound:Play("whoosh", { at = foot + V(0, 10, 0) })
+				end
+			end)
+		end
+	else
+		self.give = math.max(0, self.give - dt * 3)
+		if self.give == 0 then
+			self.note = 0
+		end
+	end
+	return holds
+end
+
+function Cord:Step(now: number, dt: number, me: Vector3?, size: number, state: any)
+	local eye = workspace.CurrentCamera.CFrame.Position
+	self:_flowers(if (eye - self.foot).Magnitude < FAR / 2 then state.flowers or 0 else 0)
+	local wonder = if state.wonder and state.wonder.land == self.row.land then state.wonder else nil
+	self:_show(state.full and (eye - self.foot).Magnitude < FAR and not (wonder and now >= wonder.at))
+	if not self.there then
+		self.give, self.note = 0, 0
+		return
+	end
+	local holds = self:_holds(dt, me, size, state)
+	self:_shines(now)
+	-- How high it hangs: wound up while the land rests, high when it has been pulled today, else down where one can take it.
+	local want = if now - (self.pulled or -99) < 1
+		then 0
+		elseif self.rest > now then 6 + UP * clamp((self.rest - now) / 1800, 0, 1)
+		elseif state.spent or state.wonder then UP
+		else 0
+	self.up += (want - self.up) * math.min(1, dt * 1.6)
+	local s = now - (self.pulled or -99)
+	local bounce = if s < 3 then 5 * exp(-s * 2) * sin(s * 11) else 0
+	local sag = 2.6 * self.give + bounce
+	local lean = V(0.8 * sin(now * 0.9), 0, 0.8 * cos(now * 0.7))
+	if holds and me then
+		local way = (me - self.foot) * V(1, 0, 1)
+		lean = lean:Lerp(way * 0.7 + V(1.6 * sin(now * 5), 0, 0), math.min(1, self.give * 3)) -- she swings from it
+	end
+	local top = self.foot + V(0, Cords.TOP, 0)
+	local high = Cords.LOW + Cords.LONG + self.up - sag
+	local knot = self.foot + V(0, high, 0) + lean
+	local long = (top - knot).Magnitude
+	local down = CFrame.lookAt(knot, top) * A(-math.pi / 2, 0, 0) -- y runs up the cord
+	local twist = 0.25 * sin(now * 0.5) + self.give * 2.4
+	for i, rope in self.ropes do
+		local from = (i - 1) * ROPE
+		rope:PivotTo(if from < long then down * C(0, from, 0) * A(0, twist, 0) else C(0, -500, 0)) -- what is wound up is in the knot
+	end
+	self.tassel:PivotTo(down * A(0, 0.5 * sin(now * 0.6), 0))
+end
+
+-- Of the guests, one beside the other, for everybody to see until the next one is pulled here.
+function Cord:_flowers(n: number)
+	local Kit = self.ctx.World.Kit
+	while #self.flowers > n do
+		Kit:Drop(table.remove(self.flowers))
+	end
+	for i = #self.flowers + 1, math.min(n, 12) do
+		local a, r = i * 2.4, 7 + 1.1 * i
+		local at = self.foot + V(cos(a) * r, 0.2, sin(a) * r)
+		self.flowers[i] = Kit:Put("cord/flower", C(at) * A(0, a, 0))
+		self.ctx.Stage.Sound:Play("pop", { at = at, pitch = 1 + i * 0.06 })
+		self.ctx.Stage.Fx:Burst("petals", at, { size = 1.5 })
+	end
+end
+
+function Cord:Destroy()
+	self:_flowers(0)
+	self:_show(false)
+end
+
+-- Somebody has pulled: for three seconds the light out of my hand flies there.
+function Cord.lights(ctx: any, me: Vector3, land: string, s: number)
+	local middle = Lands.ById[land]
+	local way = (V(middle.x, me.Y, middle.z) - me) * V(1, 0, 1)
+	if way.Magnitude > 60 then
+		local u = s % 0.5 / 0.5
+		ctx.Stage.Fx:Burst(
+			"sparkle",
+			me + way.Unit * (3 + 26 * u) + V(0, 4 + 5 * u, 0),
+			{ size = 1.6 - u * 0.6, colour = Worlds.ById[land].colours.accent }
+		)
+	end
+end
+
+return Cord

@@ -11,8 +11,10 @@
 	  Wonders.of(day) -> { land }                            day = Calendar.day(unix)
 	  Wonders.plan(now, last, lacks) -> land | nil, at       the server asks every second; last = when the last one began, lacks = { [land] = how
 	                                                         many have not seen it }. So long before it begins as everybody is told
+	  Wonders.ready(land) -> boolean                         its scene is built and the land is open
 	  Wonders.soon(now) -> seconds                           until the next full or half hour one of them may begin on
-	  Wonders.set(state)                                     hills, both sides: { land, at, till } | false (global.Hills.wonder)
+	  Wonders.set(state)                                     hills, both sides: { land, at, till } | false (global.Hills.wonder). Also one that somebody has
+	                                                         pulled out of the land with its cord (Hills, server/Marvel)
 	  Wonders.at(land, unix) -> began | nil                  for the scenes: from the moment it is told until it is over; may lie ahead
 	  Wonders.Force(land, at?)                               for pictures and specs; nil = as it is
 ]]
@@ -65,6 +67,10 @@ Wonders.ById = ById
 
 local function ready(id: string): boolean
 	return ById[id].built and Lands.open(id)
+end
+
+function Wonders.ready(id: string): boolean
+	return ById[id] ~= nil and ready(id)
 end
 
 function Wonders.of(day: number): { string }

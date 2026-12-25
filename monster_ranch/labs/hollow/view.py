@@ -403,6 +403,23 @@ if __name__ == "__main__":
             e((0, 5, 16), (0, 40, -8), 84),
             e((4, 6, -2), (1, 4, -30), 66),
         ], 2, out)
+    elif what == "cord":
+        s = Scene(data)
+        for i, land in enumerate(("toon", "plush", "jelly")):
+            x = (i - 1) * 26
+            s.put("cord/" + land, (x, 19, 0))
+            for k in range(3):
+                s.put("cord/rope", (x, 19 + 12 * k, 0))
+            s.put("cord/knot", (x, 56, 0))
+            s.put("cord/flower", (x - 6, 0, 6))
+            s.put("cord/flower", (x + 7, 0, 4), turn(40))
+        lights = [((0, 40, 60), (0.9, 0.85, 0.75), 200)]
+        paste([
+            s.shot((0, 22, 80), (0, 26, 0), 56, lights, (0.55, 0.55, 0.62)),
+            s.shot((-20, 9, 24), (-26, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((4, 9, 24), (0, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((30, 9, 24), (26, 11, 0), 60, lights, (0.55, 0.55, 0.62)),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

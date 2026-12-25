@@ -10,6 +10,7 @@
 	          waits = false | { key }: these have heard their chord and get up one after the other as soon as the place is free, before any gong
 	          free = unix: the first of them is up by then at the latest
 	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet, or a cloud from Mizzle's
+	          pulls, treats: the cord of a land (server/Marvel)
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
 	Hears     nothing: it asks Mount and Big five times a second, and only while one is awake
 
@@ -36,6 +37,9 @@ local Costs = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Shared = ReplicatedStorage.Systems.Hills
 local Clock = require(Shared.Clock)
+local Cords = require(Shared.Cords)
+local Hearts = require(ReplicatedStorage.Content.Hearts)
+local Wonders = require(ReplicatedStorage.Content.Wonders)
 local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 local Config = require(Shared.Config)
 local Event = require(Shared.Event)
@@ -53,7 +57,17 @@ local Hills = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { helped = {}, friends = {}, owed = {}, egg = {}, wonders = {}, art = {}, hung = 0 }
+			return {
+				helped = {},
+				friends = {},
+				owed = {},
+				egg = {},
+				wonders = {},
+				art = {},
+				hung = 0,
+				pulls = {},
+				treats = { day = 0, n = 0 },
+			}
 		end,
 	},
 }
@@ -701,6 +715,20 @@ local function call(player: any, land: string)
 	end
 end
 
+-- The cord of a land: whoever has its ten hearts wakes the land once a real day, for everybody.
+local function cord(player: any, land: string): any
+	local row = Cords.ById[land]
+	if not row or not Wonders.ready(land) or Story:Hearts(player, land) < Hearts.ENOUGH then
+		ctx:Fail("You do not know its chord yet.")
+	elseif not Mount:Near(player, row.x, row.z, Cords.NEAR) then
+		ctx:Fail("It cannot hear you from here.")
+	elseif ctx:Section(player).pulls[land] == Calendar.day(ctx:Exact()) then
+		ctx:Fail("This cord is wound up until tomorrow.")
+	end
+	local ok, at = marvel:Pull(player, land)
+	return if ok then { at = at } else { rest = at }
+end
+
 function Hills:Claim(from: number, long: number): number
 	return marvel:Claim(from, long)
 end
@@ -756,6 +784,9 @@ function Hills.Init(context)
 	ctx.Net:Handle("Call", function(player, args)
 		call(player, args.land)
 		return {}
+	end)
+	ctx.Net:Handle("Cord", function(player, args)
+		return cord(player, args.land)
 	end)
 	ctx.Net:Handle("Enter", enter)
 	ctx.Net:Handle("Shy", function(player, args)
