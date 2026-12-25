@@ -200,6 +200,30 @@ return function(t)
 			expect(when <= 6).toBe(true)
 		end)
 
+		it("does not fly with reduced motion: it cuts, softly", function()
+			local c, Stage, camera = client()
+			c.kernel.Prefs.Motion(false)
+			local shades, soften = 0, Stage.Camera.Soften
+			Stage.Camera.Soften = function()
+				shades += 1
+				soften()
+			end
+			local there = CFrame.new(80, 40, -120)
+			local take = Stage.Camera:Take({
+				name = "Far",
+				blend = 1.2,
+				step = function()
+					return there, 70
+				end,
+			})
+			c:Advance(FRAME, FRAME)
+			c:Advance(FRAME, FRAME)
+			expect((camera.CFrame.Position - there.Position).Magnitude < 0.01).toBe(true)
+			expect(shades).toBe(1)
+			take:Release()
+			expect(problems(c)).toEqual({})
+		end)
+
 		it("does not shake, kick or lean with reduced motion", function()
 			local c, Stage, camera = client()
 			c.kernel.Prefs.Motion(false)
