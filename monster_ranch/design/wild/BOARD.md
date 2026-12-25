@@ -21,16 +21,25 @@ a run that somebody who did not build it has looked at.** What is written in a c
 
 - **The first and the second evening** (`previews/reports/evening*.md`): 23 of 23 and 21 of 22 by the bot. Open: her gate on evening two (**home**), the phone (**start**).
 - **Evenings seven and thirty** (`DAY7.md`, `DAY30.md`): every sleeper has a place (**caps**), then the bot (**start**).
-- **Friends** (`previews/reports/together.md`, `NUMBERS.md` 22): find each other, "come!", ten minutes with four hands (**together**).
-- **Studio** (films of 00:55Z to 01:12Z, `previews/film/bus5_*.mp4`, built from the state of 00:54Z): night sky with stars, a fight, a holding, the home by
-  day, at dusk and at night, a ride through all four sizes: beautiful. Three faults stand between them and M1.5: after a holding the eye jumps in and
-  out of a black body, and at hill size her own monster is veiled for four seconds (**body**, one root); behind the front door there is only the lawn
-  (**home**). Then one clean film: size beside something everybody knows, a wild one from the first look to her first step, a fight, home (**engine**).
-- **The tenth heart**: the cord that wakes the land, `NUMBERS.md` 22 E (**hills**, **start**); joined holes (**games**).
-- **The place** weighs 57 MB instead of 80 since it packs itself anew, and Studio opens it (01:00Z).
-- **Read by strangers, tonight** (`previews/reports/`): cheats, cheats_2, saves, frame (phone speed), bugs_core, bugs_client, rules, words, names (nine names
-  that belonged to somebody else are ours now). Under way: activities, away (coming back), roblox_rules, inputs, shelves, full_server, comfort, pulse;
-  `DAY14.md` and `DAY60.md` for the long run.
+- **Friends** (`previews/reports/together.md`, `pair.md`): find each other, "come!", ten minutes with four hands: built; 15 of 20 acts together by the bot.
+- **Studio** (films of 00:55Z to 01:22Z, `previews/film/bus5_*.mp4`): night, a fight, a holding, the home at dusk and at night, a ride through all four
+  sizes: beautiful. What stands between them and M1.5, state 01:45Z: the eye that jumped (73 studs, now 0.46) and her veiled monster are mended (**body**),
+  black = the ink line around a giant seen from inside: under way (**body**); one stands on the dog as he is drawn (**land**, in); the drawn ground lies about
+  15 studs too high over the homes and covers rooms like a lid (**land**, urgent, open); the house changes over at once (**home**). Then one clean film: size
+  beside something everybody knows, a wild one from the first look to her first step, a fight, home (**engine**).
+- **More to do** (`MORE.md`, D167; `previews/reports/activities.md`: of sixty 21 play, 13 half, 26 paper): helpers of the lead build `plays` (rounds for many on a
+  lawn), `care` (bath, thorn, breakfast of a giant), `raft`, `train`, `warm` (all for one), `kites`, four more giants at `dusk`, and `news` (a cap for ever, invitations);
+  Jelly's middle, changing places, people against people, three new kinds (**games**).
+- **Between people** (`PEOPLE.md`, D166): one press hides somebody for good; mount, ring and hold ask it, the rest under way.
+- **The morning** (D168, `previews/reports/away.md`): one film, one voice; it waits until she is up; from three days on somebody has missed her (**home**).
+- **Pictures on the buttons** (`previews/reports/icons_blind.md`): 42 of 87 understood by both readers, ten to be made new, then the test again (**hud**).
+- **Hands** (`previews/reports/inputs.md`): one thumb reaches everything; building at home cannot be begun with a pad (**home**, **hud**), 14 small ones handed out.
+- **Read by strangers** (`previews/reports/`): cheats, cheats_2, saves, frame, bugs_core, bugs_client, rules, words, names, roblox_rules, comfort, midnight,
+  bugs_server_hills (eight, worst: after a long wonder no giant for 36 hours), bugs_server_wild (nine, worst: a swap that can leave one with both). Under way:
+  bugs_server_home, _ring, _dreams, language (es, pt), shelves, full_server; `DAY60.md`. Red cases of all of them lie in `core/tests/bug3_*`, `Away`, `inputs_*`.
+- **The tenth heart**: the cord that wakes the land, `NUMBERS.md` 22 F: the patches of all hands on top of each other (**hills**).
+- **The place** weighs 57 MB instead of 80 since it packs itself anew, and Studio opens it (01:00Z). Runs of specs and pictures need half the memory (df4322f9).
+- **A name of our own** (`previews/reports/game_names.md`): twelve, for the owner.
 - **The way to a player**: her own four bodies first, the server bakes by land, late shelves (**engine**).
 
 Names that are no lane of their own but a helper of the lead: *jelly, barons, stuff, together, caps*.
