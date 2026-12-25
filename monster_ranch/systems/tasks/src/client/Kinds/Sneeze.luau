@@ -14,6 +14,7 @@ local LIFT = 5 -- degrees its nose is higher after each step
 local HIGH = -19 -- and while it holds its breath
 local BLOW = 0.16 -- seconds its head needs from up there down to the earth
 local GUSTS = { 8, 34, 62, 92 } -- studs in front of the nose where one sees the wind
+local ASIDE = 26 -- degrees it turns its nose away when it will not
 local LIGHT = 46 -- studs of the column over the print
 
 local Sneeze = {}
@@ -68,6 +69,7 @@ function Sneeze:Show(state: any)
 		self.seed, self.step = state.seed, now.step
 		self.blown = now.ends and now.ends.at or nil
 		self.held = now.at or nil
+		self.shut = now.shut
 		self.land = self:_ground(Plan.land(now.seed))
 		self.down = false
 		self:_mark(false)
@@ -79,6 +81,12 @@ function Sneeze:Show(state: any)
 		stage.Sound:Play("sniff", { at = nose, pitch = 0.5 + now.step * 0.12, volume = 1 })
 		stage.Fx:Burst("feathers", nose, { size = 1.4 })
 		stage.Buzz("light")
+	end
+	if now.shut and self.shut ~= now.shut then -- not now: it wrinkles its nose and turns it to the other side
+		self.shut = now.shut
+		stage.Sound:Play("sniff", { at = nose, pitch = 0.6 })
+		stage.Sound:Play("nope", { at = nose, pitch = 0.6 })
+		stage.Fx:Burst("feathers", nose, { size = 1 })
 	end
 	if now.at and self.held ~= now.at then
 		self.held = now.at
@@ -162,7 +170,9 @@ function Sneeze:_pose(dt: number)
 		end
 		self.nod += (want - self.nod) * math.min(1, dt * 5)
 	end
-	self.mood = { nod = self.nod, up = up, ear = { ear, ear }, face = face }
+	local aside = if now.shut and now.shut > time then ASIDE else 0
+	self.look = (self.look or 0) + (aside - (self.look or 0)) * math.min(1, dt * 4)
+	self.mood = { nod = self.nod, up = up, look = self.look, ear = { ear, ear }, face = face }
 	return phase, share
 end
 
@@ -173,7 +183,7 @@ function Sneeze:Step(dt: number)
 	local asleep = not (self.hills and self.hills:Awake() and self.hills:Awake().key == self.place.hill)
 	-- the feather: drawn to the nose with every breath, away with the next; when it has sneezed it is gone until it is itchy again
 	local lean = if phase == "in" then -0.42 * Ease.inOutSine(share) else -0.42 + 0.7 * Ease.outBack(share)
-	local gone = now.ends ~= false or self.done
+	local gone = now.ends ~= false or self.done or now.shut ~= nil and now.shut > self.shelf.Now()
 	local sway = math.sin(self.time * 13) * (if now.at then 0.12 else 0.03)
 	self.feather:PivotTo(
 		self.frame

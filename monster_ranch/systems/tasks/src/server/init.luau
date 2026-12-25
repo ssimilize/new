@@ -78,7 +78,7 @@ local Ways = require(script.Ways)
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests", "Hills", "Settings" },
+	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests", "Hills", "Settings", "Clouds" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -130,6 +130,12 @@ end
 function shelf.Size(player: any): number
 	local key = shelf.Mount:Lead(player)
 	return if key then shelf.Big:Size(key) else 0
+end
+
+-- The bodies of glass that stand here under a prism sky (clouds): { key, x, z, size, user, player }.
+function shelf.Glass(x: number, z: number, reach: number): { any }
+	local Clouds = shelf.Clouds
+	return if Clouds and Clouds.Glass then Clouds:Glass(x, z, reach) else {}
 end
 
 -- A friend who sits behind her: he is where she is, and nobody of his own in a game of bodies.
@@ -371,8 +377,11 @@ local function alone(player: any): boolean
 	return shelf.Friends.Team ~= nil and #shelf.Friends:Team(player) < 2 or shelf.Big:Pool(player) < 4
 end
 
--- Its Hill is up and walks: there is no nose to tickle.
-local function gone(id: string): boolean
+-- Its Hill is up and walks, or will not have it just now: there is no nose to tickle.
+local function gone(id: string, now: any): boolean
+	if now.shut and now.shut > ctx:Exact() then
+		return true
+	end
 	local Hills = places[id].hill and shelf.Hills
 	local up = Hills and Hills:Awake()
 	return up ~= nil and up ~= false and up.key == places[id].hill
@@ -381,7 +390,7 @@ end
 function Tasks:Open(land: string, player: any?): { any }
 	local list, single = {}, player ~= nil and alone(player)
 	for id, row in ctx:Global().open do
-		local shut = gone(id)
+		local shut = gone(id, row.now)
 			or player and Sleep.still(player, row.kind)
 			or single and Config.KINDS[row.kind].bodies
 		if row.land == land and not shut then
@@ -692,7 +701,7 @@ function shelf.Again(task: string)
 end
 
 -- These start after us, some of them not at all: asked for when somebody needs them.
-local LATER = { Wild = true, Hills = true, Settings = true }
+local LATER = { Wild = true, Hills = true, Settings = true, Clouds = true }
 setmetatable(shelf, {
 	__index = function(_, name)
 		return if LATER[name] and ctx then ctx:GetSystem(name) else nil

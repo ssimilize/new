@@ -1,12 +1,13 @@
 --[[
 	Honest scales, server. The things are bodies of the ledger ("p"); whoever stands on the right half weighs too, whoever stands on the
-	left half weighs against it.
+	left half weighs against it, and so does a body of glass that somebody has left there under a prism sky.
 
 	open[task].now = { seed, want, right, keys = { key }, bird = false, shy = nil | { line, stuff }, turn = 1 | 2 }
 	    shy: somebody sits there for whom one is near that the way "plank" is open to (Ways); as big as plan.big[turn]
 ]]
 local Shared = game:GetService("ReplicatedStorage").Systems.Tasks
 local Big = require(game:GetService("ReplicatedStorage").Content.Big)
+local Bodies = require(script.Parent.Parent.Bodies)
 local Config = require(Shared.Config)
 local Fit = require(Shared.Fit)
 local Plan = require(Shared.Kinds.Scales)
@@ -65,16 +66,24 @@ function Scales.Tick(shelf: any, place: any, now: any, seconds: number)
 		shelf.Again(place.id) -- before she sees it: somebody shy has climbed up
 		return
 	end
+	local function stands(wx: number, wz: number, size: number): boolean
+		local x, z = Fit.into(place, wx, wz)
+		local on = math.abs(z) < 7 and math.abs(x) > 4 and math.abs(x) < Plan.LONG
+		if on and x > 0 then
+			right += Big.cost(size)
+		elseif on then
+			left += Big.cost(size)
+		end
+		return on
+	end
 	for _, player in near do
 		local at = shelf.Mount:Where(player)
-		local x, z = Fit.into(place, at.x, at.z)
-		if math.abs(z) < 7 and math.abs(x) > 4 and math.abs(x) < Plan.LONG then
-			local weight = Big.cost(shelf.Size(player))
-			if x > 0 then
-				right += weight
-			else
-				left += weight
-			end
+		stands(at.x, at.z, shelf.Size(player))
+	end
+	local clear = {}
+	for _, glass in shelf.Glass(place.x, place.z, 90) do
+		if stands(glass.x, glass.z, glass.size) then
+			table.insert(clear, { glass = glass })
 		end
 	end
 	if right ~= now.right or left ~= now.want then
@@ -88,6 +97,7 @@ function Scales.Tick(shelf: any, place: any, now: any, seconds: number)
 		held[place.id] += seconds
 		if held[place.id] >= (if now.shy then Plan.TRUST else Plan.HOLD) then
 			held[place.id] = 0
+			Bodies.thank(shelf, clear)
 			if now.shy and now.turn == 1 then
 				now.turn = 2
 				shelf.Show(place.id)

@@ -11,7 +11,7 @@
 		Sneeze.throw(right, ahead, what) -> up, right, ahead       studs a second
 		Sneeze.land(seed) -> right, ahead                          where the print lies on which a kitten comes down best
 	now = { seed, step = 0..3, fill = 0..4 quarters, since, at = when it sneezes | false, ends = false | { at, who = { [u<id>] = what }, back },
-	        landed = { [u<id>] = true }, who = { [u<id>] = true } }
+	        landed = { [u<id>] = true }, who = { [u<id>] = true }, shut = nil | until when it turns its nose away }
 ]]
 local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 

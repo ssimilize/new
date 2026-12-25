@@ -159,6 +159,47 @@ return function(t)
 			expect(both < alone).toBe(true)
 		end)
 
+		it(
+			"turns away when its Hill will not have it, is off the shelf for a while, and then itches again",
+			function()
+				local w, may = World.make(), false
+				w.stubs.Hills = {
+					Awake = function()
+						return nil
+					end,
+					Keep = function()
+						return may
+					end,
+				}
+				w:Use(t.TestKernel.new({ systems = World.SYSTEMS, stubs = w.stubs }))
+				local function listed(): boolean
+					for _, row in w.Tasks:Open("toon") do
+						if row.id == ID then
+							return true
+						end
+					end
+					return false
+				end
+				local p, place = w:Join(1), w.Tasks:Place(ID)
+				w:Go(p, place.x, place.z)
+				w.h:Advance(1)
+				expect(listed()).toBe(true)
+				expect(tickle(w, p, 6)).toBeNil()
+				local now = w:State(ID).now
+				expect({ now.step, now.fill, now.shut ~= nil and now.shut > w.h.adapters.Clock.Unix() }).toEqual({
+					0,
+					0,
+					true,
+				})
+				expect(listed()).toBe(false)
+				may = true
+				expect(tickle(w, p, 6)).toBeNil() -- not yet
+				w.h:Advance(50)
+				expect(listed()).toBe(true)
+				expect(tickle(w, p) ~= nil).toBe(true)
+			end
+		)
+
 		it("forgets it when everybody has gone in the middle", function()
 			local w = World.new()
 			local p, place = w:Join(1), w.Tasks:Place(ID)

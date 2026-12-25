@@ -56,6 +56,8 @@ function Pair.Tick(shelf: any, place: any, now: any, seconds: number)
 			return
 		end
 		now.at = false
+		Bodies.thank(shelf, a)
+		Bodies.thank(shelf, b)
 		if now.n == 1 then
 			local short = place.kind == "mould" and near[1] and shelf.Knows(near[1], "mould")
 			now.last = if short then Plan.SHORT else #steps

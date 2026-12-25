@@ -1,6 +1,7 @@
 --[[
 	Sneeze, server. The nose is that of a Hill asleep (place.hill): while somebody tickles it no gong takes it (Hills:Keep), and when it is up
-	or away nothing happens here. Rules: shared/Kinds/Sneeze.
+	or away nothing happens here. When it will not (its Hollow is open, it gets up soon), now.shut = until when: it turns its nose away,
+	the feather is gone, and it is not on the shelf (Tasks:Open). Rules: shared/Kinds/Sneeze.
 
 	Paid is who tickled, who flew and who stood firm. A treat, once a game day: for whoever stood firm, and for whoever came down on the print.
 	Cheat: standing there does not tickle, her way is measured here from where Mount has her; where she lands as well.
@@ -14,6 +15,7 @@ local Sneeze = {}
 
 local AROUND = 130
 local KEEP = 25 -- seconds
+local SHUT = 45 -- seconds until one may ask it again
 local was: { [string]: { [any]: { x: number, z: number } } } = {} -- [task][player] = where she was a moment ago
 local full: { [string]: number } = {} -- [task] = how much of this breath is tickled, 0 to 1
 
@@ -122,13 +124,16 @@ function Sneeze.Tick(shelf: any, place: any, now: any, seconds: number)
 		end
 		return
 	end
+	if now.shut and time < now.shut then
+		return
+	end
 	local list = tickle(shelf, place, seconds)
 	if #list == 0 or Plan.breath(now.step, time - now.since) ~= "in" then
 		return
 	elseif not sleeps(shelf, place) then
-		if now.step > 0 or now.fill > 0 then
-			shelf.Again(id)
-		end
+		full[id] = 0
+		now.step, now.fill, now.who, now.since, now.shut = 0, 0, {}, time, time + SHUT
+		shelf.Show(id)
 		return
 	end
 	for _, player in list do

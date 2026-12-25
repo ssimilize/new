@@ -89,6 +89,14 @@ state says `spot`, and the client builds it anew there. Every spot is a row in `
 
 Something in the wrong size that only wants bodies to stand there needs no code on the server: a row in `PROBLEMS` and `client/Problems/<Name>`.
 
+## Bodies of glass
+
+Under a prism sky (or in a place dyed with it) whoever changes her size leaves the body she was, in glass, for ten seconds (`systems/clouds`).
+`Bodies.at` lists it like any other body, so it counts on the two prints (`zip`, `mould`, `turnip`), on the plates and in the hoop of the
+machine, for the two pictures and as a wall against the sneeze; on the scales it weighs what she weighed. So one player alone can do what
+needs two: be a house at the ribbon, shrink there, run to the thread. It is right only as long as the glass stands, and she has one at a
+time: two prints that want the same size still want a friend. Whoever left it helped (`Bodies.thank` tells clouds that the sky was of use).
+
 ## Dyed places
 
 Every sunrise lays a small weather over one place with flags in each open land, until the next one (`shared/Dyed`, from the time alone, 45
