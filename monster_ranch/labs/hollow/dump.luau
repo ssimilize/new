@@ -60,6 +60,7 @@ if den then
 		PEGS = Den.PEGS,
 		CORNERS = Den.CORNERS,
 		LOST = Den.LOST,
+		List = Den.List,
 		HOOKS = hooks,
 		LAMBS = Den.LAMBS,
 		wide = Den.WELL and Den.wide(-Den.WELL.deep) or nil,

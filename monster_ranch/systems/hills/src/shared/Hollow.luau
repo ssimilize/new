@@ -17,6 +17,7 @@ local Bloom = require(script.Parent.Bloom)
 local Covers = require(script.Parent.Covers)
 local Deep = require(script.Parent.Deep)
 local Den = require(script.Parent.Den)
+local Eggs = require(script.Parent.Eggs)
 local Sketch = require(script.Parent.Sketch)
 local Wash = require(script.Parent.Wash)
 
@@ -29,6 +30,7 @@ local DENS: { [string]: Any } = {
 	g_toon_3 = Sketch,
 	g_plush_1 = Wash,
 	g_plush_2 = Covers,
+	g_plush_3 = Eggs,
 	g_jelly_1 = Deep,
 } -- a floor of its own; WELL = a shaft down, EAR = one up, ROOF = a flat ceiling
 

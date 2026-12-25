@@ -1,6 +1,6 @@
 --[[
 	Fellow: something from a finished Hollow that goes after somebody: a clean cloud of Mizzle's that rains what it likes (Kit/suds: lamb1..5), a warm
-	bun of Granny Bun's (Kit/covers). The same words as Doodle.
+	bun of Granny Bun's (Kit/covers), whoever was in an egg of Uncle Floe's (Kit/eggs: hatch1..6). The same words as Doodle.
 
 		Fellow.new(ctx, kind, at, now) -> fellow     at = CFrame, front +z
 		fellow:Follow(now, dt, to, ground)           to = whoever it goes after, ground(x, z) -> y
@@ -8,7 +8,9 @@
 		Fellow.KINDS                                 kind -> { recipe, size, high, rain }: high = it floats so high; 0 = it hops
 ]]
 
-local Wash = require(game:GetService("ReplicatedStorage").Systems.Hills.Wash)
+local Hills = game:GetService("ReplicatedStorage").Systems.Hills
+local Eggs = require(Hills.Eggs)
+local Wash = require(Hills.Wash)
 
 local Fellow = {
 	KINDS = {
@@ -16,6 +18,9 @@ local Fellow = {
 	} :: { [string]: any },
 }
 Fellow.__index = Fellow
+for _, kind in Eggs.KINDS do
+	Fellow.KINDS[kind] = { recipe = "eggs/" .. kind, size = 0.9, high = 0, rain = "sparkle", every = 5 }
+end
 for i, row in Wash.LAMBS do
 	Fellow.KINDS["lamb" .. i] =
 		{ recipe = "suds/lamb" .. i, size = 0.62, high = 6.5, rain = row.rain, every = 0.9 }

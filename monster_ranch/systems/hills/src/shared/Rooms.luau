@@ -22,8 +22,6 @@ local Hollow = require(script.Parent.Hollow)
 
 type Any = any
 
-local TINTS = { 0xFF9CC2, 0x9ED6FF, 0xFFE07A, 0xB9F29A, 0xD6B4FF }
-
 -- The same thing many times along the wall: fn(i, angle) -> thing without x and z; `from` and `till` in degrees, 90 = the way out.
 local function round(many: number, from: number, till: number, far: number, fn: (number) -> Any): { Any }
 	local out = {}
@@ -93,26 +91,12 @@ local Rooms: { [string]: Any } = {
 		soft = { "hollow/buns", 1 },
 		things = {},
 	},
-	-- A warm hall of eggs that other people forgot. They hear who comes.
+	-- Finished: six eggs that other people forgot, and nobody can know what is in them (shared/Eggs, client/Floe).
 	g_plush_3 = {
-		room = "hollow/room_wool",
-		wall = 0xF4E6C8,
-		path = 0x8DBBEA,
+		den = true,
 		light = 0xFFC98A,
-		soft = { "plush/nest", 2.6 },
-		things = all(
-			round(15, -222, 42, 44, function(i)
-				return {
-					"plush/floe_egg",
-					scale = 0.3 + i * 7 % 5 * 0.09,
-					far = -(i % 3) * 3,
-					turn = i * 50,
-					kind = "hop",
-					tint = TINTS[i % 5 + 1],
-				}
-			end),
-			{ { "plush/floe_egg", 0, 0, -36, 0, 0.9, "hop" }, { "plush/lamp", 0, 39, -8, 0, 0.35, "swing" } }
-		),
+		soft = { "eggs/drift", 1 },
+		things = {},
 	},
 	-- Finished: the sea from below, bubbles up to four sleepers, a window over a hundred studs of deep (shared/Deep, client/Burble).
 	g_jelly_1 = {

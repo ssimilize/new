@@ -307,6 +307,40 @@ if __name__ == "__main__":
             e((0, 5, 34), (4, 40, -8), 80),
             e((-20, 6, -20), (-12, 3, -32), 50),
         ], 2, out)
+    elif what == "eggs":
+        den = data[".den"]
+        s = Scene(data)
+        for n in ("dome", "floor"):
+            s.put("eggs/" + n)
+        s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
+        for n in ("lantern", "flame"):
+            s.put("eggs/" + n, (0, 34, 2), None, 1.2)
+        s.put("eggs/chair", (0, 0, -42), turn(0, -4))
+        for i, g in enumerate(den["List"]):
+            at = (g["x"], 0, g["z"])
+            s.put("eggs/nest", at, turn(g["turn"] * 2))
+            if i in (1, 4):
+                s.put("eggs/shell", at, turn(g["turn"]))
+            else:
+                s.put(f"eggs/egg{i + 1}", at, turn(g["turn"]))
+                if i == 0:
+                    s.put("eggs/crack", at, turn(g["turn"]))
+        for i in range(6):
+            s.put(f"eggs/hatch{i + 1}", (-9 + i * 4.6, 0, 6 - (i % 2) * 2), turn(-10 + i * 6))
+        for name, x, z, a, k in den["Crumbs"]:
+            s.put(name, (x, 0, z), turn(a), k)
+        for t in den["THROWS"]:
+            s.put("eggs/drift", (t["x"], 0, t["z"]), turn(t["turn"]))
+        lights = [((0, 24, 4), (1.4, 1.05, 0.7), 74), ((0, 14, -26), (0.9, 0.75, 0.7), 40), ((0, 8, 54), (0.8, 0.75, 0.6), 50)]
+        e = lambda *a: s.shot(*a, lights, (0.5, 0.5, 0.62))
+        paste([
+            e((0, 11, 48), (0, 12, -40), 74),
+            e((-4, 10, 32), (-12, 4, -6), 74),
+            e((4, 9, -14), (0, 12, -44), 74),
+            e((0, 34, 30), (0, 0, -4), 80),
+            e((0, 5, 12), (4, 40, -16), 80),
+            e((5, 5, 20.5), (1.5, 2.6, 4), 66),
+        ], 2, out)
     elif what == "sketch":
         den = data[".den"]
         s = Scene(data)

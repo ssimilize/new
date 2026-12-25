@@ -14,7 +14,7 @@ return function(T, Content)
 			Enter = { args = T.none, rate = 1 },
 			-- As a kitten, beside one of the shy ones down there
 			Shy = { args = T.struct({ n = T.integer(1, 2) }), rate = 1 },
-			-- What goes after me now and comes out with me: a drawing in Blot's Hollow, a clean cloud in Mizzle's, a bun in Granny Bun's
+			-- What goes after me now and comes out with me: a drawing in Blot's Hollow, a clean cloud in Mizzle's, a bun in Granny Bun's, who has hatched in Uncle Floe's
 			Draw = {
 				args = T.struct({
 					kind = T.key({
@@ -28,6 +28,12 @@ return function(T, Content)
 						lamb4 = true,
 						lamb5 = true,
 						bun = true,
+						hatch1 = true,
+						hatch2 = true,
+						hatch3 = true,
+						hatch4 = true,
+						hatch5 = true,
+						hatch6 = true,
 					}),
 				}),
 				rate = 1,
