@@ -45,7 +45,7 @@ if "--multiprocessing-fork" in _sys.orig_argv:
     _th.Thread(target=_leave_with_parent, daemon=True).start()
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MAIN = os.path.normpath(os.path.join(ROOT, "..", "..", "..", ".."))
@@ -140,6 +140,70 @@ def renumber(F, count):
     return new, np.array(order), row
 
 
+# ---- the paint between the islands -------------------------------------------------------------------------------
+
+
+def half(a):
+    """Four dots become their middle."""
+    return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+
+
+def cover(uv, F, side):
+    """Which dots of a picture (rows from the top) these triangles use."""
+    im = Image.new("1", (side, side), 0)
+    draw = ImageDraw.Draw(im)
+    for t in (np.stack([uv[:, 0], 1 - uv[:, 1]], 1) * side - 0.5)[F].reshape(-1, 6).tolist():
+        draw.polygon(t, fill=1, outline=1)
+    return np.asarray(im, bool)
+
+
+def fill(im, on):
+    """Every dot that is not `on` takes the colour of the nearest one that is: what is halved after this gets no foreign colour into its edges."""
+    if on.all() or not on.any():
+        return im
+    from scipy.ndimage import distance_transform_edt
+
+    y, x = distance_transform_edt(~on, return_distances=False, return_indices=True)
+    return im[y, x]
+
+
+def filled(m):
+    """The picture of a part, filled around the triangles it has now."""
+    im = m["image"]
+    if im.shape[-1] != 3 or im.shape[0] < 16:
+        return im
+    return fill(im[::-1], cover(m["UV"], m["F"], im.shape[0]))[::-1]
+
+
+def clean(name, d):
+    """Fills the pictures of a form before anything halves them. The workshop halves too (petkit/light.py), with the filler in it, and the thinner triangles of its light copy reach over the edges of
+    the islands: where the picture of the light copy is the one of the full form, or its half, it is made again from that one, and only what the full form painted counts as paint."""
+    d, whole = dict(d), None
+    if name.endswith("_light") and os.path.exists(lines.rig(name[:-6]) + ".npz"):
+        whole = np.load(lines.rig(name[:-6]) + ".npz")
+    for p in sorted(k[:-6] for k in d if k.endswith("_image")):
+        im = d[f"{p}_image"]
+        side = im.shape[0]
+        if im.shape[-1] != 3 or side < 16:  # clear parts: panes() takes their glints without what lies around them
+            continue
+        on, big = cover(d[f"{p}_UV"], d[f"{p}_F"], side), None
+        if whole is not None and f"{p}_image" in whole.files:
+            big = whole[f"{p}_image"]
+            same = big.shape == im.shape and np.abs(big - im).max() < 0.01
+            if not same and not (big.shape[0] == 2 * side and big.shape[-1] == 3 and np.abs(half(big) - im).max() < 0.01):
+                big = None
+        if big is None:
+            d[f"{p}_image"] = fill(im[::-1], on)[::-1]
+            continue
+        both = cover(whole[f"{p}_UV"], whole[f"{p}_F"], big.shape[0])
+        both = both & (on if big.shape[0] == side else on.repeat(2, 0).repeat(2, 1))
+        big = fill(big[::-1], both)[::-1]
+        d[f"{p}_image"] = big if big.shape[0] == side else half(big)
+    if whole is not None:
+        whole.close()
+    return d
+
+
 # ---- one part --------------------------------------------------------------------------------------------------
 
 
@@ -163,7 +227,7 @@ def pack_part(d, name, most, stiff=RIGID):
     P, N, B = P @ TO.T, N @ TO.T, B.astype(int)
     im = im[::-1]
     while im.shape[0] > (MOST_GLOW if name == "volt" else most):  # four dots become their middle; the game would skip three of them
-        im = (im[::2, ::2] + im[1::2, ::2] + im[::2, 1::2] + im[1::2, 1::2]) / 4
+        im = half(im)
     width = im.shape[0]
     to = ink_of(F, n, P) if len(F) > n else {}
     if to is None:  # an ink of its own shape: packed as more shell
@@ -566,6 +630,7 @@ def far_of(rig, d):
             m["F"] = at.reshape(-1, 3)
             for k in ("P", "N", "UV", "B", "W"):
                 m[k] = m[k][use]
+            m["image"] = filled(m)  # the drawings that are gone lay beside the skin in the picture
             m = thinner.mixed(m, skin[use], None)[0] if skin.any() else thinner.thin(m, 1)[0]
             m.pop("skin", None)
         else:
@@ -615,13 +680,14 @@ def pack_form(job):
     name, far = job
     rig, d = rig_of(name)
     teeth(rig, d)
+    d = clean(name, d)
     rig, d = panes(rig, d, 160 if far else 700)
     if far:
         rig, d = far_of(rig, d)
         own = lines.rig(name.replace("_light", "_far")) + ".npz"
         if name.endswith("_light") and os.path.exists(own):
             with np.load(own) as z:
-                d.update({k: z[k] for k in z.files})
+                d.update(clean(name[:-6] + "_far", {k: z[k] for k in z.files}))
     else:
         d = fit(name, rig, d)
     own = RIGID if far else stiff(rig)  # from afar everything a line has itself stays one mesh
