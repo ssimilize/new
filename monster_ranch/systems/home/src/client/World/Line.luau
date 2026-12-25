@@ -67,7 +67,15 @@ function Line:_wear(one: any)
 	end
 end
 
+-- Whatever hangs stays on its peg: one woken on the same day but earlier in the list takes the next free one until the line is hung anew.
 function Line:_hang(index: number, id: string, new: boolean)
+	local taken = {}
+	for _, one in self.caps do
+		taken[one.index] = true
+	end
+	while taken[index] do
+		index += 1
+	end
 	local ctx = self.ctx
 	local rope, place = (index - 1) // Rules.ROPE.caps + 1, (index - 1) % Rules.ROPE.caps + 1
 	if not self.ropes[rope] then
@@ -77,7 +85,13 @@ function Line:_hang(index: number, id: string, new: boolean)
 			thing = ctx.World.Kit:Put("toon/home_line", frame, { parent = self.yard.folder }),
 		}
 	end
-	local one: any = { id = id, place = place, rope = rope, cap = ctx:Get("Caps"):Cap(id, self.yard.folder) }
+	local one: any = {
+		id = id,
+		index = index,
+		place = place,
+		rope = rope,
+		cap = ctx:Get("Caps"):Cap(id, self.yard.folder),
+	}
 	one.at = self.ropes[rope].frame * CFrame.new(Rules.peg(place))
 	one.hop = if new then self.clock else nil
 	one.stop = ctx.UI.Touch({

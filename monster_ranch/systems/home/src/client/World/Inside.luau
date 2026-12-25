@@ -153,6 +153,30 @@ local function show(thing: any, seen: number)
 	end
 end
 
+-- A thing goes back to the Kit: whole, for the Kit hands the same meshes out again.
+function Inside:Let(piece: any)
+	if self.slot and (piece == self.piece or table.find(self.veiled, piece)) then
+		veil(piece, false)
+	end
+end
+
+-- Where a house stands, with all that carries it.
+function Inside:_stands(slot: string?): string
+	local words = {}
+	for _ = 1, 40 do
+		local spot = slot and self.yard.want[slot]
+		if not spot then
+			break
+		end
+		table.insert(
+			words,
+			string.format("%g %g %g %s", spot.x or 0, spot.z or 0, spot.turn or 0, tostring(spot.at))
+		)
+		slot = spot.on
+	end
+	return table.concat(words, " ")
+end
+
 function Inside:_frame(piece: any): CFrame
 	return piece.At * CFrame.new(0, Stack.FLOOR, 0)
 end
@@ -202,6 +226,7 @@ function Inside:_open(slot: string, piece: any)
 	self.slot, self.size, self.piece, self.frame = slot, spot.size, piece, self:_frame(piece)
 	yard.open = slot
 	yard.look = 0
+	self.stood = self:_stands(slot)
 	local frame, scale = self:_frame(piece), Stack.ROOMS[spot.size + 1][1] / Stack.ROOMS[3][1]
 	local shape = Rooms.shape(spot.recipe)
 	self.kit = {
@@ -790,14 +815,18 @@ function Inside:Step(dt: number)
 		self.look -= dt
 		if self.look <= 0 then
 			self.look = LOOK
+			if self.here and not yard.walks and self:_stands(self.slot) ~= self.stood then
+				self:_leave() -- somebody has moved the house: she stands on the lawn where it was
+				return
+			end
 			self:_furnish(self.roads or {})
 			self:_sun()
 		end
 		if self.here then
 			local me = yard.me()
 			self.middle = self.middle:Lerp(self.frame.Position, 1 - math.exp(-7 * dt)) -- the picture follows to the next room
-			if yard.player.ride then
-				return -- on the pole between two rooms
+			if yard.player.ride or not me and yard.posing() then
+				return -- on the pole between two rooms, or behind the camera
 			end
 			if not me or select(2, yard:_tall()) > Rooms.guest(self.size) or self:_out(me) then
 				self:_leave()

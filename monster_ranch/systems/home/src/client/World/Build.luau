@@ -272,18 +272,28 @@ function Build:_note(entry: any)
 	self.Past(true)
 end
 
-function Build:_slot(it: any): string?
-	local slot = it.slot
+function Build:_now(slot: string?): string?
 	while slot and self.alias[slot] do
 		slot = self.alias[slot]
 	end
 	return slot
 end
 
+function Build:_slot(it: any): string?
+	return self:_now(it.slot)
+end
+
+-- Where it stood, with the name its carrier has now: that may have come back out of the bag since.
+function Build:_stood(was: any): any
+	local now = table.clone(was)
+	now.on = self:_now(was.on)
+	return now
+end
+
 local BACK: { [string]: (any, any) -> boolean } = {}
 
 function BACK.move(self: any, one: any): boolean
-	return (self:_ask("Move", with(one.was, { slot = self:_slot(one.it) })))
+	return (self:_ask("Move", with(self:_stood(one.was), { slot = self:_slot(one.it) })))
 end
 
 function BACK.size(self: any, one: any): boolean
@@ -306,7 +316,8 @@ function BACK.away(self: any, one: any): boolean
 	while one.busy do
 		task.wait()
 	end
-	local ok, answer = self:_ask("Place", with(one.was, { recipe = one.recipe, case = one.case }))
+	local ok, answer =
+		self:_ask("Place", with(self:_stood(one.was), { recipe = one.recipe, case = one.case }))
 	if ok then
 		self.alias[self:_slot(one.it) :: string] = answer.slot
 		if not one.case and one.size ~= (Things.get(one.recipe) :: any).natural then -- a suitcase keeps its sizes itself
@@ -414,6 +425,11 @@ function Build:_letGo()
 	if not it then
 		return
 	end
+	local finger = self.finger
+	if finger and finger.what == it and finger.moved and finger.pulls and not same(it.spot, finger.was) then
+		self:_note({ kind = "move", it = it, was = finger.was }) -- taken out of a finger that was still pulling it
+	end
+	self:_unbead(0)
 	self.it = nil
 	self:_unring(it)
 	it.piece.held = nil
@@ -471,6 +487,9 @@ function Build:_foot(piece: any): Vector3
 end
 
 function Build:Take(recipe: string, case: string?)
+	if not self.On() then
+		return -- the hammer is away by now: it stays in the bag
+	end
 	local yard, thing = self.yard, Things.get(recipe) :: any
 	self:_letGo()
 	local planned, step = yard:Planned(), self.step()
@@ -516,13 +535,12 @@ function Build:Take(recipe: string, case: string?)
 				self:_tell()
 			end
 			yard:Forget(piece)
-			for index, one in self.past do
-				if one.it == it then
+			for index = #self.past, 1, -1 do -- and whatever was done with it meanwhile
+				if self.past[index].it == it then
 					table.remove(self.past, index)
-					self.Past(#self.past > 0)
-					break
 				end
 			end
+			self.Past(#self.past > 0)
 			self:_say(answer)
 		end
 	end)
@@ -917,6 +935,7 @@ function Build:_down(finger: any)
 	end
 	self.finger = {
 		it = finger,
+		what = it, -- it pulls this one, whatever is chosen meanwhile
 		from = grass,
 		pulls = pulls and not tail,
 		tail = tail,
@@ -941,7 +960,9 @@ function Build:_move(finger: any)
 	end
 	mine.moved = true
 	local way = grass - mine.from
-	if mine.tail and self.it then
+	if (mine.tail or mine.pulls) and self.it ~= mine.what then
+		return
+	elseif mine.tail and self.it then
 		self:_string(grass.X, grass.Z)
 	elseif mine.pulls and self.it then
 		if (Things.get(self.it.recipe) :: any).kind ~= "work" and self:_onto(finger.At + mine.off) then
@@ -964,6 +985,8 @@ function Build:_up(finger: any)
 	end
 	self.finger = nil
 	if mine.done then
+		return
+	elseif (mine.tail or mine.pulls and finger.Moved.Magnitude >= TAP) and self.it ~= mine.what then
 		return
 	elseif mine.tail and self.it then
 		self:_strung()
@@ -1012,7 +1035,7 @@ end
 function Build:Step(dt: number)
 	if not self.On() then
 		return
-	elseif self.yard.away() then
+	elseif self.yard.away() or not self.yard.may then -- or the invitation has been taken back
 		self:Close()
 		return
 	end
@@ -1037,6 +1060,7 @@ function Build:Step(dt: number)
 	if not it then
 		return
 	elseif it.piece.gone then -- somebody else put it away
+		self:_unbead(0)
 		self:_unring(it)
 		self.it = nil
 		self:_tell()

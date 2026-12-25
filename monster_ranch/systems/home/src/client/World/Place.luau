@@ -149,6 +149,7 @@ function Place:_string()
 end
 
 function Place:_clear()
+	self:_veiled(0)
 	self.pieces.eye = nil -- he stays: one sees him from further away
 	for name, piece in self.pieces do
 		piece:Destroy()
@@ -577,6 +578,18 @@ function Place:Moved()
 	end
 end
 
+function Place:_veiled(share: number)
+	local gate = self.pieces.gate
+	if gate and (self.veil or 0) ~= share then
+		self.veil = share
+		for _, part in gate.order do
+			for _, one in part.list or {} do
+				one.part.LocalTransparencyModifier = share
+			end
+		end
+	end
+end
+
 -- When she stands on the lawn and looks across it, the lens is right under the gate: it is gone from the picture so long.
 function Place:_veil(dt: number, at: Vector3)
 	local gate, camera = self.pieces.gate, workspace.CurrentCamera
@@ -592,12 +605,8 @@ function Place:_veil(dt: number, at: Vector3)
 		return
 	end
 	now = if self.veiled ~= gate then want else now + math.clamp(want - now, -dt * 6, dt * 6)
-	self.veil, self.veiled = now, gate
-	for _, part in gate.order do
-		for _, one in part.list do
-			one.part.LocalTransparencyModifier = now
-		end
-	end
+	self.veiled = gate
+	self:_veiled(now)
 	local lamp = self.lamps.gate
 	if lamp then
 		lamp.bead.LocalTransparencyModifier = now

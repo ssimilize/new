@@ -149,6 +149,11 @@ function Wake:_run()
 	end
 end
 
+-- She wants to do something else already.
+function Wake:End()
+	self:_end()
+end
+
 function Wake:_end(lost: boolean?)
 	if not self.On then
 		return

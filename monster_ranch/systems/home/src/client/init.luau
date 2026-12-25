@@ -619,6 +619,10 @@ function Home:Build(recipe: string?)
 	local user = peek(here)
 	local yard = user and Home:Yard(user)
 	if yard then
+		local wake = yard.extras.wake
+		if wake and wake.On then
+			wake:End() -- the film of the morning is over when she takes the hammer
+		end
 		build:Open(yard, function()
 			local row = ctx.Store:Get("global.Home.sites." .. yard.site.id)
 			return if yard.own then ctx.Store:Get("profile.Home.step") or 1 else row and row.step or 1

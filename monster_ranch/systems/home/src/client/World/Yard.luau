@@ -111,6 +111,10 @@ function Yard:_stage()
 		local why = Mount and Mount:Busy()
 		return ctx.UI.Hud.Now() ~= "ranch" or (why ~= nil and why ~= "home")
 	end
+	function self.posing(): boolean -- she only takes a picture: she is still where she was
+		local Mount = ctx:Get("Mount")
+		return Mount ~= nil and Mount:Busy() == "photo"
+	end
 	function self.me(): Vector3?
 		local body = root(self)
 		return if body and not self.away() then body.Position else nil
@@ -296,8 +300,11 @@ function Yard:_drop(slot: string, seen: boolean?)
 	if not piece then
 		return
 	end
-	self.pieces[slot] = nil
+	self.pieces[slot], self.touches[slot] = nil, nil
 	self.inside[slot], self.since[slot] = nil, nil
+	if self.room then
+		self.room:Let(piece)
+	end
 	if self.player.piece == piece then
 		self.player:Free()
 		self.player.piece = nil
