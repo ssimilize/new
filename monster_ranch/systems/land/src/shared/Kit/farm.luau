@@ -17,7 +17,7 @@ local function ridge(Shape, seed: number): any
 	end
 	local earth = Shape.tube(line, function(t)
 		return 2.5 * math.sqrt(math.max(0.02, 1 - math.abs(t * 2 - 1) ^ 7))
-	end, { sides = 7, smooth = 0, cap = "flat", colour = 0x9A6238, soft = 180 })
+	end, { sides = 6, smooth = 0, cap = "flat", colour = 0x9A6238, soft = 180 })
 	earth:Warp(function(x, y, z)
 		return x, if y > 0 then y / 2.5 * hump(x, seed) else y * 0.8, z * 1.08
 	end)
@@ -69,7 +69,7 @@ local function carrot(Shape, size: number, seed: number): any
 	out:Paint(function(_, y)
 		return Shape.Colour.mix(0xF26A1B, 0xFFB057, math.clamp((y + 0.2) / 1.6, 0, 1))
 	end)
-	for i = 0, 3 do -- the green: stalks that lean apart, each ends in a fat drop
+	for i = 0, 3 do -- the green: stalks that lean apart, each a fat drop
 		local a = i * 2.39996 + seed
 		local lean, tall = 0.45 + 0.16 * i, 2.9 - 0.32 * i
 		out:Add(Shape.tube({
@@ -77,9 +77,9 @@ local function carrot(Shape, size: number, seed: number): any
 			{ cos(a) * lean * 0.6, 1.4 + tall * 0.5, sin(a) * lean * 0.6 },
 			{ cos(a) * lean * 1.9, 1.4 + tall, sin(a) * lean * 1.9 },
 		}, function(t)
-			return 0.12 + 0.36 * sin(math.clamp(t * 1.15 - 0.15, 0, 1) * math.pi) ^ 0.8
+			return 0.14 + 0.4 * sin(math.clamp(t * 1.15 - 0.15, 0, 1) * math.pi) ^ 0.8
 		end, {
-			sides = 4,
+			sides = 3,
 			smooth = 0,
 			cap = "point",
 			colour = if i % 2 == 0 then 0x3DB548 else 0x7FDC4C,
@@ -112,21 +112,29 @@ end
 local function cabbage(Shape, size: number): any
 	local out = wreath(
 		Shape,
-		6,
-		{ { 0.6, 0.6 }, { 1.7, 0.75 }, { 2.5, 1.5 }, { 2.75, 1.35 }, { 2.3, 0.35 }, { 0.5, -0.3 } },
+		5,
+		{ { 1.4, 0.7 }, { 2.5, 1.5 }, { 2.75, 1.35 }, { 2.3, 0.35 }, { 0.5, -0.3 } },
 		0x2F9E4A,
 		0xA6EA5C
 	)
 	out:Add(
-		wreath(
-			Shape,
-			5,
-			{ { 0.5, 1.3 }, { 1.3, 1.5 }, { 1.7, 2.2 }, { 1.95, 2.1 }, { 1.75, 0.9 }, { 0.6, 0.3 } },
-			0x55BE4C,
-			0xD6F58A
-		):Turn(0, 31, 0)
+		wreath(Shape, 4, { { 1.1, 1.5 }, { 1.7, 2.2 }, { 1.95, 2.1 }, { 1.75, 0.8 } }, 0x55BE4C, 0xD6F58A):Turn(
+			0,
+			31,
+			0
+		)
 	)
-	out:Add(Shape.ball(Vector3.new(2.7, 2.6, 2.7), 1):Paint(0xE2F7A0), 0, 1.75, 0)
+	out:Add(
+		Shape.lathe({ { 0, 1.32 }, { 0.85, 1.05 }, { 1.45, 0.08 } }, {
+			sides = 8,
+			soft = 180,
+			open = true,
+			colour = 0xE2F7A0,
+		}),
+		0,
+		1.75,
+		0
+	)
 	return out:Scale(size, size, size)
 end
 
