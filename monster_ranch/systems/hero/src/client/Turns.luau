@@ -15,6 +15,7 @@ Turns.__index = Turns
 
 local PURSE = { 0.001, 0.0015, 0.0025 } -- seconds a frame for all but me, by quality
 local SURE = 2 -- the nearest ones do not ask
+local LONGEST = 6 -- frames: nobody waits longer, however dear a step is on this phone; people who move three times a second are puppets
 local AGAIN = 0.5 -- seconds: who is near is asked anew
 local SLOW = 2 -- times the purse at most in long frames: at 20 pictures a second nobody shall wait three times as long
 
@@ -83,11 +84,10 @@ function Turns:Step(dt: number, walkers: { [any]: any }, quality: number, each: 
 	end
 	local rest = count - SURE
 	if rest > 0 then
-		local from, first = (self.from - 1) % rest, nil
+		local from, first, least = (self.from - 1) % rest, nil, math.ceil(rest / LONGEST)
 		for i = 0, rest - 1 do
 			local at = (from + i) % rest
-			-- One of them gets it in any case, or two large ones could keep all others waiting for ever.
-			local may = left > 0 or i == 0
+			local may = left > 0 or i < least
 			if not may and not first and list[SURE + 1 + at]:Due() then
 				first = at + 1
 			end

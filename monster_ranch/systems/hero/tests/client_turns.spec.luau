@@ -63,6 +63,15 @@ return function(t)
 			for i = 3, 6 do
 				assert(b.walkers["p" .. i].longest <= 4, i .. " waits for ever")
 			end
+			local slow = bench(20, 0.002)
+			for _ = 1, 60 do
+				slow.frame(1 / 30, 1)
+			end
+			for i = 3, 20 do
+				local longest = slow.walkers["p" .. i].longest
+				assert(longest <= 6, i .. " waits for " .. longest .. " frames on a weak phone")
+			end
+			expect(slow.turns.Full).toBe(5)
 			local few = bench(5, 0.0001)
 			for _ = 1, 10 do
 				few.frame()
