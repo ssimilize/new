@@ -277,6 +277,8 @@ function Show:Row(row)
 		if not row.sides[uid] and uid ~= self.uid then
 			self:_leave(person.fighter)
 			self.glass:Gone(person.fighter)
+			self.magic:Gone(person.fighter)
+			self.magic:_untrap(person.fighter)
 			person.fighter:Destroy()
 			self.people[uid] = nil
 		end
@@ -316,6 +318,9 @@ function Show:Row(row)
 			}
 		end
 	end
+	if self.amiss and self.phase == "wait" and row.beat >= self.beat and not row.over then
+		self:_catch()
+	end
 	if row.beat == self.beat and self.phase == "wait" and self.dressed ~= row.beat then
 		self:_dress() -- the row of this beat has come after the clash was seen to its end
 	end
@@ -326,6 +331,14 @@ function Show:Beat(event)
 	self.clashes[event.beat] = event
 	if event.beat < self.beat then
 		self.clashes[event.beat] = nil -- I came in after it
+		if event.beat == self.skipped then -- or my line stood still, and I have gone on without it
+			self.skipped = nil
+			if event.over then
+				self:_finish(event)
+			else
+				self.amiss = true -- the row that comes with it knows how things stand
+			end
+		end
 	end
 end
 
@@ -552,6 +565,23 @@ function Show:Swap(index: number): number?
 	self:_swap(me, index)
 	self:_tell()
 	return self.beat
+end
+
+-- What the server says to it. A no (two a second are enough): the one stands there again that it knows of.
+function Show:Swapped(beat: number, index: number, ok: boolean)
+	if self.beat ~= beat or self.phase ~= "wait" or not self:Side() then
+		return
+	elseif ok then
+		self.agreed = index
+		return
+	end
+	local stands = self:Side().stands
+	local there = self.agreed or stands
+	if (self.named or stands) ~= there then
+		self.named = if there ~= stands then there else nil
+		self:_swap(self.people[self.uid], there)
+		self:_tell()
+	end
 end
 
 function Show:Tap(size: number): any
@@ -1325,7 +1355,9 @@ end
 
 -- On to the next beat, as soon as this one has been seen.
 function Show:_next()
+	self.skipped = if self.beat > 0 and not self.clashes[self.beat] then self.beat else nil
 	self.beat += 1
+	self.agreed = nil
 	self.phase, self.answer, self.power, self.named = "wait", nil, nil, nil
 	self.shrunk, self.rested, self.counted, self.showing = false, false, false, nil
 	self.plans[self.beat - 1] = nil
@@ -1356,6 +1388,7 @@ function Show:_catch()
 	local row = self.row
 	self.beat = row.beat - 1
 	self:_next()
+	self.skipped, self.amiss = nil, nil
 	self.meeting = nil
 	self.magic:Clear()
 	self.glass:Clear()

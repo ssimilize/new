@@ -1106,6 +1106,8 @@ function Ring.Init(context)
 		local row = Wild:Get(args.key)
 		if not row or row.only and row.only ~= player.UserId then
 			ctx:Fail("It has gone.")
+		elseif row.way then
+			ctx:Fail("Not just now.") -- it belongs to a chord or an errand, which has its own way to end
 		elseif
 			not Mount:Near(player, row.x, row.z, Config.REACH + BigRules.SIZES[row.size + 1].studs / 2)
 		then

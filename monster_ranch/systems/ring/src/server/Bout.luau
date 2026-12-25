@@ -536,7 +536,10 @@ function Bout:Name(uid: string, beat: number, index: number): (boolean, string?)
 		return false, "Not just now."
 	end
 	member.named = if index ~= member.side.act then index else nil
-	member.go = nil
+	if member.go then
+		member.go = nil
+		self.hooks.changed(self) -- what everybody has seen of her answer does not count any more
+	end
 	return true
 end
 

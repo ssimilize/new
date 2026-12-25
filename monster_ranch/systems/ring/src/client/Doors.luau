@@ -123,10 +123,14 @@ function Doors:_welcome(row: any): boolean
 			local ok, friend = pcall(function()
 				return self.ctx.Player:IsFriendsWith(side.user)
 			end)
-			if ok and friend then
-				self.friends[side.user] = true
-				self:Fights(self.fights, self.uid)
+			if not (ok and friend) then
+				-- Roblox did not answer, or they become friends while they play: it is asked again.
+				task.wait(if ok then 60 else 4)
+				self.friends[side.user] = nil
+				return
 			end
+			self.friends[side.user] = true
+			self:Fights(self.fights, self.uid)
 		end)
 	end
 	return self.friends[side.user]

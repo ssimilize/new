@@ -136,8 +136,15 @@ local function swap(index: number)
 	if beat then
 		local id = mine:Team()[index].id
 		task.spawn(function()
-			ctx.Net:Request("Swap", { fight = mine.row.id, id = id })
-			if mine == show and mine.named == index and mine:Side().stands > 0 then
+			local ok = ctx.Net:Request("Swap", { fight = mine.row.id, id = id })
+			mine:Swapped(beat, index, ok)
+			if
+				ok
+				and mine == show
+				and mine.beat == beat
+				and mine.named == index
+				and mine:Side().stands > 0
+			then
 				tap(0) -- she hops in as a kitten, and that is the answer
 			end
 		end)

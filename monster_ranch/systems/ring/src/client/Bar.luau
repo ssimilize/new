@@ -211,7 +211,8 @@ function Bar:Refresh()
 	if not side then
 		return
 	end
-	local now = show.named or math.max(1, side.act)
+	-- The word of the server is a moment late: whoever has been called back stands there already.
+	local now = show.named or if side.stands > 0 then side.stands else math.max(1, side.act)
 	local lead = side.team[now]
 	local live = self.live
 	live.line(lead and lead.line or side.line)

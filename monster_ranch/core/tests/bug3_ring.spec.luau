@@ -702,7 +702,7 @@ return function(t)
 				-- A run in which everything is refused proves nothing.
 				expect(
 					seen.fights > 20
-						and seen.won > 5
+						and seen.won > 3 -- an ending takes five seconds since 24 December
 						and seen.lent > 10
 						and seen.left > 10
 						and seen.rounds > 5
