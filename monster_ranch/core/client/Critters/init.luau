@@ -106,7 +106,8 @@ local TIDY = 10 -- seconds between two looks at what nobody wears
 -- and use their far copy, and only so many are moved in one frame; whoever is large on the screen is always among them.
 local PUPPETS = { 4, 8, 14 }
 local LARGE = 260 -- pixels
-local POSING = 0.002 -- seconds a frame, then nobody new begins: only the two largest always do
+local POSING = { 0.001, 0.002, 0.002 } -- seconds a frame for puppets, by quality; the two largest always
+local UNSEEN = 6 -- on the lowest quality whoever nobody sees goes on every so many frames
 
 local clamp, max, min, sqrt = math.clamp, math.max, math.min, math.sqrt
 
@@ -692,14 +693,26 @@ function World:_step(dt: number)
 	local list = self.list
 	local left = PUPPETS[self.quality]
 	local all = #list
-	local till = os.clock() + POSING
+	local till = os.clock() + POSING[self.quality]
 	self.turn = if all > 0 then (self.turn or 0) % all + 1 else 0
 	for n = all, 1, -1 do
 		-- Another one begins every frame, so that nobody always comes too late. (Whoever goes in the middle of this moves
 		-- the last one to its place: that one waits a frame.)
 		local critter = list[(n + self.turn) % all + 1]
 		if critter then
-			critter:_move(dt)
+			local step = dt + (critter.owed or 0)
+			if
+				quality == 1
+				and critter.level == "off"
+				and not critter.show
+				and (critter.waits or 0) < UNSEEN - 1
+				and step < 0.2
+			then
+				critter.owed, critter.waits = step, (critter.waits or 0) + 1
+				continue
+			end
+			critter.owed, critter.waits = nil, nil
+			critter:_move(step)
 			if critter.level == "off" or critter.gone then -- gone: whoever waited for her took her away as she arrived
 				continue
 			end
