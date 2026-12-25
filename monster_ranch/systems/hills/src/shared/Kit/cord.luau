@@ -172,7 +172,8 @@ local function jelly(make: Any): Any
 	)
 	look(Shape, out, 1.4, -5, 3.9, 0.95)
 	smile(Shape, out, -6.3, 4.1, 0.55)
-	local glow = Shape.ball(3, 3):Paint(0xFFF2B0):Soft(180):Move(0, -5.2, 0)
+	-- Low and far back: beside her it must never lie behind one of the eyes.
+	local glow = Shape.ball(2.5, 3):Paint(0xFFF2B0):Soft(180):Move(0, -7, -1.3)
 	local shell = Shape.lathe(
 		{ { 0, -0.4 }, { 1.3, -0.9 }, { 3.2, -3.4 }, { 4.2, -6.4 }, { 3.7, -8.2 }, { 2, -8.8 }, { 0, -8.4 } },
 		{
