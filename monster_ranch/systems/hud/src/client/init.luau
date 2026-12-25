@@ -76,6 +76,7 @@ local Trick = require(script.Trick) :: any
 local Gift = require(script.Gift) :: any
 local Roblox = require(script.Roblox) :: any
 local Pals = require(script.Pals) :: any
+local Sides = require(script.Sides) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Fits = require(ReplicatedStorage.Systems.Hud.Fits) :: any
@@ -165,9 +166,14 @@ local function fingers(): { Rect }
 	local screen, scale, whole = layer.AbsoluteSize, scaleOf(), sizeOf()
 	local small = math.min(screen.X, screen.Y) <= 500
 	local stick = (if small then Vector2.new(130, 120) else Vector2.new(260, 260)) / scale
-	local jump, half = whole - centreOf(), (if small then 40 else 65) / scale -- Roblox does not mirror it
+	local jump, half = whole - centreOf(), (if small then 40 else 65) / scale
+	local left = Live.Untrack(ctx.Prefs.LeftHanded) == true -- then Sides has moved them to the other side
+	if left then
+		jump = Vector2.new(whole.X - jump.X, jump.Y)
+	end
+	local x = if left then whole.X - stick.X else 0
 	return {
-		Rect.new(0, whole.Y - stick.Y, stick.X, whole.Y),
+		Rect.new(x, whole.Y - stick.Y, x + stick.X, whole.Y),
 		Rect.new(jump.X - half, jump.Y - half, jump.X + half, jump.Y + half),
 	}
 end
@@ -403,7 +409,15 @@ local SAID = {
 	photo = true,
 	studio = true,
 	task = true,
+	-- the plays of design/MORE.md: her size is the game there, and each has its own way out
+	kites = true,
+	plays = true,
+	raft = true,
+	train = true,
+	warm = true,
+	care = true,
 }
+local PLAY = { kites = true, plays = true, raft = true, train = true, warm = true, care = true }
 local door: (() -> ())? = nil
 
 local function hands()
@@ -413,14 +427,15 @@ local function hands()
 	-- on the rope of the cork she may still grow: that is what it asks for
 	local grows = type(doing) == "table" and doing.kind == "cork"
 	Hud:Quiet("held", why ~= nil and (not SAID[why] or why == "task" and not grows))
-	Hud:Quiet("task", doing ~= nil and doing ~= false)
-	if quiet.task and not door then
+	local tasks = doing ~= nil and doing ~= false
+	Hud:Quiet("task", tasks or why ~= nil and PLAY[why] == true)
+	if tasks and not door then
 		door = Hud:Door(function()
 			task.spawn(function()
 				Env.kernel.Net:Request("Tasks.Leave")
 			end)
 		end)
-	elseif door and not quiet.task then
+	elseif door and not tasks then
 		door()
 		door = nil
 	end
@@ -980,7 +995,11 @@ function Hud.Init(context)
 	local Core = Players.LocalPlayer.PlayerScripts:WaitForChild("Core") :: any
 	Env, Make, Motion = require(Core.UI.Env), require(Core.UI.Make), require(Core.UI.Motion)
 	layer = Env.Layer.Hud
+	-- systems/settings keeps them; a hud alone has them, too
+	ctx.Prefs.Taps = ctx.Prefs.Taps or Live.Value(false)
+	ctx.Prefs.Gentle = ctx.Prefs.Gentle or Live.Value(false)
 	Kit.Attach(ctx)
+	ctx.Bin:Add(Sides(Players.LocalPlayer:WaitForChild("PlayerGui"), ctx.Prefs.LeftHanded, Live))
 	fit()
 	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	Live.Effect(function()

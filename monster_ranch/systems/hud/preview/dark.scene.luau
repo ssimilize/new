@@ -41,6 +41,7 @@ return function(s)
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = CFrame.new(0, 14, 34) * CFrame.Angles(0.12, 0, 0)
 		for _, row in { { "behind", 0, 120 }, { "left", -400, -20 }, { "right", 400, -20 } } do
+			Hud:Goal(nil)
 			Hud:Goal({ x = row[2], y = 0, z = row[3] })
 			go(1.2)
 			s:Shot("the goal is " .. row[1])

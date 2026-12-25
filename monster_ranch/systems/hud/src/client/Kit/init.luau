@@ -110,9 +110,9 @@ local function painted(what: () -> any, own: any?): any
 			local pixels, w, h, k = one.paint(density, pause)
 			return pixels, w, h, k or density
 		end)
-		Loom.hold(piece)
+		Loom.hold(piece, label)
 		Live.Cleanup(function()
-			Loom.drop(piece)
+			Loom.drop(piece, label)
 		end)
 		if piece.ready() then
 			if shown then
@@ -229,7 +229,8 @@ end
 
 -- Small things are not there before their cloth is: show(true) when it is painted, or when this device paints none. A page is
 -- there at once in plain colour: its words can already be read.
-local PATIENCE = 4 -- seconds; after that plain colour is better than nothing
+local PATIENCE = 4 -- seconds on the glass; after that plain colour is better than nothing. In a closed tray no time passes.
+local GLANCE = 0.5
 local function patient(art: any, small: () -> boolean, show: (painted: boolean, there: boolean) -> ())
 	local late = false
 	local function look()
@@ -237,10 +238,28 @@ local function patient(art: any, small: () -> boolean, show: (painted: boolean, 
 	end
 	art:GetPropertyChangedSignal("Visible"):Connect(look)
 	look()
+	local waited, stop = 0, nil
+	local function wait()
+		stop = Motion.after(GLANCE, function()
+			stop = nil
+			if art.Visible then
+				return
+			end
+			waited += if Loom.seen(art) then GLANCE else 0
+			if waited >= PATIENCE then
+				late = true
+				look()
+			else
+				wait()
+			end
+		end)
+	end
 	if not art.Visible then
-		Motion.after(PATIENCE, function()
-			late = true
-			look()
+		wait()
+		Live.Cleanup(function()
+			if stop then
+				stop()
+			end
 		end)
 	end
 end
@@ -297,7 +316,8 @@ end
 
 -- ─── Words ───────────────────────────────────────────────────────────────────────────
 
-local STYLES = { small = 16, body = 19, head = 24 }
+local STYLES = { small = 17, body = 19, head = 24 }
+local LEAST = 15 -- points: a child on a phone reads nothing smaller; words that need less are too long
 local HAND = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
 Kit.Font = HAND
 
@@ -360,7 +380,7 @@ function Kit.Text(props: any): any
 			TextXAlignment = ALIGN[props.Align or "center"],
 			TextYAlignment = props.Top and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
 			Children = {
-				Make("UITextSizeConstraint", { MinTextSize = 9, MaxTextSize = math.ceil(size * 1.5) }),
+				Make("UITextSizeConstraint", { MinTextSize = LEAST, MaxTextSize = math.ceil(size * 1.5) }),
 			},
 		})
 	)
@@ -393,7 +413,7 @@ function Kit.Letters(props: any): any
 	local function real(): number
 		local most = read(props.Most)
 		local wide = Letters.width(words(), tall)
-		return if most and wide > most then math.max(9, math.floor(tall * most / wide * 2) / 2) else tall
+		return if most and wide > most then math.max(11, math.floor(tall * most / wide * 2) / 2) else tall
 	end
 	local art = painted(function()
 		if not sewn() then
@@ -452,7 +472,7 @@ end
 
 -- A woven label. It is as long as its words.
 function Kit.Label(props: any): any
-	local tall = (props.Tall or 11) * Env.peek(Kit.Large)
+	local tall = (props.Tall or 12) * Env.peek(Kit.Large)
 	local high = math.max(props.Height or 0, math.ceil(tall * 1.36 + 15))
 	local lead = if props.Icon then high * 0.86 else 0
 	local pad = math.ceil(high * 0.42)
@@ -460,7 +480,7 @@ function Kit.Label(props: any): any
 	local letters = Kit.Letters({
 		Text = props.Text,
 		Raw = props.Raw,
-		Tall = props.Tall or 11,
+		Tall = props.Tall or 12,
 		Grow = true,
 		On = "tag",
 		Flat = true,
@@ -977,7 +997,7 @@ function Kit.Jar(props: any): any
 									if dark
 										then Acts.Hollow
 										elseif draw == "open" then Acts.Empty
-										else Acts.Glass,
+										else Acts.Night,
 									Shapes.raster
 								)
 							end)
@@ -1016,36 +1036,36 @@ function Kit.Jar(props: any): any
 							ZIndex = 2,
 							Children = {
 								Kit.Bead({
-									Size = math.floor(size * (if how == "free" then 0.46 else 0.7)),
+									Size = math.floor(size * (if how == "free" then 0.56 else 0.7)),
 									Free = how == "free",
 									AnchorPoint = CENTRE,
 									Position = MIDDLE,
 								}),
 								if how == "free" and size > 24
 									then Make("Frame", {
-										Name = "Wings",
+										Name = "Rays",
 										BackgroundTransparency = 1,
 										AnchorPoint = CENTRE,
 										Position = MIDDLE,
 										Size = UDim2.fromOffset(
-											math.floor(size * 0.5),
-											math.floor(size * 0.5)
+											math.floor(size * 1.3),
+											math.floor(size * 1.3)
 										),
 										ZIndex = 2,
 										Children = {
 											felt(function(): (string?, any)
-												return "fly",
+												return "rays",
 													function()
-														return keep("fly", function()
+														return keep("rays", function()
 															return Forms.icon(
-																Acts.Draw.fly,
+																Acts.Draw.rays,
 																Acts.Glow,
 																Shapes.raster
 															)
 														end)
 													end
 											end, function()
-												return math.floor(size * 0.5)
+												return math.floor(size * 1.3)
 											end, function()
 												return "can"
 											end, { Name = "Felt" }),
@@ -1474,6 +1494,11 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 	local lean, sway = 0, 0
 	local scale: any
 	local turn, held = 0, false -- Hold
+	local kept = false -- "tap, do not hold": the first tap goes down, the next one lets go
+	local function taps(): boolean
+		local Taps = Env.Prefs and Env.Prefs.Taps
+		return props.Down ~= nil and props.Up ~= nil and Taps ~= nil and Env.peek(Taps) == true
+	end
 
 	local function off(): any
 		return read(props.Off) or false
@@ -1514,7 +1539,7 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 		end
 		Env.sound(props.Sound or "press", { pitch = props.Pitch })
 		Env.buzz(if props.Heavy then "medium" else "light")
-		if props.Down then
+		if props.Down and not kept then
 			props.Down(root)
 		end
 		if props.Hold then
@@ -1537,7 +1562,8 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 		down = false
 		depth:To(0)
 		depth:Kick(-5)
-		if props.Up then
+		kept = not kept and taps()
+		if props.Up and not kept then
 			props.Up(root)
 		end
 	end
@@ -1616,7 +1642,7 @@ function Kit.Pressable(props: any, build: (any) -> (any, any)): any
 	end
 	Live.Cleanup(function()
 		hands[root], pulls[root] = nil, nil
-		if down and props.Up then
+		if (down or kept) and props.Up then
 			props.Up(root)
 		end
 	end)

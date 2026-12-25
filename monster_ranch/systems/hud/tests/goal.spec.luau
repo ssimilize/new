@@ -46,6 +46,7 @@ return function(t)
 			c:Advance(1.5)
 			local layer = c.playerGui.Hud.Layer
 			local function pointer(x, z): any
+				Hud:Goal(nil)
 				Hud:Goal({ x = x, z = z, y = 0 })
 				c:Advance(1)
 				return find(layer, "Goal")
@@ -124,6 +125,7 @@ return function(t)
 			local scale = layer:FindFirstChildOfClass("UIScale")
 			local wide = layer.AbsoluteSize.X / (scale and scale.Scale or 1)
 			for _, row in { { -500, -20 }, { 500, -20 }, { 0, 200 } } do
+				Hud:Goal(nil)
 				Hud:Goal({ x = row[1], z = row[2], y = 0 })
 				c:Advance(1)
 				local frame = find(layer, "Goal")
@@ -136,6 +138,21 @@ return function(t)
 					expect(x > wide * 0.8).toBe(true)
 				end
 			end
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("leads to one place until she is there, however often the story changes its mind", function()
+			local c, Hud, layer, pointer, root = stage()
+			local wide = layer.AbsoluteSize.X
+			expect(pointer(-500, -20).Position.X.Offset < wide * 0.3).toBe(true)
+			Hud:Goal({ x = 500, z = -20, y = 0 })
+			c:Advance(1)
+			expect(find(layer, "Goal").Position.X.Offset < wide * 0.3).toBe(true)
+			root.CFrame = t.Roblox.CFrame.new(-495, 0, -20) -- there: now the next one counts
+			Hud:Goal({ x = 500, z = -20, y = 0 })
+			root.CFrame = t.Roblox.CFrame.new(0, 0, 8)
+			c:Advance(1)
+			expect(find(layer, "Goal").Position.X.Offset > wide * 0.5).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
 

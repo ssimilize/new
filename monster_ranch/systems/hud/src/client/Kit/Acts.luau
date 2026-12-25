@@ -135,29 +135,19 @@ local function hearted(from: number, to: number, stitch: number, awake: boolean)
 	return parts
 end
 
+-- the place of a heart that is not there yet: a hole with a seam of chalk around it, and the first stitches
+local function heartless(): { any }
+	local parts = { { "blob", HEART } }
+	table.move(sewn(2, HEART, 0.84, 0, 1, 22), 1, 22, 2, parts)
+	return parts
+end
+
 local EARS = {
 	{ "poly", { -32, -8, -34, -44, -6, -28 }, 4 },
 	{ "poly", { 32, -8, 34, -44, 6, -28 }, 4 },
 }
 
 local Draw: { [string]: { any } } = {
-	-- head down, forehead first, to the right
-	ram = {
-		{
-			"union",
-			{
-				{ "disc", -18, 8, 23 },
-				{ "cap", -32, 24, -34, 40, 8 },
-				{ "cap", -6, 24, -8, 40, 8 },
-				{ "cap", -36, -2, -45, -18, 5 },
-			},
-		},
-		{ "poly", { 4, -8, -4, -38, 22, -18 }, 3 },
-		{ "disc", 22, 8, 21 },
-		part(2, "poly", { 25, -14, 36, -34, 41, -8 }, 2),
-		fine(3, "disc", 28, 7, 5.5),
-		fine(3, "line", { 17, -7, 37, 1 }, 3),
-	},
 	burst = {
 		{ "poly", Shapes.star(8, 46, 24), 2 },
 		fine(2, "poly", Shapes.star(8, 24, 12), 1),
@@ -200,28 +190,7 @@ local Draw: { [string]: { any } } = {
 		},
 		fine(3, "line", { -26, 18, 2, 7 }, 2),
 	},
-	heartopen = hearted(0.02, 0.5, 3, false),
 	heartsewn = hearted(0, 1, 2, true),
-	-- rolled up and asleep
-	curl = {
-		{ "blob", { -40, 14, -32, -10, -4, -22, 26, -14, 42, 10, 32, 30, 0, 36, -30, 32 } },
-		{
-			"union",
-			{
-				{ "disc", -18, 12, 20 },
-				{ "poly", { -34, 2, -40, -24, -18, -8 }, 3 },
-				{ "poly", { -14, -4, -2, -24, 2, 2 }, 3 },
-			},
-		},
-		fine(3, "arc", -26, 11, 5, 20, 160, 2.8),
-		fine(3, "arc", -9, 11, 5, 20, 160, 2.8),
-		part(2, "line", { 38, 18, 24, 33, 4, 33 }, 6),
-	},
-	soap = {
-		{ "disc", 0, 0, 45 },
-		fine(2, "arc", 0, 0, 34, 188, 262, 5),
-		fine(2, "disc", 25, 24, 5),
-	},
 	gap = {
 		{ "box", 0, 2, 84, 88, 4 },
 		fine(2, "disc", -10, -2, 10),
@@ -244,20 +213,179 @@ local Draw: { [string]: { any } } = {
 	waves = { { "arc", -44, 0, 44, -38, 38, 6 }, { "arc", -44, 0, 78, -30, 30, 6 } },
 	jar = {
 		{ "box", 0, 8, 66, 76, 20 },
-		fine(2, "cap", -21, -8, -21, 18, 4),
+		fine(2, "cap", -23, -12, -23, 4, 3),
 		{ "box", 0, -36, 50, 15, 4, c = 3 },
 	},
+	-- light that runs out of the glass
+	rays = {
+		{
+			"union",
+			{
+				{ "cap", -46, 8, -41, 8, 3.4 },
+				{ "cap", 41, 8, 46, 8, 3.4 },
+				{ "cap", -44, -22, -40, -19, 3.4 },
+				{ "cap", 44, -22, 40, -19, 3.4 },
+				{ "cap", -44, 38, -40, 35, 3.4 },
+				{ "cap", 44, 38, 40, 35, 3.4 },
+			},
+		},
+	},
+	-- a face with its brows drawn together, right before a bump
+	grim = {
+		{ "union", { { "disc", 0, 6, 38 }, EARS[1], EARS[2] } },
+		fine(3, "line", { -30, -12, -7, -1 }, 4.5),
+		fine(3, "line", { 30, -12, 7, -1 }, 4.5),
+		fine(3, "disc", -15, 8, 5.5),
+		fine(3, "disc", 15, 8, 5.5),
+		fine(3, "arc", 0, 34, 11, 205, 335, 4),
+	},
+	napper = {
+		{ "union", { { "disc", 0, 6, 38 }, EARS[1], EARS[2] } },
+		fine(2, "disc", 0, 21, 15),
+		fine(3, "arc", -17, 4, 9, 20, 160, 3.6),
+		fine(3, "arc", 17, 4, 9, 20, 160, 3.6),
+		fine(3, "disc", 0, 20, 4),
+	},
+	view = {
+		{ "box", 0, 0, 90, 72, 10 },
+		fine(2, "blob", { -42, 33, -42, 14, -20, 6, 10, 16, 42, 8, 42, 33 }),
+	},
+	dash = {
+		{
+			"union",
+			{
+				{ "cap", -46, -36, -34, -44, 3.4 },
+				{ "cap", 46, -36, 34, -44, 3.4 },
+				{ "cap", -46, 36, -34, 44, 3.4 },
+				{ "cap", 46, 36, 34, 44, 3.4 },
+			},
+		},
+	},
+	thought = {
+		{
+			"union",
+			{
+				{ "disc", -22, 2, 22 },
+				{ "disc", 4, -12, 26 },
+				{ "disc", 26, 4, 20 },
+				{ "disc", 6, 14, 22 },
+				{ "disc", -14, 14, 16 },
+			},
+		},
+	},
+	puffs = { { "disc", -12, 14, 20 }, { "disc", 24, -20, 28 } },
+	up = { { "poly", { 0, -46, 38, -4, 15, -4, 15, 44, -15, 44, -15, -4, -38, -4 }, 4 } },
+	tee = {
+		{
+			"union",
+			{
+				{ "poly", { -22, -22, 22, -22, 23, 44, -23, 44 }, 4 },
+				{ "cap", -18, -13, -38, 8, 10 },
+				{ "cap", 18, -13, 38, 8, 10 },
+			},
+		},
+		fine(3, "arc", 0, -23, 10, 10, 170, 3),
+		fine(2, "box", 0, 8, 44, 9, 1),
+		fine(2, "box", 0, 26, 45, 9, 1),
+	},
+	hook = {
+		{
+			"union",
+			{
+				{ "arc", 0, -37, 8, 175, 430, 3.4 },
+				{ "line", { -32, -4, 0, -24, 32, -4 }, 3.6 },
+				{ "cap", 0, -30, 0, -24, 3.4 },
+			},
+		},
+	},
+	snips = {
+		part(2, "poly", { -5, 8, -19, -46, 9, -4 }, 2),
+		part(2, "poly", { 5, 8, 19, -46, -9, -4 }, 2),
+		{
+			"union",
+			{
+				{ "arc", -17, 31, 11, 0, 360, 5.5 },
+				{ "arc", 17, 31, 11, 0, 360, 5.5 },
+				{ "cap", 2, 2, -10, 20, 5 },
+				{ "cap", -2, 2, 10, 20, 5 },
+			},
+		},
+	},
+	cloth = {
+		{ "poly", { -46, -30, 40, -34, 46, 32, -42, 36 }, 5 },
+		fine(2, "poly", { -30, -30, -18, -31, -13, 34, -25, 35 }, 1),
+		fine(2, "poly", { 6, -32, 18, -33, 24, 32, 12, 33 }, 1),
+		fine(2, "poly", { -45, -16, 41, -20, 42, -9, -44, -5 }, 1),
+		fine(2, "poly", { -43, 12, 44, 8, 45, 19, -42, 23 }, 1),
+	},
+	chair = {
+		{
+			"union",
+			{
+				{ "cap", -20, -38, -17, 12, 7 },
+				{ "cap", -17, 12, 20, 12, 7 },
+				{ "cap", -18, 14, -22, 40, 5.5 },
+				{ "cap", 20, 14, 23, 40, 5.5 },
+			},
+		},
+	},
+	handglass = {
+		{ "union", { { "disc", 0, -12, 36 }, { "cap", 0, 22, 0, 43, 7 } } },
+		part(2, "disc", 0, -12, 27),
+	},
+	apple = {
+		{ "union", { { "disc", -11, 6, 25 }, { "disc", 11, 6, 25 }, { "disc", 0, 18, 22 } } },
+		fine(3, "cap", 0, -14, 5, -32, 4),
+		fine(2, "disc", -17, -2, 6),
+	},
+	trough = {
+		{ "poly", { -46, -12, 46, -12, 34, 34, -34, 34 }, 7 },
+		fine(2, "box", 0, 8, 56, 7, 3),
+	},
+	heap = {
+		{
+			"union",
+			{
+				{ "disc", -24, 6, 14 },
+				{ "disc", 24, 6, 14 },
+				{ "disc", 0, 0, 17 },
+				{ "disc", -12, -4, 12 },
+				{ "disc", 13, -5, 12 },
+			},
+		},
+		fine(2, "disc", -20, 1, 3),
+		fine(2, "disc", 4, -7, 3),
+		fine(2, "disc", 24, 1, 3),
+	},
+	sprout = {
+		{
+			"union",
+			{
+				{ "cap", 0, 46, 0, -4, 4.5 },
+				{ "blob", { 0, 32, -10, 12, -40, 4, -44, 18, -26, 34 } },
+				{ "blob", { 0, 26, 10, 8, 40, 0, 44, 14, 26, 28 } },
+			},
+		},
+	},
+	bloom = {
+		{
+			"union",
+			{
+				{ "disc", 0, -26, 17 },
+				{ "disc", 25, -8, 17 },
+				{ "disc", 15, 21, 17 },
+				{ "disc", -15, 21, 17 },
+				{ "disc", -25, -8, 17 },
+			},
+		},
+		part(2, "disc", 0, 0, 14),
+	},
+	arrive = { { "poly", { -26, -22, 26, -22, 0, 26 }, 4 } },
+	heartgap = heartless(),
 	open = {
 		{ "box", 0, 10, 66, 74, 20 },
 		fine(2, "cap", -21, -6, -21, 20, 4),
 		{ "box", 22, -39, 50, 13, 4, 24, c = 3 },
-	},
-	fly = {
-		part(2, "blob", { 0, -4, -26, -34, -44, -20, -32, 0 }),
-		part(2, "blob", { 0, -4, 26, -34, 44, -20, 32, 0 }),
-		{ "disc", 0, 8, 26 },
-		fine(3, "disc", -9, 4, 4),
-		fine(3, "disc", 9, 4, 4),
 	},
 	child = {
 		fine(3, "cap", -9, 28, -9, 44, 5),
@@ -435,11 +563,6 @@ local Draw: { [string]: { any } } = {
 			{ -38, -14, -22, -30, -4, -14, 14, -32, 38, -20, 38, -12, 16, -20, -2, -4, -20, -18, -38, -4 }
 		),
 	},
-	glass = {
-		{ "box", 0, 42, 44, 11, 5 },
-		{ "disc", 0, -4, 40 },
-		part(2, "disc", 0, -4, 31),
-	},
 	star = { { "poly", Shapes.star(4, 46, 15), 3 } },
 	-- a ball with an arrow round it
 	spin = {
@@ -492,16 +615,22 @@ local function ease(u: number): number
 end
 
 local ROSE = { rgb(255, 92, 140), rgb(255, 214, 222), rgb(112, 16, 62) }
-local LINEN = { rgb(252, 236, 214), rgb(240, 204, 200), rgb(214, 62, 112) }
+local VIEW = { rgb(150, 218, 255), rgb(110, 206, 110), INK }
 local STEEL = { rgb(176, 200, 222), rgb(255, 255, 255), INK }
 
 local Scenes: { [string]: any } = {
-	-- a heart of its own, half sewn: somebody could become a friend
+	-- the place where a heart may be sewn in: somebody could become a friend
 	wish = {
 		seconds = 1.6,
 		still = 0.1,
 		layers = {
-			{ draw = "heartopen", colours = LINEN, x = 0, y = 0, size = 1 },
+			{
+				draw = "heartgap",
+				colours = { rgb(96, 70, 112), rgb(236, 220, 240), INK },
+				x = 0,
+				y = 0,
+				size = 1,
+			},
 			{ draw = "needle", colours = STEEL, x = 17, y = 27, size = 0.6 },
 		},
 		move = function(u: number, layer: any)
@@ -640,15 +769,15 @@ local Scenes: { [string]: any } = {
 		seconds = 1.2,
 		still = 0.3,
 		layers = {
-			{ draw = "seam", colours = PAPER, x = 0, y = 42, size = 0.8 },
-			{ draw = "pup", colours = SUN, x = 0, y = 12, size = 0.68 },
-			{ draw = "hop", colours = PAPER, x = 0, y = 46, size = 0.62 },
+			{ draw = "seam", colours = PAPER, x = -10, y = 42, size = 0.7 },
+			{ draw = "pup", colours = SUN, x = -10, y = 10, size = 0.7 },
+			{ draw = "up", colours = PAPER, x = 33, y = 0, size = 0.5 },
 		},
 		move = function(u: number, layer: any)
 			local up = if u < 0.6 then sin(u / 0.6 * pi) else 0
 			layer(1, 0, 0)
-			layer(2, 0, -up * 25, 0, if u > 0.6 and u < 0.72 then 0.92 else 1)
-			layer(3, 0, -16 * up, 0, 1, up < 0.4)
+			layer(2, 0, -up * 22, 0, if u > 0.6 and u < 0.72 then 0.92 else 1)
+			layer(3, 0, -10 * up)
 		end,
 	},
 	rainbow = {
@@ -699,15 +828,21 @@ local Scenes: { [string]: any } = {
 		still = 0.25,
 		layers = {
 			{
-				draw = "glass",
-				colours = { rgb(255, 190, 48), rgb(196, 240, 250), INK },
+				draw = "handglass",
+				colours = { rgb(255, 120, 160), rgb(196, 240, 250), INK },
 				x = 0,
 				y = 0,
-				size = 0.98,
+				size = 1,
 			},
-			{ draw = "child", colours = CHILD, x = 0, y = 0, size = 0.58 },
-			{ draw = "star", colours = FLASH, x = 34, y = -30, size = 0.4 },
-			{ draw = "star", colours = FLASH, x = -36, y = 14, size = 0.28 },
+			{
+				draw = "mop",
+				colours = { rgb(120, 70, 40), rgb(255, 205, 165), INK },
+				x = 0,
+				y = -11,
+				size = 0.42,
+			},
+			{ draw = "star", colours = FLASH, x = 37, y = -34, size = 0.36 },
+			{ draw = "star", colours = FLASH, x = -36, y = 22, size = 0.28 },
 		},
 		move = function(u: number, layer: any)
 			layer(1, 0, 0)
@@ -716,17 +851,168 @@ local Scenes: { [string]: any } = {
 			layer(4, 0, 0, 0, 0.6 + 0.4 * wave(u + 0.75))
 		end,
 	},
-	-- a cup that is turned over
+	-- turn a thing round
 	turn = {
 		seconds = 1.8,
-		still = 0.55,
+		still = 0,
 		layers = {
 			{ draw = "spin", colours = PAPER, x = 0, y = 0, size = 1 },
-			{ draw = "brick", colours = SUN, x = 0, y = 0, size = 0.44 },
+			{ draw = "chair", colours = SUN, x = 0, y = 0, size = 0.5 },
 		},
 		move = function(u: number, layer: any)
-			layer(1, 0, 0, 90 * ease(u / 0.7) - 60)
-			layer(2, 0, 0, 180 * ease(u / 0.7) - 60)
+			local k = ease(u / 0.7)
+			layer(1, 0, 0, 90 * k)
+			layer(2, 0, 0, 90 * k, 1, u > 0.94)
+		end,
+	},
+	hanger = {
+		seconds = 1.8,
+		still = 0,
+		layers = {
+			{
+				draw = "hook",
+				colours = { rgb(190, 120, 66), rgb(255, 255, 255), INK },
+				x = 0,
+				y = 0,
+				size = 1,
+			},
+			{
+				draw = "tee",
+				colours = { rgb(76, 148, 250), rgb(255, 250, 236), INK },
+				x = 0,
+				y = 10,
+				size = 0.84,
+			},
+		},
+		move = function(u: number, layer: any)
+			local w = sin(u * 2 * pi)
+			layer(1, 0, 0, w * 5)
+			layer(2, -w * 2, 0, w * 5)
+		end,
+	},
+	-- cloth, and the scissors that cut it
+	fabric = {
+		seconds = 1.6,
+		still = 0,
+		layers = {
+			{
+				draw = "cloth",
+				colours = { rgb(255, 120, 160), rgb(255, 238, 240), INK },
+				x = -6,
+				y = 14,
+				size = 0.86,
+			},
+			{
+				draw = "snips",
+				colours = { rgb(76, 148, 250), rgb(226, 234, 242), INK },
+				x = 22,
+				y = -18,
+				size = 0.62,
+			},
+		},
+		move = function(u: number, layer: any)
+			layer(1, 0, 0)
+			layer(2, -5 * wave(u), 5 * wave(u), -128 + 10 * sin(u * 4 * pi))
+		end,
+	},
+	-- food flies into its mouth
+	feed = {
+		seconds = 1.4,
+		still = 0.2,
+		layers = {
+			{ draw = "singer", colours = MINT, x = -10, y = 8, size = 0.84 },
+			{
+				draw = "apple",
+				colours = { rgb(236, 56, 60), rgb(255, 200, 190), rgb(74, 30, 34) },
+				x = 32,
+				y = -30,
+				size = 0.42,
+			},
+		},
+		move = function(u: number, layer: any)
+			local t = ease((u - 0.2) / 0.5)
+			layer(1, 0, 0, 0, if u > 0.7 and u < 0.85 then 1.06 else 1)
+			layer(2, -40 * t, 54 * t - 12 * sin(t * pi), -60 * t, 1 - 0.5 * t, u > 0.7)
+		end,
+	},
+	-- the two ways a camera can be: the picture stands, or it is thrown about
+	calm = {
+		seconds = 3,
+		still = 0,
+		layers = {
+			{ draw = "view", colours = VIEW, x = 0, y = 0, size = 1 },
+			{ draw = "pup", colours = SUN, x = 0, y = 4, size = 0.56 },
+		},
+		move = function(u: number, layer: any)
+			layer(1, 0, 0)
+			layer(2, 0, -2 * wave(u))
+		end,
+	},
+	wild = {
+		seconds = 0.9,
+		still = 0.2,
+		layers = {
+			{ draw = "view", colours = VIEW, x = 0, y = 0, size = 0.86 },
+			{ draw = "pup", colours = SUN, x = 0, y = 2, size = 0.62 },
+			{ draw = "dash", colours = PAPER, x = 0, y = 0, size = 1 },
+		},
+		move = function(u: number, layer: any)
+			local w = sin(u * 2 * pi)
+			layer(1, w * 4, -w * 3, w * 13)
+			layer(2, w * 8, -math.abs(w) * 10, w * 24)
+			layer(3, 0, 0, 0, 1, u > 0.5)
+		end,
+	},
+	-- a full bowl for somebody hungry
+	bowl = {
+		seconds = 1.4,
+		still = 0,
+		layers = {
+			{ draw = "purr", colours = SUN, x = 0, y = -16, size = 0.66 },
+			{
+				draw = "heap",
+				colours = { rgb(190, 110, 60), rgb(240, 180, 120), INK },
+				x = 0,
+				y = 14,
+				size = 0.74,
+			},
+			{
+				draw = "trough",
+				colours = { rgb(76, 148, 250), rgb(210, 230, 255), INK },
+				x = 0,
+				y = 28,
+				size = 0.86,
+			},
+		},
+		move = function(u: number, layer: any)
+			layer(1, 0, 6 * wave(u * 2))
+			layer(2, 0, 0)
+			layer(3, 0, 0)
+		end,
+	},
+	leaf = {
+		seconds = 2,
+		still = 0.5,
+		layers = {
+			{
+				draw = "sprout",
+				colours = { rgb(84, 204, 96), rgb(205, 250, 200), INK },
+				x = 0,
+				y = 6,
+				size = 0.88,
+			},
+			{
+				draw = "bloom",
+				colours = { rgb(255, 120, 170), rgb(255, 214, 64), INK },
+				x = 0,
+				y = -17,
+				size = 0.62,
+			},
+		},
+		move = function(u: number, layer: any)
+			local up = math.min(ease(u / 0.35), 1 - ease((u - 0.9) / 0.1))
+			layer(1, 0, 0, sin(u * 2 * pi) * 3)
+			layer(2, 0, (1 - up) * 10, up * 40, 0.25 + 0.75 * up)
 		end,
 	},
 	-- one more on top
@@ -745,20 +1031,20 @@ local Scenes: { [string]: any } = {
 			layer(3, 0, -26 * (1 - down), 10 * (1 - down), 1, u > 0.95)
 		end,
 	},
-	-- come, let us fight: they draw back and knock heads
+	-- come, let us fight: forehead to forehead
 	fight = {
 		seconds = 1.5,
 		still = 0.62,
 		layers = {
-			{ draw = "ram", colours = MINT, x = -26, y = 14, size = 0.7 },
-			{ draw = "ram", colours = SUN, x = 26, y = 14, size = 0.7, flip = true },
-			{ draw = "burst", colours = FLASH, x = 0, y = -27, size = 0.52 },
+			{ draw = "grim", colours = MINT, x = -25, y = 14, size = 0.68 },
+			{ draw = "grim", colours = SUN, x = 25, y = 14, size = 0.68 },
+			{ draw = "burst", colours = FLASH, x = 0, y = -27, size = 0.5 },
 		},
 		move = function(u: number, layer: any)
 			local back = if u < 0.5 then ease(u / 0.5) elseif u < 0.6 then 1 - (u - 0.5) / 0.1 else 0
 			local shake = if u > 0.6 and u < 0.85 then sin(u * 90) * 1.5 * (0.85 - u) / 0.25 else 0
-			layer(1, -back * 9 + shake, 0, -back * 7)
-			layer(2, back * 9 + shake, 0, back * 7)
+			layer(1, -back * 6 + shake, 0, 12 - back * 20)
+			layer(2, back * 6 + shake, 0, back * 20 - 12)
 			local pop = if u < 0.58
 				then 0
 				elseif u < 0.68 then (u - 0.58) / 0.1 * 1.15
@@ -780,20 +1066,22 @@ local Scenes: { [string]: any } = {
 			layer(2, w * 9, math.abs(w) * 2, w * 5)
 		end,
 	},
-	-- somebody asleep in a soap bubble
+	-- what does this one dream of?
 	dream = {
-		seconds = 2,
-		still = 0.25,
+		seconds = 2.4,
+		still = 0.15,
 		layers = {
-			{ draw = "soap", colours = GLASS, x = 0, y = 0, size = 1 },
-			{ draw = "curl", colours = LILAC, x = 0, y = 6, size = 0.62 },
-			{ draw = "zed", colours = PAPER, x = 14, y = -21, size = 0.3 },
+			{ draw = "napper", colours = LILAC, x = -20, y = 23, size = 0.6 },
+			{ draw = "puffs", colours = PAPER, x = 0, y = -4, size = 0.16 },
+			{ draw = "thought", colours = PAPER, x = 17, y = -20, size = 0.74 },
+			{ draw = "pup", colours = SUN, x = 18, y = -19, size = 0.38 },
 		},
 		move = function(u: number, layer: any)
-			local w = sin(u * 2 * pi)
-			layer(1, 0, w * 2, 0, 1 + 0.02 * w)
-			layer(2, 0, w * 2, 0, 1 + 0.05 * wave(u))
-			layer(3, u * 5, w * 2 - u * 5, 0, 0.7 + 0.4 * u, u > 0.9)
+			local w = wave(u)
+			layer(1, 0, 0, 0, 1 + 0.04 * w)
+			layer(2, 0, 0)
+			layer(3, 0, 0, 0, 1 + 0.03 * w)
+			layer(4, sin(u * 2 * pi) * 5, -math.abs(sin(u * 4 * pi)) * 5, sin(u * 2 * pi) * 12)
 		end,
 	},
 	-- two eyes peep through a curtain
@@ -843,45 +1131,51 @@ local Scenes: { [string]: any } = {
 			layer(2, 0, 0)
 		end,
 	},
-	-- it hops, and one of chalk hops the same again
+	-- it hops, and its echo hops after it, twice
 	twin = {
 		seconds = 1.8,
 		still = 0.18,
 		layers = {
-			{ draw = "pup", colours = MINT, x = -20, y = 11, size = 0.64 },
-			{ draw = "pup", colours = MINT, x = 22, y = 11, size = 0.64, state = "chalk" },
-			{ draw = "hop", colours = PAPER, x = -20, y = -30, size = 0.36 },
-			{ draw = "hop", colours = PAPER, x = 22, y = -30, size = 0.36, state = "chalk" },
+			{
+				draw = "pup",
+				colours = { rgb(206, 240, 232), rgb(232, 250, 244), rgb(150, 138, 164) },
+				x = 27,
+				y = 11,
+				size = 0.5,
+			},
+			{
+				draw = "pup",
+				colours = { rgb(142, 226, 208), rgb(220, 250, 238), rgb(98, 82, 116) },
+				x = 4,
+				y = 10,
+				size = 0.56,
+			},
+			{ draw = "pup", colours = MINT, x = -22, y = 9, size = 0.64 },
 		},
 		move = function(u: number, layer: any)
-			local a = if u < 0.36 then sin(u / 0.36 * pi) else 0
-			local b = if u > 0.42 and u < 0.78 then sin((u - 0.42) / 0.36 * pi) else 0
-			layer(1, 0, -a * 13)
-			layer(2, 0, -b * 13)
-			layer(3, 0, 0, 0, 1, a < 0.3)
-			layer(4, 0, 0, 0, 1, b < 0.3 and u ~= 0.18)
+			for n = 1, 3 do
+				local from = (3 - n) * 0.2
+				layer(n, 0, -(if u > from and u < from + 0.36 then sin((u - from) / 0.36 * pi) else 0) * 16)
+			end
 		end,
 	},
-	-- over there in one leap
+	-- from here to over there
 	leap = {
 		seconds = 1.6,
 		still = 0.42,
 		layers = {
 			{ draw = "hop", colours = PAPER, x = 0, y = 3, size = 1 },
-			{ draw = "seam", colours = PAPER, x = -32, y = 40, size = 0.32 },
-			{ draw = "seam", colours = PAPER, x = 32, y = 40, size = 0.32 },
-			{ draw = "pup", colours = SUN, x = 0, y = 16, size = 0.56 },
+			{ draw = "arrive", colours = PAPER, x = 35, y = 17, size = 0.3 },
+			{ draw = "seam", colours = MINT, x = -31, y = 40, size = 0.38 },
+			{ draw = "seam", colours = MINT, x = 31, y = 40, size = 0.38 },
+			{ draw = "pup", colours = SUN, x = 0, y = 12, size = 0.6 },
 		},
 		move = function(u: number, layer: any)
 			local t = ease(math.clamp((u - 0.12) / 0.6, 0, 1))
-			layer(
-				4,
-				-32 + 64 * t,
-				-44 * sin(t * pi) + (if t <= 0 or t >= 1 then 1 else 0),
-				(t - 0.5) * 30,
-				1,
-				u > 0.96
-			)
+			for n = 1, 4 do
+				layer(n, 0, 0)
+			end
+			layer(5, -32 + 64 * t, -38 * sin(t * pi), (t - 0.5) * 30, 1, u > 0.96)
 		end,
 	},
 	zed = {
@@ -932,69 +1226,6 @@ local Plain: { [string]: any } = {
 		fine(2, "cap", -34, -39, -41, -46, 2.2),
 		fine(2, "cap", -17, -42, -13, -50, 2.2),
 	},
-	-- a roll, and what hangs from it
-	-- a cut piece of checked cloth, and the needle in it
-	fabric = {
-		{
-			"poly",
-			{
-				-40,
-				-26,
-				-30,
-				-34,
-				-20,
-				-26,
-				-10,
-				-34,
-				0,
-				-26,
-				10,
-				-34,
-				20,
-				-26,
-				30,
-				-34,
-				38,
-				-26,
-				30,
-				-14,
-				38,
-				-2,
-				30,
-				10,
-				38,
-				22,
-				30,
-				34,
-				20,
-				42,
-				10,
-				34,
-				0,
-				42,
-				-10,
-				34,
-				-20,
-				42,
-				-30,
-				34,
-				-40,
-				26,
-				-32,
-				14,
-				-40,
-				2,
-				-32,
-				-12,
-			},
-			1,
-		},
-		fine(2, "box", -13, 4, 9, 64, 1),
-		fine(2, "box", 13, 4, 9, 64, 1),
-		fine(2, "box", 0, -10, 60, 9, 1),
-		fine(2, "box", 0, 16, 60, 9, 1),
-		{ "cap", 0, 8, 38, -40, 4.5, c = 2 },
-	},
 	wings = {
 		{
 			"union",
@@ -1016,16 +1247,6 @@ local Plain: { [string]: any } = {
 		},
 		fine(2, "cap", -14, 0, -38, -28, 3),
 		fine(2, "cap", 14, 0, 38, -28, 3),
-	},
-	-- a dress on it: that is where clothes are
-	hanger = {
-		{ "arc", 1, -37, 9, 170, 420, 3.4 },
-		{
-			"poly",
-			{ 0, -28, 24, -14, 38, 4, 22, 12, 18, 4, 28, 42, -28, 42, -18, 4, -22, 12, -38, 4, -24, -14 },
-			4,
-		},
-		part(2, "box", 0, 12, 38, 9, 2),
 	},
 	lasso = {
 		{ "line", { 10, 10, 20, 26, 6, 38, -16, 34, -36, 44 }, 5.5 },
@@ -1096,6 +1317,7 @@ local Plain: { [string]: any } = {
 		fine(2, "blob", { 2, -6, 12, 8, 9, 20, 0, 24, -10, 20, -11, 8 }),
 	},
 }
+Plain.lefthand = mirror(Plain.hand)
 
 return {
 	Draw = Draw,
@@ -1105,6 +1327,7 @@ return {
 	Child = CHILD,
 	Glass = GLASS,
 	Glow = FLASH,
+	Night = { rgb(50, 62, 146), rgb(150, 170, 240), INK },
 	Empty = { rgb(232, 240, 238), rgb(255, 255, 255), rgb(92, 92, 118) },
 	Hollow = { rgb(74, 42, 88), rgb(120, 84, 134), rgb(34, 14, 44) },
 	Paper = PAPER,

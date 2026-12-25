@@ -48,7 +48,7 @@ return function(env: any): any
 		local strip = assert(STRIPS[props.Stuff], "Hud: no trick of " .. tostring(props.Stuff))
 		local high = props.High or BIG
 		local children, x = {}, 0
-		local act: string?, spark: any = nil, nil
+		local act: string?, spark: any, sign: any = nil, nil, nil
 		for i, one in strip do
 			local side
 			if ACTS[one] then
@@ -61,6 +61,19 @@ return function(env: any): any
 					Position = UDim2.new(0, x + side / 2, 0.3, 0),
 					ZIndex = 3,
 				})
+				sign = Kit.Icon(
+					if one == "same" then "equal" else "crown",
+					{ -- what came of it: as strong as you; or this one won
+						Name = "Sign",
+						Size = math.floor(high * (if one == "same" then 0.4 else 0.36)),
+						On = "page",
+						AnchorPoint = CENTRE,
+						Position = if one == "same"
+							then UDim2.new(0, x + side / 2, 0.16, 0)
+							else UDim2.new(0, x - high * 0.45, 0.12, 0),
+						ZIndex = 3,
+					}
+				)
 				children[i] = spark
 			elseif type(one) == "string" then
 				side = high * 0.7
@@ -89,6 +102,7 @@ return function(env: any): any
 			x += side + high * 0.08
 		end
 		if act then
+			table.insert(children, sign)
 			local left, right = children[1], children[3]
 			local a, b = left.Position, right.Position
 			-- u: the way of one turn, 0 to 1. They draw back, meet, and then one sees who gives way.
@@ -97,7 +111,8 @@ return function(env: any): any
 				local after = math.clamp((u - 0.45) / 0.2, 0, 1)
 				local home = math.clamp((u - 0.9) / 0.1, 0, 1)
 				local lean = after * (1 - home)
-				spark.Visible = u > 0.43 and u < 0.75
+				spark.Visible = u > 0.43 and u < 0.66
+				sign.Visible = not spark.Visible and u > 0.6
 				if act == "same" then
 					local bump = math.sin(math.clamp((u - 0.4) / 0.3, 0, 1) * math.pi) * 0.1
 					left.Position = a + UDim2.fromOffset(high * (bump - back), 0)
@@ -110,7 +125,7 @@ return function(env: any): any
 					right.Rotation = lean * 74
 				end
 			end
-			pose(0.56)
+			pose(0.8)
 			Live.Effect(function()
 				if Env.moving() then
 					local time = 0
@@ -120,7 +135,7 @@ return function(env: any): any
 						return true
 					end))
 				else
-					pose(0.56)
+					pose(0.8)
 				end
 			end)
 		end

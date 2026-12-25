@@ -1,7 +1,7 @@
 --[[
 	Settings, server: keeps what the player changed.
 
-	Save      music, effects (0 to 1), buzz, motion, left (yes or no), quality (0 = by itself, 1 to 3), language.
+	Save      music, effects (0 to 1), buzz, motion, left, taps, gentle (yes or no), quality (0 = by itself, 1 to 3), language.
 	          A key that is missing was never changed: the device decides.
 	Actions   Set
 ]]

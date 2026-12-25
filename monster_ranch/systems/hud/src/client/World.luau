@@ -382,6 +382,7 @@ return function(ctx: any, Kit: any, tools: any): any
 	local goal: any = nil -- { x, z, y? }
 	local arrow: any = nil -- { frame, destroy, turn }, only while the goal is out of sight
 	local HERE, SAME = 30, 40 -- studs: she is there; a pin so near the goal shows the way itself
+	local since, KEEP = 0, 25 -- seconds
 	local HALF = 26 -- of the pointer with its arrow
 
 	local function make(): any
@@ -529,9 +530,23 @@ return function(ctx: any, Kit: any, tools: any): any
 		end
 	end
 
-	-- The next thing of the story, or nil.
+	-- The next thing of the story, or nil. The story changes its mind while she walks (a nearer one, an egg at home): she goes on
+	-- being led to the same place until she is there, or it goes, or KEEP seconds are over.
 	function World.Goal(next: any?)
 		assert(next == nil or next.x and next.z, "Hud:Goal needs a place")
+		local at, here = os.clock(), me()
+		if goal and next then
+			local same = away(ground(goal), next) < SAME
+			local there = here and away(here, goal) < HERE
+			if not same and not there and at - since < KEEP then
+				return
+			end
+			if not same then
+				since = at
+			end
+		else
+			since = at
+		end
 		goal = next
 		World.follow()
 	end

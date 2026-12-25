@@ -157,15 +157,13 @@ function Hud.Init(context)
 	if ctx:HasSystem("Big") then
 		ctx.Bus:Subscribe("Big.Sized", grew)
 	end
+	-- in PlayerAdded she is not one of ctx:Players() yet, and nobody would tell her whom she does not see
+	ctx.Bus:Subscribe("Kernel.PlayerReady", tell)
 	ctx.Net:Handle("Hide", hide)
 	ctx.Net:Handle("Show", show)
 	ctx.Net:Handle("Blocked", block)
 	pals = Pals.new(ctx, Hud)
 	pals:Start()
-end
-
-function Hud.PlayerAdded()
-	tell()
 end
 
 function Hud.PlayerRemoving(player)

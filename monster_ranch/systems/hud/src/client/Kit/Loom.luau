@@ -4,7 +4,9 @@
 
 		Loom.get(key, paint) -> piece       paint(pause) -> pixels, width, height, pixels a point; the same key is the same piece
 		    piece.ready()   Live: painted   piece.content   piece.size (pixels)   piece.k (pixels a point)
-		Loom.hold(piece), Loom.drop(piece)  as long as somebody holds a piece it stays; after that while there is room
+		Loom.hold(piece, label?), Loom.drop(piece, label?)  as long as somebody holds a piece it stays; after that while there is
+		                                    room. What a label on the glass waits for is painted before what nobody can see yet.
+		Loom.seen(label) -> boolean         all around it is visible and it lies on the screen (the label itself may be hidden)
 		Loom.step()                         one frame's share, out of the purse of all who load (core/client/Cover)
 		Loom.On                             false when this device gives no pictures: then everything is plain colour
 		Loom.waiting() -> number            Loom.bytes() -> number
@@ -62,7 +64,15 @@ end
 function Loom.get(key: string, paint: any): any
 	local piece = pieces[key]
 	if not piece then
-		piece = { key = key, paint = paint, held = 0, last = 0, bytes = 0, ready = Live.Value(false) }
+		piece = {
+			key = key,
+			paint = paint,
+			held = 0,
+			last = 0,
+			bytes = 0,
+			ready = Live.Value(false),
+			labels = {},
+		}
 		piece.quick = string.find(key, "^word") ~= nil
 			or string.find(key, "^ribbon") ~= nil
 			or string.find(key, "^cross") ~= nil
@@ -72,14 +82,62 @@ function Loom.get(key: string, paint: any): any
 	return piece
 end
 
-function Loom.hold(piece: any)
+function Loom.hold(piece: any, label: any?)
 	piece.held += 1
+	if label then
+		piece.labels[label] = true
+	end
 end
 
-function Loom.drop(piece: any)
+function Loom.drop(piece: any, label: any?)
+	if label then
+		piece.labels[label] = nil
+	end
 	clock += 1
 	piece.held -= 1
 	piece.last = clock
+end
+
+function Loom.seen(label: any): boolean
+	local around = label.Parent
+	local first = around
+	while around do
+		if around:IsA("LayerCollector") then
+			if not around.Enabled then
+				return false
+			end
+			if not first:IsA("GuiObject") then
+				return true
+			end
+			local at, size, all = first.AbsolutePosition, first.AbsoluteSize, around.AbsoluteSize
+			return at.X < all.X and at.Y < all.Y and at.X + size.X > 0 and at.Y + size.Y > 0
+		elseif around:IsA("GuiObject") and not around.Visible then
+			return false
+		end
+		around = around.Parent
+	end
+	return false
+end
+
+-- What is on the glass comes first, and there a word, a cross or an icon before the cloth of a page.
+local function choose(): number
+	local best, most = 1, -1
+	for i, piece in queue do
+		local worth = if piece.quick then 1 else 0
+		for label in piece.labels do
+			if Loom.seen(label) then
+				worth += 2
+				break
+			end
+		end
+		if worth > most then
+			best, most = i, worth
+			if worth == 3 then
+				break
+			end
+		end
+	end
+	return best
 end
 
 local function finish(piece: any, pixels: buffer, width: number, height: number, density: number)
@@ -115,14 +173,7 @@ function Loom.step()
 	end
 	repeat
 		if not now then
-			local first = 1
-			for i, piece in queue do -- a word, a cross or an icon does not wait for the cloth of a page
-				if piece.quick then
-					first = i
-					break
-				end
-			end
-			now = table.remove(queue, first)
+			now = table.remove(queue, choose())
 			local piece = now
 			if piece and Loom.On and piece.held > 0 then
 				thread = coroutine.create(function()

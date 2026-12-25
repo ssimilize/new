@@ -114,6 +114,11 @@ end
 
 function Settings.Init(context)
 	ctx = context
+	-- Two wishes any system may read (Prefs.X and Prefs.X()); each asks for them where it holds or waits:
+	--   Taps     true: a first tap begins what others hold, a second one ends it
+	--   Gentle   true: where she plays alone, windows of time are wider
+	ctx.Prefs.Taps = ctx.Prefs.Taps or Live.Value(false)
+	ctx.Prefs.Gentle = ctx.Prefs.Gentle or Live.Value(false)
 end
 
 function Settings.Start()

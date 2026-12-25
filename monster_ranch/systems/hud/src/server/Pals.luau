@@ -367,9 +367,9 @@ function Pals:_yes(me: Any, args: Any): Any
 	if not caller or not self:Are(me, caller) then
 		ctx:Fail("Nobody is there.")
 	end
-	local fine = self:_rested(me) and self:_heard(me, caller)
+	-- one yes for each call she got: that is limit enough, and it must not be swallowed because she has just called somebody
+	local fine = self:_heard(me, caller)
 	if fine then
-		self:_spend(me)
 		self:_card(me, caller, "yes")
 	end
 	return { told = fine }

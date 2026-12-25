@@ -14,6 +14,8 @@ return function(T, _Content)
 					buzz = switch,
 					motion = switch,
 					left = switch,
+					taps = switch,
+					gentle = switch,
 					quality = T.optional(T.integer(0, 3)), -- 0: the game measures and chooses
 					language = T.optional(T.enum({ "en", "es", "pt" })),
 				}),

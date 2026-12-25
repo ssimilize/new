@@ -1,7 +1,7 @@
 --[[
 	Settings, rules: between the names of the save and the Live values of core/client/Prefs.
 
-		Rules.read(prefs) -> all seven, as the save writes them       prefs.X() is read, so it is Live-aware
+		Rules.read(prefs) -> all nine, as the save writes them       prefs.X() is read, so it is Live-aware
 		Rules.apply(prefs, save)          what the save has goes into prefs; the rest stays what the device said
 		Rules.changes(before, now) -> only what differs, nil when nothing does
 		Rules.clean(changes) -> what the server keeps
@@ -15,6 +15,8 @@ local PLAIN = {
 	buzz = "Haptics",
 	motion = "Motion",
 	left = "LeftHanded",
+	taps = "Taps",
+	gentle = "Gentle",
 	language = "Language",
 }
 local LOUD = { music = true, effects = true }
@@ -24,7 +26,9 @@ export type Save = { [string]: any }
 function Rules.read(prefs: any): Save
 	local all: Save = {}
 	for key, name in PLAIN do
-		all[key] = prefs[name]()
+		if prefs[name] then
+			all[key] = prefs[name]()
+		end
 	end
 	-- While the game chooses the picture itself, the level it chose is nobody's wish.
 	all.quality = if prefs.Auto() then 0 else prefs.Quality()
@@ -33,7 +37,7 @@ end
 
 function Rules.apply(prefs: any, save: Save)
 	for key, name in PLAIN do
-		if save[key] ~= nil then
+		if save[key] ~= nil and prefs[name] then
 			prefs[name](save[key])
 		end
 	end

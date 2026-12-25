@@ -1015,9 +1015,6 @@ return function(t)
 			local Prefs = c.kernel.Prefs
 			c.kernel.Router:Open("Hud.Settings")
 			c:Advance(0.6)
-			expect(find(c.playerGui, "Left")).toBeNil() -- Roblox's stick would lie under the sizes
-			c:Click(find(c.playerGui, "Buzz"))
-			expect(Prefs.Haptics()).toBe(false)
 			c:Click(find(c.playerGui, "Pick_es"))
 			expect(Prefs.Language()).toBe("es")
 			c:Click(find(c.playerGui, "Pick_1"))
@@ -1025,6 +1022,89 @@ return function(t)
 			expect(Prefs.Quality()).toBe(1)
 			c:Advance(0.4)
 			expect(c:HasText("Ajustes")).toBe(true)
+			c:Click(find(c.playerGui, "ToEasier"))
+			c:Advance(0.5)
+			c:Click(find(c.playerGui, "Buzz"))
+			c:Click(find(c.playerGui, "Calm"))
+			expect({ Prefs.Haptics(), Prefs.Motion() }).toEqual({ false, false })
+			c:Click(find(c.playerGui, "Wild"))
+			for _, name in { "Left", "Taps", "Gentle" } do
+				c:Click(find(c.playerGui, name))
+			end
+			expect({ Prefs.Motion(), Prefs.LeftHanded(), Prefs.Taps(), Prefs.Gentle() }).toEqual({
+				true,
+				true,
+				true,
+				true,
+			})
+			c.kernel.Router:Close()
+			c:Advance(0.6)
+			c.kernel.Router:Open("Hud.Settings")
+			c:Advance(0.6)
+			expect(find(c.playerGui, "Pick_es") ~= nil).toBe(true) -- it begins at the first page again
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("moves Roblox's stick and jump button for a left-handed child, and back", function()
+			local c = boot()
+			local new, U = t.Roblox.Instance.new, t.Roblox.UDim2
+			local gui, stick, jump = new("ScreenGui"), new("Frame"), new("ImageButton")
+			gui.Name, stick.Name, jump.Name = "TouchGui", "DynamicThumbstickFrame", "JumpButton"
+			stick.Position, stick.Size = U.new(0, 0, 1 / 3, 0), U.new(0.4, 0, 2 / 3, 0)
+			jump.Position, jump.Size = U.new(1, -95, 1, -90), U.fromOffset(70, 70)
+			stick.Parent, jump.Parent = gui, gui
+			gui.Parent = c.playerGui
+			c:Advance(0.2)
+			expect(stick.Position.X.Scale).toBe(0)
+			c.kernel.Prefs.LeftHanded(true)
+			c:Advance(0.2)
+			expect(math.abs(stick.Position.X.Scale - 0.6) < 0.001).toBe(true)
+			expect({ jump.Position.X.Scale, jump.Position.X.Offset }).toEqual({ 0, 25 })
+			jump.Position = U.new(1, -95, 1, -90) -- the phone was turned: Roblox lays it out anew
+			c:Advance(0.2)
+			expect(jump.Position.X.Offset).toBe(25)
+			c.kernel.Prefs.LeftHanded(false)
+			c:Advance(0.2)
+			expect({ jump.Position.X.Scale, jump.Position.X.Offset }).toEqual({ 1, -95 })
+			expect(stick.Position.X.Scale).toBe(0)
+			expect(c:Problems()).toEqual({})
+		end)
+
+		it("holds by tapping for who cannot hold", function()
+			local c, Hud = boot()
+			local did = {}
+			local off = Hud:Put("skip", function()
+				return Hud.Kit.Ribbon({
+					Name = "Skip",
+					Icon = "skip",
+					Down = function()
+						table.insert(did, "down")
+					end,
+					Up = function()
+						table.insert(did, "up")
+					end,
+				})
+			end)
+			c:Advance(1)
+			local ribbon = find(c.playerGui, "Skip")
+			local function tap()
+				Hud.Kit.Press(ribbon, true)
+				c:Advance(0.1)
+				Hud.Kit.Press(ribbon, false)
+				c:Advance(0.1)
+			end
+			tap()
+			expect(did).toEqual({ "down", "up" })
+			c.kernel.Prefs.Taps(true)
+			tap()
+			expect(did).toEqual({ "down", "up", "down" })
+			tap()
+			expect(did).toEqual({ "down", "up", "down", "up" })
+			tap()
+			off() -- gone while it is held
+			c:Advance(1)
+			expect(did[#did]).toBe("up")
+			expect(#did).toBe(6)
 			expect(c:Problems()).toEqual({})
 		end)
 

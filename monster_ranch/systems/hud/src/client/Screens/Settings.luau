@@ -1,5 +1,6 @@
 --[[
-	Settings: eight things on one page. Everything happens in the frame of the touch: the music gets louder under the finger,
+	Settings: two pages. The first is about what one hears and sees, the second makes the game easier for a hand, an eye or a
+	head that needs it: a calm camera, buttons on the left, tapping instead of holding, more time. Everything happens in the frame of the touch: the music gets louder under the finger,
 	the ladder changes sides behind the page. Prefs are Live; systems/settings keeps them in the save.
 ]]
 
@@ -59,6 +60,7 @@ return {
 		local asks = Live.Value("all")
 		local hidden = Live.Value({} :: { number }) -- user ids, the one hidden last first
 		local faces = Live.Value(false)
+		local second = Live.Value(false) -- the page that makes it easier
 
 		local function show(user: number)
 			local left = {}
@@ -117,7 +119,7 @@ return {
 				Name = "Faces",
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
-				Position = UDim2.fromOffset(0, ROW * 4 - 2),
+				Position = UDim2.fromOffset(0, ROW * 3 - 2),
 				Size = UDim2.fromOffset(448, 50),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.X,
@@ -152,7 +154,7 @@ return {
 							BackgroundTransparency = 1,
 							Size = UDim2.fromScale(1, 1),
 							Children = {
-								word("friends", "Who may invite me", 0, 4, 108),
+								word("friends", "Who may invite me", 0, 3, 108),
 								Kit.Pick({
 									Name = "Asks",
 									Value = asks,
@@ -162,7 +164,7 @@ return {
 										end)
 									end,
 									Width = if some then 304 else 350,
-									Position = UDim2.fromOffset(150, ROW * 4),
+									Position = UDim2.fromOffset(150, ROW * 3),
 									Rows = {
 										{ id = "all", text = "Everybody" },
 										{ id = "friends", text = "Friends" },
@@ -180,13 +182,113 @@ return {
 							faces(not faces())
 						end,
 						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromOffset(480, ROW * 4 + 22),
+						Position = UDim2.fromOffset(480, ROW * 3 + 22),
 					}) or nil,
 				}
 			end
 		end
 
-		local function page(): any
+		local function switch(
+			name: string,
+			icon: string,
+			text: string,
+			row: number,
+			value: any,
+			changed: any?
+		): any
+			return {
+				word(icon, text, 0, row, 360),
+				Kit.Switch({
+					Name = name,
+					Value = value,
+					Position = UDim2.fromOffset(428, ROW * row),
+					Changed = changed,
+				}),
+			}
+		end
+
+		-- Two moving pictures: one taps the one one likes to look at.
+		local function look(wild: boolean): any
+			local name = if wild then "Wild" else "Calm"
+			local x = if wild then 456 else 384
+			local function mine(): boolean
+				return Prefs.Motion() == wild
+			end
+			return {
+				Kit.Button({
+					Name = name,
+					Icon = string.lower(name),
+					Size = 56,
+					Tone = function()
+						return if mine() then "main" else "soft"
+					end,
+					Do = function()
+						Prefs.Motion(wild)
+					end,
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromOffset(x, 0),
+				}),
+				function()
+					return mine()
+							and Kit.Icon("check", {
+								Name = "Mine",
+								Size = 24,
+								On = "page",
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromOffset(x + 24, 48),
+								ZIndex = 6,
+							})
+						or nil
+				end,
+			}
+		end
+
+		local function easier(): any
+			return Kit.Page({
+				Name = "Easier",
+				Title = "Easier to play",
+				Width = 540,
+				Height = 304,
+				Seed = 5,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Close = function()
+					second(false)
+				end,
+				Children = {
+					Kit.Icon(
+						"eye",
+						{ Size = 32, On = "page", AnchorPoint = CENTRE, Position = UDim2.fromOffset(0, 28) }
+					),
+					Kit.Text({
+						Text = "How do you like to look?",
+						Align = "left",
+						AnchorPoint = CENTRE,
+						Position = UDim2.fromOffset(40, 28),
+						Size = UDim2.fromOffset(300, 48),
+					}),
+					look(false),
+					look(true),
+					UI.Make("Frame", {
+						BackgroundTransparency = 1,
+						Position = UDim2.fromOffset(0, 14),
+						Size = UDim2.fromScale(1, 1),
+						Children = {
+							switch("Left", "lefthand", "Buttons for the left hand", 1, Prefs.LeftHanded),
+							switch("Taps", "hand", "Tap once, do not hold", 2, Prefs.Taps),
+							switch("Gentle", "clock", "More time for everything", 3, Prefs.Gentle),
+							switch("Buzz", "bolt", "Buzz", 4, Prefs.Haptics, function(on)
+								if on and ctx.Stage and ctx.Stage.Buzz then
+									ctx.Stage.Buzz("heavy")
+								end
+							end),
+						},
+					}),
+				},
+			})
+		end
+
+		local function first(): any
 			return Kit.Page({
 				Title = "Settings",
 				Width = 540,
@@ -217,31 +319,12 @@ return {
 							end
 						end,
 					}),
-					word("bolt", "Buzz", 0, 1, 120),
-					Kit.Switch({
-						Name = "Buzz",
-						Value = Prefs.Haptics,
-						Position = UDim2.fromOffset(168, ROW),
-						Changed = function(on)
-							if on and ctx.Stage and ctx.Stage.Buzz then
-								ctx.Stage.Buzz("heavy")
-							end
-						end,
-					}),
-					-- No "left hand" here: Roblox's stick and jump button cannot change sides, so the sizes would lie under the
-					-- steering thumb. The hud still knows how (Prefs.LeftHanded), for the day they can.
-					word("rocket", "Wild camera", 252, 1, 130), -- shakes, swings and fast flights
-					Kit.Switch({
-						Name = "Motion",
-						Value = Prefs.Motion,
-						Position = UDim2.fromOffset(428, ROW),
-					}),
-					word("rainbow", "Picture", 0, 2, 100),
+					word("rainbow", "Picture", 0, 1, 100),
 					Kit.Pick({
 						Name = "Picture",
 						Value = picture,
 						Width = 350,
-						Position = UDim2.fromOffset(150, ROW * 2),
+						Position = UDim2.fromOffset(150, ROW),
 						Rows = {
 							{ id = "0", text = "Auto" },
 							{ id = "1", text = "Fast" },
@@ -249,12 +332,12 @@ return {
 							{ id = "3", text = "Best" },
 						},
 					}),
-					word("flag", "Language", 0, 3, 100),
+					word("flag", "Language", 0, 2, 100),
 					Kit.Pick({
 						Name = "Language",
 						Value = Prefs.Language,
 						Width = 350,
-						Position = UDim2.fromOffset(150, ROW * 3),
+						Position = UDim2.fromOffset(150, ROW * 2),
 						Rows = {
 							{ id = "en", text = "English", raw = true },
 							{ id = "es", text = "Español", raw = true },
@@ -262,13 +345,33 @@ return {
 						},
 					}),
 					who(),
+					Kit.Button({
+						Name = "ToEasier",
+						Text = "Easier to play",
+						Icon = "hand",
+						Tone = "soft",
+						Size = 44,
+						Width = 250,
+						Do = function()
+							second(true)
+						end,
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.fromOffset(250, ROW * 4 + 1),
+					}),
 				},
 			})
+		end
+
+		local function page(): any
+			return function()
+				return if second() then easier() else first()
+			end
 		end
 
 		return {
 			Root = root,
 			Open = function()
+				second(false)
 				stop = stop or UI.Mount(root, page)
 			end,
 			Close = function()
