@@ -26,6 +26,7 @@ local Eye = {}
 Eye.__index = Eye
 
 local HIM = 5 -- studs, the hero
+local OVER = 0.9 -- so much higher for what it is nearer, when it is pressed towards the hero on her head
 local TOUCH, MOUSE, STICK = 0.0062, 0.0055, 2.6 -- radians a pixel, a pixel, a second
 
 local function wrap(a: number): number
@@ -451,6 +452,8 @@ function Eye:_step(real: number): (CFrame?, number, Vector3?)
 	self.seeing = see
 	self.see(see)
 	from = focus:Lerp(from, max(self.share, 0.05))
+	-- Right behind the hero and pressed nearer by a wall, her ears would be large and he behind them: so it looks down on him, over them.
+	from += Vector3.new(0, self.near * rig.far * min((1 - self.share) * OVER, 0.4), 0)
 	local fov = rig.fov + rig.rush * self.fast
 	-- Somebody has something to show in the middle: the two stand beside it. Eye and focus go the same way, nothing turns.
 	self.beside += ((self.aside or 0) - self.beside) * (1 - exp(-dt * 12))
