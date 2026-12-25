@@ -42,7 +42,7 @@ return {
 			{ 11.8, -4.5 },
 			{ 12.4, -10 },
 			{ 14, -16.5 },
-		}, { sides = 24, smooth = 1, colour = SAND, soft = 180, open = true })
+		}, { sides = 20, smooth = 1, colour = SAND, soft = 180, open = true })
 		isle:Split(function(x, y, z)
 			return -1.05 + 0.25 * math.sin(math.atan2(z, x) * 5) - y
 		end, WET)
@@ -208,7 +208,7 @@ return {
 	["jelly/raft_suds"] = function(make: Any)
 		local Shape = make.Shape
 		local out = Shape.new()
-		for i = 0, 8 do
+		for i = 0, 6 do
 			local a, far = i * 2.4, 0.5 + (i % 4) * 0.95
 			out:Add(
 				ball(
@@ -396,12 +396,12 @@ return {
 			{ { 0, 3 }, { 0.25, 2.6 }, { 1.35, 0 }, { 0, 0 } },
 			{ sides = 20, smooth = 1, colour = TEAL, soft = 70 }
 		)
-		local solid = ball(Shape, 0.9, 0.9, 0.9, PINK):Move(0, 3, 0)
+		local solid = ball(Shape, 0.9, 0.9, 0.9, PINK, 2):Move(0, 3, 0)
 		for i = 0, 10 do
 			local a, y = i * 2.4, 0.35 + i * 0.19
 			local far = 1.35 - y * 0.42
 			solid:Add(
-				ball(Shape, 0.36, 0.36, 0.16, if i % 2 == 0 then CREAM else GOLD, 2):Turn(
+				ball(Shape, 0.36, 0.36, 0.16, if i % 2 == 0 then CREAM else GOLD, 1):Turn(
 					-22,
 					90 - math.deg(a),
 					0
@@ -417,13 +417,13 @@ return {
 		local Shape = make.Shape
 		local out = Shape.lathe(
 			{ { 0, 1.9 }, { 0.9, 1.65 }, { 1.4, 0.8 }, { 1.45, 0.3 }, { 0, 0.2 } },
-			{ sides = 22, smooth = 2, colour = 0xFF5F7E, soft = 180 }
+			{ sides = 16, smooth = 1, colour = 0xFF5F7E, soft = 180 }
 		)
 		local solid = Shape.lathe(
 			{ { 0, 0 }, { 1.5, 0 }, { 1.7, 0.35 }, { 1.5, 0.75 }, { 0, 0.75 } },
-			{ sides = 22, smooth = 2, colour = CREAM, soft = 180 }
+			{ sides = 16, smooth = 1, colour = CREAM, soft = 180 }
 		)
-		solid:Add(ball(Shape, 1.1, 1.1, 1.1, CREAM), 0, 2.2, 0)
+		solid:Add(ball(Shape, 1.1, 1.1, 1.1, CREAM, 2), 0, 2.2, 0)
 		return Goo.glaze(make, out, solid, { unit = 3, gloss = 0 })
 	end,
 
@@ -578,20 +578,20 @@ return {
 			{ 0.75, 1.05 },
 			{ 0.62, 0.7 },
 			{ 0, 0.62 },
-		}, { sides = 14, colour = TEAL, soft = 180 })
+		}, { sides = 11, colour = TEAL, soft = 180 })
 		out:Add(
 			Shape.lathe(
 				{ { 0, 0 }, { 0.9, 0.05 }, { 1.2, 0.22 }, { 0, 0.12 } },
-				{ sides = 14, colour = CREAM, soft = 180 }
+				{ sides = 11, colour = CREAM, soft = 180 }
 			)
 		)
 		out:Add(
 			Shape.tube(
-				Goo.arc(10, function()
+				Goo.arc(7, function()
 					return 0.28
 				end),
 				0.09,
-				{ closed = true, sides = 6, colour = TEAL, soft = 180 }
+				{ closed = true, sides = 5, colour = TEAL, soft = 180 }
 			),
 			1,
 			0.65,

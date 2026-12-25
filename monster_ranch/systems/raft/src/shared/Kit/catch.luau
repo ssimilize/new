@@ -150,14 +150,14 @@ return {
 			{ 0, 3.6, -1, 1.2 },
 		}, { detail = 5, blend = 0.45, colour = 0x9A6BFF })
 		local solid =
-			Shape.ball(Vector3.new(2.7, 0.55, 5.1), 4, 3):Paint(0xFFD55C):Soft(180):Move(0, 0.12, 0.35)
+			Shape.ball(Vector3.new(2.7, 0.55, 5.1), 3, 3):Paint(0xFFD55C):Soft(180):Move(0, 0.12, 0.35)
 		solid:Add(
 			Shape.tube(
-				Goo.arc(18, function()
+				Goo.arc(14, function()
 					return 1.14
 				end),
 				0.24,
-				{ closed = true, sides = 8, smooth = 1, colour = 0x6C3FE0, soft = 180 }
+				{ closed = true, sides = 6, smooth = 1, colour = 0x6C3FE0, soft = 180 }
 			):Turn(90, 0, 0),
 			0,
 			4.55,
@@ -174,10 +174,10 @@ return {
 				{ -0.75, 2.2 + i * 0.6, 0.14 - i * 0.03 },
 				{ 0, 2.1 + i * 0.6, 0.34 },
 				{ 0.75, 2.2 + i * 0.6, 0.14 - i * 0.03 },
-			}, 0.12, { sides = 6, smooth = 3, colour = 0xFFF6EC, soft = 180 }))
+			}, 0.12, { sides = 5, smooth = 2, colour = 0xFFF6EC, soft = 180 }))
 		end
 		-- the crab who lives there
-		solid:Add(Shape.ball(Vector3.new(1.9, 1.15, 1.4), 3):Paint(0xFF6A4D):Soft(180), 0, 4.75, -0.95)
+		solid:Add(Shape.ball(Vector3.new(1.9, 1.15, 1.4), 2):Paint(0xFF6A4D):Soft(180), 0, 4.75, -0.95)
 		for _, side in { -1, 1 } do
 			solid:Add(
 				Shape.tube(
@@ -195,7 +195,7 @@ return {
 				)
 			)
 			solid:Add(
-				Shape.ball(Vector3.new(0.9, 0.62, 0.5), 3):Paint(0xFF6A4D):Soft(180):Turn(0, 0, side * 40),
+				Shape.ball(Vector3.new(0.9, 0.62, 0.5), 2):Paint(0xFF6A4D):Soft(180):Turn(0, 0, side * 40),
 				side * 1.2,
 				4.95,
 				-0.2
@@ -276,13 +276,13 @@ return {
 				)
 			end
 			solid:Add(
-				Shape.ball(Vector3.new(2.2, 0.5, 2.2), 3):Paint(0xFFD55C):Soft(180):Turn(90, 0, 0),
+				Shape.ball(Vector3.new(2.2, 0.5, 2.2), 2):Paint(0xFFD55C):Soft(180):Turn(90, 0, 0),
 				side * 2.9,
 				4,
 				3.2
 			)
 		end
-		local octo = Shape.ball(Vector3.new(4.2, 4.4, 3.9), 4):Paint(0x7A6BFF):Soft(180):Move(0, 7, 0.4)
+		local octo = Shape.ball(Vector3.new(4.2, 4.4, 3.9), 3):Paint(0x7A6BFF):Soft(180):Move(0, 7, 0.4)
 		for i = -2, 2 do
 			octo:Add(Shape.tube({
 				{ i * 0.75, 5.4, 1.4 },
@@ -291,7 +291,7 @@ return {
 				{ i * 1.5, 3, 4.6 },
 			}, function(k)
 				return 0.62 - 0.4 * k
-			end, { sides = 7, smooth = 2, colour = 0x7A6BFF, soft = 180 }))
+			end, { sides = 6, smooth = 1, colour = 0x7A6BFF, soft = 180 }))
 		end
 		for _, side in { -1, 1 } do
 			octo:Add(Goo.ball(Shape, 1.05, 0xFFB52E), side * 0.92, 7.2, 2.28)
@@ -357,7 +357,7 @@ return {
 			local Shape = make.Shape
 			local whale = Shape.puff(
 				{ { 0, 0, 8, 10.5 }, { 0, 0.4, -3, 10 }, { 0, 1, -13, 6.6 }, { 0, 2.4, -20, 3.6 } },
-				{ detail = 6, blend = 0.5, colour = 0x3FB4E8 }
+				{ detail = 5, blend = 0.5, colour = 0x3FB4E8 }
 			)
 			whale:Split(function(x, y, z)
 				return -2.4 - y + 0.14 * z - math.abs(x) * 0.05
@@ -376,7 +376,7 @@ return {
 				)
 				Goo.on(skull, Goo.disc(Shape, 3, 1.8, Goo.CHEEK, 18), side * 7.4, -1, solid, 0.12)
 				solid:Add(
-					Shape.ball(Vector3.new(11, 1.7, 5.6), 4)
+					Shape.ball(Vector3.new(11, 1.7, 5.6), 3)
 						:Paint(0x2E9BD6)
 						:Soft(180)
 						:Turn(0, side * 26, side * -20),
@@ -385,7 +385,7 @@ return {
 					2
 				)
 				solid:Add(
-					Shape.ball(Vector3.new(10, 1.5, 5.4), 4)
+					Shape.ball(Vector3.new(10, 1.5, 5.4), 3)
 						:Paint(0x2E9BD6)
 						:Soft(180)
 						:Turn(8, side * 34, side * 8),

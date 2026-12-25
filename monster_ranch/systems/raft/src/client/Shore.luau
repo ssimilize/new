@@ -15,7 +15,7 @@ local Shore = {}
 Shore.__index = Shore
 
 local SEES, HIDES = 330, 380 -- studs: the islet itself
-local SCENE = 140 -- and what stands on it: three at once would be too much to draw
+local SCENE = 140 -- and what stands on it, of the two nearest: three at once would be too much to draw
 local STAY = 1 -- seconds between two words of one who only stands there
 
 function Shore.new(near: any): any
@@ -47,6 +47,18 @@ function Shore:_look(me: Vector3, day: number)
 		self:Clear()
 		self.day, self.rows = day, Isles.today(day)
 	end
+	-- The two nearest have their scene; one that has it keeps it until another is clearly nearer.
+	local best, next_ = math.huge, math.huge
+	local near = {}
+	for n in self.rows do
+		local seen = self.seen[n]
+		near[n] = (Isles.place(n).Position - me).Magnitude - (if seen and seen.full then 12 else 0) + n * 1e-3
+		if near[n] < best then
+			best, next_ = near[n], best
+		elseif near[n] < next_ then
+			next_ = near[n]
+		end
+	end
 	for n, row in self.rows do
 		local at = Isles.place(n)
 		local far = (at.Position - me).Magnitude
@@ -68,12 +80,12 @@ function Shore:_look(me: Vector3, day: number)
 			gone(self, n)
 		end
 		local one = self.seen[n]
-		if one and not one.full and far < SCENE then
+		if one and not one.full and far < SCENE and near[n] <= next_ then
 			one.full = true
 			for name, recipe in one.scene.things do
 				one.things[name] = self.near:Thing("jelly/raft_" .. recipe, true)
 			end
-		elseif one and one.full and far > SCENE + 30 then
+		elseif one and one.full and (far > SCENE + 30 or near[n] > next_) then
 			one.full = false
 			for _, thing in one.things do
 				thing:Destroy()

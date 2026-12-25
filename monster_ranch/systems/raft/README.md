@@ -22,7 +22,7 @@ A giant swims on his back through the Jelly Lagoon, hat over his eyes, and one l
 
 ## What it costs
 
-Counted from the models (`build/raft_count.py`, not measured in the engine): he and his water 15,900 triangles in 23 pieces. On the worst day, with the islets in sight, 38,600 in 53 pieces. Four large catches round his navel can add up to 9,900, which is over the 40,000 of the plan; most catches are small ones.
+Counted from the models (`build/raft_count.py`, not measured in the engine): he and his water 15,900 triangles in 23 pieces. On the worst day, with the islets in sight and the scenes of the two nearest, 31,700 in 43 pieces; with four of the largest catches round his navel 39,100. While the whale hangs on a line, for some seconds, it can be 42,700.
 
 ## Checks
 
