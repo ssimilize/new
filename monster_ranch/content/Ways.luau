@@ -13,7 +13,7 @@ local List: { Way } = {
 		id = "giveBack",
 		system = "hold",
 		sign = "It sits in your hands after a fight",
-		act = "Hold it right and give its Big back",
+		act = "Hold it right and give its lights back",
 	},
 	{
 		id = "cub",
@@ -85,7 +85,7 @@ local List: { Way } = {
 		id = "breathingHouse",
 		system = "tasks",
 		sign = "A house that breathes",
-		act = "Take its Big out and it stands there",
+		act = "Take its lights out and it stands there",
 	},
 	{
 		id = "extraLamp",
@@ -114,7 +114,7 @@ local List: { Way } = {
 	{
 		id = "puddle",
 		system = "wild",
-		sign = "A puddle of Big in the evening",
+		sign = "A puddle of light in the evening",
 		act = "Leave it overnight: somebody drank it",
 	},
 	{

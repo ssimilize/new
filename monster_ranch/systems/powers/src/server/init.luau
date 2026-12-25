@@ -317,7 +317,7 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 	if not at or not lead or Mount:Busy(player) then
 		ctx:Fail("Not now.")
 	elseif state.ready > ctx:Exact() then
-		ctx:Fail("It has to catch its breath.")
+		ctx:Fail("It needs a short rest.")
 	end
 	if table.find(rules:List(player, at.x, at.z), false) then
 		ctx:Fail("Not here.")

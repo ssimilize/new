@@ -134,7 +134,7 @@ function Folk:Sack(player: any): any
 	return save(player).sack or nil
 end
 
--- Who may ask her: "all", "friends" or "none". "none" counts for coming to her and calling her as well (hud, Pals).
+-- Who may invite me her: "all", "friends" or "none". "none" counts for coming to her and calling her as well (hud, Pals).
 function Folk:Asking(player: any): string
 	return save(player).asks
 end

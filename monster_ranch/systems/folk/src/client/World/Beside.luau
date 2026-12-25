@@ -69,7 +69,7 @@ function Beside:_deeds(user: number): { Any }
 			fn = function()
 				local answer = self._ask("Offer", { user = user })
 				if answer and not answer.swap then
-					ctx.UI.Toast({ Text = "You have asked. Wait a moment.", Icon = "gift" })
+					ctx.UI.Toast({ Text = "You sent it. Wait for an answer.", Icon = "gift" })
 				end
 			end,
 		},
@@ -82,7 +82,7 @@ function Beside:_deeds(user: number): { Any }
 				local ok, why = Ring:Ask(user, CUP)
 				ctx.UI.Toast({
 					Text = if ok
-						then "You have asked. Wait a moment."
+						then "You sent it. Wait for an answer."
 						else type(why) == "string" and why or "Not just now.",
 					Icon = "ring",
 				})

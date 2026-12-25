@@ -545,7 +545,7 @@ local function climb(user: number)
 	task.spawn(function()
 		local ok, answer = ctx.Net:Request("Climb", { user = user })
 		if ok and answer and answer.asked then
-			ctx.UI.Toast({ Text = "You have asked. Wait a moment.", Icon = "arrowUp" })
+			ctx.UI.Toast({ Text = "You sent it. Wait for an answer.", Icon = "arrowUp" })
 		elseif ok then
 			ctx.Stage.Sound:Play("whoosh", { pitch = 1.3 })
 		else

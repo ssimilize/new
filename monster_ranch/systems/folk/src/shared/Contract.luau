@@ -22,7 +22,7 @@ return function(T, _Content)
 			Offer = { args = T.struct({ user = T.userId }), rate = 1 },
 			-- No, thanks: whoever has asked me may not ask again for ten minutes
 			Wave = { args = T.struct({}), rate = 2 },
-			-- Who may ask me (the settings)
+			-- Who may invite me me (the settings)
 			Asks = {
 				args = T.struct({
 					who = function(value)

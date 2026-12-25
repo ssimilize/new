@@ -2,7 +2,7 @@
 return {
 	es = {
 		["There is no such egg."] = "Ese huevo no existe.",
-		["It takes two friends."] = "Hacen falta dos amigos.",
+		["You need two friends for that."] = "Hacen falta dos amigos.",
 		["Only at your own nest."] = "Solo en tu propio nido.",
 		["Make friends with your first Hill, then they will nest."] = "Haz amistad con tu primera Colina y harán un nido.",
 		["They need more memories together."] = "Necesitan más recuerdos juntos.",
@@ -21,7 +21,7 @@ return {
 	},
 	pt = {
 		["There is no such egg."] = "Esse ovo não existe.",
-		["It takes two friends."] = "São precisos dois amigos.",
+		["You need two friends for that."] = "São precisos dois amigos.",
 		["Only at your own nest."] = "Só no seu próprio ninho.",
 		["Make friends with your first Hill, then they will nest."] = "Faça amizade com sua primeira Colina e eles farão um ninho.",
 		["They need more memories together."] = "Eles precisam de mais memórias juntos.",

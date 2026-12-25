@@ -240,7 +240,7 @@ local function lay(player: Any, args: Any): Any
 	local save = ctx:Section(player)
 	local a, b = Friends:Get(player, args.a), Friends:Get(player, args.b)
 	if not a or not b or args.a == args.b then
-		ctx:Fail("It takes two friends.")
+		ctx:Fail("You need two friends for that.")
 	elseif not atNest(player) then
 		ctx:Fail("Only at your own nest.")
 	elseif Big:Pool(player) < Config.LIGHTS then

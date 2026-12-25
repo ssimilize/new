@@ -60,7 +60,7 @@ return function(t)
 			w.h:Advance(0.2)
 			expect(w.h:Client(p).session.Powers.ready).toBe(ready) -- the button has to know
 			w.h:Advance(2)
-			expect(w.h:Reject(p, "Powers.Cast", { x = 0, z = -15 })).toBe("It has to catch its breath.")
+			expect(w.h:Reject(p, "Powers.Cast", { x = 0, z = -15 })).toBe("It needs a short rest.")
 			w.h:Advance(Rows.REST)
 			w.riders[p].busy = "ring"
 			expect(w.h:Reject(p, "Powers.Cast", { x = 0, z = -15 })).toBe("Not now.")

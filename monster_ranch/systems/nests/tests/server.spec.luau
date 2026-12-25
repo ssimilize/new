@@ -29,9 +29,13 @@ return function(t)
 					"They need more memories together."
 				)
 				w.h:Advance(3)
-				expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m1" })).toBe("It takes two friends.")
+				expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m1" })).toBe(
+					"You need two friends for that."
+				)
 				w.h:Advance(3)
-				expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m77" })).toBe("It takes two friends.")
+				expect(w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m77" })).toBe(
+					"You need two friends for that."
+				)
 				w.h:Advance(3)
 				w.pool[p] = 3
 				w.h:Reject(p, "Nests.Lay", { a = "m1", b = "m2" })

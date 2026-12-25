@@ -137,7 +137,7 @@ return function(t)
 		end)
 	end)
 
-	describe("Who may ask", function()
+	describe("Who may invite me", function()
 		it("is a switch of the settings, and whoever is hidden can be shown again", function()
 			local c = boot(t.Roblox.Vector2.new(568, 320), true)
 			local sent = {}

@@ -56,7 +56,7 @@ function Pals:_get(name: string): Any
 	return self._ctx:GetSystem(name)
 end
 
--- "Who may ask: nobody" means nobody: not for coming either.
+-- "Who may invite me: nobody" means nobody: not for coming either.
 function Pals:_closed(her: Any): boolean
 	local Folk = self:_get("Folk")
 	return Folk ~= nil and Folk:Asking(her) == "none"

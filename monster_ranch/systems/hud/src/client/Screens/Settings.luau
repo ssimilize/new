@@ -54,7 +54,7 @@ return {
 			return nil
 		end
 
-		-- Who may ask me for a swap or a play fight (systems/folk keeps it), and those I have hidden: a touch on the crossed
+		-- Who may invite me me for a swap or a play fight (systems/folk keeps it), and those I have hidden: a touch on the crossed
 		-- speaker shows their faces in a row, a touch on a face brings back that one only. No names.
 		local asks = Live.Value("all")
 		local hidden = Live.Value({} :: { number }) -- user ids, the one hidden last first
@@ -152,7 +152,7 @@ return {
 							BackgroundTransparency = 1,
 							Size = UDim2.fromScale(1, 1),
 							Children = {
-								word("friends", "Who may ask", 0, 4, 108),
+								word("friends", "Who may invite me", 0, 4, 108),
 								Kit.Pick({
 									Name = "Asks",
 									Value = asks,

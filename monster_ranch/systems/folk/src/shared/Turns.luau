@@ -22,7 +22,7 @@ Turns.List = {
 	{ icon = "paw", says = "This week small beats big." },
 	{ icon = "cross", says = "This week nobody becomes a horse." },
 	{ icon = "note", says = "This week powers only work together." },
-	{ icon = "lock", says = "This week the body you bow with is the body you keep." },
+	{ icon = "lock", says = "This week you cannot change size after the bow." },
 	{ icon = "drop", says = "This week everybody is made of jelly." },
 	{ icon = "crown", says = "This week one monster does it all alone." },
 	{ icon = "question", says = "This week nobody sees the bodies before the clash." },

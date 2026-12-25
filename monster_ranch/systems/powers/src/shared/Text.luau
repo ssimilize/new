@@ -3,7 +3,7 @@ return {
 	es = {
 		["Not now."] = "Ahora no.",
 		["Not here."] = "Aquí no.",
-		["It has to catch its breath."] = "Está recuperando el aliento.",
+		["It needs a short rest."] = "Está recuperando el aliento.",
 		["BIG STORM!"] = "¡GRAN TORMENTA!",
 		["SUN BUBBLE!"] = "¡BURBUJA DE SOL!",
 		["FLOWER TORNADO!"] = "¡TORNADO DE FLORES!",
@@ -21,7 +21,7 @@ return {
 	pt = {
 		["Not now."] = "Agora não.",
 		["Not here."] = "Aqui não.",
-		["It has to catch its breath."] = "Está recuperando o fôlego.",
+		["It needs a short rest."] = "Está recuperando o fôlego.",
 		["BIG STORM!"] = "GRANDE TEMPESTADE!",
 		["SUN BUBBLE!"] = "BOLHA DE SOL!",
 		["FLOWER TORNADO!"] = "TORNADO DE FLORES!",

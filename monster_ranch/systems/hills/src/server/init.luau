@@ -781,7 +781,7 @@ local function cord(player: any, land: string): any
 	elseif not Mount:Near(player, row.x, row.z, Cords.NEAR) then
 		ctx:Fail("It cannot hear you from here.")
 	elseif ctx:Section(player).pulls[land] == Calendar.day(ctx:Exact()) then
-		ctx:Fail("This cord is wound up until tomorrow.")
+		ctx:Fail("This cord comes back tomorrow.")
 	end
 	local at, sure = marvel:Pull(player, land)
 	local Hud = ctx:GetSystem("Hud")

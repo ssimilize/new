@@ -10,7 +10,7 @@
 	  Ring:Fight() -> row | nil         my fight: a row of `fights`
 	  Ring:Show() -> Show | nil         what one sees of it (hold takes the picture over from it)
 	  	  	  Ring:Help()                       I hold up the paw: from now on everybody may walk into my fight
-	  Ring:Ask(user, cup) -> ok, why     another player: shall we? 3 or 8 Big for both. When she has asked me: yes. Who may ask whom, and
+	  Ring:Ask(user, cup) -> ok, why     another player: shall we? 3 or 8 Big for both. When she has asked me: yes. Who may invite me whom, and
 	                                    the picture over a head, is folk's
 
 	Begins with a prompt over the wild one that has bowed (Wild.Bowed), joins with one over a fight near me. Out: the button at

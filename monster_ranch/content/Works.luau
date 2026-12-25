@@ -100,7 +100,7 @@ place("fetch", {
 })
 place("press", {
 	{ "medal", "Medal", "Wear one of her photos forever", "M O", "line", 1, 2 },
-	{ "dominoes", "Dominoes", "Bricks for the row in the yard", "B", "line", 1, 2 },
+	{ "dominoes", "Dominoes", "Dominoes for the row in your yard", "B", "line", 1, 2 },
 	{ "spring", "Giant spring", "Straight up, higher than the roofs", "B W", "yard", false, 2, "bounce" },
 	{ "bridge", "Bridge", "Lay it over any gap, and everybody walks on it for a day", "W O", "bag", 1, 2 },
 })
@@ -149,7 +149,7 @@ place("collector", {
 	{ "moon", "Moon of your own", "In your yard one jumps three times as high", "B O", "sky", false, 3 },
 })
 place("dynamo", {
-	{ "glowworm", "Glow-worm", "One lamp more in a hole or a den", "W", "line", 1, 3 },
+	{ "glowworm", "Glow-worm", "One more light when you go into a hole", "W", "line", 1, 3 },
 	{ "lamps", "String of lamps", "From roof to roof; visitors find the way along it", "B", "line", 1, 3 },
 	{
 		"thunder",
