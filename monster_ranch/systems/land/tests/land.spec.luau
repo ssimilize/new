@@ -50,6 +50,49 @@ return function(t)
 			expect(Land:WeatherAt(200, 0)).toBe("golden")
 		end)
 
+		it(
+			"lets a small place have a weather of its own, on the server and in the sky of whoever stands there",
+			function()
+				local h = t.TestKernel.new({ systems = { "big", "land" } })
+				local server, p = h:System("Land"), h:Join()
+				server:SetWeather("toon", "clear", 600)
+				local c = t.ClientHarness.new(h, p)
+				c:Advance(2)
+				local Land, Light = c.kernel:Get("Land"), c.kernel.Core.Stage.Light
+				local CFrame = c.globals.CFrame
+				local function look(x: number)
+					c.world.workspace.CurrentCamera.CFrame = CFrame.new(x, Land:Height(x, 0) + 20, 0)
+					c:Advance(4)
+				end
+				local function dyed(x: number, z: number): string | boolean
+					return (x - 300) ^ 2 + z ^ 2 < 45 ^ 2 and "frost"
+				end
+				look(300)
+				expect(Light.Now.ice or 0).toBe(0)
+				for _, side in { server, Land } do
+					side:Over("dyed", dyed)
+					expect(side:WeatherAt(300, 20)).toBe("frost")
+					expect(side:WeatherAt(400, 20)).toBe("clear")
+					expect(side:Weather("toon")).toBe("clear") -- the land itself has none
+				end
+				c:Advance(4)
+				expect(Light.Now.ice).toBe(1)
+				look(420)
+				expect(Light.Now.ice or 0).toBe(0)
+				-- "clear" is an answer too: a dry spot in the rain
+				server:SetWeather("toon", "rain", 600)
+				h:Advance(20)
+				server:Over("dyed", function(x)
+					return if x < 0 then "clear" else nil
+				end)
+				expect(server:WeatherAt(-100, 0)).toBe("clear")
+				expect(server:WeatherAt(100, 0)).toBe("rain")
+				server:Over("dyed", nil)
+				expect(server:WeatherAt(-100, 0)).toBe("rain")
+				expect(c:Problems()).toEqual({})
+			end
+		)
+
 		it("stands on the client, in the size it has now, and is gone when it is pocketed", function()
 			local h = t.TestKernel.new({ systems = { "big", "land" } })
 			local p = h:Join()

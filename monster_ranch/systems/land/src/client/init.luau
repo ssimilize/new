@@ -10,7 +10,10 @@
 	                                        without one plays as on a ranch (client/Toys), only for me. false: it is scenery
 	  Land:Express(index) -> Model | nil    0 the engine, 1 to 4 a wagon of the train on the dog (shared/Express has the way)
 	  Land:Settled() -> boolean             all that is to be seen from here stands (pictures, the cover)
-	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: clear until the front has passed (shared/Front)
+	  Land:WeatherAt(x, z) -> coat | "clear"      what it is there now: that of a place with its own (Over), else clear until the front
+	                                        has passed (shared/Front), then that of the land
+	  Land:Over(name, fn(x, z) -> coat | "clear" | nil | false)      a place with a weather of its own (shared/Over): whoever looks from
+	                                        there has its sky and its rain. fn = nil: it is gone
 	  Land:Dark() -> 0..1                   do lamps and windows burn on this screen: by night, in the rain, under the shadow at noon too
 	  Land:Front(land) -> { x, z, at } | nil      how its weather came in
 	  Land:Sees(land) -> coat | "clear"      what her sky shows: the sky's own weather only at its hours, none on her first evening
@@ -34,6 +37,7 @@ local Express = require(script.Express)
 local Far = require(script.Far)
 local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
+local Over = require(ReplicatedStorage.Systems.Land.Over)
 local Frozen = require(script.Frozen)
 local Golden = require(script.Golden)
 local Glitter = require(script.Glitter)
@@ -55,6 +59,7 @@ local ctx: any
 local stream: any
 local hound: any
 local rounds: { [string]: any } = {} -- grass that lies
+local own = Over.new() -- places with a weather of their own
 local express: any
 local grass: any
 local litter: any
@@ -134,8 +139,16 @@ function Land:Front(land: string): any
 	return ctx.Store:Get("global.Land.fronts." .. land)
 end
 
+function Land:Over(name: string, ask: Over.Ask?)
+	own:Set(name, ask)
+end
+
 -- What the weather is in this place now: clear until its front has passed.
 function Land:WeatherAt(x: number, z: number): string
+	local coat = own:At(x, z)
+	if coat then
+		return coat
+	end
 	local land = Lands.at(x, z)
 	local front = Land:Front(land)
 	if front and not Front.over(land, front, x, z, ctx:Now()) then
@@ -381,6 +394,8 @@ function Land.Start()
 			return Land:Sees(land)
 		end, function(land)
 			return Land:Front(land)
+		end, function(x, z)
+			return own:At(x, z)
 		end)
 		ctx:OnStep(function()
 			local camera = workspace.CurrentCamera

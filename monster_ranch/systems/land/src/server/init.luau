@@ -7,7 +7,10 @@
 	  Land:Hour() -> 0..24                  Land:Weather(land) -> coat id | "clear"
 	  Land:SetWeather(land, coat | "clear", seconds, from?)      a power or an event has called it; the sky's own changes wait so long.
 	                                        from = { x, z }: there it begins, and its front runs over the land (shared/Front)
-	  Land:WeatherAt(x, z) -> coat id | "clear"      what it is there now: clear until the front has passed
+	  Land:WeatherAt(x, z) -> coat id | "clear"      what it is there now: that of a place with its own (Over), else clear until the front
+	                                        has passed, then that of the land
+	  Land:Over(name, fn(x, z) -> coat | "clear" | nil | false)      a place with a weather of its own (shared/Over); say it on both sides.
+	                                        fn = nil: it is gone. Land:Weather(land) does not know of it
 	  Land:Front(land) -> { x, z, at } | nil         how the weather came in; Front.reaches(land, front, x, z) says when it is there
 	  Land:Pocket(key) -> recipe | nil, why     only a kitten-sized one that is there; it grows again after a minute.
 	                                        Whether the player may and is near: the caller asks Mount (home does)
@@ -27,6 +30,7 @@ local Things = require(ReplicatedStorage.Systems.Land.Things)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Dog = require(ReplicatedStorage.Systems.Land.Dog)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
+local Over = require(ReplicatedStorage.Systems.Land.Over)
 local Ebb = require(script.Ebb)
 local Golden = require(script.Golden)
 local Hem = require(script.Hem)
@@ -51,6 +55,7 @@ require(ReplicatedStorage.Systems.Land.Api)(Land)
 
 local ready = false
 local called: { [string]: number } = {} -- [land] = until when somebody's weather stays
+local own = Over.new()
 
 function Land:Hour(): number
 	return Ground.Hour(ctx:Exact())
@@ -91,7 +96,15 @@ function Land:Front(land: string): any
 	return ctx:Global().fronts[land]
 end
 
+function Land:Over(name: string, ask: Over.Ask?)
+	own:Set(name, ask)
+end
+
 function Land:WeatherAt(x: number, z: number): string
+	local coat = own:At(x, z)
+	if coat then
+		return coat
+	end
 	local land = Lands.at(x, z)
 	local front = ctx:Global().fronts[land]
 	if front and not Front.over(land, front, x, z, ctx:Exact()) then

@@ -27,6 +27,7 @@ local STAY = 12 -- studs into the next land before its light comes: whoever walk
 local TURN = 5 -- seconds from one land's light to the next
 local BLEND = 9 -- seconds from one weather to the next
 local OVER = 1.4 -- and when its front goes over the eye
+local NEAR = 2.5 -- and into or out of a small place with its own: one is through it in a few steps
 
 local function rgb(hex: number): Color3
 	return Color3.fromRGB(hex // 65536, hex // 256 % 256, hex % 256)
@@ -61,7 +62,14 @@ local NIGHT = { fx = "fireflies", count = 9, size = 0.6, colour = 0xFFC04D }
 local ROOM = Vector3.new(64, 26, 64)
 local LOUD, DULL = 0.35, 0.14 -- the rain in the open and under a roof
 
-function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string, front: ((string) -> any)?): any
+-- over: the weather of the place she looks from, when it has one of its own
+function Sky.new(
+	ctx: any,
+	hour: () -> number,
+	weather: (string) -> string,
+	front: ((string) -> any)?,
+	over: ((number, number) -> string?)?
+): any
 	local host = Instance.new("Part")
 	host.Name = "LandSky"
 	host.Anchored = true
@@ -74,6 +82,9 @@ function Sky.new(ctx: any, hour: () -> number, weather: (string) -> string, fron
 		_hour = hour,
 		_weather = weather,
 		_front = front or function()
+			return nil
+		end,
+		_over = over or function(): string?
 			return nil
 		end,
 		_wall = Wall.new(ctx),
@@ -244,11 +255,12 @@ function Sky:Step(dt: number, camera: CFrame)
 		end
 	end
 	-- The weather goes before the next one comes.
-	local wish: string? = self._askCoat or self._weather(here)
+	local over = self._over(eye.X, eye.Z)
+	local wish: string? = self._askCoat or over or self._weather(here)
 	if wish == "clear" then
 		wish = nil
 	end
-	local front = if wish and not self._askCoat then self._front(here) else nil
+	local front = if wish and not self._askCoat and not over then self._front(here) else nil
 	local fast = false
 	if front and now < front.at + Front.SECONDS + 2 then
 		fast = Front.over(here, front, eye.X, eye.Z, now)
@@ -262,16 +274,21 @@ function Sky:Step(dt: number, camera: CFrame)
 			Stage.Buzz("light")
 		end
 	end
+	if over then
+		self._small = true
+	end
+	local pace = if self._small then NEAR else BLEND
 	if wish ~= self._coat then
-		self._share -= dt / BLEND * 2
+		self._share -= dt / pace * 2
 		if self._share <= 0 then
 			self:_turn(wish)
+			self._small = over ~= nil
 			if wish and not self._askCoat then -- it was so already in the land she has come into
 				self:_hail(wish)
 			end
 		end
 	elseif self._coat then
-		self._share = math.min(1, self._share + dt / (if fast then OVER else BLEND))
+		self._share = math.min(1, self._share + dt / (if fast then OVER else pace))
 	end
 	local hour = self:Hour()
 	local row = if self._coat and self._share > 0.3
