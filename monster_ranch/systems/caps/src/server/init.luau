@@ -35,6 +35,8 @@
 	  Caps:RegisterNews(kind, fn(player) -> { { what, x, z, worth? } }) -> stop      something else to hang over; the kind has a WORTH in shared/News
 	  Caps:Call(player) -> { id, day, x?, z? } | nil         the large thing that calls her. Never one without a cap
 	                                           (a row of content/Firsts with opens = its id, and a place just now), except a new land
+	  Caps:Coming(id, x, z) -> boolean         ask this before something that calls ends or moves: true = somebody is on her way to it, keep it.
+	                                           90 seconds more, once for each id; id = this thing this time (server/Heading)
 	Topics    Rose { id, land, x, z }          Woke { id, n }          Called { id, day, x?, z? }
 
 	Cheat     there is no action; place, size and time are known here
@@ -50,12 +52,14 @@ local Opening = require(ReplicatedStorage.Content.Opening)
 local Providers = require(ReplicatedStorage.Packages.Providers)
 local News = require(ReplicatedStorage.Systems.Caps.News)
 local Rules = require(ReplicatedStorage.Systems.Caps.Rules)
+local Heading = require(script.Heading)
 local Places = require(script.Places)
 local Wants = require(script.Wants)
 
 local ASKS = 5 -- seconds between two questions where it is now
 local LOST = 6 -- so many times nobody knows: it is gone, and the sunrise gives another one
 local MOVED = 6 -- studs
+local JUMPS = 45 -- studs: farther than a wild one walks between two questions
 local SIDE = 650 -- studs from the middle of a land to its seams
 local DEEP = -100 -- studs: lower than this is a train, a dream, a hollow; Mount:Near looks at x and z only
 local QUIET = 300 -- seconds without anything new, and the next one does not wait for the sun
@@ -134,6 +138,7 @@ local rests: { [any]: number } = {} -- until when she has time for one she has f
 local dry: { [any]: number } = {} -- so many times in a row there was nothing for her; then the daily limit does not hold
 local tried: { [any]: number } = {} -- when it was asked in vain who calls her
 local fresh: { [any]: number } = {} -- when something was new to her for the last time
+local heading: any = nil -- who is on her way to what
 local wants: any = nil -- what there is when nobody sleeps
 local chosen = 0 -- so many caps have been chosen in this second
 local stands: { [any]: number } = {} -- from when on the very first cap may fly: her house has stood long enough
@@ -337,6 +342,15 @@ local function there(player: any, up: any): boolean
 	return not row or not row.opens or where(row, player, up.x, up.z) ~= nil
 end
 
+-- She is on her way to it: whatever has become of it, her cap stays where it is until she is there (90 seconds at most, once).
+local function comes(player: any, up: any): boolean
+	if Mount:Near(player, up.x, up.z, Rules.NEAR) then
+		return false -- she is there, and there is nothing (there)
+	end
+	local id = string.format("cap %d %s %d", player.UserId, up.id, ctx:Section(player).sun)
+	return heading:Keep(id, up.x, up.z, { player }, ctx:Now())
+end
+
 -- It hangs where its thing is. True: there is nothing under it any more.
 local function follow(player: any, up: any, at: any): boolean
 	if not Lands.open(up.land) then
@@ -354,15 +368,18 @@ local function follow(player: any, up: any, at: any): boolean
 	end
 	if now then
 		lost[player] = nil
-		if (now.x - up.x) ^ 2 + (now.z - up.z) ^ 2 > MOVED ^ 2 then
-			local moved = table.clone(up)
-			moved.land, moved.x, moved.z, moved.key = now.land, now.x, now.z, now.key
-			hang(player, moved)
+		local moved = (now.x - up.x) ^ 2 + (now.z - up.z) ^ 2
+		if moved > JUMPS ^ 2 and comes(player, up) then
+			return false -- another one of its kind, somewhere else: not while she runs to this one
+		elseif moved > MOVED ^ 2 then
+			local new = table.clone(up)
+			new.land, new.x, new.z, new.key = now.land, now.x, now.z, now.key
+			hang(player, new)
 		end
 		return false
 	end
 	lost[player] = (lost[player] or 0) + 1
-	return lost[player] >= LOST
+	return lost[player] >= LOST and not comes(player, up)
 end
 
 -- The next sunrise has had its turn already.
@@ -458,7 +475,10 @@ local function turn(player: any, save: any, at: any, now: number)
 	local sun, day = Firsts.sun(now), Calendar.day(now)
 	local away = (day > save.day or day > save.asked) and out(player, at)
 	local sunrise, morning = Rules.due(save, sun, day, away)
-	local room = day > save.asked and (away or sunrise) and invite(player, save, at, now)
+	local room = day > save.asked
+		and (away or sunrise)
+		and not (save.up and comes(player, save.up))
+		and invite(player, save, at, now)
 	if save.up and save.up.near or now < (rests[player] or 0) and not room then
 		return -- the one she has just found first; the sun waits
 	end
@@ -499,6 +519,7 @@ local function look()
 	local now = ctx:Now()
 	for _, player in ctx:Players() do
 		local save, at = ctx:Section(player), Mount:Where(player)
+		heading:Step(player, if at and at.y >= DEEP then at else nil, now)
 		if not save or not at then
 			continue
 		elseif at.y < DEEP then
@@ -618,6 +639,10 @@ function Caps:Place(player: any, id: string): any
 	return row and where(row, player, if at then at.x else 0, if at then at.z else 0)
 end
 
+function Caps:Coming(id: string, x: number, z: number): boolean
+	return heading:Keep(id, x, z, ctx:Players(), ctx:Now())
+end
+
 function Caps:Call(player: any): any
 	local save = ctx:Section(player)
 	return save and save.call or nil
@@ -639,6 +664,7 @@ function Caps.Init(context)
 	ctx = context
 	Mount = ctx:GetSystem("Mount")
 	table.clear(wheres)
+	heading = Heading.new()
 	known, moments = Places.new(ctx), Places.now(ctx)
 	table.clear(fresh)
 	table.clear(tried)
@@ -730,6 +756,7 @@ function Caps.PlayerAdded(player: any)
 end
 
 function Caps.PlayerRemoving(player: any)
+	heading:Forget(player)
 	stands[player], lost[player], fresh[player] = nil, nil, nil
 	tried[player], counted[player], rests[player], dry[player] = nil, nil, nil, nil
 end
