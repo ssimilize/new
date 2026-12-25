@@ -86,10 +86,21 @@ local LIST: { Row } = {
 	{ id = "moon", day = 126, land = true, built = false },
 }
 
+-- Who else comes over the horizon at dusk, every second week a new one (systems/dusk). They call nobody and stand in no calendar: dusk has
+-- called already, and who it is one sees when the outline comes over the hill.
+local GIANTS: { Row } = {
+	{ id = "dusk_kitten", day = 14, built = true },
+	{ id = "dusk_angler", day = 28, built = false }, -- the lamp fish that is afraid of the dark
+	{ id = "dusk_kraken", day = 42, built = false }, -- eight arms and a very small hat
+	{ id = "dusk_sheep", day = 56, built = false }, -- a heap of sheep under one coat
+}
+
 local Opening =
 	{ ALWAYS = 9999, CALM = CALM, APART = APART, List = LIST, Calls = CALLS, ById = {} :: { [string]: Row } }
-for _, row in LIST do
-	Opening.ById[row.id] = row
+for _, list in { LIST, GIANTS } do
+	for _, row in list do
+		Opening.ById[row.id] = row
+	end
 end
 
 local pretended: number? = nil
