@@ -3,13 +3,16 @@
 	Measure: what a look (Looks, and whatever Light:Push lays over it) becomes in the engine. The one place where that is
 	decided: looks are written against each other, and so are the evening, the storm and every moment of a system.
 
-		Measure.of(look) -> { clock, latitude, bright, shade, indoor, mirror, dense, offset, contrast, colour, bloom, bloomFrom, rays }
+		Measure.of(look) -> { clock, latitude, bright, shade, indoor, mirror, dense, offset, contrast, colour, bloom, bloomFrom }
 
 	The owner, 24 December 2026: "the lighting in the studio its making everything look washed out". Measured on the lawn of
 	Toon Meadows: painted 74DB4C, seen AEEC82; near the camera even D7F4A1. The causes, in the order of their weight:
 	  the sky was mirrored in every matt thing, most of all in ground seen at a flat angle (EnvironmentSpecularScale)
 	  sun and shade together gave far more than one, so every pale colour burnt out
 	  the air lay on everything behind the fence
+	No SunRaysEffect any more (24 December, first play in Studio): whoever looked towards the sun of Plush Hills had a white veil over
+	half the picture, and four pictures from one spot showed that the rays alone made it (strength 0.10; air and bloom had no part in
+	it). Without them the painted sun has his face back. previews/film/studio_night_1/light_1_as_is.jpg, light_2_no_sunrays.jpg.
 	What looks at the camera mostly lies in the shade: the sun stands behind the things. So the shade is nearly as strong as it
 	is written and the sun less than half as strong; with a deep shade the pets had dull faces and white fences were grey.
 	Measured with a board of painted squares (labs/pitch/board.luau), four hours, 24 December 2026.
@@ -54,7 +57,6 @@ function Measure.of(look: any): { [string]: any }
 		colour = look.colour + 0.17 * look.rich, -- the old film has none, and what comes into it brings its own
 		bloom = look.bloom * 0.6,
 		bloomFrom = math.max(look.bloomFrom, 1.8),
-		rays = look.rays * thin,
 	}
 end
 

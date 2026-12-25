@@ -68,7 +68,6 @@ function Light.new(steps: any, prefs: any, screen: any, beat: any)
 		_bloom = make("BloomEffect", Lighting),
 		_grade = make("ColorCorrectionEffect", Lighting),
 		_depth = make("DepthOfFieldEffect", Lighting, { Enabled = false }), -- both are on by themselves otherwise
-		_rays = make("SunRaysEffect", Lighting, { Enabled = false }),
 		_clouds = terrain and make("Clouds", terrain),
 		Sky = Sky.new(steps, beat),
 	}, Light)
@@ -286,7 +285,6 @@ function Light:_apply(look: any)
 		FocusDistance = look.focus,
 		InFocusRadius = look.sharp,
 	})
-	self:_write(self._rays, { Enabled = rich and look.rays > 0.01, Intensity = seen.rays, Spread = 0.6 })
 	self:_write(self._clouds, {
 		Enabled = look.clouds > 0.01,
 		Cover = look.clouds,
