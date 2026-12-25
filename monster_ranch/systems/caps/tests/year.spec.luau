@@ -473,6 +473,25 @@ return function(t)
 	local GROUPS =
 		{ { 1, 7 }, { 8, 14 }, { 15, 30 }, { 31, 60 }, { 61, 90 }, { 91, 120 }, { 121, 150 }, { 151, 180 } }
 
+	-- What could fill the days after the fortieth without a new system. Counted in the rows of 24 Dec 2026.
+	local PROPOSALS = {
+		"## Proposals for day 40 to 120 of whoever plays 90 minutes",
+		"",
+		"Six kinds of news that need no new system: what happens is there, only nobody counts it as a first time. Each is one source in `caps/Wants` or a",
+		"`Caps:RegisterNews` of its owner. The numbers are for the three lands of today.",
+		"",
+		"1. **A golden thing in another body.** The 36 kinds do something else in each of the four sizes, and `Land.Touched` says the size: 108 more. Caps alone.",
+		"2. **A page in another coat.** Today a look counts once for a family; the book of Friends has a mark for each family AND stuff in each weather, up to 69",
+		"   more. Friends: `HasPage(player, line, stuff, look)`.",
+		"3. **A toy she has never built,** over the board at home on the day she has all that it needs: 110 or so. Home says which one (`Home.Placed` proves it).",
+		"4. **A dream never dreamt:** the bubble over home when the place of tonight is one she has not seen (`Dreams` saves `seen`). Dreams says which place comes next.",
+		"5. **A family beaten the way it loves,** by the body of `content/Loves`: 23, and one can guess it by watching them. `Ring.Over` has it (`loved`), Ring would keep it.",
+		"6. **The rule of the cups this week,** if she has no patch of it: 12, one a week, so it lasts a quarter of a year. `Folk.Patch` proves it, Folk says the rule.",
+		"",
+		"Larger than all of these, but new work: the small weather over one place a day (DAY60, first remedy). The kind `stripe` here is its little sister and",
+		"already remembers which place she has won in which weather; the flag itself does not show it yet, and should (Tasks).",
+	}
+
 	-- "race, herd, CALL dusk, 2 flag, memory"
 	local function said(list: { string }): string
 		local count, names = {} :: { [string]: number }, {}
@@ -584,6 +603,10 @@ return function(t)
 					)
 				)
 			end
+		end
+		table.insert(out, "")
+		for _, line in PROPOSALS do
+			table.insert(out, line)
 		end
 		table.insert(out, "")
 		table.insert(out, "## Who starts late")
