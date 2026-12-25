@@ -38,7 +38,7 @@ local BEHIND = 60 -- studs behind the eye: nobody sees it
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Hud", "Friends" },
-	OptionalDependencies = { "Dew", "Caps", "Story" },
+	OptionalDependencies = { "Dew", "Caps", "Story", "Hills" },
 }
 
 local ctx: any

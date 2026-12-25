@@ -73,7 +73,7 @@ local Ways = require(script.Ways)
 local Tasks = {
 	Name = "Tasks",
 	Dependencies = { "Big", "Mount", "Land", "Bag", "Story", "Friends" },
-	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests" },
+	OptionalDependencies = { "Wild", "Dew", "Caps", "Nests", "Hills" },
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -627,10 +627,18 @@ function shelf.Again(task: string)
 	open(places[task])
 end
 
+-- These start after us, some of them not at all: asked for when somebody needs them.
+local LATER = { Wild = true, Hills = true }
+setmetatable(shelf, {
+	__index = function(_, name)
+		return if LATER[name] and ctx then ctx:GetSystem(name) else nil
+	end,
+})
+
 function Tasks.Init(context)
 	ctx = context
 	Bag, Story = ctx:GetSystem("Bag"), ctx:GetSystem("Story")
-	for _, name in { "Big", "Mount", "Land", "Friends", "Wild" } do
+	for _, name in { "Big", "Mount", "Land", "Friends" } do
 		shelf[name] = ctx:GetSystem(name)
 	end
 	for id, row in Config.KINDS do

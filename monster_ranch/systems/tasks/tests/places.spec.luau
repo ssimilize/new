@@ -22,6 +22,7 @@ return function(t)
 		turnip = 22,
 		organ = 48,
 		machine = 30,
+		sneeze = 8, -- it is a nose: it lies right beside its Hill
 	}
 	local OTHER, POINT = 16, 10
 
