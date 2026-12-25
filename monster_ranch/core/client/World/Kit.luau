@@ -116,7 +116,9 @@ function Kit.new(kernel: Any)
 		-- dropping it leaves nothing behind.
 		_put = setmetatable({}, { __mode = "k" }) :: Any,
 		_shelf = {}, -- [name] = { instance }
+		_lies = setmetatable({}, { __mode = "k" }) :: Any, -- [instance] = true: on the shelf
 		_idle = Instance.new("Folder"), -- holds the plain forms; never in the world
+		_away = Instance.new("Folder"), -- to try whether something can still have a parent; never in the world
 		_half = {}, -- templates whose pieces have not all come over the network yet
 		_rising = {} :: { [any]: number }, -- [large thing that has just become real] = since when
 		_changing = {}, -- plain ones whose real form is here: a hundred trees do not change in one frame
@@ -145,6 +147,7 @@ function Kit.new(kernel: Any)
 		self:_laid(tile, picture)
 	end, if self.Roomy then CRAFTS else nil))
 	self._bin:Add(self._idle)
+	self._bin:Add(self._away)
 	self._memory = Bake.memory(self._most)
 	self._most -= SPARE
 	self.Memory = self._memory.Budget
@@ -1123,6 +1126,7 @@ function Kit:Put(name: string, cframe: CFrame, options: Any): Any
 	local instance
 	if form then
 		instance = table.remove(self._shelf[name] or {}) or form.template:Clone()
+		self._lies[instance] = nil
 		local parts = pieces(instance, form)
 		dress(form, parts, cframe, record.scale, record.colour, self:_shadow(form, record))
 		if #parts == 1 and instance == parts[1] then
@@ -1160,10 +1164,20 @@ function Kit:Get(name: string): Any
 	return self:Put(name, CFrame.identity, { parent = false })
 end
 
+-- Is it only out of the world, or destroyed, because the folder in which it lay went first? A destroyed one can never come back into
+-- the world: on the shelf it broke whoever asked for the next of its kind (the land's stream, first play in Studio, 11 times).
+local function alive(instance: Any, away: Instance): boolean
+	return instance.Parent ~= nil or pcall(function()
+		instance.Parent = away
+	end)
+end
+
 function Kit:Drop(instance: Any)
 	local record = self._put[instance]
 	if not record then
-		instance:Destroy()
+		if not self._lies[instance] then -- else somebody has given it back twice: it is on the shelf, whole, for the next one
+			instance:Destroy()
+		end
 		return
 	end
 	if record.near then
@@ -1180,8 +1194,9 @@ function Kit:Drop(instance: Any)
 		shelf = {}
 		self._shelf[name] = shelf
 	end
-	if record.real and #shelf < SHELF then
+	if record.real and #shelf < SHELF and alive(instance, self._away) then
 		instance.Parent = nil
+		self._lies[instance] = true
 		table.insert(shelf, instance)
 	else
 		instance:Destroy()

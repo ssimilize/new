@@ -411,6 +411,30 @@ return function(t)
 			expect(second.Color.G > 0.99).toBe(true)
 		end)
 
+		it("never hands out again what went with the folder it lay in", function()
+			local c, World = client()
+			World.Kit:Put("clay/fx_rock", C(0, 0, 0))
+			c:Advance(3, 1 / 30)
+			local folder = c.Instance.new("Folder")
+			folder.Parent = c.world.workspace
+			local lost = World.Kit:Put("clay/fx_rock", C(0, 0, 0), { parent = folder })
+			local held = World.Kit:Get("clay/fx_rock") -- out of the world, but whole
+			folder:Destroy()
+			World.Kit:Drop(lost)
+			World.Kit:Drop(held)
+			local first, second =
+				World.Kit:Put("clay/fx_rock", C(1, 0, 0)), World.Kit:Put("clay/fx_rock", C(2, 0, 0))
+			expect(first == held).toBe(true)
+			expect(second ~= lost).toBe(true)
+			expect(second.Parent ~= nil).toBe(true)
+			-- Given back twice: whole all the same for the next one.
+			World.Kit:Drop(first)
+			World.Kit:Drop(first)
+			local third = World.Kit:Put("clay/fx_rock", C(4, 0, 0))
+			expect(third == first).toBe(true)
+			expect(third.Parent ~= nil).toBe(true)
+		end)
+
 		it("names a recipe that does not exist, and knows the ones that do", function()
 			local _, World = client()
 			local ok, err = pcall(function()
