@@ -64,6 +64,11 @@ return function(t, options)
 	w.Care:Need(w.land, w.key, o.kind or "breakfast")
 	local M = Kinds[o.kind or "breakfast"]
 	function w.Play(most, does)
+		for n, p in w.players do
+			if n > 1 then -- the first one gets her lights by a deed, the others press E
+				h:Invoke(p, "Care.Hand", {})
+			end
+		end
 		local dt, walked, passed = 0.1, 0, 0
 		while passed < most do
 			passed += dt

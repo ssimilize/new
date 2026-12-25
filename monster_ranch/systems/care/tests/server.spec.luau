@@ -27,7 +27,7 @@ return function(t)
 			local w = World(t)
 			local p = w.players[1]
 			w.h:Advance(0.5)
-			expect(w.Big:Free(p)).toBe(Config.LIGHTS)
+			expect(w.Big:Givers(p) ~= nil).toBe(true) -- she only stands there: nobody has changed her
 			local stars, done = w.Bag:Count(p, "star"), 0
 			w.h.kernel.Bus:Subscribe("Care.Done", function(who, news)
 				expect(who).toBe(p)
@@ -103,6 +103,7 @@ return function(t)
 		it("gives her own lights back wherever she goes", function()
 			local w = World(t)
 			local p = w.players[1]
+			expect(w.h:Invoke(p, "Care.Hand", {}).data.on).toBe(true)
 			w.h:Advance(0.5)
 			expect(w.Big:Free(p)).toBe(Config.LIGHTS)
 			w.Mount:Put(p, -900, 0, 900, "spec")
@@ -120,6 +121,8 @@ return function(t)
 			w.h:Advance(0.5)
 			w.h:Call(p, "Big.Size", { key = lead, size = 1 })
 			w.Mount:Put(p, at.x, at.y, at.z, "spec")
+			w.h:Advance(0.5)
+			w.h:Invoke(p, "Care.Hand", {})
 			w.h:Advance(1)
 			expect(w.Big:Givers(p)).toBe(nil)
 			w.h:Call(p, "Big.Size", { key = lead, size = 0 }) -- a kitten, by her own wish

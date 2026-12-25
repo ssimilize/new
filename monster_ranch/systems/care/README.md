@@ -11,13 +11,14 @@ over its head. Whoever steps in is in; the size a step needs is the size that wo
 
 ## Decided here
 
-- No action is sent. The server reads where somebody is, how high and how large, so nobody can claim a deed.
-- While it plays, everyone in the ring has at least 4 lights (a house, and a friend as a horse); given back afterwards.
+- One action, `Hand`: E at the giant. What she has done nobody sends: the server reads where somebody is, how high and how large, so nobody can claim a deed.
+- From her first deed in the ring on (or E) she has 4 lights (a house, and a friend as a horse), until she leaves it or it is done. Whoever only
+  walks through, a hill for instance, is not changed.
 - One place for each giant serves the pan and the tub; the thorn is on its paw.
 - A mistake costs seconds: a pancake on the nose, a squashed berry. Nothing is ever lost.
 - Paid in full once a game day for each giant, by the seconds somebody did something (130 stars a minute, NUMBERS.md 22 H), then a tenth.
 - Whoever has to go is paid for what she did; back again within the same care she gets the rest and the treats. Only the end closes the day.
 - A player already in somebody else's round of equal lights keeps it; one whose round in the ring was ended by a fight gets hers again.
 - A care that is finished after the next sunrise shines until the sunrise after it.
-- Whoever is in the ring sees one button, over the place where something is to be done, with the body it takes in it. A press sends nothing: at once
+- Whoever is in the ring sees one button, over the place where something is to be done, with the body it takes in it. At once
   the giant looks at her (a sore paw trembles), puffs fly to the place and the ladder is tapped. One player alone can finish each of the three.

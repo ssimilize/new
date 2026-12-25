@@ -9,10 +9,11 @@
 	  Care:Now(land) -> that row | nil
 	  Care:Need(land, key, kind)          scenes and specs: this one, this need, now
 
-	Lights    in the ring of what is to be done everybody has the same; whatever ends it gives her own back (Big:Play), and she stays as large as she has chosen
+	Lights    from her first deed in the ring on (or Hand) everybody has the same; leaving the ring or the end of it gives her own back (Big:Play).
+	          Whoever only walks through keeps her size (row 19 of bugs_new_plays), and she stays as large as she has chosen
 	Pay       STARS a minute of doing something, in full once a care day for each giant, then a tenth and no treats. Whoever has to go is paid on the way out.
 	Flight    fact.take seconds, fact.x, fact.z: that player is held (Mount:Take) and put down there afterwards
-	Cheat     nobody sends anything: where somebody is and how large says the server itself.
+	Cheat     nobody says what she has done: where somebody is and how large says the server itself.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,6 +41,7 @@ local Care = {
 }
 
 local STEP = 0.1
+local TOUCH = { pick = true, creep = true } -- a first hand on it that is no deed yet
 local KEEP = 40 -- seconds: somebody is busy with it, so it does not go for a walk
 
 local ctx, Bag, Big, Friends, Hills, Land, Mount
@@ -73,6 +75,7 @@ local function start(land: string, key: string, kind: string, sun: number): any
 		deeds = {},
 		secs = {},
 		hands = {},
+		joined = {}, -- [user] = she has laid a hand on it since she came
 		paid = {},
 		empty = 0,
 	}
@@ -227,13 +230,15 @@ local function gather(land: string, care: any): { any }
 		if at and key then
 			local x, z = Site.into(site, at.x, at.z)
 			local hx, hz = Site.hill(site, at.x, at.z)
-			local out = if rings[player] == land then Config.OUT else 0
+			local joined = care.joined[player.UserId]
+			local out = if joined then Config.OUT else 0
 			local inside = kind.inside(site, x, z, hx, hz, out)
 			if not inside then
+				care.joined[player.UserId] = nil
 				if rings[player] == land then
 					leave(player)
 				end
-			elseif Big:Givers(player) and not Mount:Busy(player) then -- in no round: not somebody else's, and ours may have ended in a fight
+			elseif joined and Big:Givers(player) and not Mount:Busy(player) then -- in no round: not somebody else's, and ours may have ended in a fight
 				rings[player] = land
 				Big:Play(player, Config.LIGHTS, "care")
 			end
@@ -302,6 +307,9 @@ local function play(land: string, care: any, now: number, dt: number)
 				ctx.Bus:Publish("Began", nil, { land = land, key = see.key, kind = see.kind })
 			end
 		end
+		if who or TOUCH[fact.what] then
+			care.joined[who or fact.user] = true
+		end
 		if fact.take then
 			for _, player in ctx:Players() do
 				if player.UserId == fact.user and Mount:Take(player, "care") then
@@ -364,6 +372,21 @@ local function step()
 	end
 end
 
+-- E at the giant: she wants to help, so she gets the lights before there is anything a kitten could do.
+local function hand(player: any): any
+	local at = Mount:Where(player)
+	for _, care in if at then cares else {} do
+		local site, see = care.site, care.see
+		local x, z = Site.into(site, at.x, at.z)
+		local hx, hz = Site.hill(site, at.x, at.z)
+		if see.stage ~= "shines" and Kinds[see.kind].inside(site, x, z, hx, hz, Config.OUT) then
+			care.joined[player.UserId] = true
+			return { on = true }
+		end
+	end
+	return { on = false }
+end
+
 function Care.Init(context)
 	ctx = context
 	Bag, Big, Friends = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Friends")
@@ -377,12 +400,14 @@ function Care.Init(context)
 	end, function()
 		return ctx:Exact()
 	end)
+	ctx.Net:Handle("Hand", hand)
 	ctx:Every(STEP, step)
 end
 
 function Care.PlayerRemoving(player)
 	for land, care in cares do
 		thank(land, care, player, false)
+		care.joined[player.UserId] = nil
 	end
 	rings[player], before[player], flying[player] = nil, nil, nil
 end

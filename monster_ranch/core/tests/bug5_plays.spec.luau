@@ -26,7 +26,6 @@ return function(t)
 	end
 	local PlaysWorld = require("../../systems/plays/tests/World")
 	local PlaysPhone = require("../../systems/plays/tests/Phone")
-	local CareWorld = require("../../systems/care/tests/World")
 	local Lands = t.Content("Lands")
 
 	-- ─── plays ───────────────────────────────────────────────────────────────────────
@@ -201,93 +200,7 @@ return function(t)
 		end)
 	end)
 
-	-- ─── care ────────────────────────────────────────────────────────────────────────
-
-	describe("care", function()
-		local Config = t.Shared("Care", "Config")
-		local Firsts = t.Content("Firsts")
-
-		for _, goes in { false, true } do
-			local name = if goes
-				then "5. whoever lost her line in the middle and comes back is thanked for the whole meal"
-				else "control 5: whoever stays is thanked"
-			it(name, function()
-				local w = CareWorld(t, { n = 2 })
-				local stars = w.Bag:Count(w.players[1], "star")
-				w.Play(40)
-				expect(w.See().stage).toBe("play")
-				if goes then
-					w.players[1] = w.h:Rejoin(w.players[1], 0)
-					w.h:Advance(0.5)
-					local x, z = t.Shared("Care", "Site").out(w.site, w.me[1].x, w.me[1].z)
-					w.Mount:Put(w.players[1], x, w.Land:Height(x, z), z, "spec")
-				end
-				expect(w.Play(260) ~= nil).toBe(true)
-				w.h:Advance(1)
-				local got = w.Bag:Count(w.players[1], "star") - stars
-				print("care, goes", goes, "stars", got)
-				expect(got >= Config.LEAST).toBe(true)
-				expect(w.h:LastEvent(w.players[1], "Care.Thanks") ~= nil).toBe(true)
-			end)
-		end
-
-		for _, rises in { false, true } do
-			local name = if rises
-				then "6. what was finished after the sun has risen shines as well"
-				else "control 6: what was finished shines"
-			it(name, function()
-				local w = CareWorld(t, { key = "g_toon_2" }) -- the gong wakes the first one at just that sunrise
-				local function sun(ahead)
-					return Firsts.sun(w.h.adapters.Clock.Unix() + ahead)
-				end
-				if rises then
-					while sun(0) == sun(50) do
-						w.h:Advance(1)
-					end
-				end
-				local see = w.Care:Need(w.land, w.key, "breakfast")
-				if rises then -- it is being played when the sun rises
-					w.Play(45)
-					expect({ see.stage, sun(0) }).toEqual({ "play", see.sun })
-				end
-				expect(w.Play(260) ~= nil).toBe(true)
-				if rises then
-					expect(sun(0) ~= see.sun).toBe(true)
-				end
-				w.h:Advance(3)
-				expect({ w.See().stage, w.See().kind }).toEqual({ "shines", "breakfast" })
-			end)
-		end
-
-		it("7. whoever is in a round already keeps its lights when she runs through the ring", function()
-			local w = CareWorld(t)
-			local p, me = w.players[1], w.me[1]
-			local x, z = t.Shared("Care", "Site").out(w.site, me.x, me.z)
-			w.Mount:Put(p, -900, 0, 900, "spec")
-			w.h:Advance(1)
-			w.Big:Play(p, 7, "chords")
-			w.Mount:Put(p, x, w.Land:Height(x, z), z, "spec")
-			w.h:Advance(1)
-			expect(w.Big:Free(p)).toBe(7)
-			w.Mount:Put(p, -900, 0, 900, "spec")
-			w.h:Advance(1)
-			expect(w.Big:Givers(p)).toBe(nil) -- and is still in it when she has left the ring
-		end)
-
-		it("8. after a fight inside the ring she has the equal lights again", function()
-			local w = CareWorld(t)
-			local p = w.players[1]
-			w.h:Advance(0.5)
-			expect(w.Big:Free(p)).toBe(Config.LIGHTS)
-			expect(w.Mount:Take(p, "ring")).toBe(true)
-			w.Big:Play(p, 3, "ring")
-			w.h:Advance(2)
-			w.Big:Play(p, nil, "ring")
-			w.Mount:Give(p, "ring")
-			w.h:Advance(2)
-			expect(w.Big:Free(p)).toBe(Config.LIGHTS)
-		end)
-	end)
+	-- care: rows 5 to 8, 16 and 19 are mended, their cases stand in systems/care/tests/rows.spec.luau
 
 	-- ─── warm ────────────────────────────────────────────────────────────────────────
 

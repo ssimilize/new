@@ -69,9 +69,41 @@ return function(t)
 			expect(w.Big:Givers(p)).toBe(nil) -- and is still in it when she has left the ring
 		end)
 
+		it(
+			"19. a hill that walks through is still a hill, and nobody has the lights before her first deed",
+			function()
+				local w = CareWorld(t)
+				local p, me = w.players[1], w.me[1]
+				local lead = w.Mount:Lead(p)
+				local pool = w.Big:Pool(p)
+				w.Big:Shine(p, 12, "spec")
+				w.Mount:Put(p, -900, 0, 900, "spec")
+				w.h:Advance(1)
+				expect(w.Big:SetSize(p, lead, 3)).toBe(true)
+				for step = 0, 30 do -- over the pan, past egg and sack
+					local x, z = t.Shared("Care", "Site").out(w.site, 100 - step * 7, 70 - step * 3)
+					w.Mount:Put(p, x, w.Land:Height(x, z), z, "spec")
+					w.h:Advance(0.2)
+					expect(w.Big:Size(lead)).toBe(3)
+				end
+				expect(w.Big:Givers(p) ~= nil).toBe(true) -- in no round
+				expect(w.See().stage).toBe("asks")
+				-- and a kitten gets them with her first berry
+				local w2 = CareWorld(t)
+				w2.h:Advance(1)
+				expect(w2.Big:Givers(w2.players[1]) ~= nil).toBe(true)
+				w2.Play(8, function(_, hint)
+					return if next(w2.See().play.carry) then nil else hint
+				end)
+				expect(w2.Big:Free(w2.players[1])).toBe(Config.LIGHTS)
+				expect(pool < 12 and me ~= nil).toBe(true)
+			end
+		)
+
 		it("8. after a fight inside the ring she has the equal lights again", function()
 			local w = CareWorld(t)
 			local p = w.players[1]
+			w.h:Invoke(p, "Care.Hand", {})
 			w.h:Advance(0.5)
 			expect(w.Big:Free(p)).toBe(Config.LIGHTS)
 			expect(w.Mount:Take(p, "ring")).toBe(true)

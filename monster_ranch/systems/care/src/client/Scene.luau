@@ -260,6 +260,9 @@ function Scene:Ask()
 		return
 	end
 	self.asked = self.clock
+	task.spawn(function()
+		self.ctx.Net:Request("Hand", {}) -- the equal lights, before there is anything a kitten could do
+	end)
 	local at, size = self:Me()
 	local from = at + Vector3.new(0, 2 + size * 7, 0)
 	for n = 1, 4 do
