@@ -68,15 +68,15 @@ return function(t)
 
 		it("wishes for something she has, moves in and pays once", function()
 			local h, p, Bag, tomorrow = boot()
-			Bag:Add(p, "thing", "toon/cottage", 1, "test")
-			Bag:Add(p, "thing", "toon/sheep", 1, "test")
+			Bag:Add(p, "thing", "toon/cloud", 1, "test")
+			Bag:Add(p, "thing", "toon/star", 1, "test")
 			local tiny
 			p, tiny = tomorrow()
 			local want = tiny.want
-			expect(want == "toon/cottage" or want == "toon/sheep").toBe(true)
+			expect(want == "toon/cloud" or want == "toon/star").toBe(true)
 			p, tiny = tomorrow()
 			expect(tiny.want).toBe(want) -- it waits, and is in no hurry
-			local other = if want == "toon/sheep" then "toon/cottage" else "toon/sheep"
+			local other = if want == "toon/star" then "toon/cloud" else "toon/star"
 			local function put(recipe, x, z)
 				h:Advance(1)
 				return h:Call(p, "Home.Place", { recipe = recipe, x = x, z = z, turn = 0 }).slot

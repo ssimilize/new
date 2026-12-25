@@ -358,7 +358,7 @@ return function(t)
 			expect(no("toon/cottage", 48, 48)).toBe("Something stands there.")
 			expect(no("toon/cottage", 0, 44)).toBe("Something stands there.")
 			expect(h:Reject(p, "Home.Away", { slot = "p1" })).toBe("It stays. You can move it.")
-			expect(h:Reject(p, "Home.Make", { id = "toon_bouncer", have = 0 })).toBe(
+			expect(h:Reject(p, "Home.Make", { id = "toon_slide", have = 0 })).toBe( -- only the first bouncer is a present
 				"Not enough for that yet."
 			)
 			expect(h:Reject(p, "Home.Step", { to = 9 })).toBe("One step after the other.")
@@ -396,6 +396,9 @@ return function(t)
 			expect(rises).toBe(0)
 			local site = Home:Site(p)
 			at[p.UserId] = { x = site.x, z = site.z }
+			h:Advance(21)
+			expect(Home:Giant(p)).toBe(2) -- not under the film of her morning: she has not taken a step yet
+			at[p.UserId] = { x = site.x, z = site.z + 5 }
 			h:Advance(21)
 			expect(Home:Giant(p)).toBe(3)
 			hill()

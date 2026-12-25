@@ -133,7 +133,7 @@ return function(t)
 			local none = 0
 			for round = 1, 8 do
 				local pieces = {}
-				for n = 1, round * 9 do
+				for n = 1, round * round * 6 do
 					pieces["p" .. n] = {
 						recipe = if n % 2 == 0 then "toon_bouncer" else "toon/cottage",
 						x = roll(96) - 48,
@@ -179,7 +179,8 @@ return function(t)
 			give(h, p, "toon/sheep", 4)
 			local keys = {}
 			for n = 1, 4 do
-				keys[n] = Rules.key(p.UserId, place(h, p, { recipe = "toon/sheep", x = n * 8 - 20, z = 0 }))
+				keys[n] =
+					Rules.key(p.UserId, place(h, p, { recipe = "toon/sheep", x = n * 12 - 30, z = -14 }))
 			end
 			local function size(n, to)
 				h:Advance(1)
@@ -339,9 +340,10 @@ return function(t)
 		end
 
 		it("with her first step of her own, once each time she comes in", function()
-			local h, go = boot()
+			local h, go, _, at = boot()
 			local ups, p = listen(h), nil
 			p = h:Join()
+			at[p.UserId] = { x = 0, y = 0, z = 60 } -- where everybody comes in
 			h:Advance(10)
 			expect({ #ups, h:Session(p, "Home").up }).toEqual({ 0 })
 			go(p, p, 0, 30) -- from where she was put, at z 36
