@@ -210,14 +210,22 @@ function Flight:_throw()
 	self.options.thrown(flight, off)
 end
 
+-- How much is left of the way she was on before the server's word: 1 -> 0.
+function Flight:_bent(): number
+	local u = clamp((self.t - self.bendAt) / self.bendFor, 0, 1)
+	return 1 - u * u * (3 - 2 * u)
+end
+
 function Flight:Goal(flight: any)
 	local mine = self.flight
 	if not mine then
 		return
 	end
-	-- Mostly the same numbers. If not: the end moves, and the way there bends while nobody can tell.
-	self.bend = V(mine.tx - flight.tx, mine.ty - flight.ty, mine.tz - flight.tz)
-	self.bendAt = self.t
+	-- Mostly the same numbers. If not (a friend's Hill threw her: another end, height and time), she stays where she is in this frame, and
+	-- what lies between the two ways fades while nobody can tell; before the ground at the latest.
+	local away = Rules.at(mine, self.t, self.aside) - Rules.at(flight, self.t, self.aside)
+	self.bend = if self.bend then away + self.bend * self:_bent() else away
+	self.bendAt, self.bendFor = self.t, clamp((flight.seconds - self.t) * 0.8, 0.1, 2.5)
 	local seconds = mine.seconds
 	self.flight = table.clone(flight)
 	if flight.seconds ~= seconds or flight.seed ~= mine.seed or flight.quality ~= mine.quality then
@@ -300,8 +308,7 @@ function Flight:_air(dt: number)
 		at += self.start * (1 - self.t / 0.5)
 	end
 	if self.bend then
-		local u = clamp((self.t - self.bendAt) / 2.5, 0, 1)
-		at += self.bend * clamp(self.t / flight.seconds, 0, 1) * (1 - u * u * (3 - 2 * u))
+		at += self.bend * self:_bent()
 	end
 	self.at = at
 	local way = Rules.at(flight, self.t + 0.05, self.aside) - Rules.at(flight, self.t - 0.05, self.aside)

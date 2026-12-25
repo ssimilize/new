@@ -168,8 +168,12 @@ return function(t)
 			local Warm = t.Shared("Powers", "Warm")
 			local Land, Mount = h:System("Land"), c.kernel:Get("Mount")
 			local lamp
-			for _, row in Land:Things(0, 0, 600) do
-				if Warm.is(row.recipe) and row.natural <= 1 and not row.lost then
+			-- With the sky open over it: what is put under something is put on top of it (63.9 studs before any jump, 25 Dec).
+			local function open(one: any): boolean
+				return Land:Height(one.x + 4, one.z + 4) - Land:Floor(one.x + 4, one.z + 4) < 1
+			end
+			for _, row in Land:Things(0, 0, 700) do
+				if Warm.is(row.recipe) and row.natural <= 1 and not row.lost and open(row) then
 					lamp = row
 					break
 				end
@@ -190,6 +194,7 @@ return function(t)
 				return top
 			end
 			local jump = highest()
+			expect(jump > 1 and jump < 20).toBe(true)
 			Land:SetWeather("toon", "ember", 60)
 			c:Advance(10, FRAME)
 			local top = highest()

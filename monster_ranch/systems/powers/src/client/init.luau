@@ -23,6 +23,7 @@ local PowerRows = require(ReplicatedStorage.Content.Powers)
 local Live = require(ReplicatedStorage.Packages.Live)
 local Natures = require(ReplicatedStorage.Systems.Powers.Natures)
 local Rules = require(ReplicatedStorage.Systems.Powers.Rules)
+local Config = require(ReplicatedStorage.Systems.Powers.Config)
 local Warm = require(ReplicatedStorage.Systems.Powers.Warm)
 local Play = require(script.Play)
 
@@ -43,6 +44,7 @@ local ICONS = {
 	echo = "twin",
 }
 
+local WAIT = 1 -- seconds
 local WARMS = 3 -- so many columns of warm air are drawn, the nearest
 
 local ctx: any
@@ -282,6 +284,10 @@ local function glow()
 end
 
 local function onCast(told: any)
+	local late = play:Find(told.id) -- drawn already from what hangs in the air, as this word was so long on its way
+	if late then
+		play:Drop(late)
+	end
 	local line = Lines.ById[told.line]
 	told.glow = line and line.glow
 	if mine and told.user == ctx.Player.UserId and told.step == 1 then
@@ -301,13 +307,29 @@ local function onCast(told: any)
 end
 
 -- What hung there before I came, and hearts that make an air hang longer.
+-- What was cast out of her sight is drawn when she comes near it (it lifts her), once it has been known for WAIT seconds: until then the
+-- word of the cast itself may still be on its way.
+local since: { [string]: number } = {}
+
 local function onAirs(airs: any)
+	local now, at = ctx:Now(), nil
+	for id in since do
+		if not (airs and airs[id]) then
+			since[id] = nil
+		end
+	end
 	for id, air in airs or {} do
-		local number, left = tonumber(string.sub(id, 2)), air.till - ctx:Now()
+		local number, left = tonumber(string.sub(id, 2)), air.till - now
+		since[id] = since[id] or (if Powers._late then 0 else now)
 		if left > 0.5 then
 			if play:Find(number) then
 				play:Till(number, left)
-			elseif Powers._late then
+			elseif left > 1 and now - since[id] >= WAIT and play:Room() then
+				at = at or ctx:Get("Mount"):Place().Position
+				local far = Config.SEEN[air.size + 1]
+				if (at.X - air.x) ^ 2 + (at.Z - air.z) ^ 2 > far * far then
+					continue
+				end
 				local hang = Rules.hang(air.size, air.stuff)
 				local told = table.clone(air)
 				told.id, told.keys, told.ago, told.last =
@@ -394,6 +416,9 @@ function Powers.Start()
 		onAirs(ctx.Store:Get("global.Powers.airs"))
 		Powers._late = false
 		ctx.Store:Watch("global.Powers.airs", onAirs)
+		ctx:OnStep(function()
+			onAirs(ctx.Store:Get("global.Powers.airs"))
+		end, { name = "Airs", hz = 2 })
 		ctx:OnStep(function(dt)
 			glow()
 			play:Step(dt * ctx.Stage.Time())

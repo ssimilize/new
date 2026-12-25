@@ -145,9 +145,10 @@ return function(t)
 			local Bag, mouth, hall = h:System("Bag"), Place.MOUTH, Jelly._hall
 			expect(h:Reject(p, "Jelly.Bubble", {})).toBe("Not now.")
 			local stars = Bag:Count(p, "star", "all")
-			-- Down from 60 over her lips, so that she touches them while they are open.
+			-- Down from 60 over her lips, so that she touches them in the middle of the two beats while they are open. She sinks like a leaf.
+			local falls = 60 / t.Shared("Mount", "Config").FEEL[Mount:Size() + 1].fall * 2 -- beats
 			local guard = 0
-			while Stage.LandBeat() % Clock.GUM < Clock.GUM - 0.6 and guard < 2000 do
+			while Stage.LandBeat() % Clock.GUM < Clock.GUM + Clock.OPEN / 2 - falls and guard < 2000 do
 				guard += 1
 				c:Advance(FRAME, FRAME)
 			end

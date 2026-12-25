@@ -9,6 +9,7 @@
 		play:Show(told, own?) -> cast        own = by this player: louder, never dropped
 		play:Till(id, seconds)               it hangs so long from now
 		play:Drop(cast)      play:Find(id) -> cast      play:Step(dt)      play:Count()      play:Clear()
+		play:Room() -> boolean               one more pushes nobody out
 ]]
 
 local Workspace = game:GetService("Workspace")
@@ -184,6 +185,10 @@ end
 
 function Play:Count(): number
 	return #self.list
+end
+
+function Play:Room(): boolean
+	return #self.list < MOST
 end
 
 function Play:Clear()
