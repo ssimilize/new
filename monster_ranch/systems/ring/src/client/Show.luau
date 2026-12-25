@@ -1511,14 +1511,17 @@ function Show:Step(dt: number, now: number): any
 		self.it.home = self.it.home:Lerp(home, soft)
 		self.it.turn += (turn - self.it.turn) * soft
 	end
-	local heads = nil
+	local heads, crowns = nil, {}
 	if not (self.meeting and self.meeting.row.flies) then
 		heads = { self.it:Brow() } -- with everything a power has done to them in the last frame
+		table.insert(crowns, self.it:Crown())
 		for _, person in self.people do
 			table.insert(heads, person.fighter:Brow())
+			table.insert(crowns, person.fighter:Crown())
 		end
+		table.move(crowns, 1, #crowns, #heads + 1, heads)
 	end
-	self.lens:Step(dt, heads)
+	self.lens:Step(dt, heads, #crowns > 0)
 	if heads then -- the smaller one: whoever finds it in the picture finds both
 		local me = self.people[self.uid]
 		local small = if me and self.mine <= self.its then me.fighter else self.it
@@ -1528,8 +1531,10 @@ function Show:Step(dt: number, now: number): any
 
 	local eye = Vector3.new(0, self.lens.at.y, self.lens.at.z)
 	for _, person in self.people do
+		person.fighter.lens = self.lens.at
 		person.fighter:Step(dt, eye)
 	end
+	self.it.lens = self.lens.at
 	self.it:Step(dt, eye)
 	self.ribbon:Step(dt)
 	self.magic:Step(dt)

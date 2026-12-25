@@ -43,6 +43,50 @@ return function(t)
 		end
 	end
 
+	it(
+		"whoever grows is whole in the picture from the first moment on: the lens goes back before the body does",
+		function()
+			local Places = t.Shared("Ring", "Places")
+			local up = t.Roblox.Vector3.yAxis
+			local _, _, c, ring = phone(3, 15)
+			local show = ring:Show()
+			until_(c, 6, function()
+				return show.plans[1] ~= nil and show.plans[1].turned == true
+			end)
+			local me, it_ = show:_me(), show.it
+			local function put(fighter, who: string, size: number, mine: number, its: number)
+				local home, turn = Places.home(who, mine, its)
+				fighter.size, fighter.tall, fighter.pop = size, Places.studs(size), nil
+				fighter.home, fighter.at, fighter.turn = home, home, turn
+			end
+			local cut = {}
+			c.world:Run(function()
+				for its = 0, 3 do
+					for was = 0, 2 do
+						for size = was + 1, 3 do
+							put(it_, "it", its, was, its)
+							put(me.fighter, "me", was, was, its)
+							show.its, show.mine, me.size = its, was, was
+							show.lens:Go(was, its, true)
+							show:_pop(me, size)
+							for _ = 1, 30 do
+								show:Step(1 / 60)
+								local body = me.fighter
+								local top = body.at + up * body.tall * (body.body.press or 1)
+								local _, y = Places.see(show.lens.at, top, 1)
+								if y > 1 and body.pop then
+									table.insert(cut, `{was} to {size} against {its}: {y}`)
+								end
+							end
+							expect(me.fighter.tall).toBe(Places.studs(size))
+						end
+					end
+				end
+			end)
+			expect(cut).toEqual({})
+		end
+	)
+
 	it("answers my thumb in the same frame, and the server agrees", function()
 		local m, p, c, ring = phone(2, 1)
 		expect(ring:Fight() ~= nil).toBe(true)

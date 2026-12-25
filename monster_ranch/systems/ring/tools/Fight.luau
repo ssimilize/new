@@ -50,7 +50,7 @@ function Fight.open(s, options)
 		z = z - 20,
 		life = 9999,
 	})
-		self.Ring = h:System("Ring")
+	self.Ring = h:System("Ring")
 	local rival = options.rival
 	if rival then
 		local q = h:Join()
@@ -87,7 +87,7 @@ function Fight:Begin()
 		self.s:Step(0.1)
 	end
 	self.c.kernel:Get("Land"):Ask(10, self.weather)
-		local wild = self.wild
+	local wild = self.wild
 	if self.rival then
 		local id, why = self.Ring:Duel(self.p, self.rival, self.cup)
 		assert(id, why)
@@ -143,7 +143,7 @@ function Fight:_think(show)
 	end
 	local Big = self.s.Content.Big
 	local plan = show.plans[show.beat]
-		if not (plan and (plan.turned or self.rival)) or show.answer or show.phase ~= "wait" then
+	if not (plan and (plan.turned or self.rival)) or show.answer or show.phase ~= "wait" then
 		return
 	end
 	self.since = if self.seen == show.beat then self.since else self.clock

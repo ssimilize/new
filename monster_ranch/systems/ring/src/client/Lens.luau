@@ -5,7 +5,7 @@
 
 		Lens.new(ctx, stand) -> lens      lens:Go(mine, its, now?)      lens.at = { y, z, pitch }
 		lens:From(share)                  begins so much of the way nearer, and draws back by itself
-				lens:Step(dt, heads?)             heads = the points that have to stay in the picture now
+				lens:Step(dt, heads?, hurry?)     heads = the points that have to stay in the picture now; hurry = somebody grows
 		lens:About(point, studs)          whose face this picture is about, and how large it is: for the guard of the camera
 
 		lens:Destroy(seconds)
@@ -16,6 +16,7 @@ local Spring = require(ReplicatedStorage.Packages.Spring)
 local Places = require(ReplicatedStorage.Systems.Ring.Places)
 
 local SPEED = 1.5 -- swings a second; without overshoot it is there after about 0.45 s
+local HURRY = 3.2 -- while somebody grows: the lens is back before the body is large
 local UP, DOWN = 4.5, 1.2 -- after somebody who jumps, and back again
 
 local Lens = {}
@@ -71,9 +72,10 @@ function Lens:From(share: number)
 	self.at = table.clone(self.rest)
 end
 
-function Lens:Step(dt: number, heads: { Vector3 }?)
+function Lens:Step(dt: number, heads: { Vector3 }?, hurry: boolean?)
+	local speed = if hurry then HURRY else SPEED
 	for key, goal in self.to do
-		self.rest[key], self.v[key] = Spring.solve(self.rest[key], self.v[key], goal, SPEED, 1, dt)
+		self.rest[key], self.v[key] = Spring.solve(self.rest[key], self.v[key], goal, speed, 1, dt)
 	end
 	local much = if heads then Places.much(self.rest, heads, self.near) else 0
 	self.share, self.rises =

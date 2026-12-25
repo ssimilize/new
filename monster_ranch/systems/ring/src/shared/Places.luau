@@ -18,6 +18,7 @@
 		                                                      towards the right; seat 1 to 3 = a friend who fights beside me
 		Places.lens(mine, its) -> { y, z, pitch }             Places.hero() -> Vector3, turn     she who plays, on foot
 		Places.see(lens, point, aspect) -> x, y, away         -1 to 1 over the picture, y up
+		Places.roof(lens, away, top) -> y                     so high ends something at this distance whose top is seen at `top`
 		Places.after(lens, share, near) -> lens               the lens gives way: it looks up and steps back. share 0 to 1; near = how far the
 		                                                      nearer of the two is
 		Places.much(lens, heads, near) -> share               so much of it is needed to keep these points in the picture
@@ -153,6 +154,10 @@ function Places.see(lens: Lens, point: Vector3, aspect: number): (number, number
 	local away = z * math.cos(p) + y * math.sin(p)
 	local up = y * math.cos(p) - z * math.sin(p)
 	return point.X / (away * T * aspect), up / (away * T), away
+end
+
+function Places.roof(lens: Lens, away: number, top: number): number
+	return lens.y + (lens.z + away) * math.tan(math.rad(lens.pitch) + math.atan(top * T))
 end
 
 -- Who jumps high in the back row jumps out of the picture. Up with the lens; and a step back, so that small feet in front stay in it.

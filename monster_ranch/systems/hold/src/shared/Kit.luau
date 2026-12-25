@@ -10,20 +10,20 @@
 local WHITE, CUFF, SEAM = 0xFFFAF0, 0xFF6F91, 0xE7D9C8
 
 local function finger(Shape: any, points: { { number } }, r: number): any
-	return Shape.tube(points, r, { sides = 9, smooth = 2, cap = "round", colour = WHITE })
+	return Shape.tube(points, r, { sides = 7, smooth = 2, cap = "round", colour = WHITE })
 end
 
 -- A fat roll and the sleeve it belongs to, along +z from z = 0.
 local function cuff(Shape: any, r: number): any
 	local profile =
 		{ { 0, 0 }, { r, 0 }, { r * 1.24, 0.1 }, { r * 1.24, 0.3 }, { r, 0.4 }, { r * 1.1, 1.5 }, { 0, 1.5 } }
-	return Shape.lathe(profile, { sides = 14, smooth = 1, colour = CUFF }):Turn(90, 0, 0)
+	return Shape.lathe(profile, { sides = 12, smooth = 1, colour = CUFF }):Turn(90, 0, 0)
 end
 
 local function cup(side: number)
 	return function(make: any): any
 		local Shape = make.Shape
-		local hand = Shape.ball(Vector3.new(1.32, 0.56, 1.4), 4, 2.5):Paint(WHITE):Move(0, -0.28, 0)
+		local hand = Shape.ball(Vector3.new(1.32, 0.56, 1.4), 3, 2.5):Paint(WHITE):Move(0, -0.28, 0)
 		for n = 0, 3 do
 			local x, long = (n - 1.5) * 0.33, ({ 0.86, 1, 0.97, 0.78 })[if side > 0 then n + 1 else 4 - n]
 			hand:Add(finger(Shape, {
@@ -49,7 +49,7 @@ local function touch(side: number)
 	return function(make: any): any
 		local Shape = make.Shape
 		local hand =
-			Shape.ball(Vector3.new(1.16, 1, 0.66), 4, 2.5):Paint(WHITE):Move(side * 0.22, -1.86, 0.16)
+			Shape.ball(Vector3.new(1.16, 1, 0.66), 3, 2.5):Paint(WHITE):Move(side * 0.22, -1.86, 0.16)
 		for n = 0, 1 do -- the two that stroke
 			local x, short = side * (n * 0.34 - 0.17), if n == 0 then -0.1 else 0
 			hand:Add(finger(Shape, {
@@ -80,7 +80,7 @@ local function touch(side: number)
 				Shape.tube(
 					{ { x, -2.08, 0.46 }, { x, -1.88, 0.5 }, { x, -1.68, 0.46 } },
 					0.032,
-					{ sides = 5, smooth = 1, cap = "round", colour = SEAM }
+					{ sides = 4, smooth = 1, cap = "round", colour = SEAM }
 				):Minor()
 			)
 		end

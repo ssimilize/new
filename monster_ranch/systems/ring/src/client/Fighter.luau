@@ -33,6 +33,7 @@ local AWAY = CFrame.new(0, -9000, 0)
 local GOLD = Color3.fromRGB(255, 200, 60)
 local KEEPS = { Bone = true, Motor6D = true, Weld = true, WeldConstraint = true } -- what holds a body together
 local SKIN = 0.18 -- seconds the old outline hangs in the air
+local TOP = 0.93 -- of the half picture: so high reaches a head at most while it grows
 local PATCH = {
 	own = Color3.fromRGB(255, 196, 40),
 	friend = Color3.fromRGB(255, 236, 178),
@@ -334,8 +335,6 @@ function Fighter:_popping(dt: number): any
 		press = at(t, { 0, 1.35, 0.17, 1.2, "out", 0.22, 0.55, 0.29, 1.2, 0.37, 0.88, 0.44, 1 })
 		hop = at(t, { 0, h0 * 0.28, "in", 0.18, 0 }) + 0.45 * h1 * Track.arc((t - 0.22) / 0.14)
 	end
-	self.tall = tall
-	self:_resize(tall)
 	local go = at(t, { 0.05, 0, "both", 0.22, 1 })
 	-- She pops while they already run at each other: then she lands in the clash.
 	local home, turn = self.home, self.turn
@@ -343,8 +342,19 @@ function Fighter:_popping(dt: number): any
 		home, turn = self.pose.at, self.pose.turn
 	end
 	local place = pop.start:Lerp(home, go)
+	local y = math.max(0, place.Y * (1 - go)) + hop
+	if self.lens and not self.pose then
+		-- It grows as fast as it gets away from the lens, and never out of the picture: one sees the whole of it from the first moment.
+		local roof = Places.roof(self.lens, -place.Z, TOP)
+		if pop.up and tall * press > roof then
+			tall = math.max(h0, roof / press)
+		end
+		y = math.min(y, math.max(0, roof - tall * press))
+	end
+	self.tall = tall
+	self:_resize(tall)
 	return {
-		at = V(place.X, math.max(0, place.Y * (1 - go)) + hop, place.Z),
+		at = V(place.X, y, place.Z),
 		turn = pop.turn + (turn - pop.turn) * go,
 		press = press,
 	}
@@ -394,6 +404,12 @@ function Fighter:Head(): Vector3
 end
 
 -- As high as its eyes reach, however it is stretched, thrown and turned just now (ears and crowns may leave the picture).
+-- The top of its head where it will stand when its pop is over: the lens goes there before the body does. nil when it does not grow.
+function Fighter:Crown(): Vector3?
+	local pop = self.pop
+	return if pop and pop.up and not self.pose then self.home + V(0, Places.studs(pop.to), 0) else nil
+end
+
 function Fighter:Brow(): Vector3
 	local face, tall = self:_measure(), self.tall
 	return self.stand:Local(
