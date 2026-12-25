@@ -44,7 +44,7 @@ function Play:_who(team: number, lap: number): any
 	return list[(lap + self.lawn.row.round - 2) % #list + 1]
 end
 
-function Play:Begin(_round: number, seed: number, now: number)
+function Play:Begin(round: number, seed: number, now: number)
 	local lawn = self.lawn
 	self.rng, self.start, self.done, self.over = Rng.new(seed), now, nil, nil
 	Teams.choose(lawn, self.teams, self.rng)
@@ -65,6 +65,16 @@ function Play:Begin(_round: number, seed: number, now: number)
 			back = false,
 		}
 		self.race[team] = { far = 0 }
+	end
+	for key, body in lawn.bodies do -- everybody to his flag; whoever plays is shown hers
+		local team = self.teams[key]
+		if body.folk and round == 1 then
+			local x, z = Relay.at(
+				lawn.at.turn + Relay.gate(team) - 0.12,
+				Relay.R - (if state.teams[team].run == key then 0 else 8)
+			)
+			body.x, body.z = lawn.at.x + x, lawn.at.z + z
+		end
 	end
 end
 
@@ -169,6 +179,12 @@ function Play:_wish(body: Any, now: number): any
 				speed = Relay.pace(body.size, one.push),
 			}
 		end
+		if self.race[team].far <= 0 then -- first to the flag
+			local off = Relay.ahead(angle, gate)
+			if off < -0.05 or off > 0.5 then
+				return go(gate - 0.08, Relay.R, 17)
+			end
+		end
 		local kind = Relay.KINDS[one.lap]
 		local r = Relay.R + (if who == "f_greedy" then -5 else 0)
 		for n, thing in Relay.things(one.lap, state.seed) do
@@ -212,8 +228,10 @@ end
 
 function Play:Idle(dt: number, now: number)
 	for _, body in self.lawn.bodies do
-		if body.folk then
-			Folk.step(body, dt, now, nil)
+		local team = self.teams[body.key]
+		if body.folk and team then -- to his flag, for the next one
+			local x, z = Relay.at(self.lawn.at.turn + Relay.gate(team) - 0.15, Relay.R - 4)
+			Folk.step(body, dt, now, { x = self.lawn.at.x + x, z = self.lawn.at.z + z, speed = 17 })
 		end
 	end
 end
@@ -234,7 +252,8 @@ function Play:Step(dt: number, now: number): boolean
 		local one = state.teams[team]
 		local body = one.run and lawn.bodies[one.run]
 		if not body then
-			one.run, one.next = self:_who(team, one.lap), self:_who(team, one.lap + 1)
+			local waits = one.next and lawn.bodies[one.next] and one.next -- whoever is next stands ready
+			one.run, one.next = waits or self:_who(team, one.lap), self:_who(team, one.lap + 1)
 			body = one.run and lawn.bodies[one.run]
 			if not body then
 				continue
@@ -247,6 +266,10 @@ function Play:Step(dt: number, now: number): boolean
 			lawn:Say()
 		end
 		self:_along(team, body)
+		if not one.off and self.race[team].far > 0.03 then
+			one.off = true
+			lawn:Say()
+		end
 		self:_hits(team, body, now)
 		local home = self.race[team].far > 2 * math.pi - 0.14
 		if home and one.lap == Relay.LAPS then
@@ -285,8 +308,19 @@ function Play:Left(key: string)
 	local team = self.teams[key]
 	self.teams[key] = nil
 	local one = team and self.lawn.row.now and self.lawn.row.now.teams and self.lawn.row.now.teams[team]
-	if one and (one.run == key or one.next == key) then -- the next step finds somebody else
+	if not one then
+		return
+	elseif one.run == key then -- the next step finds somebody else, who has to go to where the light is
 		one.run = false
+	elseif one.next == key then -- whoever runs keeps running
+		local list = self:_members(team)
+		local at = table.find(list, key)
+		if at then
+			table.remove(list, at)
+		end
+		one.next = if one.lap >= Relay.LAPS
+			then false
+			else (list[1] ~= one.run and list[1] or list[2] or list[1] or false)
 	end
 end
 

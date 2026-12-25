@@ -2,7 +2,7 @@
 	Plays, server: short rounds on a lawn in every land, with equal lights for everybody (design/wild/MORE.md 2). The lawns know
 	when they begin and who stands on them (Lawn), what is played is one module each (Games/), folk fill the empty places (Folk).
 
-	Save      paid = { [land] = game day }     so often it pays        ribbons = { [game] = how often she was the best }
+	Save      paid = { [land] = { day, n } }     so many stars this game day        ribbons = { [game] = how often she was the best }
 	Global    lawns = { [land] = row }         see Lawn                ribbons = { [u<id>] = { game, till } }     in the fur until sunrise
 	Events    Go, Paid                         Topics  Began, Done     (Contract)
 
@@ -36,8 +36,10 @@ local Plays = {
 local TICK = 0.1
 
 local ctx: any
+local env: any
 local lawns: { [string]: any } = {}
 local inside: { [any]: any } = {} -- [player] = the lawn she plays on
+local owed: { [any]: boolean } = {} -- fetched out of a round by somebody else: it ends when she is free again
 local awake: { [string]: number } = {} -- [land] = when to look at it again
 
 function Plays:In(player: any): string?
@@ -75,6 +77,12 @@ end
 
 local function step()
 	local now = ctx:Exact()
+	for player in owed do
+		if not env.Mount:Busy(player) then
+			owed[player] = nil
+			env.Big:Play(player, nil, "plays")
+		end
+	end
 	for land, lawn in lawns do
 		local due = awake[land]
 		if not due or now >= due then
@@ -87,16 +95,17 @@ end
 
 function Plays.Init(context)
 	ctx = context
-	lawns, inside, awake = {}, {}, {}
+	lawns, inside, awake, owed = {}, {}, {}, {}
 	local global = ctx:Global()
 	global.lawns, global.ribbons = {}, {}
-	local env = {
+	env = {
 		ctx = ctx,
 		Big = ctx:GetSystem("Big"),
 		Mount = ctx:GetSystem("Mount"),
 		Bag = ctx:GetSystem("Bag"),
 		Friends = ctx:GetSystem("Friends"),
 		inside = inside,
+		owed = owed,
 		ribbon = ribbon,
 	}
 	for _, at in Rules.lawns() do
@@ -137,6 +146,7 @@ function Plays.PlayerRemoving(player)
 		lawn:Out(player)
 		lawn.stands[player] = nil
 	end
+	owed[player] = nil
 	local global = ctx:Global()
 	if global.ribbons["u" .. player.UserId] then
 		global.ribbons["u" .. player.UserId] = nil

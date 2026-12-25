@@ -12,7 +12,8 @@
 		Relay.pace(size, push) -> studs a second  push = "fast" | "slow" | false
 
 	now (row.now) = { teams = { [1 | 2] = { lap = 1 .. 5, run = key | false, next = key | false, push = "fast" | "slow" | false, till,
-	                                       since, hit = { [n as text] = true }, back = the lap is done, he may give it } }, seed, won = team | false }
+	                                       since, hit = { [n as text] = true }, back = the lap is done, he may give it,
+	                                       off = the first runner has been at his flag and is under way } }, seed, won = team | false }
 ]]
 local Relay: any = {
 	ROUNDS = 3,

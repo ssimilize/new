@@ -102,9 +102,18 @@ function Lawn:_stood(player: Any): boolean
 	return (self.stands[player] or 0) >= Config.IN
 end
 
+-- Somebody else has fetched her: a dream, a Hill, a fight. Neither her sizes nor her lights are ours then.
+function Lawn:_fetched(player: Any): boolean
+	local busy = self.env.Mount:Busy(player)
+	return busy ~= nil and busy ~= "plays"
+end
+
 function Lawn:_look(dt: number): number
 	local env, count = self.env, 0
 	for _, player in env.ctx:Players() do
+		if self.bodies["u" .. player.UserId] and self:_fetched(player) then
+			self:Out(player) -- at once, before anything here touches her size
+		end
 		local on, near = self:_on(player)
 		local been = self.stands[player] or 0
 		local other = env.inside[player]
@@ -113,8 +122,9 @@ function Lawn:_look(dt: number): number
 		elseif not (near and been > 0) then -- on the rim nothing changes
 			self.stands[player] = if been > 0 then 0 else been - dt
 			local body = self.bodies["u" .. player.UserId]
-			if body and body.flies then
-				self.stands[player] = Config.IN -- in the air she is still one of us
+			if body and (body.flies or body.flown and env.ctx:Exact() < body.flown) then
+				-- in the air she is still one of us, and until she has come back from the cushion, which lies outside: also on a slow phone
+				self.stands[player] = Config.IN
 			elseif body and self.stands[player] < -Config.OUT then
 				self:Out(player)
 			end
@@ -145,7 +155,9 @@ function Lawn:_in(player: Any): boolean
 		vz = 0,
 		yaw = at.r or 0,
 		size = 0,
-		ran = 0,
+		ran = 0, -- studs on her own feet in this round
+		played = 0, -- rounds in which she did something, of those she has
+		seen = 0,
 		since = env.ctx:Exact(),
 		t = env.ctx:Exact(),
 	}
@@ -169,7 +181,11 @@ function Lawn:Out(player: Any)
 	end
 	self.bodies[key], self.row.who[key], self.stands[player] = nil, nil, nil
 	env.inside[player] = nil
-	env.Big:Play(player, nil, "plays")
+	if self:_fetched(player) then
+		env.owed[player] = true -- the round she is in now may be somebody else's: ours ends when she is free again (init)
+	else
+		env.Big:Play(player, nil, "plays")
+	end
 	self:Say()
 end
 
@@ -234,7 +250,11 @@ function Lawn:_bodies(now: number)
 				local dx, dz = at.x - body.x, at.z - body.z
 				body.vx = body.vx * 0.4 + math.clamp(dx / dt, -70, 70) * 0.6
 				body.vz = body.vz * 0.4 + math.clamp(dz / dt, -70, 70) * 0.6
-				body.ran += math.min(math.sqrt(dx * dx + dz * dz), 20)
+				-- what a sneeze, a bubble or a drifting slice does with her is not running
+				local far = math.sqrt(dx * dx + dz * dz)
+				if far / dt > Config.WALKS and not (body.flown and now < body.flown) then
+					body.ran += math.min(far, 8)
+				end
 				body.x, body.z, body.yaw, body.t = at.x, at.z, at.r or body.yaw, now
 			elseif now - body.t > 0.45 then
 				body.vx, body.vz = 0, 0
@@ -361,6 +381,35 @@ function Lawn:_statue(best: { [string]: boolean }, now: number)
 	self.row.last = last
 end
 
+function Lawn:_counts()
+	for _, body in self.bodies do
+		if body.player then
+			body.seen += 1
+			body.played += if body.ran >= Config.STEPS then 1 else 0
+			body.ran = 0
+		end
+	end
+end
+
+-- She is thrown: `seconds` from now until she has come down, and some more until she is back on the grass.
+function Lawn:Flown(body: Any, seconds: number)
+	body.flown = self.env.ctx:Exact() + seconds + Config.BACK
+end
+
+-- The full pay once a day of the land, however many matches it takes; after that a small share.
+function Lawn:_stars(save: Any, body: Any, now: number): number
+	local day, land = now // Lands.DAY, self.at.land
+	local whole = math.floor(Rules.pay(now - body.since) * body.played / math.max(body.seen, 1))
+	local had = save.paid[land]
+	local today = if type(had) == "table" and had.day == day then had.n else 0
+	local full = math.min(whole, Config.PAYS - today)
+	if full > 0 then
+		save.paid[land] = { day = day, n = today + full } -- before the bag, so that it can never be paid twice
+		self.env.ctx:Dirty(body.player, "paid")
+	end
+	return full + math.floor((whole - full) * Config.AFTER)
+end
+
 function Lawn:_feast(now: number)
 	local row, env = self.row, self.env
 	local most = 1
@@ -385,19 +434,14 @@ function Lawn:_feast(now: number)
 		if not body.player then
 			continue
 		end
-		local save, day = env.ctx:Section(body.player), now // Lands.DAY
-		-- Who only stood there has not played: a few steps a round are enough.
-		local ran = body.ran > 40
-		local full = save ~= nil and save.paid[self.at.land] ~= day
-		local stars = if save and ran
-			then math.floor(Rules.pay(now - body.since) * (if full then 1 else Config.AFTER))
-			else 0
+		local save = env.ctx:Section(body.player)
+		-- Who only stood there has not played, and rounds in which she did are paid.
+		local ran = body.played > 0
+		local stars = if save and ran then self:_stars(save, body, now) else 0
 		if stars > 0 then
-			save.paid[self.at.land] = day -- before the bag, so that it can never be paid twice
-			env.ctx:Dirty(body.player, "paid")
 			stars = env.Bag:Add(body.player, "star", "all", stars, "plays")
 		end
-		local ribbon = ran and best[key] == true
+		local ribbon = body.played * 2 > body.seen and best[key] == true
 		if ribbon then
 			env.ribbon(body.player, row.game)
 		end
@@ -461,6 +505,7 @@ function Lawn:Step(dt: number, now: number): boolean
 		end
 		if row.phase == "play" then
 			if self.play:Step(dt, now) then
+				self:_counts()
 				if row.round >= row.rounds or self.play.over then
 					self:_feast(now)
 				else

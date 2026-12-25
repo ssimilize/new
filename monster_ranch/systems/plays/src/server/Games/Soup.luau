@@ -165,6 +165,7 @@ function Play:_pop(body: Any, now: number, t: number)
 	self.wet[body.key] = -Soup.POP - 0.6
 	lawn.row.now.pops[body.key] = { at = now, x = at.x + tx, z = at.z + tz }
 	lawn:Size(body, 0)
+	lawn:Flown(body, Soup.POP)
 	if body.player then
 		lawn.env.Mount:Lend(body.player, { studs = 70 }, Soup.POP + 1.5)
 	else
@@ -241,6 +242,7 @@ function Play:Step(dt: number, now: number): boolean
 				many += 1
 				if body.player then
 					lawn.env.Mount:Lend(body.player, { studs = 90 }, Soup.SHOW + 2)
+					lawn:Flown(body, Soup.SHOW)
 				end
 			end
 		end

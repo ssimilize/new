@@ -39,6 +39,10 @@ return {
 	PAYS = 390, -- at most, once a day of the land for each lawn;
 	AFTER = 0.1, -- after that this share of it
 
+	STEPS = 30, -- studs on her own feet, or she has not played this round
+	WALKS = 7, -- studs a second: slower is only what carries her
+	BACK = 4, -- seconds after a flight until she has to be back
+
 	SEE = 500, -- studs: so near everything is built
 	GONE = 700,
 	KEEP = 60, -- seconds after that it is taken down

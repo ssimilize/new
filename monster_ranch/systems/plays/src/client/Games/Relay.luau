@@ -296,9 +296,17 @@ function Game:Step(dt: number, now: number, row: any)
 		else
 			self.flames[team]:Hide()
 		end
-		-- a hand over whoever is next, larger when it is time
+		-- an arrow: first where the first runner has to begin, then over whoever is next, larger when it is time
 		local mate = one.next and one.next ~= one.run and view:Body(one.next)
-		if mate and not state.won then
+		if not one.off and not state.won then
+			local sx, sz = Relay.at(Relay.gate(team), Relay.R)
+			self.here[team]:Put(
+				view.base
+					* CFrame.new(sx, 2 + 1.6 * math.abs(math.sin(self.clock * 5)), sz)
+					* CFrame.Angles(0, self.clock * 2.4 % 6.283, 0),
+				3.2
+			)
+		elseif mate and not state.won then
 			local soon = if one.back then 1 else 0
 			self.here[team]:Put(
 				CFrame.new(

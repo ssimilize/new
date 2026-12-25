@@ -105,6 +105,7 @@ function Play:_sneeze(now: number)
 		till = now + Hot.FLY,
 	}
 	body.flies = state.fly.till
+	lawn:Flown(body, Hot.FLY)
 	body.vx, body.vz = 0, 0
 	lawn:Size(body, 0)
 	if body.player then -- from here to the cushion she flies on her own phone

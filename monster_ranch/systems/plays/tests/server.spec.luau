@@ -61,11 +61,11 @@ return function(t)
 				w.Until("call", 20)
 				expect(w.Plays:In(p)).toBe(nil)
 				expect(w.Big:Givers(p) ~= nil).toBe(true)
-				-- once more: a tenth
+				-- once more: what is left of the day, then a tenth
 				w.Until("play", 30)
 				w.Until("feast", 260, chase)
 				local more = stars(w, p) - had - got
-				expect(more > 0 and more <= 39).toBe(true)
+				expect(more > 0 and got + more <= w.Config.PAYS + 39).toBe(true)
 			end
 		)
 		it("does not pay whoever only stands there", function()
