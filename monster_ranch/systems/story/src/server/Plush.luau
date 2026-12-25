@@ -135,7 +135,7 @@ function Plush:Do(player: any, id: string): boolean
 	elseif step ~= 2 then
 		return false
 	elseif id == "ball" then
-		return done.pull2 == true and near(C.BALL) and shelf.Big:SetSize(player, BALL, 0, true) == true
+		return done.pull2 == true and near(C.BALL) and shelf.Purse:Take(player, BALL)
 	elseif id == "pull" and near(C.LOOP) then
 		local n = if not done.pull1 then 1 elseif not done.pull2 then 2 else 3
 		if self:_size(player) ~= n then

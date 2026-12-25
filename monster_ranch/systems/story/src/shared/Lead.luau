@@ -9,12 +9,16 @@
 		      "done"   she has done it (lead.was)          "gone"   it is no more, or she does not want it (lead.was)
 		lead.goal     what Pull.where gave, x and z always where it is now       lead.there      she is there
 		lead.idle     seconds she has been there and nothing has come of it      lead:Moved()    something has: it counts anew
+		lead:Pass(state) -> "gone" | nil      she has tried in vain: something else now
+		Lead.forget(shown, new)      it may ask again: new = for what she has never done (something was new to her), else for the rest (after
+		                             LEAD.forget seconds). A thing she has given up on calls no more today
 		lead:Drop()   another day, another film: forget it
 ]]
 
 local Pull = require(script.Parent.Pull)
 local Config = require(script.Parent.Config)
 
+local NEVER = 1000 -- today
 local Lead = {}
 Lead.__index = Lead
 
@@ -93,7 +97,7 @@ function Lead:Step(dt: number, state: any, free: boolean): string?
 			self.idle += dt
 		end
 		if self.idle > LEAD.tires then
-			return self:_tire(state)
+			return self:_tire(state, true)
 		end
 		return nil
 	elseif far <= Lead.near(goal) then
@@ -105,23 +109,38 @@ function Lead:Step(dt: number, state: any, free: boolean): string?
 	elseif free then
 		self.slack += dt
 		if self.slack > LEAD.tires then
-			return self:_tire(state)
+			return self:_tire(state, true)
 		end
 	end
 	return nil
 end
 
+-- She has tried and it was not to be (a fight lost): it lets go, and calls there again later.
+function Lead:Pass(state: any): string?
+	return if self.goal then self:_tire(state) else nil
+end
+
 -- She does not want it, or cannot: for a while it calls no more. The steps of the first evening have no other place to be, they stay.
-function Lead:_tire(state: any): string?
+function Lead:_tire(state: any, never: boolean?): string?
 	local key = Pull.key(self.goal)
 	self.idle, self.slack = 0, 0
 	if not key then
 		return nil
 	end
 	if state.shown then
-		state.shown[key] = math.max(state.shown[key] or 0, Config.LEAD.most)
+		-- One certain thing that she has stood before, or passed by, for more than a minute: enough of it for today.
+		local one = never and string.find(key, " ", 1, true) ~= nil
+		state.shown[key] = math.max(state.shown[key] or 0, if one then NEVER else Config.LEAD.most)
 	end
 	return self:_end("gone")
+end
+
+function Lead.forget(shown: { [string]: number }, new: boolean)
+	for id, n in shown do
+		if n < NEVER and (string.sub(id, 1, 4) == "new ") == new then
+			shown[id] = if new then nil else 0
+		end
+	end
 end
 
 return Lead

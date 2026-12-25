@@ -49,6 +49,7 @@ local Ahead = require(script.Ahead)
 local Back = require(script.Back)
 local Fluff = require(script.Fluff)
 local Jelly = require(script.Jelly)
+local Greet = require(script.Greet)
 local Party = require(script.Party)
 local Painted = require(script.Painted)
 local Plush = require(script.Plush)
@@ -222,23 +223,6 @@ local function hiccup(foe: any, Wild: any, now: number)
 	Wild:Tell(foe.key, if foe.up then "boing" else "sit", 6)
 end
 
--- Nobody is in a match all of a sudden: it has seen her, turns to her and hops with joy. It begins when she comes up to it; whoever
--- stands there and looks is asked a little later. -> true: now
-local function greets(player: any, foe: any, Wild: any, now: number): boolean
-	if not foe.sees then
-		foe.sees = now
-		local at = Mount:Where(player)
-		if Wild and foe.key and at then
-			Wild:Face(foe.key, at.x, at.z)
-			Wild:Tell(foe.key, "hop", Config.STARES + 1)
-		end
-		return false
-	end
-	local waited = now - foe.sees
-	return waited >= Config.STARES
-		or waited >= Config.GREETS and Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.UP_TO)
-end
-
 -- Does she stand on the bridge for the same reason, with free hands?
 local function ready(player: any): boolean
 	local foe, Ring = foes[player], ctx:GetSystem("Ring")
@@ -360,17 +344,18 @@ local function bridge(player: any, now: number)
 		return
 	end
 	if now < foe.at or not Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR) then
-		foe.sees = nil
+		Greet.over(foe)
 		if Wild and foe.key then
 			hiccup(foe, Wild, now)
 		end
 		return
 	elseif Mount:Busy(player) or fight or Ring and late(player, foe, Ring) then
 		return
-	elseif not greets(player, foe, Wild, now) then
+	elseif not Greet.ready(Mount, Wild, player, foe, Config.BRIDGE, now) then
 		return
 	end
-	foe.at, foe.sees = now + Config.AGAIN, nil
+	foe.at = now + Config.AGAIN
+	Greet.over(foe)
 	local all = if Ring then party:With(player, ctx:Players(), ready) else { player }
 	foe.fight = Ring
 		and Ring:Start(all, {

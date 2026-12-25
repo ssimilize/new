@@ -93,7 +93,7 @@ function Painted:Do(player: any, id: string): boolean
 	elseif id == "snuff" then
 		return land.step == 1
 			and Mount:Near(player, C.CHIN.x, C.CHIN.z, C.CHIN.r)
-			and shelf.Big:SetSize(player, SNUFF, 0, true) == true
+			and shelf.Purse:Take(player, SNUFF)
 	elseif id == "brush" then
 		return land.step == 1
 			and Mount:Near(player, C.BRUSH.x, C.BRUSH.z, C.BRUSH.r)

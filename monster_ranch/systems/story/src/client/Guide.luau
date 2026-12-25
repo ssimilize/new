@@ -40,7 +40,7 @@ local Guide = {}
 Guide.__index = Guide
 
 function Guide.new(ctx: any, Story: any, spark: any, env: any): any
-	return setmetatable({
+	local self = setmetatable({
 		ctx = ctx,
 		Story = Story,
 		spark = spark,
@@ -64,7 +64,12 @@ function Guide.new(ctx: any, Story: any, spark: any, env: any): any
 		hint = nil, -- what the server says about the place she stands before
 		asked = 0,
 		turn = nil, -- { left, t }: the eye is on its way
-	}, Guide)
+		lost = false, -- a fight, since the last second
+	}, Guide) :: any
+	ctx.Cue:Subscribe("Ring.Ended", function(won: boolean?)
+		self.lost = won == false
+	end)
+	return self
 end
 
 -- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
@@ -150,6 +155,9 @@ function Guide:State(at: Vector3): any
 		hearts += Story:Hearts(land)
 	end
 	if day ~= self.today.day then
+		for id in shown do
+			shown[id] = 0
+		end
 		self.today = { day = day, company = {}, hearts = hearts, cords = {} }
 	end
 	if shown.came < Config.LEAD.most then
@@ -157,18 +165,28 @@ function Guide:State(at: Vector3): any
 			table.insert(came, row.land)
 		end
 	end
+	local able, Friends = {}, ctx:Get("Friends")
+	for id, one in Store:Get("profile.Friends.monsters") or {} do
+		if Friends and type(one) == "table" and one.line then
+			table.insert(able, { line = one.line, holds = Friends:Holds(id) })
+		end
+	end
+	local body: number?, left: number? = nil, nil
+	if Big and Mount then
+		body, left = Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now())
+	end
 	local state: any = {
 		cloud = self:_wool(at),
 		cap = cap and shown.cap < Config.LEAD.most and cap or nil,
 		caps = Store:Get("profile.Caps"),
-		body = Big
-			and Mount
-			and Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now()),
+		body = body,
+		left = left,
 		hands = Store:Get("session.Story.hands"),
 		sewn = save(".sewn") or {},
 		need = Story:Needed(Lands.at(at.X, at.Z) or "toon"),
 		friends = Store:Get("profile.Hills.friends"),
 		pulled = Store:Get("profile.Hills.pulls"),
+		heard = Store:Get("global.Hills.waits") or {},
 		shown = shown,
 		lamps = {
 			lit = Store:Get("session.Home.lights") or 0,
@@ -187,8 +205,12 @@ function Guide:State(at: Vector3): any
 			Store:Get("profile.Dusk.met")
 		),
 		seen = save(".seen") or {},
+		minutes = Story:Minutes(),
 		hearts = Story:Hearts("toon"),
 		step = Story:Land("toon").step,
+		did = Story:Land("toon").done,
+		pants = Big and Big:Size("s_pants", 3) or 3,
+		wind = Pull.blows(able),
 		print = save(".prints.toon") == true,
 		at = { x = at.X, z = at.Z },
 		open = Store:Get("global.Tasks.open"),
@@ -205,11 +227,7 @@ function Guide:State(at: Vector3): any
 	local n = Pull.known(state)
 	if n ~= self.known then
 		self.known, self.quiet = n, 0
-		for id in shown do -- what called her yesterday may call again
-			if string.sub(id, 1, 4) == "new " then
-				shown[id] = nil
-			end
-		end
+		Lead.forget(shown, true)
 	end
 	state.quiet = self.quiet
 	return state
@@ -251,7 +269,12 @@ function Guide:Second(told: boolean, eye: boolean)
 	local lead = self.lead
 	local said = nil
 	if at and told and not eye then
-		said = lead:Step(1, self:State(at), self.free)
+		local state = self:State(at)
+		said = lead:Step(1, state, self.free)
+		if self.lost and lead.goal and (lead.goal.line or lead.goal.id == "champion") and lead.there then
+			said = lead:Pass(state) -- it is not stubborn: later again, and something else now
+		end
+		self.lost = false
 	elseif not told then
 		lead:Drop()
 	end
@@ -264,7 +287,9 @@ function Guide:Second(told: boolean, eye: boolean)
 			Hud:Goal(nil) -- the hud holds on to the last one by itself: this one is meant
 		end
 	elseif said == "there" then
-		self.hint, self.asked = nil, 0
+		local goal = lead.goal
+		self.asked = 0
+		self.hint = if goal.size then { x = goal.x, z = goal.z, size = goal.size } else nil
 		self:_look()
 	elseif said == "left" or said == "gone" then
 		self.hint, self.turn = nil, nil
@@ -313,12 +338,8 @@ function Guide:_ahead(dt: number, calm: boolean, row: any, at: Vector3?, idle: n
 	self.forgets += dt
 	if self.forgets > LEAD.forget then
 		self.forgets = 0
-		for id in shown do
-			-- What she has never done and has been shown so often she does not want just now: it calls again when something was new.
-			if string.sub(id, 1, 4) ~= "new " then
-				shown[id] = 0
-			end
-		end
+		-- What she has never done and has been shown so often she does not want just now: it calls again when something was new.
+		Lead.forget(shown, false)
 	end
 	if self.led < LEAD.again or self.stood < LEAD.stands and idle < math.max(row and row.help or 60, 8) then
 		return

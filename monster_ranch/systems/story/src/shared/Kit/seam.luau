@@ -31,7 +31,7 @@ return {
 		local out = round(Shape, 118, 0xFF7A8A, 0.012)
 		out:Add(round(Shape, 108, 0xB23A5C, 0.02), 0, 0.3, 0)
 		out:Add(round(Shape, 88, 0x5E2348, 0.03), 0, 0.6, 0)
-		return { make.Craft.piece(out, "Fabric") }
+		return { make.Craft.piece(out, "Snow", { tile = false }) }
 	end,
 	["plush/seam_patch"] = function(make)
 		local Shape = make.Shape

@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local Greet = require(script.Parent.Greet)
 local Swings = require(script.Parent.Swings)
 
 local LAND = "toon"
@@ -140,7 +141,7 @@ function Toon:Do(player: any, id: string): boolean
 		self:_row(player).pulls = self.shelf.ctx:Exact() + C.PULL.seconds
 		return true
 	elseif id == "pants" then
-		if not Big:SetSize(player, PANTS, 0, true) then
+		if not self.shelf.Purse:Take(player, PANTS) then
 			return false
 		elseif lead and size < 3 then
 			Big:SetSize(player, lead, 3, true) -- no room in the street: then the lights circle, and she grows outside
@@ -209,10 +210,16 @@ function Toon:_stolen(player: any, row: any, now: number)
 			only = player.UserId,
 		})
 	end
-	if now < row.at or row.fight or not self:_near(player, S, C.NEAR) or shelf.Mount:Busy(player) then
+	if now < row.at or row.fight or shelf.Mount:Busy(player) then
+		return
+	elseif not self:_near(player, S, C.NEAR) then
+		Greet.over(row)
+		return
+	elseif not Greet.ready(shelf.Mount, Wild, player, row, S, now) then
 		return
 	end
 	row.at = now + Config.AGAIN
+	Greet.over(row)
 	row.fight = Ring
 		and Ring:Start({ player }, {
 			key = row.key,

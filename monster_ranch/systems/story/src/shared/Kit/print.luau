@@ -251,7 +251,7 @@ return {
 				out:Add(patch, (i - 1.5) * 28, 0, 15 + k * 30)
 			end
 		end
-		return { make.Craft.piece(out, "Fabric") }
+		return { make.Craft.piece(out, "Snow", { tile = false }) }
 	end,
 	["painted/print_plate"] = function(make)
 		local plate = make.Shape.lathe(

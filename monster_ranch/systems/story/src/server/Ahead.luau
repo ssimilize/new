@@ -24,7 +24,7 @@ local LOOKS = 10 -- seconds one look round all the lands is good for
 local ROUND = 3400 -- studs: from anywhere to anywhere in the lands that are open
 local WAKES = 600 -- seconds: a Hill that sleeps longer than that is a walk for nothing
 
--- Only what always stands there and can be seen: the toys of the lands, seesaws, fires, baths, the rival's den, the lawns, and the ranch of
+-- Only what always stands there and can be seen: the toys of the lands, seesaws, fires, baths, the rival, the lawns, and the ranch of
 -- somebody who is here. The odd ones and the chords
 -- (Odd, Chords, Stowaway ..) come out when their cap hangs; before that she would be led to an empty meadow.
 local STANDS = { Toon = true, Plush = true, Leap = true, Plays = true }
@@ -115,6 +115,20 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 	return list
 end
 
+-- He walks his road all day long: the light leads to him, not to his empty den.
+function Ahead:_rival(at: any): any
+	local Folk = self.ctx:GetSystem("Folk")
+	local best, least = nil, math.huge
+	for who, one in if Folk then (require(ReplicatedStorage.Systems.Folk.Cast) :: any).Muchlings else {} do
+		local x, z = Folk:Where(who)
+		local far = x and Lands.open(one.land) and (x - at.x) ^ 2 + (z - at.z) ^ 2 or math.huge
+		if far < least then
+			best, least = { x = x, z = z }, far
+		end
+	end
+	return best
+end
+
 function Ahead:Of(player: any): { any }
 	local Caps, at = self.ctx:GetSystem("Caps"), self.ctx:GetSystem("Mount"):Where(player)
 	if not Caps or not at then
@@ -123,7 +137,7 @@ function Ahead:Of(player: any): { any }
 	local state, list = self:_has(player), {}
 	for _, row in ROWS do
 		if not Firsts.lacks(row, state) then
-			local there = Caps:Place(player, row.id)
+			local there = if row.when == "Folk.Beaten" then self:_rival(at) else Caps:Place(player, row.id)
 			local far = there and math.sqrt((there.x - at.x) ^ 2 + (there.z - at.z) ^ 2)
 			if far then
 				table.insert(list, {

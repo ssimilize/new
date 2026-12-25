@@ -50,7 +50,11 @@ return function(t)
 			expect(id({ seen = after("gap") })).toBe("hole")
 			expect(id({ seen = after("hole") })).toBe("pocket")
 			expect(id({ seen = after("pocket") })).toBe("place")
-			expect(id({ seen = after("giant") })).toBe("eye")
+			expect(id({ seen = after("giant"), minutes = 20 })).toBe("eye")
+			expect(id({ seen = after("giant"), minutes = 19 }) ~= "eye").toBe(true) -- he sleeps: nobody is sent home for nothing
+			local early = after("giant")
+			early.hill = nil
+			expect(id({ seen = early, minutes = 40 }) ~= "eye").toBe(true)
 		end)
 
 		it("takes the nearest task that is open and not paid today", function()
@@ -92,6 +96,32 @@ return function(t)
 				expect(id({ cloud = wool, hill = { x = 365, z = -75 }, seen = after("giant") })).toBe("hill")
 			end
 		)
+
+		it("goes from rope to rope, and with the lights to the mill", function()
+			local C = Config.TOON.PLACES
+			local all = after("eye")
+			local near = { x = C.rope.x + 30, z = C.rope.z }
+			local function deed(change: any): any
+				change.seen, change.hearts, change.at = all, 2, near
+				return Pull.where(state(change))
+			end
+			local first = deed({})
+			expect({ first.id, first.rope, first.size, first.x }).toEqual({ "pants", "rope", 1, C.rope.x })
+			local now = state({ seen = all, hearts = 2, at = near, did = { rope = true } })
+			expect((Pull.still(now, first))).toBe("done")
+			expect(deed({ did = { rope = true } }).rope).toBe("mole")
+			local three = { rope = true, snail = true, mole = true }
+			expect(deed({ did = three }).id ~= "pants").toBe(true) -- nobody of hers can make such a wind yet
+			expect(deed({ did = three, wind = true }).rope).toBe("wind")
+			expect(Pull.blows({ { line = "budling", holds = 1 } })).toBe(false)
+			expect(Pull.blows({ { line = "budling", holds = 2 } })).toBe(true)
+			local down = deed({ step = 4 })
+			expect(down.x).toBe(Config.WASHING.x)
+			local up = state({ seen = all, hearts = 2, at = near, step = 4, pants = 0 })
+			expect((Pull.still(up, down))).toBe("done")
+			expect(Pull.where(up).x).toBe(Config.MILL.x)
+			expect((Pull.still(up, Pull.where(up)))).toBe("on")
+		end)
 
 		it("leads home first when something waits there, then to the land with a new family", function()
 			local all = after("eye")
@@ -248,7 +278,11 @@ return function(t)
 			expect(go({ sewn = patch("game", "shape", "champion1") }).id).toBe("task") -- Baa wants four hearts
 			-- Happy enough: the stones, before everything else, until he is her friend.
 			local rich = patch("game", "shape", "hill", "champion1", "champion2", "baron")
-			expect(go({ sewn = rich }).id).toBe("stones")
+			local call = go({ sewn = rich })
+			expect(call.id).toBe("stones")
+			local heard = state({ seen = all, sewn = rich, heard = { call.key } })
+			expect((Pull.still(heard, call))).toBe("done") -- he has heard it: the light need not stand there until he has his turn
+			expect(Pull.where(heard).id ~= "stones").toBe(true)
 			expect(go({ sewn = rich, need = 7 }).id).toBe("champion") -- six hearts: now Grandpa Bean gets up as well
 			expect(go({ sewn = rich, friends = { toon = true } }).id ~= "stones").toBe(true)
 		end)

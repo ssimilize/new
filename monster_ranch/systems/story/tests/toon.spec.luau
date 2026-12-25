@@ -86,6 +86,30 @@ return function(t)
 			expect(me.land().step).toBe(4)
 		end)
 
+		it("comes down as well when she has just made something small and her hand is full", function()
+			local me = begin()
+			me.ropes()
+			local house = nil
+			for _, thing in me.h:System("Land"):Things(Config.WASHING.x, Config.WASHING.z, 400) do
+				if me.w.Big:Size(thing.key) == 2 and me.w.Big:May(me.p, thing.key, 0, true) then
+					house = house or thing.key
+				end
+			end
+			expect(me.w.Big:SetSize(me.p, house, 0, true)).toBe(true)
+			expect(me.w.Big:May(me.p, "s_pants", 0, true)).toBe(false)
+			me.ask("pants")
+			expect(me.sizes()).toBe("0 0")
+			expect(me.w.Big:Size(house)).toBe(2) -- its lights have flown home
+
+			local you = begin()
+			you.ropes()
+			you.w.Big:SetSize(you.p, house, 0, true)
+			you.w.Big:Forget(house) -- it is in her pocket: nobody has these lights any more
+			expect(you.w.Big:May(you.p, "s_pants", 0, true)).toBe(false)
+			you.ask("pants")
+			expect(you.sizes()).toBe("0 0")
+		end)
+
 		it("carries eight lights to the mill, for good, and somebody was in the leg", function()
 			local me = begin()
 			local w, h, p = me.w, me.h, me.p
@@ -104,9 +128,11 @@ return function(t)
 			expect(w.Big:Free(p)).toBe(3)
 			w.go(p, C.STOLEN)
 			h:Advance(1)
+			expect(w.fights[p]).toBe(nil) -- it has jumped out of the leg and hops: first they look at each other
+			h:Advance(2)
 			expect(w.fights[p].foe.line).toBe(C.STOLEN.line)
 			w.over(p, false)
-			h:Advance(Config.AGAIN + 1)
+			h:Advance(Config.AGAIN + 3)
 			w.over(p, true)
 			expect(me.land().step).toBe(6)
 			expect(w.friends[p][#w.friends[p]].way).toBe("freed")
@@ -126,7 +152,7 @@ return function(t)
 				w.go(p, Config.MILL)
 				me.ask("pour")
 				w.go(p, C.STOLEN)
-				h:Advance(1)
+				h:Advance(3)
 				local before = #(w.friends[p] or {})
 				local now: any = { key = w.fights[p].foe.key }
 				w.stubs.Hold.Now = function()
@@ -181,7 +207,7 @@ return function(t)
 			me.w.go(me.p, Config.MILL)
 			me.ask("pour")
 			me.w.go(me.p, C.STOLEN)
-			me.h:Advance((Config.AGAIN + 1) * Config.TRIES)
+			me.h:Advance((Config.AGAIN + 3) * Config.TRIES)
 			expect(me.land().step).toBe(6)
 		end)
 	end)

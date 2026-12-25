@@ -15,6 +15,7 @@
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
 		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
+		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn,
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
@@ -37,7 +38,8 @@
 		    lawn, the Hill that wakes next, a family. what = "race", "wild budling", "stalk", "hill g_plush_1": counts by itself in `shown`
 		Pull.known(state) -> n      how many things she knows. It has changed: something was new
 		Pull.lamp(state) -> row of state.wild | nil      whose family would light one of the last dark lamps
-		Pull.borrowed(loans, free, size, now) -> 2 | 3 | nil      loans = session.Big.loans: the body that makes possible, if it is a large one
+		Pull.borrowed(loans, free, size, now) -> 2 | 3 | nil, seconds it is left (state.body, state.left)      loans = session.Big.loans: the body that makes possible, if it is a large one
+		Pull.blows({ { line, holds } }) -> boolean      one of these friends can make a wind as large as a house (state.wind)
 		Pull.wants(task) -> size | nil        exactly this body solves it: a house for the footbridge, a hill for the view (systems/tasks)
 
 		Pull.waits({ eggs, morning, guests, sack }, now) -> { [name] = true }
@@ -71,6 +73,7 @@ local Pull = {}
 
 local AWAKE = 1500 -- an old one further away than that is not for now
 local SEE = 900 -- and of tasks only what lies in this land or the next
+local PACE = 36 -- studs a second as a house, the slower of the two large ones
 
 local SLEEPS = Firsts.kinds()
 
@@ -302,6 +305,7 @@ local function task(state: any, hole: boolean?, body: number?, reach: number?): 
 		local mouse = row.kind == "hole"
 		if
 			free(state, id, row)
+			and (body ~= nil or Pull.wants(id) ~= 3 or state.seen.giant) -- a body she has never had: she finds that by herself
 			and fresh(state, "task " .. id)
 			and (hole == nil or hole == mouse)
 			and (body == nil or Pull.wants(id) == body)
@@ -324,12 +328,36 @@ local function task(state: any, hole: boolean?, body: number?, reach: number?): 
 	return other or best
 end
 
-local function deed(state: any): any
+-- One rope after the other, the nearest first: each of them is something she has done, and the fourth lets the cloth down. The one that
+-- wants a wind as large as a house comes last, and only when one of her friends can do that.
+local function rope(state: any): (any, string?)
+	local best, name, least = nil, nil, math.huge
+	for id, place in Config.TOON.PLACES do
+		local far = math.sqrt((place.x - state.at.x) ^ 2 + (place.z - state.at.z) ^ 2)
+		if place.size > 1 then
+			far = if state.wind then far + 1e5 else math.huge
+		end
+		if not (state.did or {})[id] and far < least then
+			best, name, least = place, id, far
+		end
+	end
+	return best, name
+end
+
+-- -> where, id of the goal, and what still() needs: the rope, or whether the lights are out of the cloth and want to go into the mill
+local function deed(state: any): (any, string, any?)
 	if state.step < 5 then
 		if not fresh(state, "pants") then
 			return nil, ""
+		elseif state.step == 4 then
+			return if state.pants == 0 then Config.MILL else Config.WASHING,
+				"pants",
+				{ down = state.pants == 0 }
+		elseif state.hearts < Config.TOON.HEARTS then
+			return nil, "pants"
 		end
-		return if state.step == 4 or state.hearts >= Config.TOON.HEARTS then Config.WASHING else nil, "pants"
+		local at, name = rope(state)
+		return at, "pants", { rope = name, size = at and at.size }
 	elseif state.step == 5 then
 		return if fresh(state, "stolen") then Config.TOON.STOLEN else nil, "stolen"
 	end
@@ -345,8 +373,11 @@ local function stones(state: any, land: string): any
 	local C, Event = require(Hills.Config) :: any, require(Hills.Event) :: any
 	for _, row in C.Rows do
 		if row.land == land and row.friend then
+			if table.find(state.heard or {}, row.key) then
+				return nil -- somebody has called him, he only waits for his turn
+			end
 			local x, z = Event.world(row, C.STONES[2][1], C.STONES[2][2])
-			return { x = x, z = z }
+			return { x = x, z = z, key = row.key }
 		end
 	end
 	return nil
@@ -417,11 +448,11 @@ local WAYS: { [string]: (any) -> any } = {
 	work = function(state)
 		return state.site
 	end,
-	eye = function(state)
-		return state.site
+	eye = function(state) -- not a minute before he opens it: nobody is sent home for nothing
+		return if Rules.eye(state.seen, state.minutes or 0) then state.site else nil
 	end,
 	giant = function(state)
-		return deed(state)
+		return (deed(state))
 	end,
 }
 
@@ -452,14 +483,28 @@ function Pull.wants(id: string): number?
 	return (wanted :: any)[id]
 end
 
-function Pull.borrowed(loans: any, spare: number, size: number, now: number): number?
+function Pull.borrowed(loans: any, spare: number, size: number, now: number): (number?, number?)
+	local soon = nil
 	for _, loan in loans or {} do
 		if (loan.n or 0) > 0 and (not loan.back or loan.back > now) then
-			local body = math.max(size, Big.sizeOf(Big.cost(size) + math.max(spare, 0)))
-			return if body >= 2 then body else nil
+			soon = math.min(soon or math.huge, (loan.back or math.huge) - now)
 		end
 	end
+	local body = math.max(size, Big.sizeOf(Big.cost(size) + math.max(spare, 0)))
+	if soon and body >= 2 then
+		return body, soon
+	end
 	return nil
+end
+
+function Pull.blows(friends: { any }): boolean
+	for _, one in friends do
+		local line = Lines.ById[one.line]
+		if line and Config.TOON.WIND[line.trick] and one.holds >= 2 then
+			return true
+		end
+	end
+	return false
 end
 
 function Pull.waits(has: any, now: number): { [string]: boolean }
@@ -486,7 +531,8 @@ end
 function Pull.key(goal: any): string?
 	return if goal.what
 		then goal.id .. " " .. goal.what
-		elseif goal.id == "task" or goal.id == "over" then goal.task and "task " .. goal.task
+		elseif goal.task and not Config.ById[goal.id] then "task " .. goal.task
+		elseif goal.id == "over" then nil
 		elseif Config.ById[goal.id] or RANK[goal.id] then nil
 		else goal.id
 end
@@ -530,7 +576,8 @@ local STILL: { [string]: (any, any) -> (boolean?, any) } = {
 		return nil, state.waits and state.site or nil
 	end,
 	stones = function(state, goal)
-		return (state.friends or {})[goal.land] == true, goal
+		return (state.friends or {})[goal.land] == true or table.find(state.heard or {}, goal.key) ~= nil,
+			goal
 	end,
 	cord = function(state, goal)
 		return (state.pulled or {})[goal.land] == state.day, goal
@@ -556,7 +603,10 @@ local STILL: { [string]: (any, any) -> (boolean?, any) } = {
 }
 for _, id in { "pants", "stolen", "giant" } do
 	STILL[id] = function(state, goal)
-		return state.step ~= goal.step, goal
+		return state.step ~= goal.step
+			or goal.rope ~= nil and (state.did or {})[goal.rope] == true
+			or goal.down == false and state.pants == 0,
+			goal
 	end
 end
 for _, id in { "place", "work", "eye" } do
@@ -641,7 +691,9 @@ function Pull.where(state: any): any
 		return { id = "cloud", x = state.cloud.x, z = state.cloud.z, y = state.cloud.y }
 	end
 	if state.body and state.seen.touch then
-		local thing = task(state, nil, state.body)
+		-- Not further than she comes before the lights fly home.
+		local thing =
+			task(state, nil, state.body, state.left and math.clamp((state.left - 15) * PACE, 0, SEE))
 		if thing then
 			return to("wants", thing)
 		end
@@ -671,7 +723,7 @@ function Pull.where(state: any): any
 	local here = Lands.at(state.at.x, state.at.z)
 	local call = fresh(state, "stones") and here and stones(state, here)
 	if call then
-		return to("stones", call, { land = here })
+		return to("stones", call, { land = here, key = call.key })
 	end
 	if state.cord then
 		return to("cord", state.cord, { land = Lands.at(state.cord.x, state.cord.z) })
@@ -691,9 +743,11 @@ function Pull.where(state: any): any
 	if dark and welcome(state, "wild " .. dark.line) then
 		return { id = "lamp", x = dark.x, z = dark.z, whom = "wild " .. dark.line, line = dark.line }
 	end
-	local at, why = deed(state)
+	local at, why, more = deed(state)
 	if at then
-		return to(why, at, { step = state.step })
+		more = more or {}
+		more.step = state.step
+		return to(why, at, more)
 	end
 	at = fresh(state, "champion") and here and champion(state, here)
 	if at then

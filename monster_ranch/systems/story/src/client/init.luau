@@ -144,13 +144,17 @@ end
 -- its clock runs on until the world's has the same hour, so nothing jumps; whoever comes back another day has the world's at once.
 local own: number? = nil -- when it began
 local met = false
-function Story:Hour(): number?
+-- Minutes she has played, as long as it is her first evening; after it as many as anybody asks for.
+function Story:Minutes(): number
 	own = own or ctx.Store:Get("profile.Story.began")
-	if met or type(own) ~= "number" then
+	return if type(own) == "number" then (ctx:Now() - own) / 60 else math.huge
+end
+
+function Story:Hour(): number?
+	local minutes, time = Story:Minutes(), ctx:Now()
+	if met or minutes == math.huge then
 		return nil
 	end
-	local time = ctx:Now()
-	local minutes = (time - own) / 60
 	local hour = Rules.hour(minutes)
 	if Story:Did("eye") and minutes > Rules.NIGHT then
 		local world = time % Lands.DAY / Lands.DAY * 24
