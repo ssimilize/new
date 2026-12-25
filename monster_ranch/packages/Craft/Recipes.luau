@@ -16,7 +16,7 @@
 
 	A recipe is a function(make) -> pieces, or { make = function, landmark = true } for the big things (island, house).
 	One that needs more triangles than that says how many in its own file, { make = function, most = 8000 }, never above MOST,
-	and has a reason: every one of them costs a phone 1 MB of its 64 (Bake.megabytes).
+	and has a reason: every 10,000 of them cost a phone 0.9 of its 64 MB (Bake.megabytes).
 	make = { Shape, Craft, name, world = its row of content/Worlds, colours = its colours as numbers, random = Rng }.
 	The word before the first slash is the world; any other word ("ranch/fence") gets the look of Toon Meadows.
 ]]
@@ -52,14 +52,17 @@ Recipes.CARVED = {
 	jelly = 70000,
 	film = 72000,
 	moon = 75000,
-	toon = 67000,
+	toon = 80000, -- the meadows of the open world stand on it as well
 }
+-- Not one place but the ground of nine whole lands, of which a phone has what stands around her: 160,000 are 14 of its 64 MB.
+Recipes.LAND = 160000
 Recipes.PLAIN = 12
 
 -- What one system may make for one world.
 function Recipes.most(world: string, system: string): number
 	return if system == "World" .. string.upper(string.sub(world, 1, 1)) .. string.sub(world, 2)
 		then Recipes.CARVED[world] or Recipes.WORLD
+		elseif system == "Land" then Recipes.LAND
 		else Recipes.WORLD
 end
 
