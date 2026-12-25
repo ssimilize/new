@@ -4,6 +4,47 @@ return function(t)
 	local Hem, Config = t.Shared("Land", "Hem"), t.Shared("Land", "Config")
 	local HomeConfig = t.Shared("Home", "Config")
 
+	describe("A mesh made while the game runs", function()
+		it("is handed over around the middle of its box, and stands where its numbers say", function()
+			local h = t.TestKernel.new({ systems = { "big", "land" } })
+			local c = t.ClientHarness.new(h, h:Join(), { clients = { "big", "land" }, ground = false })
+			local Mesh =
+				c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Mesh)
+			local V3 = t.Roblox.Vector3
+			local it = {
+				places = { V3.new(-60, 15, -60), V3.new(60, 17, -60), V3.new(0, 16, 60) },
+				normals = { V3.yAxis, V3.yAxis, V3.yAxis },
+				paints = table.create(3, t.Roblox.Color3.new(1, 1, 1)),
+				faces = { { 1, 3, 2 } },
+				low = V3.new(-60, 15, -60),
+				high = V3.new(60, 17, 60),
+			}
+			-- The engine keeps the origin of a live mesh: a middle that is not 0 is there twice, and the ground hung 15 studs over a home.
+			local given
+			local mesh = {
+				BatchAdd = function(_, _, list)
+					given = given or list
+					return list
+				end,
+				BatchSetFaceAttributes = function() end,
+			}
+			c.world:Run(function()
+				pcall(Mesh._fill, mesh, it, function() end)
+			end)
+			local low, high = given[1], given[1]
+			for _, place in given do
+				low, high = low:Min(place), high:Max(place)
+			end
+			expect(((low + high) / 2).Magnitude < 0.01).toBe(true)
+			local part
+			c.world:Run(function()
+				part = Mesh.make(it, function() end)
+			end)
+			expect((part.Position - V3.new(0, 16, 0)).Magnitude < 0.01).toBe(true)
+			expect(part:GetPivot().Position.Magnitude < 0.01).toBe(true)
+		end)
+	end)
+
 	describe("Sewing at the hem", function()
 		it("draws a finger over the cloth, and the threads lie there", function()
 			local V2 = t.Roblox.Vector2

@@ -6,7 +6,8 @@
 		Mesh.make({ places, normals, paints, faces = { { a, b, c } }, low, high }, rest) -> MeshPart
 		      one normal and one colour for each place; low and high: its box; rest is called now and then: lets a frame pass.
 		      Seen from afar it keeps every corner: the ground made simpler by the engine rises out of the real one in steps.
-		      The part stands so that a place (x, y, z) of the numbers is there in the world
+		      The part stands so that a place (x, y, z) of the numbers is there in the world. The numbers go in around the middle of
+		      their box, as Shape.Finish does it: the engine keeps the origin of a live mesh, and the ground hung at twice its height
 ]]
 
 local AssetService = game:GetService("AssetService") :: any
@@ -29,7 +30,12 @@ end
 
 function Mesh._fill(mesh: any, it: any, rest: () -> ()): MeshPart
 	local Attribute = (Enum :: any).MeshAttribute
-	local v = mesh:BatchAdd(Attribute.Vertex, it.places)
+	local middle = (it.high + it.low) / 2
+	local places = table.create(#it.places)
+	for i, place in it.places do
+		places[i] = place - middle
+	end
+	local v = mesh:BatchAdd(Attribute.Vertex, places)
 	rest()
 	local n = mesh:BatchAdd(Attribute.Normal, it.normals)
 	rest()
@@ -60,7 +66,7 @@ function Mesh._fill(mesh: any, it: any, rest: () -> ()): MeshPart
 	part.Color = Color3.new(1, 1, 1)
 	part.Size = (it.high - it.low):Max(Vector3.one * 0.05)
 	-- as in Packages.Craft.Bake: the pivot is the origin of the mesh, the part lies around the middle of its box
-	local offset = CFrame.new((it.high + it.low) / 2)
+	local offset = CFrame.new(middle)
 	part.PivotOffset = offset:Inverse()
 	part.CFrame = offset
 	return part
