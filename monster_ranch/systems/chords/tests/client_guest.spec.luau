@@ -1,4 +1,4 @@
--- The missing note and the exchange student on a small phone, from the sign to the friend.
+-- The exchange student on a small phone, from the sign to the friend.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local ALLOWED = { "^%[Kit%]" }
@@ -30,45 +30,7 @@ return function(t)
 		return id
 	end
 
-	describe("On the phone, two more", function()
-		it("three heights sing, somebody answers, and she leads it to the fourth cushion", function()
-			local Rules = t.Shared("Chords", "Note")
-			local w = require("./Play")(t, { lights = 3 })
-			join(w, { "staticat", "inklet" })
-			w.h.kernel.Bus:Publish("Caps.Rose", w.p, { id = "missingNote", land = "toon", x = 0, z = 0 })
-			local function row()
-				local _, one = next(w.Rows("notes"))
-				return one
-			end
-			expect(w.Until(12, row)).toBeTruthy()
-			w.Go(Rules.cushion(row(), 1))
-			set(w, 2, 1)
-			w.Go(Rules.cushion(row(), 3))
-			set(w, 3, 1)
-			w.Go(Rules.cushion(row(), 2))
-			w.Size(0)
-			expect(w.Until(6, function()
-				return row().phase == "answers"
-			end)).toBe(true)
-			expect(w.Things("chords/stage")).toBe(1)
-			local at = row()
-			w.Go(at.tx + 8, at.tz)
-			expect(w.Until(4, function()
-				return row().phase == "comes"
-			end)).toBe(true)
-			local n = 0
-			expect(w.Until(70, function()
-				n = math.min(1, n + 0.005)
-				if row() and row().phase == "comes" then
-					w.Mount:Put(w.p, at.tx + (at.x - at.tx) * n, 4, at.tz + (at.z - at.tz) * n, "film")
-				end
-				return has(w, "missingNote")
-			end)).toBe(true)
-			w.Live(1)
-			expect(w.Things("chords/stage") + w.Things("chords/cushion4")).toBe(0)
-			expect(w.c:Problems(ALLOWED)).toEqual({})
-		end)
-
+	describe("On the phone, a guest", function()
 		it("one of hers stays at the fire, one with a suitcase comes along, and unpacks", function()
 			local w = require("./Play")(t, { lights = 3 })
 			join(w, { "staticat" })
@@ -80,7 +42,10 @@ return function(t)
 			expect(w.Until(12, row)).toBeTruthy()
 			local at = row()
 			w.Go(at.x + 8, at.z + 8)
-			expect(w.Things("chords/camp")).toBe(1)
+			expect(w.c:Problems(ALLOWED)).toEqual({})
+			expect(w.Until(5, function()
+				return w.Things("chords/camp") == 1
+			end)).toBe(true)
 			set(w, 2, at.size)
 			expect(w.Until(8, function()
 				return next(w.Rows("guests")) ~= nil

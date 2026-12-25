@@ -37,9 +37,6 @@ return function(s)
 	s:Step(2.4)
 	w.Look(ahead * 44 + side * 12 + Vector3.new(0, 20, 0), Vector3.new(0, 4, 0), 58)
 	s:Shot("nobody's name")
-	for _, one in w.h.kernel.State:GlobalRoot("Friends").out or {} do
-		w.Big:SetSize(w.p, one.key, 1)
-	end
 	for index = 2, 3 do
 		w.Big:SetSize(w.p, Friends:Key(w.p, Friends:Team(w.p)[index]), 1)
 	end

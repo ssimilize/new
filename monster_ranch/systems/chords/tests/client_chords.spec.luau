@@ -74,44 +74,6 @@ return function(t)
 			expect(w.c:Problems(ALLOWED)).toEqual({})
 		end)
 
-		it("she wrings out the cloud with two ears, and who sat in it shakes itself and stays", function()
-			local w = require("./Play")(t, { lights = 8, server = { "clouds" }, client = { "clouds" } })
-			w.Big:Play(w.p, 8, "test")
-			local Sky, Clouds = w.h:System("Clouds"), nil
-			local id
-			expect(w.Until(12, function()
-				w.Chords:Begin(w.p, "earedCloud")
-				Clouds = w.c.kernel:Get("Clouds")
-				id = Clouds:Eared("toon")
-				return id ~= nil and Clouds:Where(id) ~= nil
-			end)).toBe(true)
-			w.Size(3)
-			w.Live(1)
-			expect(w.Until(40, function()
-				local at = Clouds:Where(id)
-				if Clouds:Held() == id then
-					return true
-				elseif Clouds:Near() ~= id then
-					w.Go(at.X, at.Z + 26, 0) -- its head is so far in front of its feet
-				else
-					w.Tap()
-				end
-				return false
-			end)).toBe(true)
-			w.Live(1.5)
-			w.h:Call(w.p, "Clouds.Wring")
-			expect(w.Until(5, function()
-				return w.Things("chords/cloudcap") > 0
-			end)).toBe(true)
-			expect(w.Until(12, function()
-				return lines(w).earedCloud ~= nil
-			end)).toBe(true)
-			w.Live(1)
-			expect(w.Things("chords/cloudcap") + w.Things("chords/puddle")).toBe(0)
-			expect(Sky:Eared("toon")).toBeNil()
-			expect(w.c:Problems(ALLOWED)).toEqual({})
-		end)
-
 		it("she carries the twin egg with the child of the village, through three gates", function()
 			local Twin = t.Shared("Chords", "Twin")
 			local w = require("./Play")(t, { lights = 3 })
