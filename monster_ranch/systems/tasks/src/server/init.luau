@@ -557,8 +557,31 @@ local function home(place: any, state: any, time: number)
 	end
 end
 
+-- Where everybody is, asked once in a step: 70 places want to know it, up to four times each, five times a second.
+local stand: { any } = {}
+local function everybody()
+	table.clear(stand)
+	for _, player in ctx:Players() do
+		local at = shelf.Mount:Where(player)
+		if at then
+			table.insert(stand, { player = player, x = at.x, z = at.z })
+		end
+	end
+end
+
+local function around(x: number, z: number, reach: number): { any }
+	local list = {}
+	for _, one in stand do
+		if (one.x - x) ^ 2 + (one.z - z) ^ 2 <= reach * reach then
+			table.insert(list, one.player)
+		end
+	end
+	return list
+end
+
 local function step(seconds: number)
 	local time = ctx:Exact()
+	everybody()
 	for index = #casts, 1, -1 do
 		if casts[index].till <= time then
 			table.remove(casts, index)
@@ -579,25 +602,17 @@ local function step(seconds: number)
 		end
 		local state = ctx:Global().open[id]
 		local kind = Config.KINDS[place.kind]
-		Sleep.two(state, place)
+		local near = around(state.x, state.z, Config.LOOK)
+		Sleep.two(state, place, around)
 		if state.till then
 			home(place, state, time)
 			local rested = time >= state.till + (kind.rest or Config.REST)
 			if rested or time >= state.till and waits(id, state) then
 				open(place)
 			end
-		elseif
-			kinds[place.kind].Tick
-			and (
-				busy[id]
-				or #shelf.Mount:Within(state.x, state.z, Config.LOOK) > 0
-					and not Sleep.quiet(state, place)
-			)
-		then
-			if kind.well then
-				for _, player in shelf.Mount:Within(state.x, state.z, Config.LOOK) do
-					Flags.Near(id, state, player)
-				end
+		elseif kinds[place.kind].Tick and (busy[id] or #near > 0 and not Sleep.quiet(place, near)) then
+			for _, player in if kind.well then near else {} do
+				Flags.Near(id, state, player)
 			end
 			kinds[place.kind].Tick(shelf, place, state.now, seconds)
 		elseif kinds[place.kind].Idle then

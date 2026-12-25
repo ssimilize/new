@@ -37,11 +37,12 @@ function Sleep.ask(player: any, place: any): any
 	return { fit = "asleep" }
 end
 
-function Sleep.two(state: any, place: any)
+-- around(x, z, reach) -> { player }, as they stand in this step.
+function Sleep.two(state: any, place: any, around: (number, number, number) -> { any })
 	if not Config.KINDS[place.kind].two or not ctx:GetSystem("Caps") then
 		return
 	end
-	local here = shelf.Mount:Within(state.x, state.z, Config.TWO)
+	local here = around(state.x, state.z, Config.TWO)
 	for _, player in if #here > 1 then here else {} do
 		if Sleep.still(player, place.kind) then
 			ctx:GetSystem("Caps"):Wake(player, place.kind)
@@ -49,11 +50,11 @@ function Sleep.two(state: any, place: any)
 	end
 end
 
-function Sleep.quiet(state: any, place: any): boolean
+function Sleep.quiet(place: any, near: { any }): boolean
 	if not ctx:GetSystem("Caps") then
 		return false
 	end
-	for _, player in shelf.Mount:Within(state.x, state.z, Config.LOOK) do
+	for _, player in near do
 		if not Sleep.still(player, place.kind) then
 			return false
 		end
