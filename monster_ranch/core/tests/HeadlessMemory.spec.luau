@@ -61,6 +61,23 @@ return function(t)
 			expect(count).toBe(5)
 		end)
 
+		it("lets go of a world when the next one runs the same files", function()
+			local path = t.Root .. "/build/headless_memory.luau" -- only a name
+			t.Loader.setSource(
+				path,
+				"local own = {} local function read() return own, workspace end return read"
+			)
+			local alive = setmetatable({}, { __mode = "k" })
+			for _ = 1, 4 do
+				local workspace = {}
+				alive[workspace] = true
+				local read = t.Loader.chunk(path, { workspace = workspace })()
+				expect(select(2, read())).toBe(workspace)
+			end
+			t.Collect()
+			expect(next(alive)).toBeNil()
+		end)
+
 		it("loads a file once for all worlds: machine code is never given back", function()
 			local path = t.Root .. "/core/client/Steps.luau"
 			local env = { os = os, script = nil, game = nil }

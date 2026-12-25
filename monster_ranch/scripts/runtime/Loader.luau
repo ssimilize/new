@@ -278,8 +278,10 @@ Loader.has = isFile
 -- Runs a file with these names as the engine's globals. A chunk with an environment table of its own runs without
 -- Luau's fast calls, many times slower; so the names a file uses stand in front of it as locals instead. Loader.Loose
 -- holds the paths (from the root) of files whose environment a spec wants to change.
--- A file is loaded once: every world calls the same function again with its own values, which makes new functions and new
--- tables. Loading it again for each world left its machine code behind, some 15 MB a world that nothing gives back.
+-- A file is loaded twice at most. The first world runs it as it stands. All later worlds share a second one and call it with their
+-- own values, which makes new functions and new tables; loading it anew for each left its machine code behind, some 15 MB a world
+-- that nothing gives back. That second one stands in a loop, because Luau keeps a function over values of the top level in the
+-- code that made it, to use it again: it would hold on to the whole world that came first. Out of a loop it keeps none.
 Loader.Loose = {}
 -- Machine code is large: 80 MB for a client with everything, and only 13 of them make it fast (packages). A program that holds
 -- many systems says which folders get it (Loader.Only); without a list every file that asks with --!native does.
@@ -317,15 +319,27 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 				end
 			end
 		end
-		local head = if #names > 0 then "local " .. table.concat(names, ",") .. "=... " else ""
 		made = {
 			names = names,
-			run = luau.load(
-				luau.compile(head .. source, { optimizationLevel = 2 }),
-				{ debugName = name, codegenEnabled = native(name, source) }
-			),
+			native = native(name, source),
+			head = if #names > 0 then "local " .. table.concat(names, ",") .. "=... " else "",
 		}
 		fast[path] = made
+	end
+	local run = made.shared
+	if not run then
+		local body = made.head .. FILES[path].Value
+		if made.met then
+			body = "for _ = 1, 1 do " .. body .. "\nend"
+		end
+		run = luau.load(
+			luau.compile(body, { optimizationLevel = 2 }),
+			{ debugName = name, codegenEnabled = made.native }
+		)
+		if made.met then
+			made.shared = run
+		end
+		made.met = true
 	end
 	local values = {}
 	for index, key in made.names do
@@ -333,7 +347,7 @@ function Loader.chunk(path: string, env: { [string]: any }): () -> any
 		values[index] = if value == nil then BUILTIN[key] else value
 	end
 	return function()
-		return made.run(table.unpack(values, 1, #made.names))
+		return run(table.unpack(values, 1, #made.names))
 	end
 end
 
