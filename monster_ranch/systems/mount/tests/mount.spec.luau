@@ -710,6 +710,27 @@ return function(t)
 				(V3.new(Mount:Where(p).x, 0, Mount:Where(p).z) - mine:Place().Position * V3.new(1, 0, 1)).Magnitude
 					< 12
 			).toBe(true)
+			-- He walks 18 studs a second under her: standing she has no speed, and thrown she comes down where she was, or as far beside
+			-- it as she was pushed on his back.
+			local _, goes = mine:Deck()
+			expect(math.abs(goes.Magnitude - 18) < 1).toBe(true)
+			expect(mine:Seen(p.UserId).speed < 0.5).toBe(true)
+			for _, push in { 0, 12 } do
+				local was = aboard()
+				c.world:Run(function()
+					local v = mine:Seen(p.UserId).velocity
+					mine:Fling(60, push - v.X, -v.Z)
+				end)
+				c:Advance(0.2)
+				expect(aboard().Y > was.Y + 4).toBe(true)
+				c:Advance(2)
+				local far = aboard() - was
+				expect(mine:Deck()).toBe("h_1_0")
+				expect(
+					if push == 0 then far.Magnitude < 1 else far.X > 3 and far.X < 20 and math.abs(far.Z) < 4
+				).toBe(true)
+			end
+			first = aboard()
 			RobloxMock.rawSet(human, "MoveDirection", V3.new(1, 0, 0))
 			c:Advance(1)
 			local ran = aboard()

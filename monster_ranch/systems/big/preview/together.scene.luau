@@ -1,5 +1,5 @@
--- Two friends, one on a yellow cat, one on a pink budling, fill one lolly on an open lawn: his lights are in it, mine fly in, they circle over it in two colours, a pale one says
--- what is missing; his last one comes, and it is a hill.
+-- Two friends, one on a yellow cat, one on a pink budling, on an open lawn: he lends me a light; then we fill one lolly together, his are in it,
+-- mine fly in; his last one comes, and it is a hill.
 -- python tools/shot.py big/together --strip 4 --size 844x390
 return function(s)
 	s:Play({
@@ -37,7 +37,7 @@ return function(s)
 	local function beside(ahead, side)
 		return rock.x + sx * ahead + sz * side, rock.z + sz * ahead - sx * side
 	end
-	local X, Z = beside(16, 21)
+	local X, Z = beside(18, 13)
 	local function ground(x, z)
 		return Vector3.new(x, Land:Height(x, z), z)
 	end
@@ -46,7 +46,7 @@ return function(s)
 	local Friends = h:System("Friends")
 	local id = Friends:Join(friend, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 	h:Call(friend, "Friends.Team", { ids = { id, "m1" } }) -- he rides the pink one
-	local fx, fz = beside(16, -21)
+	local fx, fz = beside(18, -13)
 	-- half to each other, half to the thing
 	local his = math.atan2(fx - X, fz - Z) + 0.5
 	Mount:Put(friend, fx, Land:Height(fx, fz), fz, "film", his)
@@ -78,9 +78,6 @@ return function(s)
 	mine:Tap(1)
 	assert(Big:SetSize(friend, Mount:Lead(friend), 1))
 	s:Step(4)
-	assert(Big:SetSize(friend, rock.key, 2, true))
-	s:Step(2)
-	mine:Wish(rock.key, 3, rock.natural)
 	local function shot(back: number, up: number, high: number, name: string)
 		-- from the side where nothing stands: he is at one hand of it, I am at the other
 		local eye = ground(rock.x + sx * back + sz * back * 0.12, rock.z + sz * back - sx * back * 0.12)
@@ -88,13 +85,21 @@ return function(s)
 		s:Camera(CFrame.lookAt(eye, ground(rock.x, rock.z) + Vector3.new(0, high, 0)), 60) -- the eye of the ride takes it back in every step
 		s:Shot(name)
 	end
+	assert(Big:Lend(friend, s.player, 1))
+	s:Step(0.35)
+	shot(46, 7, 9, "one of his for me")
+	s:Step(2)
+	Big:GiveBack(s.player, "u" .. friend.UserId)
+	s:Step(2)
+	assert(Big:SetSize(friend, rock.key, 2, true))
+	s:Step(2)
+	mine:Wish(rock.key, 3, rock.natural)
 	s:Step(0.3)
-	shot(64, 13, 12, "mine fly in")
+	shot(46, 7, 12, "mine fly in")
 	s:Step(1.8)
-	shot(64, 13, 12, "one is missing for a hill")
 	assert(Big:SetSize(friend, rock.key, 3, true))
 	s:Step(0.3)
-	shot(64, 13, 12, "his last one comes")
+	shot(46, 7, 14, "his last one comes")
 	s:Step(2.7)
 	shot(180, 26, 44, "a hill, by two")
 	for _, problem in c:Problems() do

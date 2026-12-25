@@ -26,6 +26,13 @@ cuts the shape of every new thing in a land, `labs/body/noshape` says which has 
 
 ## Decided here
 
+- **Straight against a tree** (or whatever reaches less than 1.35 of her height from its middle) she stands for 0.2 seconds and then goes round it by
+  the shorter side, if that is shut by the other (`Config.ROUND`, `Motion`). In the first long play in Studio a house stood for thirty seconds at a
+  tree lower than its chin and saw nothing. What is larger stays a wall. Climbing plush is not turned away. `build/body/ways`: of 349 ways across the
+  meadow as a house 12 still end at something large, a giant leaf, the lost bone, a cloud.
+- **On a deck every speed counts from the deck**, only its axes are the world's: `Seen(user).velocity` is 0 for who stands there, `Fling` pushes on it.
+  `Mount:Deck()` gives the speed of the deck as a second value for who aims at a place that stands still in the world.
+
 - **The character of Roblox only carries messages.** Its state machine is off. A capsule cannot be 96 studs high, step over a house and shoot through
   a mouse hole, so the body moves by its own numbers and the root goes along for the others to see.
 - **Small things do not collide.** What is lower than 46 % of a body is stepped over and gets flat for a moment. So a hill walks through a village

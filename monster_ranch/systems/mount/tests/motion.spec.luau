@@ -349,6 +349,38 @@ return function(t)
 			expect(me.z > 0).toBe(true)
 		end)
 
+		it(
+			"runs she straight at something no larger than herself, she goes round it: nobody stands at a tree under her chin",
+			function()
+				local worst, still = 0, 0
+				for _, row in
+					{ { "toon/decor_tree", 2, 2 }, { "toon/cottage", 1, 2 }, { "toon/decor_tree", 1, 1 } }
+				do
+					local world, solids = meadow({ { row[1], 0, 0, row[2] } })
+					local reach = solids:Get("t1").wide + 14
+					for turn = 0, 345, 15 do
+						local fx, fz = math.sin(math.rad(turn)), math.cos(math.rad(turn))
+						local me = Motion.new(-fx * reach, 0, -fz * reach, math.atan2(-fx, -fz), row[3])
+						worst = math.max(
+							worst,
+							run(me, world, { x = fx, z = fz, hold = false }, 5, function()
+								return me.x * fx + me.z * fz > reach
+							end)
+						)
+					end
+				end
+				expect(worst < 3.5).toBe(true)
+				-- What is really large stays a wall: a kitten that leans on a cottage stands there.
+				local world = meadow({ { "toon/cottage", 0, -30 } })
+				local me = Motion.new(0, 0, 0, 0, 0)
+				run(me, world, GO, 3)
+				still = me.x
+				run(me, world, GO, 1)
+				expect(me.side).toBe(0)
+				expect(math.abs(me.x - still) < 2).toBe(true)
+			end
+		)
+
 		it("bounces on a mushroom, higher with the jump held", function()
 			local world = meadow({ { "toon/decor_bouncer", 0, 0 } })
 			local function high(hold: boolean): number

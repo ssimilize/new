@@ -38,7 +38,10 @@
 	                                       laid dry). The server believes heights, so it need not know
 	  Mount:Frames(name, fn(now) -> cframe | nil, room?)       ground that moves (shared/Frames): whoever stands on it goes with it, runs
 	                                       and jumps there as on ground that lies still. room = { half, low, high }. nil: it is gone
-	  Mount:Deck() -> name | nil           on which one I am
+	  Mount:Deck() -> name | nil, goes     on which one I am, and how fast it goes there (a Vector3 of the world). On a deck every speed counts
+	                                       from the deck, only its axes are the world's: Seen(user).velocity is 0 for who stands there,
+	                                       and Fling(vy, 10, 0) lands ten studs a second further on it. Who throws to a place that
+	                                       stands still in the world takes `goes` off
 	  Mount:World(world | nil, over?)      another world under my feet (see Motion); nil = the lands again. over = "dream": it lies over
 	                                       the room she sleeps in, whose own world waits beneath. Its own water(x, z), or it is
 	                                       dry; aim = studs: the eye and what it looks at stand so much higher, she is low in the picture
@@ -244,8 +247,12 @@ function Mount:Frames(name: string, where: any, room: any?): ()
 		}
 	end
 end
-function Mount:Deck(): string?
-	return deck
+local drift: () -> (number, number, number)
+function Mount:Deck(): (string?, Vector3)
+	if not deck then
+		return nil, Vector3.zero
+	end
+	return deck, V3(drift())
 end
 function Mount:Floor(name: string, fn: ((number, number) -> number?)?): ()
 	floors[name] = fn :: any
@@ -1291,7 +1298,7 @@ local function shift(me: any, way: string, name: string, now: number): boolean
 end
 
 -- How fast the deck goes where I am, in the world.
-local function drift(): (number, number, number)
+function drift(): (number, number, number)
 	if not deck then
 		return 0, 0, 0
 	end

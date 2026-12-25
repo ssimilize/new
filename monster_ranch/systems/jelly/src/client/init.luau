@@ -248,7 +248,7 @@ function Jelly.Init(context)
 		end,
 		under = under,
 		free = function()
-			return not Mount:Busy() and not fish:Rides()
+			return not Mount:Busy() and not fish:Rides() and not Mount:Deck() -- a flight counts in the world, she then lives on the deck
 		end,
 		sweet = function()
 			local at = Mount:Place().Position

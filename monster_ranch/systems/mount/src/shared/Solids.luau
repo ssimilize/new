@@ -178,6 +178,13 @@ function Solids:Set(
 	return thing
 end
 
+-- Where its middle is: many things do not stand around their own point.
+function Solids.middle(thing: any): (number, number)
+	local shape, scale = thing.shape, thing.scale
+	local mx, mz = (shape.x0 + shape.x1) / 2 * scale, (shape.z0 + shape.z1) / 2 * scale
+	return thing.x + thing.c * mx + thing.s * mz, thing.z - thing.s * mx + thing.c * mz
+end
+
 -- Into the thing's own studs: CFrame.Angles(0, yaw, 0) turns (x, z) to (c x + s z, -s x + c z).
 local function into(thing: any, x: number, z: number): (number, number)
 	local dx, dz = (x - thing.x) / thing.scale, (z - thing.z) / thing.scale

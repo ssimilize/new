@@ -44,6 +44,7 @@
 
 local Rules = require(game:GetService("ReplicatedStorage").Content.Big)
 local Config = require(script.Parent.Config)
+local Solids = require(script.Parent.Solids)
 
 local abs, max, min, sqrt, exp, clamp, atan2, sin, cos, pi =
 	math.abs, math.max, math.min, math.sqrt, math.exp, math.clamp, math.atan2, math.sin, math.cos, math.pi
@@ -87,6 +88,10 @@ export type State = {
 	wall: number, -- seconds since she last touched one; wallX, wallZ = the way out of it
 	wallX: number,
 	wallZ: number,
+	stuck: number, -- seconds she has pushed against something without getting on; side = where round it she goes then, 0 = nowhere
+	side: number,
+	gets: number, -- how fast she has got on lately the way the thumb points, studs a second
+	small: boolean, -- what she touched last is no wider than she is tall
 }
 
 local function heightOf(size: number): number
@@ -138,6 +143,10 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		wall = 1,
 		wallX = 0,
 		wallZ = 0,
+		stuck = 0,
+		side = 0,
+		gets = 0,
+		small = false,
 	}
 end
 
@@ -352,6 +361,11 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 	if leans then
 		tox -= into * me.wallX
 		toz -= into * me.wallZ
+		if me.side ~= 0 then -- round it: along the wall as far as it lets her, whatever is left of the thumb
+			local ax, az = -me.wallZ, me.wallX
+			local way = if ax * -iz + az * ix > 0 then me.side else -me.side
+			tox, toz = ax * way * wish, az * way * wish
+		end
 		towards = min(sqrt(tox * tox + toz * toz), 1)
 	end
 	local weather = if world.weather and not world.inside then world.weather(me.x, me.z) else nil
@@ -519,6 +533,7 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		dz -= me.wallZ * r * 0.4 * dt
 	end
 	local parts = clamp(math.ceil(sqrt(dx * dx + dz * dz) / max(r * 0.8, 0.3)), 1, 6)
+	local fromx, fromz = me.x, me.z
 	local bump, deepest, cx, cz = nil, 0, 0, 0
 	local thin = false
 	for _ = 1, parts do
@@ -595,6 +610,28 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 				if -into > rule.speed * 0.45 and not me.climbs then
 					table.insert(did, { "bump", bump, -into })
 				end
+			end
+		end
+	end
+
+	-- Straight against a tree lower than her chin a house stood still for half a minute, and nothing was to be seen (25 December 2026).
+	-- Whoever does not get on against something no larger than herself goes round it, by the shorter side; if that is shut, by the other.
+	if bump then
+		me.small = type(bump) == "table" and bump.shape ~= nil and bump.wide < tall * Config.ROUND.wide
+	end
+	if me.wall > Config.ROUND.free or wish < 0.3 or act == "climb" or not me.small then
+		me.stuck, me.side, me.gets = 0, 0, v
+	else -- she touches it only every few frames: so all of them count
+		local far = ((me.x - fromx) * ix + (me.z - fromz) * iz) / wish
+		me.gets += (far / max(dt, 1e-3) - me.gets) * min(dt * 12, 1)
+		if me.gets < top * 0.2 then
+			local was = me.stuck
+			me.stuck += dt
+			if me.side == 0 and bump and me.stuck > Config.ROUND.after then
+				local mx, mz = Solids.middle(bump)
+				me.side = if (me.x - mx) * -iz + (me.z - mz) * ix >= 0 then 1 else -1
+			elseif was // Config.ROUND.turns ~= me.stuck // Config.ROUND.turns then
+				me.side = -me.side
 			end
 		end
 	end

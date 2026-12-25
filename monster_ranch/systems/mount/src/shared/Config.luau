@@ -26,6 +26,9 @@ return {
 	-- Straight back (radians off her way): she skids, so many times harder than she stops by herself, and starts the other way.
 	BACK = { off = 2.9, skid = { 2, 2.4, 2, 1.7 } },
 	ICE = { turn = 0.4, rush = 0.55, stands = 5, over = 3.5 }, -- frozen water: shares of what the ground gives; seconds until she stands
+	-- Against something that reaches less than `wide` of her height from its middle she goes round it after so many seconds without getting on; if
+	-- that does not help, the other way round after `turns`. `free`: so long without touching it, and it is over.
+	ROUND = { wide = 1.35, after = 0.2, turns = 1.5, free = 0.25 },
 	GROW = 0.16, -- seconds until a body fills its new size for walls and floors (the eye sees a spring, Critter:Pop)
 	SEAT = 0.9, -- where the rider sits, share of the height: in the air he stays there when the body changes
 	COYOTE = 0.13, -- still jumps so long after an edge

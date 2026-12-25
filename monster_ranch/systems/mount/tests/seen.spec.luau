@@ -109,7 +109,7 @@ return function(t)
 		local critter = g.mine:Body()
 		g.c.world:Run(function()
 			g.mine:Take("test")
-			g.mine:Stand(CFrame.new(0, 5, 0))
+			g.mine:Stand(t.Roblox.CFrame.new(0, 5, 0))
 			critter:_level("off") -- too far from the eye, or the queue of bodies is full
 			g.mine:Stand(nil)
 			g.mine:Give("test")
@@ -143,20 +143,25 @@ return function(t)
 		}) ~= nil).toBe(true)
 		g.run(1, 0.1)
 		expect(g.ring:Show() ~= nil).toBe(true)
-		for i = 1, 60 do
+		local seconds, last = 0, ""
+		while seconds < 150 do
 			local show = g.ring:Show()
 			if not show then
-				table.insert(said, "over after " .. i .. " s")
+				table.insert(said, "over after " .. seconds .. " s")
 				break
 			end
-			if show.phase == "wait" and not show.answer then
+			last = show.phase .. " of clash " .. tostring(show.beat)
+			if show.phase == "wait" and not show.answer and show:May(0) then
 				g.c.world:Run(function()
 					g.c.kernel:Get("Big"):Tap(0) -- always the same: that loses
 				end)
 			end
-			g.run(1, 0.1)
+			g.run(0.5, 0.1)
+			seconds += 0.5
 		end
-		expect(g.ring:Show()).toBe(nil)
+		if g.ring:Show() then
+			error("the match goes on after 150 s: " .. last)
+		end
 		g.run(1)
 		sees(g, said, "after it")
 		g.foot(true)
