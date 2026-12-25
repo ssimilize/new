@@ -3,7 +3,8 @@
 	finds by itself in the list of open places. Her own machine hears it as session.Story.first, for shared/Pull.new, which leaves out what
 	she has done already: that stands in the save of `caps`, and only she and `caps` can read it.
 	What lies in another land comes last and says so (away = true): the nearest two of the same rows, the Hill that wakes next when she has
-	never helped it ("hill <key>"), and where the nearest of a family plays that does not live with her ("wild <line>").
+	never helped it ("hill <key>"), where the nearest of a family plays that does not live with her ("wild <line>"), and the nearest whose
+	family she knows, but not in this stuff: that page of her book is empty ("page <line>_<stuff>").
 
 		local ahead = Ahead.new(ctx, Story)
 		ahead:Step()          one player at a time: every second
@@ -97,8 +98,14 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 		table.insert(list, { id = "hill " .. key, x = math.round(row.x), z = math.round(row.z), away = true })
 	end
 	local has: { [string]: boolean } = {}
+	local family, page = false, false
+	local function add(id: string, row: any)
+		table.insert(list, { id = id, x = math.round(row.x), z = math.round(row.z), away = true })
+	end
 	for _, row in if Wild and Friends.Has then Wild:Near(at.x, at.z, ROUND) else {} do -- the nearest first
-		if
+		if family and page then
+			break
+		elseif
 			not row.only
 			and not row.way
 			and Big.cost(row.size) <= pool
@@ -108,11 +115,13 @@ function Ahead:_others(player: any, at: any, pool: number): { any }
 				has[row.line] = Friends:Has(player, row.line)
 			end
 			if not has[row.line] then
-				table.insert(
-					list,
-					{ id = "wild " .. row.line, x = math.round(row.x), z = math.round(row.z), away = true }
-				)
-				break
+				if not family then
+					family = true
+					add("wild " .. row.line, row)
+				end
+			elseif not page and not Friends:HasPage(player, row.line, row.stuff) then
+				page = true
+				add("page " .. row.line .. "_" .. row.stuff, row)
 			end
 		end
 	end

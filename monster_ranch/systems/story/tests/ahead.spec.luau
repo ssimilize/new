@@ -110,6 +110,23 @@ return function(t)
 				Friends:Join(p, { line = got.wild, stuff = "ink", way = "giveBack" })
 				local later = away()
 				expect(later.wild ~= got.wild).toBe(true) -- she knows it now: somebody else
+				-- And one of a family she knows in a stuff her book does not have.
+				for _, row in h:System("Wild"):Near(C.STALK.x, C.STALK.z, 3400) do
+					if not Friends:Has(p, row.line) then
+						Friends:Join(
+							p,
+							{
+								line = row.line,
+								stuff = if row.stuff == "ink" then "jelly" else "ink",
+								way = "giveBack",
+							}
+						)
+						break
+					end
+				end
+				local line, stuff = string.match(away().page or "", "^(.+)_([^_]+)$")
+				expect(Friends:Has(p, line)).toBe(true)
+				expect(Friends:HasPage(p, line, stuff)).toBe(false)
 				Hills.Next = function() -- in half an hour: nobody walks to a Hill that sleeps
 					return { land = wakes.land, hill = wakes.hill, at = h.adapters.Clock.Unix() + 1800 }
 				end

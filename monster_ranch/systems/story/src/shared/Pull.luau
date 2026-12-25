@@ -14,7 +14,7 @@
 		              waits = something waits at her ranch and she has not been there since? (the name of a guest: nothing but he),
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
-		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
+		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart; in a land with all ten hearts as many as there are),
 		              heard = global.Hills.waits: the keys of those who have been called and wait for their turn, up = the key of the one who is up,
 		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
@@ -150,6 +150,11 @@ local function bits(state: any, land: string): number
 	return state.sewn and state.sewn[land] or 0
 end
 
+-- All ten hearts: what is left of its patch makes the land no happier.
+local function happy(state: any, land: string?): boolean
+	return land ~= nil and Hearts.count(bits(state, land)) >= Hearts.ENOUGH
+end
+
 -- Is there still a piece of the patch in it, for her?
 local function gives(state: any, id: string, row: any): boolean
 	local kind = (require(ReplicatedStorage.Systems.Tasks.Config) :: any).KINDS[row.kind]
@@ -158,7 +163,9 @@ local function gives(state: any, id: string, row: any): boolean
 		return false
 	end
 	local land = Lands.at(row.x, row.z)
-	if sew == "game" and not (OWNS[land] or {})[row.kind] then
+	if happy(state, land) then
+		return false
+	elseif sew == "game" and not (OWNS[land] or {})[row.kind] then
 		return false -- this heart is only in the games that no other land has
 	end
 	local has = bits(state, land)
@@ -182,7 +189,11 @@ local function fresh(state: any, id: string): boolean
 end
 
 -- A guest or a new family is always the quickest thing to get; whoever has a quarter of an hour a day would never wake a Hill.
+-- So one a day, and the next one after a heart; where the land has all its hearts there is nothing it could keep her from.
 local function welcome(state: any, who: string): boolean
+	if happy(state, Lands.at(state.at.x, state.at.z)) then
+		return true
+	end
 	local company, n = state.company or {}, 0
 	for _ in company do
 		n += 1
@@ -298,11 +309,15 @@ function Pull.new(state: any): any
 	if not best then
 		least = math.huge
 		for _, row in state.first or {} do
-			local line = string.match(row.id, "^wild (.+)$")
+			local line, empty = string.match(row.id, "^wild (.+)$"), string.match(row.id, "^page (.+)$")
 			if
 				row.away
 				and not kinds[row.id]
 				and not (line and (has[line] or not welcome(state, row.id)))
+				and not (
+					empty
+					and ((state.book or {})[empty] or not happy(state, Lands.at(state.at.x, state.at.z)))
+				)
 			then
 				look(row.id, row, math.huge)
 			end
@@ -313,6 +328,8 @@ function Pull.new(state: any): any
 	end
 	if best and string.sub(best.what, 1, 5) == "wild " then
 		best.whom, best.line = best.what, string.sub(best.what, 6)
+	elseif best and string.sub(best.what, 1, 5) == "page " then
+		best.line, best.stuff = string.match(best.what, "^page (.+)_([^_]+)$")
 	end
 	return best
 end
@@ -609,7 +626,7 @@ local ICONS: { [string]: string } = {
 }
 function Pull.icon(goal: any): string?
 	local what = goal.what
-	return if what and string.sub(what, 1, 5) == "wild "
+	return if what and (string.sub(what, 1, 5) == "wild " or string.sub(what, 1, 5) == "page ")
 		then "paw"
 		elseif goal.id == "home" and string.sub(goal.whom or "", 1, 5) == "gift " then "gift"
 		else ICONS[if what then goal.id .. " " .. what else goal.id]

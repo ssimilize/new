@@ -438,6 +438,16 @@ return function(t)
 			expect(go({ came = { "plush" }, company = company }).id).toBe("task")
 			company["came plush"] = true
 			expect(go({ waits = "gift boolet", company = company, got = 1 }).id).toBe("task")
+			-- The land has all its hearts: nothing it could keep her from, so every new face is welcome; and what is left of its patch is no heart.
+			local all = { toon = 2 ^ 40 - 1 }
+			expect(go({ waits = "gift boolet", company = company, sewn = all }).id).toBe("home")
+			local wild = { { line = "mossbun", stuff = "ink", x = 60, z = 300, size = 0 } }
+			expect(go({ wild = wild, quiet = 99, paid = { a = 1 }, company = company, got = 1 }).id).toBe(
+				"task"
+			)
+			local new =
+				go({ wild = wild, quiet = 99, paid = { a = 1 }, company = company, got = 1, sewn = all })
+			expect(new.id .. " " .. new.what).toBe("new wild mossbun")
 		end)
 
 		it("shows her once what the world does today, before what she knows, after the next heart", function()
@@ -528,6 +538,16 @@ return function(t)
 				expect(go(quiet).id).toBe("page")
 				quiet.hands = { "fight" }
 				expect({ go(quiet).id, go(quiet).what }).toEqual({ "new", "tug" })
+				-- The page may lie far away as well, and is still a goal when she comes near it.
+				quiet.first = { { id = "page inklet_plush", x = 1500, z = 300, away = true } }
+				local over = go(quiet)
+				expect({ over.id, over.line, over.stuff, Pull.icon(over) }).toEqual({
+					"new",
+					"inklet",
+					"plush",
+					"paw",
+				})
+				quiet.first = far
 				quiet.hands, quiet.sewn = nil, {}
 				quiet.open = { near = { kind = "hole", x = 40, z = 300 } }
 				quiet.caps = { woken = { hole = 1 } }
