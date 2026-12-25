@@ -110,6 +110,16 @@ Palette.Print = {
 	[of.plush.bloom[3]] = 104,
 }
 
+-- What the drawn ground of a land is made of, and how much stronger its paint is for it: a matt material swallows light. Seen in Studio on
+-- 25 December 2026, five materials at one spot (previews/film/studio_night_1/matt_*.jpg, labs/openland/matt.luau): SmoothPlastic lies on a
+-- lawn like glass and mirrors a low sun and every lamp; Rubber is as flat and has none of it; Plaster is felt. Jelly may shine.
+Palette.Skin = {
+	toon = { "Rubber", 1.18 },
+	plush = { "Plaster", 1.1 },
+	jelly = { "SmoothPlastic", 1 },
+}
+Palette.MATT = Palette.Skin.toon -- the lands that have none of their own yet
+
 Palette.Slots = slots
 Palette.Of = of
 Palette.BED = slot(S, 0x2C9FC4)

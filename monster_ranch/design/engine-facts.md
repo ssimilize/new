@@ -262,6 +262,9 @@ Loading them in a published game is common practice [C]; no policy page; presenc
   Clearly darker and greyer: Carpet (looks like felt), Marble, Concrete, Rubber, Metal, Cardboard, Slate, Sandstone. **Much too dark for bright colours: Fabric**, Granite,
   Rock, Basalt, Mud, Ground, Grass, LeafyGrass, Asphalt. CorrodedMetal ignores the colour. So: plush = Carpet with very light colours or Snow; clay = Plaster or Leather;
   fluff = Snow; moon = Sand, Salt or Limestone; foil = Foil; toon, painted, film, jelly = SmoothPlastic.
+- **Ground drawn as a live mesh** (25 Dec, five materials at one spot by night, `previews/film/studio_night_1/matt_*.jpg`): SmoothPlastic mirrors a low sun and every lamp in a
+  veil over the whole lawn, also with next to no `EnvironmentSpecularScale`. Rubber is as flat and matt, 0.84 of the paint as one sees it; Plaster has the grain of felt or a rough wall
+  (0.88), Snow waves, Cardboard ribs and is far too dark (0.6). A mesh without texture coordinates shows the grain all the same.
 - `Lighting.LightingStyle` can be set by script. `Realistic` with `GlobalShadows` gives soft contact shadows on the ground (`ShadowSoftness` 0.3 looks right), `Soft` gives none.
   Rule: Realistic for quality 2 and 3, Soft for quality 1.
 - Uploaded pet bodies of the old game load in an unpublished place (`HasSkinnedMesh` true).

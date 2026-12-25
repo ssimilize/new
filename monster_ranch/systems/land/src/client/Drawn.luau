@@ -22,6 +22,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Systems.Land.Config)
 local Ground = require(ReplicatedStorage.Systems.Land.Ground)
+local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 local Plan = require(ReplicatedStorage.Systems.Land.Drawn)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
 local Rng = require(ReplicatedStorage.Packages.Rng)
@@ -142,15 +143,17 @@ function Drawn:_lay(grain: number, cx: number, cz: number, close: boolean)
 				return
 			end
 			-- The threads and the foam are parts of their own, but they come and go with the ground.
-			local function make(it: any, name: string): any
+			local function make(it: any, name: string, skin: any?): any
 				rest()
-				local mesh = Mesh.make(it, rest)
+				local mesh = Mesh.make(it, rest, skin)
 				mesh.Name = name
 				mesh.CFrame += middle
 				mesh.Parent = part
 				return mesh
 			end
-			part = if #tile.faces > 0 then make(tile, "Drawn") else Instance.new("Folder")
+			part = if #tile.faces > 0
+				then make(tile, "Drawn", Palette.Skin[Ground.At(middle.X, middle.Z)] or Palette.MATT)
+				else Instance.new("Folder")
 			sewn = tile.sewn and make(tile.sewn, "Threads")
 			if tile.foam then
 				foam = {}
