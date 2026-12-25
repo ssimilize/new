@@ -422,6 +422,10 @@ return {
 		["One that never sleeps"] = "Uno que nunca duerme",
 		["Pass a yawn along until it reaches it"] = "Pasa un bostezo hasta que le llegue",
 		["A cloud with two ears"] = "Una nube con dos orejas",
+		["The kitten with the sash"] = "El gatito de la banda",
+		["An egg with two hearts"] = "Un huevo con dos corazones",
+		["The cushion that hums"] = "El cojín que tararea",
+		["The one with the suitcase"] = "El de la maleta",
 		["Wring it out and see who was asleep inside"] = "Escúrrela y mira quién dormía dentro",
 
 		-- Said by two systems in two ways: one way here (their lanes may align and drop these)
@@ -861,6 +865,10 @@ return {
 		["One that never sleeps"] = "Um que nunca dorme",
 		["Pass a yawn along until it reaches it"] = "Passe um bocejo até chegar nele",
 		["A cloud with two ears"] = "Uma nuvem com duas orelhas",
+		["The kitten with the sash"] = "O gatinho da faixa",
+		["An egg with two hearts"] = "Um ovo com dois corações",
+		["The cushion that hums"] = "A almofada que cantarola",
+		["The one with the suitcase"] = "O da mala de viagem",
 		["Wring it out and see who was asleep inside"] = "Torça-a e veja quem dormia lá dentro",
 
 		-- Said by two systems in two ways: one way here (their lanes may align and drop these)
