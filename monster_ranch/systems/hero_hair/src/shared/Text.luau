@@ -221,6 +221,8 @@ return {
 		["What Was I Saying"] = "¿Qué estaba diciendo?",
 		["Not Speaking to Blue"] = "Con el azul no se habla",
 		["One Is Out"] = "Falta una luz",
+		["Just Missed"] = "Casi, casi",
+		["Nothing to See Here"] = "Aquí no hay nada que ver",
 	},
 	pt = {
 		["Sleepy Frog"] = "Sapo sonolento",
@@ -442,5 +444,7 @@ return {
 		["What Was I Saying"] = "O que eu estava dizendo?",
 		["Not Speaking to Blue"] = "De mal com o azul",
 		["One Is Out"] = "Falta uma luz",
+		["Just Missed"] = "Passou perto",
+		["Nothing to See Here"] = "Nada para ver aqui",
 	},
 }

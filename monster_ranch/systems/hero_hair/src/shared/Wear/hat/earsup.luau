@@ -16,8 +16,8 @@ local rad, sin, cos, max, min, sqrt, noise =
 	math.rad, math.sin, math.cos, math.max, math.min, math.sqrt, math.noise
 
 local SET = CFrame.new(0.05, 0.76, 0.1) * CFrame.Angles(rad(5), 0, rad(-5))
-local ROOT = V(0.36, 1.02, 0.02) -- where the right ear grows out of the dough
-local LONG, KNEE = 1.5, 0.72 -- an ear, and where it bends
+local ROOT = V(0.44, 1.2, 0.02) -- where the right ear grows out of the dough: so high that it lies on it, not in it
+local LONG, KNEE = 1.72, 0.74 -- an ear, and where it bends
 local JOY = { star = 1.6, gift = 1.6, cheer = 1.8, love = 1.2, use = 1, laugh = 1 }
 
 local function ear(side: number, tip: boolean): (any, any) -> CFrame
@@ -32,7 +32,7 @@ local function ear(side: number, tip: boolean): (any, any) -> CFrame
 		-- In the wind of flying they stream back.
 		local fast = math.clamp((s.speed - 12) / 20, 0, 1)
 		local x = 62 * fast * (1 - 0.5 * up) + math.clamp(s.air.Z * 0.8 + s.jolt.Z * 0.05, -14, 22)
-		local z = if tip then -(1 - up) * (34 - 20 * fast) else -(1 - up) * (88 - 40 * fast) - 9 * up
+		local z = if tip then -(1 - up) * (56 - 40 * fast) else -(1 - up) * (72 - 30 * fast) - 9 * up
 		z += math.clamp(s.jolt.Y * 0.06 + s.air.Y * 0.4, -16, 14)
 		local quick = (if tip then 13 else 17) + 7 * up
 		x = Act.spring(own, "x", if tip then x * 0.35 else x, quick, 0.22, s.dt)
@@ -201,23 +201,23 @@ return {
 				{ 0.05, 0.16, 0.13 },
 				{ 0.35, 0.235, 0.12 },
 				{ KNEE, 0.285, 0.115 },
-				{ 1.08, 0.24, 0.105 },
-				{ 1.34, 0.14, 0.085 },
+				{ 1.18, 0.25, 0.105 },
+				{ 1.52, 0.15, 0.085 },
 				{ LONG, 0.02, 0.02 },
 			}, { sides = if far then 6 else 12, crisp = 180, bottom = false, colour = dough })
 			-- Inside warm; the end has been in the oven a minute too long.
 			Cut.split(one, function(x, y, z)
 				return if z > -0.02 or y < 0.1
 					then -1
-					else 0.62 * (0.27 - 0.2 * max(0, (y - 0.7) / 0.7) ^ 2 - 0.12 * max(0, 1 - y / 0.5))
+					else 0.62 * (0.27 - 0.2 * max(0, (y - 0.8) / 0.8) ^ 2 - 0.12 * max(0, 1 - y / 0.5))
 						- math.abs(x)
 			end, pink)
 			Cut.split(one, function(x, y)
-				return y - 1.12 - 0.05 * sin(x * 16 + side)
+				return y - 1.28 - 0.05 * sin(x * 16 + side)
 			end, toast)
 			if not far then
 				Cut.split(one, function(x, y)
-					return y - 1.34 - 0.03 * sin(x * 18)
+					return y - 1.54 - 0.03 * sin(x * 18)
 				end, mix(brown, toast, 0.35))
 			end
 			local bind = root

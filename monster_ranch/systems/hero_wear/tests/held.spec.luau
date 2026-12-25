@@ -19,7 +19,7 @@ return function(t)
 
 	local function thing(id: string): (any, any)
 		local piece = t.Shared("HeroWear", "Wear.hand." .. id)
-		local look = Palettes[piece.set]
+		local look = Palettes[piece.set] or Palettes.stillwet -- (what one wins from a champion belongs to no set)
 		local w = Wear.new(look.colours)
 		w.flat = "cloth"
 		w:Make(piece, look)
