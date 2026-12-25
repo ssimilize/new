@@ -45,6 +45,7 @@ local Train = {
 local ctx, Bag, Big, Hills, Land, Mount
 local see: any = nil
 local coming: any = nil -- { at, n } the time is claimed
+local last = math.huge -- he has to be gone by then: a wonder of the land is told
 local missed = 0 -- the number of the visit he leaves out, because it would have been too late
 local booked = 0 -- so long the Hills keep the time free for him
 local sizes: { [number]: any } = {} -- [user] = { size, was, at }: see bodies()
@@ -108,6 +109,7 @@ function Train:Come(land: string?, at: number?, kinds: { string }?, nth: number?
 		Visit.order(Way.of(where), houses(where))
 	)
 	see.folk, see.kinds = 0, kinds
+	last = math.huge
 	table.clear(held)
 	table.clear(natural)
 	table.clear(out)
@@ -145,11 +147,21 @@ local function over()
 	tell()
 end
 
+-- Nobody keeps him longer than this.
+local function ends(): number
+	return math.min(see.at + Config.OVER, last)
+end
+
 -- With somebody in there, or in his way, he stays longer than he had said: the time goes on being his.
 local function keep(now: number)
-	if booked > 0 and booked - now < 30 and now < see.at + Config.OVER then
-		Hills:Claim(now, 90, "train")
-		booked = now + 90
+	if booked > 0 and booked - now < 30 and now < ends() then
+		if Hills:Claim(now, 90, "train") <= now + 1 then
+			booked = now + 90
+		else
+			-- A wonder of the land is told already, two minutes after what was his: he is gone before it begins.
+			Hills:Claim(now, 0, "train")
+			last, booked = booked + 110, 0
+		end
 	end
 end
 
@@ -190,7 +202,7 @@ local function weigh(now: number, dt: number)
 		end
 	end
 	-- Nobody holds him for ever, least of all a friend who has been forgotten there: in the end he pushes everybody along.
-	if now > see.at + Config.OVER - way.long / Config.FAST - 15 then
+	if now > ends() - way.long / Config.FAST - 15 then
 		lights = 0
 	end
 	-- Whoever holds him is not alone for long: every five seconds somebody of the village comes and pushes along.
@@ -561,7 +573,7 @@ local function step()
 	end
 	if see.phase ~= "rides" then
 		return
-	elseif now > see.at + Config.OVER or see.lights == 0 and Visit.leaves(see, now) and #crowd() == 0 then
+	elseif now > ends() or see.lights == 0 and Visit.leaves(see, now) and #crowd() == 0 then
 		away(now)
 	else
 		keep(now)

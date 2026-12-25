@@ -80,7 +80,7 @@ kit["train/in_wall"] = {
 				n * 7.6
 			)
 		end
-		return Hand.dress(make, out, 12, 0.13)
+		return Hand.dress(make, out, 12, 0) -- eight at a time: the ink is for who lives here
 	end,
 }
 
@@ -96,7 +96,10 @@ kit["train/in_floor"] = function(make)
 	end, 0x9C5A24)
 	out:Add(Hand.box(Shape, 8.4, 0.16, L, MUSTARD), 0, 0.02, 0)
 	out:Add(Hand.box(Shape, 7, 0.16, L, 0xD93A5E), 0, 0.07, 0)
-	return make.Craft.toon(out, { unit = 14, line = 0, strokes = 0, shine = false, shade = 0.12 })
+	return make.Craft.toon(
+		out,
+		{ unit = 14, line = 0, treads = -2, strokes = 0, shine = false, shade = 0.12 }
+	)
 end
 
 kit["train/in_ceil"] = function(make)
@@ -126,7 +129,7 @@ kit["train/in_ceil"] = function(make)
 			)
 		)
 	end
-	return Hand.dress(make, out, 12, 0.12)
+	return Hand.dress(make, out, 12, 0)
 end
 
 kit["train/in_gate"] = function(make)
@@ -280,7 +283,7 @@ kit["train/in_hill"] = function(make)
 	out:Paint(0x8BDD5C, function(_, y)
 		return y > 3.4
 	end)
-	return make.Craft.toon(out, { unit = 20, line = 0.2, strokes = 0, shine = false, shade = 0.2 })
+	return make.Craft.toon(out, { unit = 20, line = 0, treads = -2, strokes = 0, shine = false, shade = 0.2 })
 end
 
 kit["train/in_sky"] = function(make)

@@ -12,7 +12,7 @@ return function(t)
 			fs.removeDir(out)
 		end
 		fs.writeDir(out)
-		local s: any = { dry = true, n = 0 }
+		local s: any = { dry = true, n = 0, CFrame = t.Roblox.CFrame, Vector3 = t.Roblox.Vector3 }
 		local placed: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
 		function s:Play(options)
 			local h = t.TestKernel.new({ systems = options.systems })

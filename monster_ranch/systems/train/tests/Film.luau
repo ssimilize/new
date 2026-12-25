@@ -11,7 +11,12 @@ local TILE, BAKED = 128, 60
 local Film = {}
 Film.__index = Film
 
+local CF, V3 = CFrame, Vector3
+
 function Film.new(s: any, options: any): any
+	if s.dry then -- no globals of the engine there
+		CF, V3 = s.CFrame, s.Vector3
+	end
 	local c, h, p = s:Play({ systems = Stage.SERVER, clients = Stage.CLIENT, save = Stage.ready })
 	local d = Drive.new(h, c, p, function(seconds)
 		s:Step(seconds)
@@ -82,7 +87,7 @@ function Film:Baked(...)
 end
 
 local function vec(p: any): Vector3
-	return Vector3.new(p[1], p[2], -p[3])
+	return V3.new(p[1], p[2], -p[3])
 end
 
 function Film:_take(step: () -> CFrame, fov: number?)
@@ -107,19 +112,19 @@ end
 function Film:From(part: number, from: any, at: any, fov: number?)
 	self:_take(function()
 		local base = self.d:Place(part)
-		return CFrame.lookAt(base * vec(from), base * vec(at))
+		return CF.lookAt(base * vec(from), base * vec(at))
 	end, fov)
 end
 
 function Film:At(base: CFrame, from: any, at: any, fov: number?)
 	self:_take(function()
-		return CFrame.lookAt(base * vec(from), base * vec(at))
+		return CF.lookAt(base * vec(from), base * vec(at))
 	end, fov)
 end
 
 -- A place on the ground, to look at from a camera that stands still.
 function Film:Base(x: number, z: number): CFrame
-	return CFrame.new(x, self.d.Land:Height(x, z), z)
+	return CF.new(x, self.d.Land:Height(x, z), z)
 end
 
 function Film:Eyes()

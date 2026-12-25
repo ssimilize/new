@@ -1,6 +1,6 @@
 --[[
 	Hand: what all recipes of the train have in common: the Baron's colours, one ink line, a face that sits on the skin.
-		Hand.dress(make, shape, unit, line) -> pieces      Hand.face(make, head, unit, line, options) -> pieces
+		Hand.dress(make, shape, unit, line) -> pieces, line 0 = no ink      Hand.face(make, head, unit, line, options) -> pieces
 		Hand.box(Shape, x, y, z, colour, round?) -> shape
 ]]
 local Hand = {
@@ -19,10 +19,14 @@ local Hand = {
 }
 
 function Hand.dress(make: any, shape: any, unit: number, line: number, shade: number?): any
-	return make.Craft.toon(
-		shape,
-		{ unit = unit, line = line, strokes = 0, shine = false, shade = shade or 0.24 }
-	)
+	return make.Craft.toon(shape, {
+		unit = unit,
+		line = line,
+		strokes = 0,
+		shine = false,
+		shade = shade or 0.24,
+		treads = if line == 0 then -2 else nil, -- a line of nothing would still be a shell of as many triangles
+	})
 end
 
 -- The face looks for the skin of the bare head: the shell of the ink line around it is turned inside out.

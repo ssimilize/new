@@ -1,6 +1,7 @@
 --[[
 	Inside: the wagons, while I am in there. One long room (shared/Room) far below the land; what flies by behind the windows runs past the room,
 	not the room past it. Only the wagon I am in and the open one before it stand.
+	A doll's house: a wall, a gate or a ceiling between her camera and her steps out of the picture (_doll), so the eye never bumps into one.
 
 		Inside.Names(see) -> { recipe }     Inside.new(ctx, see)     inside:Step(dt, see, now)     inside:Fact(fact)     inside:Destroy()
 		for a wagon:  inside.ctx  inside.folder  inside:At(n) -> CFrame (+x right, +z ahead)  inside:Me() -> x, z, size (in wagon n)
@@ -120,7 +121,7 @@ function Inside.new(ctx: any, see: any): any
 					self.base,
 					{ parent = self.folder, shadow = false }
 				),
-				x = side * (22 + n * 5 % 9),
+				x = side * (31 + n * 5 % 9), -- the eye may stand 18 out
 				y = -3,
 				z = n * 41 + side * 9,
 				gap = 246,
@@ -220,18 +221,24 @@ function Inside:_room(n: number)
 	local Kit, at = self.ctx.World.Kit, self:At(n)
 	local room =
 		{ still = {}, lamps = {}, door = nil, open = if self.now and self.now.room > n then 1 else 0 } :: any
-	local function put(name: string, cframe: CFrame)
-		table.insert(room.still, Kit:Put(name, cframe, { parent = self.folder, shadow = false }))
+	-- side, top, line: the plane it stands in, see _doll
+	local function put(name: string, cframe: CFrame, plane: any?)
+		local it = Kit:Put(name, cframe, { parent = self.folder, shadow = false })
+		table.insert(room.still, { it = it, plane = plane or {} })
 	end
 	local over = n < Room.N and self.kinds[n] == "upside" -- this one hangs the wrong way round
 	local flip = if over then CF(0, T, 0) * TURN(0, 0, math.pi) else CFrame.identity
 	for half = 0, 1 do
 		local z = 11.5 + half * 23
 		for side = -1, 1, 2 do
-			put("train/in_wall", at * flip * CF(side * H, 0, z) * TURN(0, if side < 0 then 0 else math.pi, 0))
+			put(
+				"train/in_wall",
+				at * flip * CF(side * H, 0, z) * TURN(0, if side < 0 then 0 else math.pi, 0),
+				{ side = if over then -side else side }
+			)
 		end
-		put("train/in_floor", at * flip * CF(0, 0, z))
-		put("train/in_ceil", at * flip * CF(0, T, z))
+		put("train/in_floor", at * flip * CF(0, 0, z), { top = over })
+		put("train/in_ceil", at * flip * CF(0, T, z), { top = not over })
 		room.lamps[half + 1] = {
 			it = Kit:Put("train/in_lamp", at, { parent = self.folder, shadow = false }),
 			at = at * flip * CF(0, T, z),
@@ -239,14 +246,14 @@ function Inside:_room(n: number)
 		}
 	end
 	if n == 1 then
-		put("train/in_gate", at)
-		put("train/in_door", at)
+		put("train/in_gate", at, { line = Room.start(1) })
+		put("train/in_door", at, { line = Room.start(1) })
 	end
 	if n < Room.N then
-		put("train/in_gate", at * CF(0, 0, L))
+		put("train/in_gate", at * CF(0, 0, L), { line = Room.start(n + 1) })
 		room.door = self:Thing("train/in_door")
 	else
-		put("train/in_gate", at * CF(0, 0, Room.ENGINE - 0.2))
+		put("train/in_gate", at * CF(0, 0, Room.ENGINE - 0.2), { line = WHOLE })
 	end
 	self.rooms[n] = room
 	if n < Room.N then
@@ -260,11 +267,35 @@ function Inside:_room(n: number)
 	end
 end
 
+-- Is this one between the eye and her? me = how far ahead she is; both from the back of the train.
+local function between(plane: any, eye: Vector3, me: number): boolean
+	if plane.side then
+		return eye.X * plane.side > H - 0.8
+	elseif plane.line then
+		return if me > plane.line then eye.Z < plane.line + 0.8 else eye.Z > plane.line - 0.8
+	end
+	return plane.top == true and eye.Y > T - 0.8
+end
+
+function Inside:_doll(me: number)
+	local eye = self.base:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
+	for n, room in self.rooms do
+		for _, one in room.still do
+			local parent = if between(one.plane, eye, me) then nil else self.folder
+			if one.it.Parent ~= parent then
+				one.it.Parent = parent
+			end
+		end
+		room.away = n < Room.N and between({ line = Room.start(n + 1) }, eye, me)
+	end
+end
+
 function Inside:_gone(n: number)
 	local Kit, room = self.ctx.World.Kit, self.rooms[n]
 	self.wagons[n]:Destroy()
-	for _, it in room.still do
-		Kit:Drop(it)
+	for _, one in room.still do
+		one.it.Parent = self.folder
+		Kit:Drop(one.it)
 	end
 	for _, one in room.lamps do
 		Kit:Drop(one.it)
@@ -306,6 +337,7 @@ function Inside:Step(dt: number, see: any, now: number)
 		one.z = (one.z - one.speed * dt) % one.gap
 		one.it:PivotTo(self.base * CF(one.x, one.y, one.z - 30) * TURN(0, one.turn, 0))
 	end
+	self:_doll(z)
 	local popped = see.phase == "popped"
 	local shake = if popped then math.min(1, (now - see.since) / Config.POP.hold) else 0
 	for n, room in self.rooms do
@@ -321,7 +353,7 @@ function Inside:Step(dt: number, see: any, now: number)
 			room.open += (up - room.open) * math.min(1, dt * 7)
 			local rattle = if room.open < 0.02 then 0.012 * math.sin(time * 31) else 0
 			room.door:At(self:At(n + 1) * CF(0, room.open * (D + 1.2), 0) * TURN(0, math.pi, rattle))
-			room.door:Show(room.open < 0.98)
+			room.door:Show(room.open < 0.98 and not room.away)
 		end
 	end
 	for n, wagon in self.wagons do

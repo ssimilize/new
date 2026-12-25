@@ -207,6 +207,42 @@ return function(t)
 			end
 		)
 
+		it("held, he is gone before a wonder begins that the land has told already", function()
+			local w = World.new()
+			local came = nil
+			w.h.kernel.Bus:Subscribe("Train.Came", function()
+				came = came or w.Train:Now()
+			end)
+			w.h:Advance(Config.EVERY + 1000)
+			if not came then
+				return -- his day has not come
+			end
+			w:Until(function()
+				return w.Train:Now() == nil
+			end, Config.OVER + 200)
+			-- The next time somebody stands in his way, and the Hills have no more time to give: a wonder follows two minutes after his.
+			came = nil
+			w:Until(function()
+				return came ~= nil
+			end, Config.EVERY + 1000)
+			local p = w:Join(3)
+			w:Size(p, 2)
+			local Hills, given = w.h:System("Hills"), 0
+			function Hills:Claim(from, long)
+				given += if long == 0 then 1 else 0
+				return if long == 0 then from else from + 700
+			end
+			w:Until(function()
+				local see = w.Train:Now()
+				if not see or w:Now() - see.at > Config.LONG + 60 + 110 then
+					return true
+				end
+				w:Beside(p, -Config.NOSE - 6)
+				return false
+			end, Config.LONG + 300)
+			expect({ w.Train:Now() == nil, given >= 1 }).toEqual({ true, true })
+		end)
+
 		it("comes by himself after every fifth gong, to one land after the other", function()
 			local row = t.Shared
 			for _, one in t.Content("Opening").List do

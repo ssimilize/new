@@ -117,7 +117,7 @@ kit["train/creak"] = function(make)
 end
 
 kit["train/ducks"] = {
-	most = 6900,
+	most = 3700,
 	make = function(make)
 		local Shape = make.Shape
 		local out = Hand.box(Shape, 22, 0.24, 7, 0x58C8F0, 0.1):Move(0, 0.1, 0)
@@ -135,7 +135,7 @@ kit["train/ducks"] = {
 					)
 					duck:Add(Shape.ball(Vector3.new(0.6, 0.22, 0.5), 1):Paint(0xFF7A2E), 0, 0.75, 1.1)
 					for side = -1, 1, 2 do
-						duck:Add(Shape.ball(0.22, 1):Paint(NIGHT), side * 0.28, 1.05, 0.93)
+						duck:Add(Hand.box(Shape, 0.16, 0.22, 0.12, NIGHT), side * 0.28, 1.05, 0.98)
 					end
 					out:Add(
 						duck:Scale(1.5):Turn(0, rng:Float(-60, 60) + (if n > 2 then -90 else 90), 0),
@@ -146,7 +146,7 @@ kit["train/ducks"] = {
 				end
 			end
 		end
-		return Hand.dress(make, out, 6, 0.08)
+		return Hand.dress(make, out, 6, 0)
 	end,
 }
 

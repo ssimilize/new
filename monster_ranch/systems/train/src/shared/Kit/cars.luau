@@ -249,7 +249,7 @@ kit["train/rail"] = function(make)
 	end
 	out:Add(Hand.box(Shape, 13, 0.7, 1.7, Hand.WOOD):Turn(0, 3, 0), 0, -1.2, -2)
 	out:Add(Hand.box(Shape, 12.4, 0.7, 1.7, 0xB5652C):Turn(0, -4, 0), 0, -1.2, 2)
-	return Hand.dress(make, out, 8, 0.12)
+	return Hand.dress(make, out, 8, 0) -- forty lie there at once
 end
 
 kit["train/leg"] = function(make)

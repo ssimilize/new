@@ -205,8 +205,7 @@ kit["train/axle"] = function(make)
 	for side = -1, 1, 2 do
 		local wheel = Shape.lathe({
 			{ 0, 0.8 },
-			{ 2.2, 0.8 },
-			{ 2.4, 1 },
+			{ 2.4, 0.9 },
 			{ 3.1, 0.9 },
 			{ 3.1, -0.4 },
 			{ 3.5, -0.5 },
@@ -224,7 +223,7 @@ kit["train/axle"] = function(make)
 		)
 		both:Add(wheel:Turn(0, 0, -90 * side), side * 4.6, 0, 0)
 	end
-	return Hand.dress(make, both, 7, 0.14)
+	return Hand.dress(make, both, 7, 0) -- eleven of them: dark wheels need no ink
 end
 
 kit["train/rod"] = function(make)
