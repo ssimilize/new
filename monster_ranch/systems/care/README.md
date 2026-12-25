@@ -1,0 +1,18 @@
+# Care: looking after the sleeping giants
+
+Every game day one giant in each land needs something: breakfast, a bath, or a thorn out of its paw. One sees it from the road by the thought
+over its head. Whoever steps in is in; the size a step needs is the size that works. Law: `design/wild/MORE.md` sections 1 and 3.
+
+    shared/Need       which giant, which of the three, by land and day         shared/Site   where the pan or the tub stands, the giant's frame
+    shared/Kinds      the three as pure rules: new, step -> facts, top, hint    shared/Hops   somebody has come down from a height
+    server/init       chooses, gathers who is there, plays the rules, pays; knows none of the three by name
+    client/init       the thought over the head, and loads the rest within 500 studs      client/Scene   what the three share on the client
+    client/<Kind>     one each: Build, Fact, Step, Mood                         tests/Bots, World, Phone    pure bots; real server; a thumb on a phone
+
+## Decided here
+
+- No action is sent. The server reads where somebody is, how high and how large, so nobody can claim a deed.
+- While it plays, everyone in the ring has at least 4 lights (a house, and a friend as a horse); given back afterwards.
+- One place for each giant serves the pan and the tub; the thorn is on its paw.
+- A mistake costs seconds: a pancake on the nose, a squashed berry. Nothing is ever lost.
+- Paid once a game day in each land, by the seconds somebody did something; afterwards it is for fun.

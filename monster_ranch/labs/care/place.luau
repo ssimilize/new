@@ -28,7 +28,8 @@ for _, row in Config.Rows do
 				local y = math.max(Ground.Floor(px, pz), 0)
 				low, high = math.min(low, y), math.max(high, y)
 				road += Ground.Road(px, pz) / 25
-				local lx, lz = x + (math.cos(q) * c - math.sin(q) * s) * r, z + (math.cos(q) * s + math.sin(q) * c) * r
+				local lx, lz =
+					x + (math.cos(q) * c - math.sin(q) * s) * r, z + (math.cos(q) * s + math.sin(q) * c) * r
 				near = near or Form.feet(form, lx, lz) > 0
 			end
 			for _, stone in Config.STONES do
@@ -50,7 +51,21 @@ for _, row in Config.Rows do
 				end
 			end
 			local bad = {}
-			for _, kind in { "bath", "print", "champion", "hole", "bed", "gate", "seesaw", "task", "door", "home", "square" } do
+			for _, kind in
+				{
+					"bath",
+					"print",
+					"champion",
+					"hole",
+					"bed",
+					"gate",
+					"seesaw",
+					"task",
+					"door",
+					"home",
+					"square",
+				}
+			do
 				for _, spot in Spots.of(row.land, kind) do
 					if (spot.x - wx) ^ 2 + (spot.z - wz) ^ 2 < (R + math.min(spot.r, 20)) ^ 2 then
 						table.insert(bad, kind .. ":" .. spot.id)
@@ -70,7 +85,11 @@ for _, row in Config.Rows do
 				low = math.min(low, y)
 				for _, one in things do
 					local wide = (one.wide or 0) * (one.scale or 1) / 2
-					if not one.on and wide > 1.2 and (one.x - px) ^ 2 + (one.z - pz) ^ 2 < (14 + wide) ^ 2 then
+					if
+						not one.on
+						and wide > 1.2
+						and (one.x - px) ^ 2 + (one.z - pz) ^ 2 < (14 + wide) ^ 2
+					then
 						n += 1
 						if wide > most then
 							most, widest = wide, one.recipe .. (if one.key then "*" else "")
@@ -81,8 +100,27 @@ for _, row in Config.Rows do
 			if off > 95 or far > 190 then
 				continue
 			end
-			local cost = (high - low) * 2.5 + n * 4 + most * 2 + road * 25 + #bad * 60 + math.max(0, off - 25) * 0.45 + math.max(0, far - 85) * 0.3
-			table.insert(list, { cost = cost, x = x, z = z, wx = wx, wz = wz, un = high - low, low = low, n = n, widest = widest, most = most, road = road, bad = table.concat(bad, " ") })
+			local cost = (high - low) * 2.5
+				+ n * 4
+				+ most * 2
+				+ road * 25
+				+ #bad * 60
+				+ math.max(0, off - 25) * 0.45
+				+ math.max(0, far - 85) * 0.3
+			table.insert(list, {
+				cost = cost,
+				x = x,
+				z = z,
+				wx = wx,
+				wz = wz,
+				un = high - low,
+				low = low,
+				n = n,
+				widest = widest,
+				most = most,
+				road = road,
+				bad = table.concat(bad, " "),
+			})
 		end
 	end
 	table.sort(list, function(p, q)
@@ -97,7 +135,23 @@ for _, row in Config.Rows do
 		end
 		if new then
 			table.insert(got, p)
-			print(string.format("  x %4d z %4d  cost %3d  uneven %4.1f low %5.1f  things %d %s %.0f  road %.2f %s  world %d,%d", p.x, p.z, p.cost, p.un, p.low, p.n, p.widest, p.most, p.road, p.bad, p.wx, p.wz))
+			print(
+				string.format(
+					"  x %4d z %4d  cost %3d  uneven %4.1f low %5.1f  things %d %s %.0f  road %.2f %s  world %d,%d",
+					p.x,
+					p.z,
+					p.cost,
+					p.un,
+					p.low,
+					p.n,
+					p.widest,
+					p.most,
+					p.road,
+					p.bad,
+					p.wx,
+					p.wz
+				)
+			)
 			if #got == 5 then
 				break
 			end

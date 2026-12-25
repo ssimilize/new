@@ -1,0 +1,349 @@
+--[[
+	Care, server: which giant needs what today, who is there with what body, and the thanks. What happens in one of the three stands in
+	shared/Breakfast, Bath, Thorn; this file knows none of them by name.
+
+	Save      paid = { [land] = the sun of which it was paid }, count = { [kind] = how often she has helped }
+	Global    [land] = { key, kind, sun, stage = "asks" | "play" | "shines", at, play }      shines: until the next sunrise
+
+	API
+	  Care:Now(land) -> that row | nil
+	  Care:Need(land, key, kind)          scenes and specs: this one, this need, now
+
+	Lights    in the ring of what is to be done everybody has the same; whatever ends it gives her own back (Big:Play)
+	Pay       STARS a minute of doing something, once a care day in each land; afterwards it is for fun. Whoever has to go is paid on the way out.
+	Cheat     nobody sends anything: where somebody is and how large says the server itself.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Firsts = require(ReplicatedStorage.Content.Firsts)
+local Foods = require(ReplicatedStorage.Content.Foods)
+local Lands = require(ReplicatedStorage.Content.Lands)
+local Opening = require(ReplicatedStorage.Content.Opening)
+local HillRows = require(ReplicatedStorage.Systems.Hills.Config)
+local Shared = ReplicatedStorage.Systems.Care
+local Config = require(Shared.Config)
+local Kinds = require(Shared.Kinds)
+local Need = require(Shared.Need)
+local Site = require(Shared.Site)
+
+local Care = {
+	Name = "Care",
+	Dependencies = { "Bag", "Big", "Hills", "Land", "Mount" },
+	OptionalDependencies = { "Friends" },
+	Profile = {
+		Version = 1,
+		Default = function()
+			return { paid = {}, count = {} }
+		end,
+	},
+}
+
+local STEP = 0.1
+
+local ctx, Bag, Big, Friends, Hills, Land, Mount
+local cares: { [string]: any } = {} -- [land] = { see = what everybody has, site, deeds, secs, hands, paid, empty }
+local rings: { [any]: string } = {} -- who has equal lights, and in which land
+local before: { [any]: any } = {} -- where and how large everybody was a step ago
+local last = 0
+
+function Care:Now(land: string): any
+	return ctx:Global()[land] or nil
+end
+
+local function tell(land: string)
+	ctx:Global()[land] = if cares[land] then cares[land].see else false
+	ctx:DirtyGlobal(land)
+end
+
+local function start(land: string, key: string, kind: string, sun: number): any
+	local site = Site.of(key)
+	local care = {
+		see = {
+			key = key,
+			kind = kind,
+			sun = sun,
+			stage = "asks",
+			at = ctx:Exact(),
+			play = Kinds[kind].new(ctx.Rng, site),
+		},
+		site = site,
+		deeds = {},
+		secs = {},
+		hands = {},
+		paid = {},
+		empty = 0,
+	}
+	cares[land] = care
+	tell(land)
+	return care
+end
+
+local function taken(now: number): { [string]: boolean }
+	local not_, awake, coming = {}, Hills:Awake(), Hills:Next()
+	if awake then
+		not_[awake.key] = true
+	end
+	if coming then
+		for _, row in HillRows.Rows do
+			if row.land == coming.land and row.n == coming.hill and coming.at - now < 2 * Lands.DAY then
+				not_[row.key] = true
+			end
+		end
+	end
+	return not_
+end
+
+local function near(site: any, reach: number): boolean
+	return #Mount:Within(site.x, site.z, reach) > 0
+end
+
+local function fire(care: any, name: string, what: any)
+	for _, player in Mount:Within(care.site.x, care.site.z, Config.FAR) do
+		ctx.Net:Fire(player, name, what)
+	end
+end
+
+local function thank(land: string, care: any, player: any, done: boolean)
+	local user = player.UserId
+	local secs = care.secs[user] or 0
+	if (care.deeds[user] or 0) < 1 or care.paid[user] then
+		return
+	end
+	care.paid[user] = true -- by user: whoever goes out and comes back is not thanked twice
+	local save, see = ctx:Section(player), care.see
+	local stars, treats, thing = 0, 0, nil
+	if save.paid[land] ~= see.sun then
+		save.paid[land] = see.sun
+		stars = math.clamp(Config.STARS * secs / 60, if done then Config.LEAST else 0, Config.MOST)
+		stars = Bag:Add(player, "star", "all", math.floor(stars / 10 + 0.5) * 10, "care")
+		if done then
+			local many = 0
+			for _ in care.deeds do
+				many += 1
+			end
+			local foods = {}
+			for _, food in Foods.List do
+				if food.world == land then
+					table.insert(foods, food.id)
+				end
+			end
+			local treat = foods[see.sun % #foods + 1]
+			treats = math.max(1, Config.TREATS // many)
+			treats = Bag:Add(player, "treat", treat, treats, "care")
+			thing = treat
+		end
+	end
+	if done then
+		save.count[see.kind] = (save.count[see.kind] or 0) + 1
+		ctx.Bus:Publish("Done", player, { land = land, key = see.key, kind = see.kind })
+	end
+	ctx:Dirty(player, "paid")
+	ctx:Dirty(player, "count")
+	ctx.Net:Fire(
+		player,
+		"Thanks",
+		{ land = land, kind = see.kind, stars = stars, treats = treats, thing = thing }
+	)
+	ctx:RequestSave(player)
+end
+
+local function thankAll(land: string, care: any, done: boolean)
+	for _, player in ctx:Players() do
+		thank(land, care, player, done)
+	end
+end
+
+function Care:Need(land: string, key: string, kind: string): any
+	if cares[land] then
+		thankAll(land, cares[land], false)
+	end
+	return start(land, key, kind, Firsts.sun(ctx:Exact())).see
+end
+
+-- Sunrise, a gong for the one that was chosen, or nobody left to finish what was begun.
+local function choose(land: string, now: number, not_: { [string]: boolean })
+	local care, sun = cares[land], Firsts.sun(now)
+	local old = nil
+	if care then
+		local see = care.see
+		local busy = near(care.site, Config.NEAR)
+		if see.stage == "play" then
+			local awake = Hills:Awake()
+			if awake and awake.key == see.key then
+				thankAll(land, care, false) -- it gets up in the middle of it: what was done is paid
+				fire(care, "Fact", { land = land, what = "woke" })
+				old = see.kind
+			elseif care.empty > Config.REST then
+				thankAll(land, care, false)
+				old = see.kind
+			else
+				return
+			end
+		elseif see.sun == sun and (see.stage == "shines" or not not_[see.key] or busy) then
+			return
+		end
+		cares[land] = nil
+	end
+	local key = Need.pick(land, sun, not_)
+	if key then
+		start(
+			land,
+			key,
+			old or if Kinds[Need.kind(land, sun)] then Need.kind(land, sun) else "breakfast",
+			sun
+		)
+	elseif care then
+		tell(land)
+	end
+end
+
+local function leave(player: any)
+	if rings[player] and not Mount:Busy(player) then -- in somebody else's ring by now: his lights are not mine to take
+		rings[player] = nil
+		Big:Play(player, nil, "care")
+	end
+end
+
+-- Who is there, as the steps want it: in the frame of the pan and in the frame of the giant.
+local function gather(land: string, care: any): { any }
+	local list, kind, site = {}, Kinds[care.see.kind], care.site
+	for _, player in Mount:Within(site.x, site.z, Config.FAR) do
+		local at, key = Mount:Where(player), Mount:Lead(player)
+		if at and key then
+			local x, z = Site.into(site, at.x, at.z)
+			local hx, hz = Site.hill(site, at.x, at.z)
+			local out = if rings[player] == land then Config.OUT else 0
+			local inside = kind.inside(site, x, z, hx, hz, out)
+			if not inside then
+				if rings[player] == land then
+					leave(player)
+				end
+			elseif not rings[player] and not Mount:Busy(player) then
+				rings[player] = land
+				Big:Play(player, Config.LIGHTS, "care")
+			end
+			if inside and not Mount:Busy(player) then
+				local size = Big:Size(key)
+				local was = before[player]
+				local pals = {}
+				for _, pal in if Friends then Friends:Out(player) else {} do
+					local px, pz = Site.into(site, pal.x, pal.z)
+					local phx, phz = Site.hill(site, pal.x, pal.z)
+					table.insert(pals, { key = pal.key, x = px, z = pz, hx = phx, hz = phz, size = pal.size })
+				end
+				table.insert(list, {
+					user = player.UserId,
+					x = x,
+					z = z,
+					hx = hx,
+					hz = hz,
+					y = at.y,
+					up = at.y - Land:Height(at.x, at.z),
+					swims = Land:Water(at.x, at.z) > Land:Height(at.x, at.z) + 0.5,
+					size = size,
+					was = if was then was.size else size,
+					moved = if was then math.sqrt((at.x - was.x) ^ 2 + (at.z - was.z) ^ 2) else 0,
+					pals = pals,
+				})
+				before[player] = { x = at.x, z = at.z, size = size }
+			end
+		end
+	end
+	return list
+end
+
+local function play(land: string, care: any, now: number, dt: number)
+	local see = care.see
+	local kind = Kinds[see.kind]
+	if see.stage == "shines" then
+		return
+	end
+	local people = gather(land, care)
+	care.empty = if #people > 0 then 0 else care.empty + dt
+	local hands = 0
+	for _, p in people do
+		if now - (care.hands[p.user] or -99) < Config.HANDS then
+			hands += 1
+			care.secs[p.user] = (care.secs[p.user] or 0) + dt
+		end
+	end
+	see.play.hands = math.max(hands, 1)
+	see.play.news = nil
+	if #people == 0 and see.stage == "asks" then
+		return
+	end
+	for _, fact in kind.step(see.play, now, dt, people, ctx.Rng, care.site) do
+		local who = if fact.help == true then fact.user else fact.help
+		if who then
+			care.deeds[who] = (care.deeds[who] or 0) + 1
+			care.hands[who] = now
+			if see.stage == "asks" then
+				see.stage, see.at, see.play.news = "play", now, true
+				ctx.Bus:Publish("Began", nil, { land = land, key = see.key, kind = see.kind })
+			end
+		end
+		fact.help, fact.land = nil, land
+		fire(care, "Fact", fact)
+		if fact.what == "done" then
+			see.stage, see.at, see.play.news = "shines", now, true
+			thankAll(land, care, true)
+			for player, where in table.clone(rings) do
+				if where == land then
+					leave(player)
+				end
+			end
+		end
+	end
+	if see.play.news then
+		see.play.news = nil
+		tell(land)
+	end
+end
+
+local function step()
+	local now = ctx:Exact()
+	local dt = math.clamp(now - last, 0, 1)
+	last = now
+	if not Opening.open("care", now) then
+		return
+	end
+	local not_ = taken(now)
+	for _, row in Lands.List do
+		if Lands.open(row.id) then
+			choose(row.id, now, not_)
+			if cares[row.id] then
+				play(row.id, cares[row.id], now, dt)
+			end
+		end
+	end
+	for player, land in table.clone(rings) do -- far away at once: fetched by a friend, or gone home
+		local care, at = cares[land], Mount:Where(player)
+		local far = care and at and (at.x - care.site.x) ^ 2 + (at.z - care.site.z) ^ 2 > Config.FAR ^ 2
+		if not care or care.see.stage == "shines" or not at or far then
+			leave(player)
+		end
+	end
+end
+
+function Care.Init(context)
+	ctx = context
+	Bag, Big, Friends = ctx:GetSystem("Bag"), ctx:GetSystem("Big"), ctx:GetSystem("Friends")
+	Hills, Land, Mount = ctx:GetSystem("Hills"), ctx:GetSystem("Land"), ctx:GetSystem("Mount")
+	cares, rings, before, last = {}, {}, {}, 0
+	for _, row in Lands.List do
+		ctx:Global()[row.id] = false
+	end
+	Site.tops(Land, function(land)
+		return cares[land] and cares[land].see
+	end)
+	ctx:Every(STEP, step)
+end
+
+function Care.PlayerRemoving(player)
+	for land, care in cares do
+		thank(land, care, player, false)
+	end
+	rings[player], before[player] = nil, nil
+end
+
+return Care

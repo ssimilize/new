@@ -1,0 +1,14 @@
+{
+	"id": "care",
+	"name": "Care",
+	"purpose": "Looking after the sleeping giants: every game day one in each land needs a bath, a thorn out of its paw, or breakfast, and each step of it asks for another size",
+	"lane": "care",
+	"milestone": "M1",
+	"moscow": "must",
+	"depends_on": ["big", "bag", "land", "mount", "hills"],
+	"api": ["Server Care:Now(land)", "Server Care:Need(land, key, kind)"],
+	"events": ["Topics Began, Done"],
+	"extension_points": ["a need is a row in shared/Kinds and a module in client; a place beside a giant is a row in shared/Config.PLACE"],
+	"status": "building",
+	"budget": { "luau_heap_mb": 1, "instances": 150, "note": "client: one giant and what it needs, within 500 studs" }
+}
