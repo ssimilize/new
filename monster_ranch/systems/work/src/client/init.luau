@@ -608,7 +608,7 @@ function Work.Start()
 				if building then nil else Work:Crew(),
 				offer and offer.place,
 				offer and ctx:Get("Mount"):Size(),
-				if evening and evening.On then evening else nil
+				if evening and evening.Above then evening else nil
 			)
 		end, { name = "Work" })
 		ctx.Bin:Add(function()

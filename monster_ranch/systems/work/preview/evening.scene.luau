@@ -103,7 +103,7 @@ return function(s)
 	s:Step(3)
 	s:Shot("Mama as a hill, and the thought has a door")
 	c.world:Run(function()
-		evening:Close(true)
+		evening:Close()
 	end)
 	s:Step(1)
 	-- Good night. She comes back in the morning.

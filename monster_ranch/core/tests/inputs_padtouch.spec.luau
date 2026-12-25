@@ -23,6 +23,9 @@ return function(t)
 		r:Go(x, z)
 		h:Advance(21)
 		c:Advance(1.5, FRAME)
+		c.kernel:Get("Land").Hour = function()
+			return 21 -- by day the lantern offers nothing
+		end
 		local evening = c.kernel:Get("Home"):Yard().extras.work_evening
 		local at = evening.at.Position
 		r:Go(at.X + 3, at.Z + 3)

@@ -1,11 +1,14 @@
 --[[
-	Evening: the lantern beside my gate. Touched, it shows the whole ranch from above at dusk: over every place floats what will be there in the
+	Evening: the lantern beside my gate. At night its moon is offered (by day nothing is). Touched, she and her friend lie down beside each
+	other where they are and sleep; one line says that it is until morning, and how long. Nobody can skip a night, for the clock is
+	everybody's: she sleeps through it and wakes at dawn, or one press (or a push of the stick) gets her up at once.
+	Whoever has workers finds a second button there: the whole ranch from above, and over every place floats what will be there in the
 	morning. A finger on a worker slides it up or down like everything else, the thought changes, and the lights of the home fly from one to
-	the other. Whoever walks in the team stays at home as soon as somebody slides it here. The moon says good night. An Extra of the yard.
+	the other. Whoever walks in the team stays at home as soon as somebody slides it here. The moon is back to sleep. An Extra of the yard.
 
 		local evening = Evening.new(ctx, yard, crew, thoughts)
-		evening:Open()      evening:Close(good?)      good = good night: they yawn, and the lantern burns
-		evening.On          is it open?
+		evening:Lie()       to bed, also back from above           evening:Open()      from above      evening:Close()      she gets up
+		evening.On          is she in one of the two?              evening.Above       is it the second?
 		evening:Slide(place, size)                    what the finger does -> asks the server
 
 	On a pad: left and right choose the worker, up and down drag it, A lets go (the cross or the left stick). Sparkles stand over the
@@ -14,7 +17,11 @@
 ]]
 local replicated = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local Live = require(replicated.Packages.Live)
+local Big = require(replicated.Content.Big)
+local Lands = require(replicated.Content.Lands)
 local HomeConfig = require(replicated.Systems.Home.Config)
+local Night = require(replicated.Systems.Work.Night)
 
 local REACH = 9 -- studs from the lantern at which it has the button
 
@@ -29,9 +36,14 @@ local DUSK = 19.6
 local EYE =
 	{ Vector3.new(0, 54, 92), Vector3.new(0, 54, 92), Vector3.new(0, 66, 112), Vector3.new(0, 118, 196) } -- by the largest at work
 local LOOK = { 5, 5, 11, 40 }
+local WIDE = 340 -- points: what stands under it
 local LIGHTS = 12 -- balls that are drawn, two rows of six
 local FIRST = 2600 -- before powers, friends and the prompts, as home's build mode
 local ACTION = "WorkEvening"
+local BREATH = 3.4 -- seconds from one z to the next
+local FIRST_LINE = 4 -- seconds the first line stays, then it says how long the night is
+local HORSE = Big.SIZES[2].studs -- larger nobody sleeps beside her: a house would hide her
+local PUSHED, FREE = 0.5, 0.4 -- of the stick; seconds after which a new push is a wish to get up
 local TILT, BACK = 0.6, 0.3 -- of the stick: so far is one step, and so near its middle it is ready for the next
 local CODES = {
 	[Enum.KeyCode.DPadLeft] = "left",
@@ -81,29 +93,19 @@ function Evening:_put()
 	self.at = self:_frame()
 	self.post = ctx.World.Kit:Put("toon/work_lantern", self.at, { parent = self.yard.folder })
 	self:_glass(false)
-	self.stop = ctx.UI.Touch({
-		At = function()
-			return self.at * GLASS
-		end,
-		Size = 3.4,
-		Near = 16,
-		Far = 60,
-		Icon = "moon",
-		Name = "WorkLantern",
-		On = function()
-			return self:_may()
-		end,
-		Do = function()
-			self:Open()
-		end,
-	})
+end
+
+function Evening:_hour(): number?
+	local Land = self.ctx:Get("Land")
+	return if Land and Land.Hour then Land:Hour() else nil
 end
 
 function Evening:_may(): boolean
-	return not self.On and not self.yard.quiet and not self:_has() and next(self.crew.rows) ~= nil
+	local hour = self:_hour()
+	return hour ~= nil and Night.on(hour) and not self.On and not self.yard.quiet and not self:_has()
 end
 
--- A finger may touch the lantern from afar. Pad and keys have a prompt as with everything else: only right before it.
+-- One prompt, right before it, for fingers, keys and pads.
 function Evening:_offers()
 	local Hud = self.ctx:Get("Hud")
 	local may = Hud ~= nil and Hud.Offer ~= nil and self.post ~= nil and self:_may()
@@ -117,7 +119,7 @@ function Evening:_offers()
 			reach = REACH,
 			order = 2.5,
 			fn = function()
-				self:Open()
+				self:Lie()
 			end,
 		})
 	elseif not may and self.offer then
@@ -133,15 +135,12 @@ end
 
 function Evening:_clear()
 	if self.post then
-		self.stop()
 		self.ctx.World.Kit:Drop(self.post)
 		self.ctx.World.Kit:Drop(self.moon)
 		self.post, self.moon = nil, nil
 		self:_offers()
 	end
 end
-
--- ─── From above ──────────────────────────────────────────────────────────────────────
 
 -- As the player sees it at once; the server says it a moment later.
 function Evening:Size(place: string): number
@@ -153,80 +152,256 @@ function Evening:Size(place: string): number
 	return self.wish[place] or sent and sent.size or row and row.size or 0
 end
 
--- Under the ranch at dusk: the lights of the home nobody uses, and the moon. B on a pad is the moon as well.
-function Evening:_tray(): () -> ()
+-- ─── To bed ──────────────────────────────────────────────────────────────────────────
+
+-- How long it is until morning on her clock, in whole minutes.
+function Evening:Minutes(): number
+	local Story, world = self.ctx:Get("Story"), nil
+	if Story and Story.Hour and Story:Hour() then
+		world = self.ctx:Now() % Lands.DAY / Lands.DAY * 24
+	end
+	return math.max(1, math.ceil(Night.minutes(self:_hour() or Night.TILL, world)))
+end
+
+-- She has the lantern in her hand from now on: nobody else moves her. false = not now.
+function Evening:_take(): boolean
+	if self.On then
+		return true
+	end
 	local ctx = self.ctx
+	local Mount = ctx:Get("Mount")
+	if not Mount or Mount:Take("evening") == false then
+		return false
+	end
+	self.On, self.time = true, 0
+	self.yard:Quiet(true)
+	ctx.UI.Hud:Only("evening", {})
+	self.bed = Mount:Place()
+	self.free, self.breath, self.carry = false, 1, { hero = self.bed, pose = "nap" }
+	self:_sleeps()
+	return true
+end
+
+-- Both lie there, she close beside her friend: said again in every frame, for it may be drawn anew meanwhile.
+function Evening:_sleeps()
+	local Mount, carry = self.ctx:Get("Mount"), self.carry
+	local critter = Mount:Body()
+	if critter then
+		if critter:Doing() ~= "sleep" then
+			self.nap = critter:Do("sleep")
+			critter:Mood("sleepy")
+		end
+		carry.body = self.bed
+		carry.studs = math.min(Big.SIZES[Mount:Size() + 1].studs, HORSE)
+		carry.hero = self.bed * CFrame.new(carry.studs * 0.42 + 1.5, 0, -0.5) * CFrame.Angles(0, 0.35, 0)
+	else
+		carry.body, carry.studs, carry.hero = nil, nil, self.bed
+	end
+	Mount:Carry(carry)
+end
+
+-- From a little above, the lantern behind the two.
+function Evening:_look(): (CFrame, number, Vector3)
+	local tall = if self.carry.body then self.carry.studs else 3
+	local middle = (self.carry.hero.Position + self.bed.Position) / 2 + Vector3.new(0, 0.8 + tall * 0.12, 0)
+	local to = self.at or self:_frame()
+	local way = (to.Position - middle) * Vector3.new(1, 0, 1)
+	way = if way.Magnitude > 1 then way.Unit else self.yard.plot.LookVector
+	local side = Vector3.new(way.Z, 0, -way.X)
+	local far = 8 + tall * 1.15
+	local turn = 0.35 + 0.16 * math.sin(self.time * 0.16)
+	local from = middle + (side * math.sin(turn) - way * math.cos(turn)) * far + Vector3.new(0, far * 0.52, 0)
+	return CFrame.lookAt(from, middle + way * 1.2), 48, middle
+end
+
+function Evening:_film(name: string, step: (number) -> (CFrame, number, Vector3?))
+	if self.camera then
+		self.camera:Release(0.9)
+	end
+	self.camera = self.ctx.Stage.Camera:Take({ name = name, priority = 9, blend = 0.9, step = step })
+end
+
+-- What stands under the picture: one line, and the way up. B on a pad is the way up as well, from above it is the moon.
+function Evening:_tray()
+	if self.tray then
+		self.tray()
+	end
+	local ctx, above = self.ctx, self.Above
 	local Make, Hud = ctx.UI.Make, ctx:Get("Hud")
 	local Kit = Hud.Kit
-	local function night()
-		self:Close(true)
+	local function up()
+		self:Close()
 	end
-	return Hud:Put("tray", function()
-		local free = ctx:Use("session.Home.free")
-		local children: { any } = {}
-		for n = 1, LIGHTS do
-			children[n] = Kit.Bead({
-				Name = "Light" .. n,
-				Size = 14,
-				Free = true,
-				Position = UDim2.fromOffset(((n - 1) % 6) * 19, (n - 1) // 6 * 20 + 12),
-				Visible = function()
-					return (free() or 0) >= n
-				end,
-			})
+	local function night()
+		self:Lie()
+	end
+	self.line = self.line or Live.Value("Sleep until morning.")
+	self:_say()
+	self.tray = Hud:Put("tray", function()
+		local children: { any } = {
+			Kit.Label({
+				Name = "WorkNightLine",
+				Text = self.line,
+				Tall = 12,
+				Most = WIDE + 60,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0),
+			}),
+		}
+		local function button(name: string, x: number, does: () -> (), more: any)
+			more.Name, more.Do = name, does
+			more.Position = UDim2.new(0.5, x, 0, 42)
+			table.insert(children, Kit.Button(more))
 		end
-		table.insert(
-			children,
-			Kit.Button({
-				Name = "WorkGoodNight",
-				Icon = "moon",
-				Tone = "main",
-				Position = UDim2.fromOffset(126, 0),
-				Do = night,
-			})
-		)
+		if above then
+			local free = ctx:Use("session.Home.free")
+			for n = 1, LIGHTS do
+				table.insert(
+					children,
+					Kit.Bead({
+						Name = "Light" .. n,
+						Size = 14,
+						Free = true,
+						Position = UDim2.new(0.5, -158 + ((n - 1) % 6) * 19, 0, (n - 1) // 6 * 20 + 56),
+						Visible = function()
+							return (free() or 0) >= n
+						end,
+					})
+				)
+			end
+			button("WorkGoodNight", -36, night, { Icon = "moon", Tone = "main" })
+			button("WorkUp", 30, up, { Text = "Get up", Width = 130, Tone = "soft" })
+		elseif next(self.crew.rows) then
+			button("WorkUp", -165, up, { Text = "Get up", Width = 130 })
+			button("WorkTonight", -25, function()
+				self:Open()
+			end, { Text = "Who works tonight?", Width = 190, Tone = "soft" })
+		else
+			button("WorkUp", -65, up, { Text = "Get up", Width = 130 })
+		end
 		return Make("Frame", {
 			Name = "WorkEvening",
 			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(186, 58),
+			Size = UDim2.fromOffset(WIDE, 98),
 			Children = children,
 		})
-	end, { Back = night })
+	end, { Back = if above then night else up })
 end
 
+-- The one line: that they sleep, then how long; from above what a light does.
+function Evening:_say()
+	local line: any
+	if self.Above then
+		local free = self.ctx.Store:Get("session.Home.free") or 0
+		line = if free > 0
+			then "Slide a friend up. Your lamps make it bigger."
+			else "No lamp is free. Slide a friend down to get one back."
+	elseif self.time < FIRST_LINE then
+		line = "Sleep until morning."
+	else
+		line = { "The night lasts %d more min. Get up any time.", self:Minutes() }
+	end
+	local key = if type(line) == "table" then line[1] .. line[2] else line
+	if key ~= self.said then
+		self.said = key
+		self.line(line)
+	end
+end
+
+function Evening:Lie()
+	if self.lies or not self:_take() then
+		return
+	end
+	local ctx = self.ctx
+	self:_down_again()
+	self.lies = true
+	self:_tray()
+	self:_film("Work.Night", function()
+		return self:_look()
+	end)
+	self.crew:Yawn()
+	if self.post then
+		self:_glass(true)
+		ctx.Stage.Fx:Burst("stars", self.at * GLASS, { size = 1.8 })
+	end
+	ctx.Stage.Sound:Play("yawn", { body = 1 })
+	ctx.Stage.Buzz("light")
+end
+
+-- Away from what one has from above.
+function Evening:_down_again()
+	if self.Above then
+		self.Above, self.hold, self.eye, self.high, self.dusk = false, nil, nil, nil, nil
+		self:_unbind()
+		self.away()
+		table.clear(self.wish)
+	end
+end
+
+-- She gets up. morning: by herself, for it is light.
+function Evening:Close(morning: boolean?)
+	if not self.On then
+		return
+	end
+	local ctx = self.ctx
+	self:_down_again()
+	self.On, self.lies, self.said = false, nil, nil
+	self.camera:Release(0.9)
+	self.camera = nil
+	self.yard:Quiet(false)
+	ctx.UI.Hud:Only("evening", nil)
+	self.tray()
+	self.tray = nil
+	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
+	local critter, mine = Mount:Body(), Mount:Busy() == "evening"
+	if self.nap then
+		self.nap:Stop()
+		self.nap = nil
+	end
+	if critter then
+		critter:Mood("happy")
+		if mine then
+			critter:Do("stretch")
+		end
+	end
+	Mount:Give("evening")
+	if Land and Land.Ask then
+		Land:Ask(nil)
+	end
+	if self.post then
+		self:_glass(false)
+	end
+	if morning then
+		ctx.UI.Toast({ Text = "Good morning." })
+		ctx.Stage.Sound:Play("proud", { volume = 0.6 })
+	end
+	ctx.Stage.Buzz("light")
+end
+
+-- ─── From above ──────────────────────────────────────────────────────────────────────
+
 function Evening:Open()
-	if self.On then
+	if self.Above or not self:_take() then
 		return
 	end
 	local ctx, yard = self.ctx, self.yard
-	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
-	if Mount and Mount:Take("evening") == false then
-		return
-	end
-	self.On = true
-	yard:Quiet(true)
-	ctx.UI.Hud:Only("evening", {})
-	self.tray = self:_tray()
-	self.hour = if Land and Land.Hour then Land:Hour() else DUSK
-	self.dusk = 0
+	local Land = ctx:Get("Land")
+	self.Above, self.lies = true, nil
+	self:_tray()
+	self.hour = self:_hour() or DUSK
+	self.dusk = if Land and Land.Ask and not Night.on(self.hour) then 0 else nil
 	local ground = yard:Frame({ x = 0, z = 0, turn = 0 }).Position.Y
-	self.camera = ctx.Stage.Camera:Take({
-		name = "Work.Evening",
-		priority = 9,
-		blend = 0.9,
-		step = function(dt: number)
-			local most = 0
-			for place, row in self.crew.rows do
-				most = math.max(most, if row.on or row.away then 0 else self:Size(place))
-			end
-			local soft = 1 - math.exp(-3 * dt)
-			self.eye = (self.eye or EYE[most + 1]):Lerp(EYE[most + 1], soft)
-			self.high = (self.high or LOOK[most + 1])
-				+ (LOOK[most + 1] - (self.high or LOOK[most + 1])) * soft
-			local up = Vector3.new(0, ground, 0)
-			return yard.plot * CFrame.lookAt(self.eye + up, Vector3.new(0, self.high, -4) + up), 55
-		end,
-	})
+	self:_film("Work.Evening", function(dt: number)
+		local most = 0
+		for place, row in self.crew.rows do
+			most = math.max(most, if row.on or row.away then 0 else self:Size(place))
+		end
+		local soft = 1 - math.exp(-3 * dt)
+		self.eye = (self.eye or EYE[most + 1]):Lerp(EYE[most + 1], soft)
+		self.high = (self.high or LOOK[most + 1]) + (LOOK[most + 1] - (self.high or LOOK[most + 1])) * soft
+		local up = Vector3.new(0, ground, 0)
+		return yard.plot * CFrame.lookAt(self.eye + up, Vector3.new(0, self.high, -4) + up), 55
+	end)
 	self.away = ctx.UI.Glass({
 		Down = function(finger)
 			self:_down(finger)
@@ -242,38 +417,6 @@ function Evening:Open()
 	})
 	self:_bind()
 	ctx.Stage.Sound:Play("open", { pitch = 0.8 })
-end
-
-function Evening:Close(good: boolean?)
-	if not self.On then
-		return
-	end
-	local ctx = self.ctx
-	self.On, self.hold, self.eye, self.high = false, nil, nil, nil
-	self:_unbind()
-	self.away()
-	self.camera:Release(0.9)
-	self.camera = nil
-	self.yard:Quiet(false)
-	ctx.UI.Hud:Only("evening", nil)
-	self.tray()
-	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
-	if Mount then
-		Mount:Give("evening")
-	end
-	if Land and Land.Ask then
-		Land:Ask(nil)
-	end
-	table.clear(self.wish)
-	if good then
-		self.crew:Yawn()
-		if self.post then
-			self:_glass(true)
-			ctx.Stage.Fx:Burst("stars", self.at * GLASS, { size = 1.8 })
-		end
-		ctx.Stage.Sound:Play("yawn", { body = 1 })
-		ctx.Stage.Buzz("light")
-	end
 end
 
 -- Whose worker, place or thought the finger means.
@@ -345,7 +488,7 @@ function Evening:Slide(place: string, size: number): boolean
 	if not self.asking then
 		self.asking = true
 		task.spawn(function()
-			while self.On and next(self.wish) do
+			while self.Above and next(self.wish) do
 				local one, want = next(self.wish)
 				local ok = ctx.Net:Request("Tonight", { place = one, size = want })
 				if self.wish[one] == want then
@@ -408,7 +551,7 @@ function Evening:_choose(side: number)
 end
 
 function Evening:Pad(name: string)
-	if not self.On then
+	if not self.Above then
 		return
 	end
 	if self.pick and not self.crew.rows[self.pick] then
@@ -468,6 +611,35 @@ function Evening:_unbind()
 	ContextActionService:UnbindAction(ACTION .. "Stick")
 end
 
+-- They breathe, the line counts, and dawn or a push of the stick ends it.
+function Evening:_dreams(dt: number)
+	self.time += dt
+	self:_sleeps()
+	self:_say()
+	self.breath -= dt
+	if self.breath <= 0 then
+		self.breath = BREATH
+		local tall = if self.carry.body then self.carry.studs else 2
+		local over = self.bed.Position + Vector3.new(0, 0.7 * tall + 0.6, 0)
+		self.ctx.Stage.Fx:Burst("zzz", over, { size = 1 + tall * 0.05 })
+	end
+	local hour = self:_hour()
+	if hour and not Night.on(hour) and not self.dusk then
+		self:Close(true)
+		return
+	elseif not self.lies then
+		return
+	end
+	-- Whoever walked up to it still holds the stick: only letting go and pushing again is a wish to get up.
+	local body = self.ctx.Player.Character
+	local human = body and body:FindFirstChildOfClass("Humanoid")
+	local pushed = human ~= nil and human.MoveDirection.Magnitude > PUSHED
+	self.free = self.free or not pushed and self.time > FREE
+	if pushed and self.free then
+		self:Close()
+	end
+end
+
 -- ─── Every frame ─────────────────────────────────────────────────────────────────────
 
 function Evening:Step(dt: number)
@@ -483,13 +655,13 @@ function Evening:Step(dt: number)
 			self.ctx.Stage.Fx:Burst("sparkle", over, { size = 1.2 })
 		end
 	end
-	if self.On then
-		local Land = self.ctx:Get("Land")
+	if self.Above and self.dusk then -- by day, for whoever opens it from code: a film
 		self.dusk = math.min(1, self.dusk + dt / 2.2)
-		if Land and Land.Ask then
-			local way = (DUSK - self.hour + 12) % 24 - 12 -- the short way round the clock
-			Land:Ask((self.hour + way * self.dusk ^ 0.7) % 24)
-		end
+		local way = (DUSK - self.hour + 12) % 24 - 12 -- the short way round the clock
+		self.ctx:Get("Land"):Ask((self.hour + way * self.dusk ^ 0.7) % 24)
+	end
+	if self.On then
+		self:_dreams(dt)
 	end
 	self.look -= dt
 	if self.look > 0 then

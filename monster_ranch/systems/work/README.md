@@ -19,8 +19,11 @@ rules, for both sides: `src/shared/Tables.luau`.
 - **Crates:** garden, mill and fetching fill one beside themselves. A maker runs there and carries it on her head, a large one has it thrown. Crate
   empty: she runs to the meadow and picks it herself, which takes twice as long. Nothing ever stands still or spoils.
 
-- **Evening:** the lantern at the gate. The eye rises, it gets dark, every work floats as a thought over its place, and a finger on a sleeper makes it large or small
-  for the night (`Evening`). On a pad: left and right choose the worker, up and down drag it, A lets go. **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
+- **Evening:** the lantern at the gate, offered from sunset to sunrise (`shared/Night`), by day never. One press and she and her friend lie down
+  beside each other; one line says that they sleep until morning and how many minutes that is. Nobody can skip a night, for the clock is the whole
+  server's: she wakes at dawn by herself, or "Get up" (B, or a push of the stick) ends it at once. With workers a second button shows the ranch from
+  above: every work floats as a thought over its place, and a finger on a sleeper makes it large or small for the night (`Evening`). On a pad: left and
+  right choose the worker, up and down drag it, A lets go. **Morning:** what was made in the night stands dark against the sun, its maker asleep on it, and all come running (`Morning`).
 - **The party cake** (`Party`, both sides): touch its flame and everybody at home dances around it for five minutes, visitors come at once; then only
   the last small piece is left and the baker bakes the next. One cake, one party. Topic `Partied` for each who was there at the end.
 - **Joining in** (`shared/Rounds`, `client/Rounds`): a hand floats over whoever works at garden, mill or oven. Pull a root until it squeaks,
@@ -184,6 +187,6 @@ touch (no call to put a piece into another home or to set a player down there).
 
 ## Checks
 
-`lune run scripts/test -- work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
-work/tests/post work/tests/rain work/tests/collector work/tests/dynamo work/tests/copier`; pictures: `python tools/shot.py work/evening
+`lune run scripts/test -- work/tests/night work/tests/lantern work/tests/work work/tests/client work/tests/day work/tests/tables work/tests/press work/tests/fetch work/tests/dye work/tests/tower
+work/tests/post work/tests/rain work/tests/collector work/tests/dynamo work/tests/copier`; pictures: `python tools/shot.py work/night --strip 3 --size 844x390`, `work/evening
 --strip 2 --size 568x320`, `work/places`, `made/made`.

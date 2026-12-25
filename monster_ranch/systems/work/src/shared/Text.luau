@@ -1,6 +1,13 @@
 -- Work: its words in Spanish and Portuguese. English is the key.
 return {
 	es = {
+		["Sleep until morning."] = "A dormir hasta la mañana.",
+		["The night lasts %d more min. Get up any time."] = "A la noche le quedan %d min. Levántate cuando quieras.",
+		["Slide a friend up. Your lamps make it bigger."] = "Desliza a un amigo hacia arriba. Tus lámparas lo hacen crecer.",
+		["No lamp is free. Slide a friend down to get one back."] = "No hay lámparas libres. Desliza a un amigo hacia abajo y recuperas una.",
+		["Get up"] = "Levantarse",
+		["Who works tonight?"] = "¿Quién trabaja hoy?",
+		["Good morning."] = "Buenos días.",
 		["It stands already."] = "Ya está parado ahí.",
 		["Nobody is here to look."] = "Aquí no hay nadie que lo vea.",
 		["Your bag is full."] = "Tu mochila está llena.",
@@ -52,6 +59,13 @@ return {
 		["%s has set up camp."] = "%s puso su campamento.",
 	},
 	pt = {
+		["Sleep until morning."] = "Dormir até de manhã.",
+		["The night lasts %d more min. Get up any time."] = "A noite dura mais %d min. Levante quando quiser.",
+		["Slide a friend up. Your lamps make it bigger."] = "Deslize um amigo para cima. Suas lâmpadas o fazem crescer.",
+		["No lamp is free. Slide a friend down to get one back."] = "Nenhuma lâmpada livre. Deslize um amigo para baixo e ganhe uma de volta.",
+		["Get up"] = "Levantar",
+		["Who works tonight?"] = "Quem trabalha hoje?",
+		["Good morning."] = "Bom dia.",
 		["It stands already."] = "Já está de pé ali.",
 		["Nobody is here to look."] = "Não tem ninguém aqui para ver.",
 		["Your bag is full."] = "Sua mochila está cheia.",
