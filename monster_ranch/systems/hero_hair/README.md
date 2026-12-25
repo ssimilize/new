@@ -69,6 +69,11 @@ A style of hair is a cap, a back and a front. None of the three looks at the oth
 | `hair/tinmop` | sparks off the feeler | more | crackles at a star, a gift, a bump | a shower of sparks |
 | `hair/bedhead` | small z rise from it | awake now: none | | |
 | `hair/goldlocs`, `hair/rosecoil` | one gold cuff after the other catches the light; a glint runs over the rolls | | at a star, a gift, love | hardly rests |
+| `hair/periscope` | looks left, looks right, looks again | looks ahead | on its toes at a star, a gift; in a fright it goes under and only the glass is seen | |
+| `hair/hairlift` | two tails hang like a dog's ears | a rotor, and it runs on for a while after she has landed | turns at a star | |
+| `hair/earlybird` | the comb nods in the wind | | goes up and spreads feather by feather at a star, a gift, love | |
+| `hair/evergreen` | leans in the wind, the lowest branches last | | springs when she lands | |
+| `hair/giftwrapped` | | the loops flap, the ends stream | flops after a landing, her left loop later | |
 | `hair/cloudhair` | breathes, wisps | more wisps | rains when she is sad or has bumped, then a rainbow | a rainbow |
 
 Rules of an effect: `live = { start(kit) -> state, step(state, dt), stop?, budget }` in the piece; it runs for her own hero and for
@@ -136,6 +141,7 @@ What it learned the hard way:
 | `tools/live.py <out> <piece>,<hair> ...` | films of what a piece does: near, run, flight, dive, awakening, or `--feel love`, `--times` |
 | `tools/mirror.py` | a private copy of the game to film from while other sessions edit the tree |
 | `tools/table.py` | writes the triangles of every piece into the table below |
+| `tools/outline.luau [ids]`, then `tools/outline.py` | the outline of every hairstyle from behind and from the side at 60 pixels, in seconds and without a picture, and which two are most alike (above 0.88 a child cannot tell them apart) |
 | `tools/far.luau <name> [rosecoil,...]` | all hairstyles as others see them from afar, front and back, on one page |
 | `tools/before.luau <folder> [duskfall,sharkhood]`, `tools/strip.py` | every head piece as it is now, and before-and-after strips of two folders |
 
@@ -273,10 +279,10 @@ halo 1600 / 480, mask 1600 / 480, glasses 1200 / 360.
 | `hat/oneisout` | One Is Out | - | 3 | 3648 | 992 | built, waits for its judge |
 | `hat/upanddown` | Up and Down | - | 3 | 3280 | 632 | built, waits for its judge |
 | `hat/whatwasit` | What Was I Saying | - | 3 | 3034 | 436 | built, waits for its judge |
-| `hair/earlybird` | Early Bird | - | 3 | 0 | 0 | built, waits for its judge |
-| `hair/evergreen` | Evergreen | - | 3 | 0 | 0 | built, waits for its judge |
-| `hair/giftwrapped` | Gift Wrapped | - | 3 | 0 | 0 | built, waits for its judge |
-| `hair/hairlift` | Hairlift | - | 3 | 0 | 0 | built, waits for its judge |
+| `hair/earlybird` | Early Bird | - | 3 | 6322 | 1092 | built, waits for its judge |
+| `hair/evergreen` | Evergreen | - | 3 | 6198 | 1074 | built, waits for its judge |
+| `hair/giftwrapped` | Gift Wrapped | - | 3 | 7106 | 1400 | built, waits for its judge |
+| `hair/hairlift` | Hairlift | - | 3 | 5512 | 862 | built, waits for its judge |
 | `hair/periscope` | Up Periscope | - | 3 | 5332 | 670 | built, waits for its judge |
 
 ## Not done
