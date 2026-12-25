@@ -7,7 +7,7 @@
 
 		hero:Effect(OneMore.of(hands, others?))      runs until it is stopped; again with another number when it has grown. others:
 		                                             half as many pieces, without stitches, for heroes who are not herself
-		It reads of the hero: her neck, her place, hero.Floor, hero._wind; and, when somebody sets them,
+		It reads of the hero: her neck, her place, hero.Ground (riding: the ground under her monster) or hero.Floor, hero._wind; and, when somebody sets them,
 			hero.Bodies = { { a, b, r } }            what it lies over: capsules in the world, for example the back she rides on
 			hero.Necks = { { place = CFrame, r } }   necks near her, +Y up along them; it takes the nearest
 		OneMore.hand(w, index, { last?, pair? }) -> shape      one hand of it, by itself: X across, -Z towards her
@@ -220,7 +220,7 @@ function OneMore.of(hands: number, others: boolean?): Any
 		local feet, neck = hero:Feet().Position, hero:At("neck").Position
 		local up = body.UpVector
 		-- Where nobody knows the ground (she flies) there is none.
-		local ground = hero.Floor
+		local ground = hero.Ground or hero.Floor -- (riding, Ground is what is under her monster)
 		if ground then
 			state.ground = ground
 		elseif state.ground and feet.Y > state.ground + 6 then

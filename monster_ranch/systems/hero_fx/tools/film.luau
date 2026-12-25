@@ -16,7 +16,8 @@ local process = require("@lune/process")
 local ROOT = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 local world = require("./stub")(ROOT)
 local png = require("../../hero/tools/png")
-world.scene.Env = { LOOK = process.env.LOOK, LOOK_VIEWS = process.env.LOOK_VIEWS } -- (preview/zz_look)
+world.scene.Env =
+	{ LOOK = process.env.LOOK, LOOK_VIEWS = process.env.LOOK_VIEWS, LOOK_ROW = process.env.LOOK_ROW } -- (preview/zz_look)
 local CFrame = require("../../../scripts/runtime/FixedCFrame")
 
 local name = process.args[1] or error("which scene?")
