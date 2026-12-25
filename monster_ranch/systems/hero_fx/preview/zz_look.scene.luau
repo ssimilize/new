@@ -1,5 +1,5 @@
 -- For whoever sews (systems/hero_wear): a set, or a few pieces, in seconds and without a browser: LOOK=<set> or LOOK=<set>:neck/a,cape/b
--- LOOK_VIEWS=front,quarter,side,back,behind,run,fly      lune run systems/hero_fx/tools/film zz_look 5 420 <out>
+-- LOOK_VIEWS=front,quarter,side,back,behind,run,fly,fall,tuck      lune run systems/hero_fx/tools/film zz_look 5 420 <out>
 return function(s)
 	local P = require(game:GetService("ReplicatedStorage").Systems.HeroFx.Preview)
 	local V = Vector3.new
@@ -34,8 +34,10 @@ return function(s)
 			s:Camera(CFrame.lookAt(a, b), lens or 44)
 		end
 		for _, view in views do
-			hero:Pose(if view == "run" then "run" elseif view == "fly" then "fly" else "stand")
-			P.run(s, hero, if view == "run" or view == "fly" then 0.9 else 0.5)
+			-- run, fly, fall, tuck: the pose of that name, seen from behind at the side
+			local pose = table.find({ "run", "fly", "fall", "tuck" }, view)
+			hero:Pose(if pose then view else "stand")
+			P.run(s, hero, if pose then 0.9 else 0.5)
 			local mid = V(0, 3.3, 0)
 			if view == "front" then
 				from(V(0, 3.2, -9.6), mid)

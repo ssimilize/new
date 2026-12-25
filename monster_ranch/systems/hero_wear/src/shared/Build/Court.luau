@@ -45,7 +45,7 @@ function Court.hang(w: any): any
 		front = math.min(front, 0.95) * soft(0, 0.26, 1.95 - y)
 		local ahead, behind = soft(0.08, 0.36, -z), soft(0.08, 0.36, z)
 		local legs = ahead * front
-			+ behind * 0.86 * soft(1.84, 1.45, y)
+			+ behind * 0.68 * soft(1.92, 1.34, y) -- (more, or shorter, and the jacket was a plank behind her when she sat)
 			+ (1 - ahead - behind) * 0.84 * soft(1.9, 1.5, y)
 		local side = soft(-0.3, 0.3, x)
 		out[1], out[2] = root, 1 - legs

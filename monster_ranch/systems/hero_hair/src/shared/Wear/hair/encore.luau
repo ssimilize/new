@@ -84,6 +84,7 @@ return {
 			wind = 1,
 		})
 		chain.kind = "tail"
+		chain.most = 40 -- (degrees a bone may bend: the curls lie a whole stud around them, with 70 they were drawn out in a fall)
 		-- Three thick curls around each other, as a rope is laid, and two that spring out of it.
 		local function tone(p: number): any
 			return w.Colour.mix(c.hair, c.tip, math.clamp((p - 0.2) * 1.55, 0, 1))

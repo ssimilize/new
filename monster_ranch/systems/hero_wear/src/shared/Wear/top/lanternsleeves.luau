@@ -146,10 +146,24 @@ return {
 		Lay.on(w, shape, function(x, y, z, a, _, k)
 			return if inside(x, z, a, k) then -1 else 0.125 - far(x, y, z)
 		end, red, INK)
+		-- So wide a sleeve hangs from her arm to the elbow and never turns with the wrist: there it was drawn out when she ran.
+		local index = w.Figure.INDEX
+		local arms = { [1] = w.Bind.limb("arm", 1, 0.5), [-1] = w.Bind.limb("arm", -1, 0.5) }
+		local function loose(x: number, y: number, z: number, out: { number }): number
+			local side = if x < 0 then -1 else 1
+			local wrist = if side > 0 then index.rightwrist else index.leftwrist
+			local n = arms[side](x, y, z, out)
+			for i = 1, n do
+				if out[i * 2 - 1] == wrist then
+					out[i * 2 - 1] = if side > 0 then index.rightelbow else index.leftelbow
+				end
+			end
+			return n
+		end
 		w:Put(shape, {
 			name = "sleeve",
 			on = "arm",
-			bind = "limb",
+			bind = loose,
 			line = INK,
 			tones = {
 				tint = Lay.tone,

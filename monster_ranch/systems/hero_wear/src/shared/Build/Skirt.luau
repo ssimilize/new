@@ -18,7 +18,7 @@
 		                                     So no leg comes through, and a wide skirt does not stand open like a hoop. All layers
 		                                     of one skirt take the same. top: what is above stays with the body (1.98). thick: half
 		                                     as thick as the leg with its trousers (0.175 her own thigh, 0.36 a plush leg)
-		Skirt.close(w, thick?) -> bind       for those: in front as hang, else as "body", but her arms never pull at it. Tails that
+		Skirt.close(w, thick?) -> bind       for those: in front and behind as hang, at the sides as "body", but her arms never pull at it. Tails that
 		                                     stand out more than 0.65 at her sides come near her hands, and with "body" they went up
 		                                     with them
 		Skirt.inside(x, z, a, c)             true on the inner wall: for the rules of a painting
@@ -190,8 +190,10 @@ function Skirt.close(w: Any, thick: number?): Any
 	local around = w.Bind.mix(w.Bind.body(fields, -1), w.Bind.body(fields, 1), function(x)
 		return soft(-0.32, 0.32, x)
 	end)
+	-- (Behind as well: "body" goes over to the legs all at once under the seat, and there each coat was drawn out to a plank when she
+	-- sat. A coat hangs there, her thighs go away from it, and by half it follows a leg that swings back.)
 	return w.Bind.mix(around, Skirt.hang(w, 9, thick or 0.27), function(_, y, z)
-		return soft(0.02, 0.26, -z) * (1 - soft(2.2, 2.5, y))
+		return math.max(soft(0.02, 0.26, -z), soft(0.06, 0.34, z)) * (1 - soft(2.2, 2.5, y))
 	end)
 end
 

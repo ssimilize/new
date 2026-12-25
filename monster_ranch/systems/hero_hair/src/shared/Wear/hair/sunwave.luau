@@ -116,8 +116,9 @@ return {
 				{ 92, -2.3, 0.94, 0.15, 0.6, 1.5, 1.3, 0.22 },
 				{ 115, -2.68, 1.08, 0.2, 0.5, 1.58, 1.34, 0.08 },
 				{ 137, -2.55, 1.02, 0.2, 0.5, 1.56, 1.4, 0.23 },
-				{ 159, -1.7, 1.0, 0.18, 0.4, 1.2, 1.25, 0.07 },
+				-- (The middle one first: those beside it swing on its bones. On those of the outer locks they broke in a fall.)
 				{ 180, -1.56, 0.8, 0.16, 0.4, 1, 1, 0.26 },
+				{ 159, -1.7, 1.0, 0.18, 0.4, 1.2, 1.25, 0.07 },
 			}
 		do
 			for side = if one[1] == 180 then 1 else -1, 1, 2 do
@@ -135,6 +136,9 @@ return {
 					spread = one[7],
 				})
 				held[side] = if over and type(chain) == "table" then chain else nil
+				if one[1] == 180 then
+					held[-1] = held[1]
+				end
 			end
 		end
 	end,

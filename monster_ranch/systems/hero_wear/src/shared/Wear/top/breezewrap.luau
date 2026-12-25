@@ -168,7 +168,7 @@ return {
 		)
 		w:Put(tails, {
 			name = "tails",
-			bind = "body",
+			bind = Skirt.close(w),
 			line = INK,
 			tones = {
 				tint = Lay.tone,
