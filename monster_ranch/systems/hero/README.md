@@ -46,6 +46,7 @@ on the ground all of her does it. It begins in the frame it is asked for. `Hero:
 | `nudgeleft` `nudgeright` `nudgelowleft` `nudgelowright` | | it pushes her from that side (low: a kitten): she stumbles, laughs and pats it. **By itself** when `Mount` lets it push her after twenty seconds (`client/Nudged`) |
 | `sing` | `n` 1..3 | a song in three heights, on the beat, until `stop`: from the belly, hand on the heart, on her toes with an arm in the air. **By itself** on a cushion of the missing note, as high as her monster is small (`client/Sings`) |
 | `warm` `stuck` | | hands to a fire (**by itself** before the fire of a camp, `client/Sings`); a foot that does not come out of the clay. Both until `stop` |
+| `totter` | | arms out like somebody on a rope, more and more, until `stop`. **By itself** on a monster that holds a size it has not lived for (`Big.Dizzy`, `client/Sings`); then she breathes out |
 | `dunk` | | under in a bath with her monster, up, and she shakes herself. She does it by herself when Mount dips her |
 | `notice` | `at` a place or a function, `seconds`? `much`? 0..1 | she looks there, eyes first, then head, then chest; asleep on her monster she wakes for it (from 0.5 on) |
 | any act or pose | `seconds`? | `packages/Wear`: `amazed`, `lookout`, `hug`, ... |

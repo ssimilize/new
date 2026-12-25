@@ -617,6 +617,31 @@ return function(Poses: any): any
 		turn = 0.4,
 	}
 
+	-- Her monster holds a size it has not lived for and sways more and more: arms out like somebody on a rope, against it. Until it is over.
+	LIST.totter = {
+		body = P({
+			S = v(4, 0, 80),
+			E = 8,
+			W = v(-24, 0, 0),
+			w = -4,
+			n = 4,
+			face = "wobble",
+			quick = 11,
+			hand = 0,
+			wings = OPEN,
+			move = function(t, add)
+				local much = clamp(0.35 + t * 0.09, 0, 1)
+				local s, c = sin(t * (1.6 + 0.16 * clamp(t, 0, 10))), sin(t * 5.3)
+				add("waist", 0, 0, 13 * much * s)
+				add("neck", 0, 0, -9 * much * s)
+				-- the one goes up as the other goes down, and both paddle a little
+				add("leftshoulder", 9 * much * c, 0, -26 * much * s)
+				add("rightshoulder", -9 * much * c, 0, -26 * much * s)
+			end,
+		}),
+		arms = "both",
+	}
+
 	-- Two on foot meet: hand against hand, over their heads. `at` is halfway between them; both begin at the same time.
 	Poses.ACTS.five = {
 		seconds = 1.7,

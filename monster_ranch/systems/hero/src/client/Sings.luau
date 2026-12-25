@@ -3,7 +3,8 @@
 	is small. Whoever sits on one sings along with it, on every screen: high up on her toes for a kitten, a hand on her heart for a horse,
 	deep from the belly for a house and a hill.
 	Warms: whoever stands before the fire of a camp (systems/folk) for a moment holds her hands to it.
-	Nobody has to ask for either (Stays).
+	Totters: whose monster holds a size it has not lived for (Big.Dizzy) balances on it with her arms out until it is over, and breathes out.
+	Nobody has to ask for any of them (Stays).
 
 		Sings.start(ctx, system) -> step(dt)
 ]]
@@ -21,6 +22,29 @@ local FLAT = Vector3.new(1, 0, 1)
 
 function Sings.start(ctx: any, system: any): (number) -> ()
 	local sings, warms = Stays.new(system, "sing"), Stays.new(system, "warm")
+	local totters, faint = Stays.new(system, "totter"), {} :: { [number]: boolean }
+	ctx.Cue:Subscribe("Big.Dizzy", function(key: string, left: number | false)
+		local user = tonumber(string.match(key, "^m_(%d+)_"))
+		if not user then
+			return
+		end
+		local was = faint[user]
+		faint[user] = if left then true else nil
+		local walker = was and not left and system:Of(user)
+		if walker and walker:Riding() then
+			walker.Mind:React("phew")
+		end
+	end)
+	local function sways(): { [number]: any }
+		local now = {}
+		for user in faint do
+			local walker = system:Of(user)
+			if walker and walker:Riding() then
+				now[user] = {}
+			end
+		end
+		return now
+	end
 	local stood: { [number]: number } = {}
 	local wait = 0
 
@@ -70,6 +94,7 @@ function Sings.start(ctx: any, system: any): (number) -> ()
 			wait = EVERY
 			sings:Want(songs())
 			warms:Want(fires())
+			totters:Want(sways())
 		end
 	end
 end

@@ -27,11 +27,27 @@ return function(t)
 			one.Rests = function()
 				return one.rests
 			end
+			one.Riding = function()
+				return one.rides == true
+			end
+			one.Mind = {
+				React = function(_, name)
+					table.insert(b.did, name)
+				end,
+			}
 			b.walkers[user] = one
 		end
 		walker(1)
 		walker(2)
 		local step = Sings.start({
+			Cue = {
+				Subscribe = function(_, cue, fn)
+					expect(cue).toBe("Big.Dizzy")
+					b.dizzy = function(...)
+						c.world:Run(fn, ...)
+					end
+				end,
+			},
 			Store = {
 				Get = function(_, path)
 					return if path == "global.Chords.notes"
@@ -131,5 +147,19 @@ return function(t)
 				expect(#b.did).toBe(2)
 			end
 		)
+
+		it("balances on a monster that cannot hold its size, and breathes out when it is over", function()
+			local b = bench()
+			b.dizzy("m_1_abc", 6)
+			b.dizzy("w_77", 6) -- a wild one is nobody's
+			b.go()
+			expect(b.did).toEqual({}) -- she is on her own feet
+			b.walkers[1].rides = true
+			b.go()
+			expect(b.did).toEqual({ "totter - 1" })
+			b.dizzy("m_1_abc", false)
+			b.go()
+			expect(b.did).toEqual({ "totter - 1", "phew", "stop - 1" })
+		end)
 	end)
 end
