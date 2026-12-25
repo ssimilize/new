@@ -199,6 +199,7 @@ return function(t)
 		it("whoever sits on a friend's back is paid when he laughs", function()
 			local g = game(2)
 			local a, b = g.ps[1], g.ps[2]
+			g.size(a, 1) -- a kitten carries nobody
 			g.on(a, 6, 4)
 			g.on(b, 6, 4)
 			g.h:Advance(1)

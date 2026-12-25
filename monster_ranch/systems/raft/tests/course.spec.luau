@@ -102,5 +102,29 @@ return function(t)
 			local u, v = track:At(140)
 			expect(math.abs(x - u) + math.abs(z - v) < 0.05).toBe(true)
 		end)
+
+		it("a heavy one who never leaves her side gets round the lagoon all the same", function()
+			for _, side in { 1, -1, 0.5, -0.5 } do
+				for _, share in { 0.1, 0.3, 0.6, 0.9 } do
+					local row = Course.start(share, 1, 0)
+					row.side = side
+					local x, z, stands, most = row.x, row.z, 0, 0
+					for _ = 1, 120 do -- ten minutes, five seconds at a time
+						for _ = 1, 5 / Config.STEP do
+							Course.step(row, 0)
+						end
+						local far = math.sqrt((row.x - x) ^ 2 + (row.z - z) ^ 2)
+						x, z = row.x, row.z
+						stands = if far < 5 then stands + 5 else 0
+						most = math.max(most, stands)
+					end
+					if most > 75 then
+						error(
+							string.format("helm %.1f from %.1f: he stood still for %d s", side, share, most)
+						)
+					end
+				end
+			end
+		end)
 	end)
 end

@@ -55,6 +55,8 @@ return {
 		{ -113, 102, 10 },
 		{ -61, -248, 10 },
 	} :: { { number } },
+	DULL = 7, -- seconds without headway until he swims out of a corner by himself
+	OWN = 14, -- so many seconds of real headway
 	SOFT = 7, -- studs: nearer than this the water pushes him off
 	PUSH = 3, -- studs a second at most
 
