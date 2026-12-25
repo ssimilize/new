@@ -52,6 +52,20 @@ return function(s)
 			fov or 60
 		)
 	end
+	local walls = {}
+	for _, row in Things.list(home.id) do
+		if row.wide and row.wide > 8 then
+			table.insert(walls, { x = row.x - home.x, z = row.z - home.z, r = row.wide / 2 })
+		end
+	end
+	local function free(x, z, room)
+		for _, wall in walls do
+			if (wall.x - x) ^ 2 + (wall.z - z) ^ 2 < (wall.r + room) ^ 2 then
+				return false
+			end
+		end
+		return true
+	end
 	-- From where she sees (mx, mz) best, so many studs away: on dry land, nothing in between and nobody as tall as a house at her
 	-- shoulder. Prefers to look past them at the sky.
 	local function look(mx, mz, far, high, up, fov)
@@ -62,15 +76,13 @@ return function(s)
 				local x, z = mx + dx * d, mz + dz * d
 				local foot = Ground.Height(x + home.x, z + home.z)
 				local eye, goal = foot + up, Ground.Height(mx + home.x, mz + home.z) + high
-				local good = if foot > 1 and Things.free(home.id, x, z, 14)
-					then 100 - math.abs(d - far) / far * 20
-					else -1000
+				local good = if foot > 1 and free(x, z, 14) then 100 - math.abs(d - far) / far * 20 else -1000
 				for i = 0, 9 do
 					local t = i / 10
 					local px, pz = x + (mx - x) * t, z + (mz - z) * t
 					local over = eye + (goal - eye) * t - Ground.Height(px + home.x, pz + home.z)
 					good -= if over < 3 then 40 else 0
-					good -= if t < 0.7 and not Things.free(home.id, px, pz, 5) then 30 else 0
+					good -= if t < 0.7 and not free(px, pz, 5) then 30 else 0
 				end
 				for _, row in Wild:Near(x + home.x, z + home.z, 140) do
 					local near = math.sqrt((row.x - x - home.x) ^ 2 + (row.z - z - home.z) ^ 2)
