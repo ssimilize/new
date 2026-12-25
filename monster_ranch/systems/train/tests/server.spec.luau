@@ -70,6 +70,21 @@ return function(t)
 			end
 		)
 
+		it("the other three wagons: upside down, the kitchen and the stoker, crossed alone", function()
+			local w = World.new()
+			local p = w:Join(3)
+			local see = w.Train:Come("jelly", nil, { "upside", "kitchen", "stoker" })
+			w:Size(p, 1)
+			w.h:Advance(3)
+			w:Beside(p, Config.TAIL + 2)
+			w:Live(0.4)
+			expect(w.Train:Inside(p)).toBe(true)
+			w:Ride(p)
+			expect(see.phase).toBe("popped")
+			expect(see.inside.rooms.r2.got).toBe(6)
+			expect(see.inside.rooms.r3.n).toBe(3)
+		end)
+
 		it(
 			"two share the work and the light; whoever leaves in the middle takes nothing away and gets her lights back",
 			function()
@@ -192,7 +207,7 @@ return function(t)
 			end
 		)
 
-		it("comes by himself every hundred minutes, to one land after the other", function()
+		it("comes by himself after every fifth gong, to one land after the other", function()
 			local row = t.Shared
 			for _, one in t.Content("Opening").List do
 				row = if one.id == "train" then one else row

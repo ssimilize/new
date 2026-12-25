@@ -2,14 +2,14 @@
 --[[
 	Visit: when he comes, and what the server and every client reckon from one row.
 
-		Visit.due(now) -> at, n                         the next hundred minutes, the how manieth
+		Visit.due(now) -> at, n                         after every fifth gong, the how manieth
 		Visit.new(at, n, land, seed, keys) -> now       global.Train.now:
 		    { at, n, land, seed, run, phase = "rides" | "popped" | "away", since, lights, taken = { [key] = s at which it is drawn in },
 		      got = { [key] = unix it was }, inside = false | the wagons (Plan), place = where he stood when he popped }
 		Visit.wants(see, now, lights) -> to, tau        how fast he would like to go, with so many lights on the rails
 		Visit.order(way, houses) -> { [key] = s }       which house is drawn in where: houses = { { key, x, z } }
 		Visit.place(see, now, part) -> CFrame           a place of the train, studs behind the middle of the engine
-		Visit.leaves(see, now) -> boolean               he is at his tunnel, and it is time
+		Visit.leaves(see, now) -> boolean               he is just before his tunnel, and it is time
 ]]
 
 local Config = require(script.Parent.Config)
@@ -80,7 +80,7 @@ function Visit.leaves(see: any, now: number): boolean
 		return false
 	end
 	local way = Way.of(see.land)
-	return way:Ahead(way.door, Run.at(see.run, now) % way.long) < 40
+	return way:Ahead(Run.at(see.run, now) % way.long, way.door) < 40 -- in he goes, in the seconds of `away`
 end
 
 return Visit

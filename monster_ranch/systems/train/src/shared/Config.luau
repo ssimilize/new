@@ -7,9 +7,13 @@
 	Kinds      the six wagons, `built` = it may come
 ]]
 
+local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
+
+local GONG = Wonders.HOUR / 3
+
 local Config = {
-	EVERY = 6000, -- a hundred minutes
-	FIRST = 2400, -- of the hour in which clock and hundred minutes meet
+	EVERY = 5 * GONG, -- after every fifth gong, 95 minutes: no whole number of times into a day (D169)
+	FIRST = Wonders.FIRST, -- so long after that gong
 	TOLD = 45, -- so long before one hears him whistle far away
 	LONG = 540, -- then he has enough and goes, if nobody is in his way or in his train
 	OVER = 1500, -- nobody may keep him longer than this
@@ -42,8 +46,8 @@ local Config = {
 	POP = { hold = 1.6, fly = 2.4, gap = 0.42 }, -- after the third hiccup: he swells; a house flies home; the next one
 	SHINE = 90,
 	GONE = 75, -- so long the end of the story is played
-	STARS = 360, -- once a game day; four minutes of play
-	HELPED = 90, -- who only stood in his way
+	STARS = 520, -- once a game day; four minutes of play at 130
+	HELPED = 130, -- who only stood in his way
 	GIFT = 30, -- a folk child gets its house back
 
 	Villages = {
@@ -62,9 +66,9 @@ local Config = {
 		{ id = "sleep", built = true },
 		{ id = "jars", built = true },
 		{ id = "loot", built = true },
-		{ id = "upside", built = false },
-		{ id = "kitchen", built = false },
-		{ id = "stoker", built = false },
+		{ id = "upside", built = true },
+		{ id = "kitchen", built = true },
+		{ id = "stoker", built = true },
 	},
 }
 

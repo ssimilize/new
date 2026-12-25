@@ -20,6 +20,9 @@ local KINDS: { [string]: any } = {
 	sleep = require(Wagons.Sleep) :: any,
 	jars = require(Wagons.Jars) :: any,
 	loot = require(Wagons.Loot) :: any,
+	upside = require(Wagons.Upside) :: any,
+	kitchen = require(Wagons.Kitchen) :: any,
+	stoker = require(Wagons.Stoker) :: any,
 }
 
 local Plan = { KINDS = KINDS }

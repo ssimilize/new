@@ -1,16 +1,18 @@
 {
 	"id": "train",
 	"name": "Train",
-	"purpose": "Baron Most's suction train: every 100 minutes he carries off the bigness of a whole village; stop him, get in, cross three wagons and make the machine hiccup.",
+	"purpose": "Baron Most's suction train: after every fifth gong he carries off the bigness of a whole village; stop him, get in, cross three wagons and make the machine hiccup.",
 	"lane": "train",
 	"milestone": "M2",
 	"moscow": "must",
 	"depends_on": [
 		"bag",
 		"big",
+		"folk",
 		"hills",
 		"land",
-		"mount"
+		"mount",
+		"tasks"
 	],
 	"api": [
 		"server Train:Come(land?, at?, kinds?) -> see",

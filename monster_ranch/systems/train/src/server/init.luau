@@ -1,5 +1,5 @@
 --[[
-	Train, server: Baron Most's suction train. Every hundred minutes he comes to one of the open lands and carries off the bigness of its village.
+	Train, server: Baron Most's suction train. After every fifth gong he comes to one of the open lands and carries off the bigness of its village.
 
 	Global    now = false | see (shared/Visit), with folk = so many of the village push along; inside = the wagons (shared/Plan)
 	          left = false | { land, x, z, r, till }: his hat and his train, small as a toy, until the next sunrise

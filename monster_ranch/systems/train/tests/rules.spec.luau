@@ -90,11 +90,11 @@ return function(t)
 
 	describe("A visit", function()
 		it(
-			"comes every hundred minutes, passes the village slowly and draws in one house after the other",
+			"comes after every fifth gong, passes the village slowly and draws in one house after the other",
 			function()
 				local at, n = Visit.due(1e9)
 				local next_, m = Visit.due(at + 1)
-				expect({ next_ - at, m - n }).toEqual({ 6000, 1 })
+				expect({ next_ - at, m - n }).toEqual({ Config.EVERY, 1 })
 				for _, land in LANDS do
 					local way, village = Way.of(land), Config.Villages[land]
 					local x, z = way.x + village.x, way.z + village.z
@@ -217,6 +217,67 @@ return function(t)
 				for _, jar in state.jars do
 					expect(jar.want <= Jars.CAP and jar.natural <= Jars.CAP).toBe(true)
 				end
+			end
+		end)
+
+		it(
+			"kitchen: the cup is for a kitten, the pot for a horse, and what nobody catches costs only time",
+			function()
+				local Kitchen = Plan.KINDS.kitchen
+				local state = Kitchen.new(t.Package("Rng").new(5))
+				local me = { id = "a", x = 0, z = 5, size = 1 }
+				expect(Kitchen.step(state, { me }, 100)[1].what).toBe("start")
+				for round = 1, 3 do
+					local x, z = Kitchen.drop(state, round, 1)
+					local cx, cz = Kitchen.drop(state, round, 0)
+					expect(math.abs(x) < 9 and math.abs(cx) < 9 and (x - cx) ^ 2 + (z - cz) ^ 2 > 16).toBe(
+						true
+					)
+					me.x, me.z = x, z
+					me.size = if round == 2 then 0 else 1
+					local facts = Kitchen.step(state, { me }, Kitchen.lands(state, round) + 0.05)
+					expect(#facts).toBe(2)
+					expect(facts[2].what).toBe(if round == 2 then "crash" else "catch")
+					expect(facts[2].who).toBe("a")
+				end
+				expect(state.got).toBe(2)
+				expect(state.open).toBe(false)
+			end
+		)
+
+		it(
+			"stoker: runs over a kitten into the wall, butts a horse back, and flies when one pushes him while he is dizzy",
+			function()
+				local Stoker = Plan.KINDS.stoker
+				local state = Stoker.new()
+				local me, now = { id = "a", x = 2, z = 20, size = 0 }, 100
+				local seen = {}
+				local function live(seconds)
+					for _ = 1, seconds * 10 do
+						now += 0.1
+						for _, fact in Stoker.step(state, { me }, now) do
+							table.insert(seen, fact.what)
+						end
+					end
+				end
+				live(3.3)
+				expect(state.phase).toBe("dizzy")
+				me.size, me.z = 1, 12
+				live(0.2)
+				expect(state.n).toBe(1)
+				live(3.4) -- he flies, aims, and she stays large in his way
+				expect(state.slips).toBe(1)
+				expect(table.concat(seen, " ")).toBe("aims runs dizzy push flies aims runs slip laughs")
+				expect(state.open).toBe(false)
+			end
+		)
+
+		it("upside: a table and a skylight take turns, never the same twice", function()
+			for seed = 1, 20 do
+				local state = Plan.KINDS.upside.new(t.Package("Rng").new(seed))
+				expect(#state.strips).toBe(3)
+				expect(state.strips[1].size + state.strips[2].size).toBe(1)
+				expect(state.strips[3].to < Room.LONG - 5).toBe(true)
 			end
 		end)
 
