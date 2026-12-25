@@ -58,11 +58,11 @@ day, or whoever always plays at the same time sees the same for ever. Everything
    that repeat come out of a Pool.
 10. The look: `systems/decor/LOOK.md`. Rich colours, a face on whatever is alive, a line around it in Toon, stitches in Plush, gloss in Jelly; own designs only.
     Faces never clip. Where one walks the ink line has no thickness (`below = 1`), and a camera beside something as large as a hill stands clear of it.
-11. Pays: 90 stars a minute of play, full once a game day (`Lands.DAY`) for each place, afterwards for fun; no light, no egg and no friend beyond what your
+11. Pays: 130 stars a minute of play (`NUMBERS.md` 22 H; it said 90, and then nobody in the simulation ever chose one of the six), full once a game day (`Lands.DAY`) for each place, afterwards for fun; no light, no egg and no friend beyond what your
     row in this page says (`NUMBERS.md` 17 and 22). Through `Bag`, never twice (cheats: `previews/reports/cheats.md`).
 12. Between people: `design/wild/PEOPLE.md`. Whoever has hidden somebody is not shown her name or face, and nobody is ever chosen out by another player.
 13. Ground: read `design/wild/lands/TAKEN.md`, find a free flat place (`tools/flat`, `Land:Spots`, the `clear` rows of `systems/land/src/shared/Pages.luau`), write your line
-    there and commit it before you build. Giants, wonders and gongs keep a time of their own: ask `Hills:Claim(from, long)` for anything the whole server comes to.
+    there and commit it before you build. Giants, wonders and gongs keep a time of their own: ask `Hills:Claim(from, long, "<id>")` for anything the whole server comes to: one booking for each name, asked as often as you like, `long` 0 gives it back.
 
 **Proved like this**
 14. Pure spec; server spec with one, two and twenty players, with somebody who leaves in the middle and the laziest cheat; client spec on a phone (568 x 320)

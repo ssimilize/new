@@ -29,19 +29,24 @@ Dates live in `content/Opening.luau`, the rules in `NUMBERS.md` 22 F.24 and 25 (
 | Day | New | What it needs | State |
 |---|---|---|---|
 | 0 | three lands; champions come back from the first day | | built |
-| 7 | giants at dusk, every third sunset | | built, one giant of fifteen |
+| 3 | care: a giant's bath, thorn, breakfast | | under way |
+| 7 | giants at dusk, every third sunset | | built: king and kitten, three more under way |
+| 10 | the raft: a hill that swims | | under way |
 | 14 | Suction Night | home step 3 | built |
+| 17 | the suction train | | under way |
 | 21 | Painted Forest | | to build |
+| 24 | warm: the whole server for one small one | | under way |
 | 28 | Small Cup, every evening, every week another rule | own day 8, three friends who have won | built |
+| 31 | kites | | under way |
 | 35 | dreams | own day 15, or taken along | built |
 | 42 | Fluff Peaks | | to build |
-| 49 | shops of the folk (planned for 77) | home step 5 | built |
+| 49 | shops of the folk (planned for 77) | home step 5 | rules are there, the rooms are not (`built = false`) |
 | 56 | plans of the whole server, one a week (planned for 77) | home step 6 | to build |
 | 63 | Clay Canyon | | to build |
 | 70, 77 | nothing new yet: the weekly rule and the next giant carry them | | open |
-| 84, 98, 105, 112 to 119, 126 | Foil Fair, a new kind of wonder, Film City, the Great Cup, the Moon | | |
+| 84, 98, 105, 112 to 119, 126 | Foil Fair, the laws go visiting (`NUMBERS.md` 22.43), Film City, the Great Cup, the Moon | | |
 
-**Whoever starts later** meets the same things on her own days, one invitation at a time and never two within three days: giant 5, night 8, cup 11, land 14, dreams 17, shops 20, land 23, plans 26. Nothing others do in front of her is ever closed.
+**Whoever starts later** meets the same things on her own days, one invitation at a time and never two within three days: care from own day 2, the others from own day 5: dusk giants, raft, Suction Night, train, Small Cup, Painted Forest, warm, dreams, kites, shops, Fluff Peaks, plans, then the other lands; seven days between two lands (D171). Nothing others do in front of her is ever closed.
 
 ## 2. The wonder of the day
 

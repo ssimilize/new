@@ -52,11 +52,11 @@ Three things make a monster, and a child can see all three on its body:
 | Foil Fair | a figure eight of rails, a fair at night | **steer:** you glide, and your size is the elevator |
 
 - **Every land is four worlds in one place.** *Kitten:* grass jungle, burrows, mouse doors, crumbs as big as carts. *Horse:* paths, herds, races. *House:* roofs, gates to push, rivers to bridge. *Hill:* lakes to wade, clouds, other giants, the far view. Grow to look, shrink to go in. 9 x 4 = 36 floors, and there are 36 families: one is at home on each.
-- **The hills are monsters.** Three in every land, asleep under grass, as tall as 150 studs. Every 20 minutes one wakes somewhere, the whole server hears it and can come (section 8).
+- **The hills are monsters.** Three in every land, asleep under grass, as tall as 150 studs. Every 19 minutes one wakes somewhere, the whole server hears it and can come (section 8).
 - **Every prop is a toy.** Take the Big out of a mushroom house and it fits into your pocket. Take it home, put Big in, live in it. The land grows a new one after a minute. More than 600 finished props become tools, treasure and building pieces.
 - **Stuff is a law of nature you ride on:** ink runs on over an edge for two seconds, jelly bounces and never falls hard, clay squeezes flat through any gap, plush climbs walls, foil glides, paint slides on its own trail, film jumps back to where it was five seconds ago, fluff is not noticed, moon jumps three times as high. In every land there are baths: walk in and you are that stuff for two minutes, so nobody is ever locked out.
 - **Power is a tool, size is its reach.** Kitten: one thing. Horse: a line. House: everything around. Hill: the whole place, for everybody. A kitten's bolt lights a lamp, a hill's bolt starts the fair.
-- Day and night (24 minutes), weather for every land, herds that have moved on since yesterday, footprints that fill with rain, visitors from other lands wearing the stuff of the land they live in now.
+- Day and night (just under 24 minutes, so that nobody who comes at the same time every day meets the same hour), weather for every land, herds that have moved on since yesterday, footprints that fill with rain, visitors from other lands wearing the stuff of the land they live in now.
 - **Seesaws stand at every seam.** Your monster jumps on one end as big as you can make it, you fly from the other to the next land with tricks and star trails, 8 to 12 seconds. The old game lives on as the best way to travel.
 
 ## 4. The ring: monster battles
@@ -104,7 +104,7 @@ One to four players, 4 to 6 minutes, doors in four sizes, each floor deeper allo
 
 ## 8. Hills: the whole server against a mountain
 
-Every 20 minutes a gong and a shaking horizon. (1) *The Hill is the place:* ear, back, belly and paw itch, each wants another size there at the same time. (2) It laughs: everybody holds, ribbons of light from twenty hands, and it pops to a house, which storms about. (3) A horse, which gallops: ride after it. (4) A furious kitten in the grass: horses catch it. Four phases without a script, because the right size changes.
+Every 19 minutes a gong and a shaking horizon. (1) *The Hill is the place:* ear, back, belly and paw itch, each wants another size there at the same time. (2) It laughs: everybody holds, ribbons of light from twenty hands, and it pops to a house, which storms about. (3) A horse, which gallops: ride after it. (4) A furious kitten in the grass: horses catch it. Four phases without a script, because the right size changes.
 Then twenty giants stand around one embarrassed kitten, for ninety seconds and one photo; then his light goes back to him. The Hollow under him lies open for ten minutes, behind a mouse hole: a cave with shy ones, old things and the Hill's own cub for everyone who helped. At the end he grows, lies down and sleeps. Alone or with one friend you can call a Hill yourself with its chord (it then has less Big).
 
 **From the second week on the weather is hers** (`CLOUDS.md`, 24 Dec 2026, after the simulation found nothing new there): whoever sits on a monster as big as a hill can bat the clouds like balls of wool, soak one full (in the lake, in the low sun, in the smoke of a camp) and wring it out. For four minutes the whole land has that weather, a front of colour runs over the meadow, and every wild one wears it; who is won in gold stays gold. The catch: to win one yourself she has to get small again. Ten weathers, no list of them anywhere. After every gong the Hill does it too, ninety seconds after it got up.
@@ -126,7 +126,7 @@ After that, whenever a new land is sewn on, the whole server pours its Big into 
 | Around | 12 to 30 h | All nine lands, twelve Big, the Moon, Baron Most. The ranch gets up and walks. |
 | For ever | 30 to 200 h and on | Eighteen guests every Saturday (families visiting other lands, made of their stuff), 324 pages and their weathers, rival camps, champions on the road, a silver sewing of every land, deeper dreams and one dream a week for everybody, albums, cups, calling Hills with friends, composing valleys of visitors, building in four sizes, seasons that come back every year, a new land sewn on. |
 
-**The world has a calendar** (`CALENDAR.md`): a gong every 20 minutes, a giant out of a dream at every third sunset, a wonder of its own on every day of the week (Saturday the dog of Toon gets up), one cup rule turned round each week, a new piece of land sewn together by all servers each month, four seasons, a new land every half year. Nothing is ever missed: everything comes back.
+**The world has a calendar** (`CALENDAR.md`): a gong every 19 minutes, a giant out of a dream at every third sunset, a wonder of its own on every day of the week (Saturday the dog of Toon gets up), one cup rule turned round each week, a new piece of land sewn together by all servers each month, four seasons, a new land every half year. Nothing is ever missed: everything comes back.
 
 Seven engines carry the long run [research 05; `NUMBERS.md` 13]: a new cast every Saturday, the living book, dreams with depth, eggs and stuffs, things that happen to the whole server, works at home, visits and building together. Never: levels, energy, streaks, daily lists, paid chance, paid power, stealing, duplicates as fodder, legendaries that retire a favourite.
 

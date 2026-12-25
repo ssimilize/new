@@ -380,7 +380,7 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 
 *The first weeks*
 
-24. **Every Saturday of the first nine weeks brings something** (replaces the days in 16.8): 7 giants at dusk · 14 Suction Night (home step 3) · 21 Painted Forest · 28 Small Cup (own day 8, three friends who have won) · 35 dreams (own day 15) · 42 Fluff Peaks · **49 the shops of the folk** (step 5; built; was 77) · **56 plans of the whole server** (step 6; was 77) · 63 Clay Canyon · 84 Foil Fair · 98 a new kind of wonder · 105 Film City · 112 and 119 the Great Cup · 126 the Moon. **Champions come back from the first day** and need no Saturday. The first empty ones are 70 and 77.
+24. **Every Saturday of the first nine weeks brings something** (replaces the days in 16.8): 7 giants at dusk · 14 Suction Night (home step 3) · 21 Painted Forest · 28 Small Cup (own day 8, three friends who have won) · 35 dreams (own day 15) · 42 Fluff Peaks · **49 the shops of the folk** (step 5; rules built, rooms not; was 77) · **56 plans of the whole server** (step 6; was 77) · 63 Clay Canyon · 84 Foil Fair · 98 a new kind of wonder · 105 Film City · 112 and 119 the Great Cup · 126 the Moon. **Champions come back from the first day** and need no Saturday. The first empty ones are 70 and 77.
 25. **Whoever starts later is invited, one thing at a time.** One row for all of it: giant, night, cup, land, dreams, shops, land, plans, then the other lands. The next one she is ready for calls her, never sooner than **three own days after the last**; what is not ready is passed over and comes later; two new lands stay seven days apart (20.2). What she has joined by herself is ticked off. **Nothing is closed:** if others play it in front of her, she plays along; only the entry of a cup and the bell of her own yard ask what they always asked. It replaces `Opening.due`, which nobody asks today.
 
     | Own day (starts on release day 75) | 5 | 8 | 11 | 14 | 17 | 20 | 23 | 26 | 28 | 30 |
@@ -414,7 +414,7 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 36. **A way for a family she knows gives its egg in the weather of the moment.**
 37. **From home step 6 on a second workplace of a kind.**
 
-    *What the simulation says to all of it together* (`SIM.md`): no hole; the ten steps of the home come at the same hours or up to four hours sooner. One flood, small: treats, 12 a day instead of 8 for the regular player on days 8 to 23, nearly all from the second reason in 35. **Proposed, not decided:** that treat once a real day instead of at every meeting; then it is 9.
+    *What the simulation says to all of it together* (`SIM.md`): no hole; the ten steps of the home come at the same hours or up to four hours sooner. One flood, small: treats, 12 a day instead of 8 for the regular player on days 8 to 23, nearly all from the second reason in 35. **Decided and built** (D170): that treat once a real day instead of at every meeting; then it is 9.
 
 **G. No clock goes a whole number of times into a real day (D169, 25 December; `DAY60.md` hole 2, `core/tests/Clock.spec`, `previews/reports/clock.md`)**
 
@@ -422,3 +422,9 @@ Sources: `previews/reports/gate_{toon,plush,jelly}.md`, `together.md`, `DAY7.md`
 39. **Everything great is counted in gongs of 1140 seconds** (was 1200): wonder after every third (3420, was 3600), train after every fifth, the cold kitten every sixth. Whoever comes for 15 minutes has a gong on 40 of 60 days at least and never three days without one, a wonder at least every fourth day, the giant at dusk at least every fifth.
 40. **The giant keeps his sunset;** he books it 20 minutes ahead, and the wonder waits behind him. Before, a wonder made him stay away.
 41. **On the real clock stay:** 05:00 UTC, Saturday, 15:00 UTC, the cups. Where 1 to 22 say "20 minutes", "24 minutes" or "on the hour", this is meant.
+
+**H. What the new ones pay, and the hundredth day (D176, D177; 25 December)**
+
+42. **The six new activities (`MORE.md`) pay 130 stars a minute of play,** the middle of what all kinds of play pay today (133, `previews/reports/pay.md`), each place in full once a day of the land, then a tenth. With the 90 of the first draft no simulated player ever chose one of them.
+43. **Day 98: the laws go visiting.** The tenth wonder. For one wonder's time the law of one open land lies over its neighbour: in Toon one bounces, in Plush everybody runs out over an edge and hangs there until she looks down, in Jelly one sinks in softly and is buttoned to a wall. The seam between the two glows in both colours and is seen from every land; the herds are as surprised as she is. No new ground, no new bodies: the laws are rows already. It comes in turn with the nine from then on, each time with another pair.
+44. **Dyed places come all the same** (the first of `DAY60.md`): the sunrise dyes one known place in every open land with a small weather and its law until the next sunrise. The caps for ever lead somebody to something, the dyed place makes something out of a place she knows. **games** builds them after its three new kinds.

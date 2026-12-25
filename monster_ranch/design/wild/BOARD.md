@@ -37,10 +37,10 @@ a run that somebody who did not build it has looked at.** What is written in a c
   bugs_server_hills (eight, worst: after a long wonder no giant for 36 hours), bugs_server_wild (nine, worst: a swap that can leave one with both),
   bugs_server_home (18), bugs_server_dreams (11), bugs_server_ring (14, worst: whoever flees takes the win from the one who stays), language (es, pt: 135 lines
   mended), `DAY60.md`. Under way: five readers of the player's side. Red cases of all of them lie in `core/tests/bug3_*`, `Away`, `inputs_*`, `TooEarly`.
-- **How many at once** (`previews/reports/full_server.md`, D170): 12 players cost a server little today, 20 after three cures: the save writes one player a
+- **How many at once** (`previews/reports/full_server.md`, D174): 12 players cost a server little today, 20 after three cures: the save writes one player a
   second (in, **engine**), the village looks at every ranch in one step (**folk**), the activities ask for all players at every place (**games**). A place opens
   with 12 until a run with 20 has been measured in Studio; the number stands in the place's settings and is set on purpose before release.
-- **What is sent at joining** (`previews/reports/shelves.md`, D171): with shelves 13.5 MB of source instead of 25.5, 4.7 MB packed instead of 9.0. Off until the
+- **What is sent at joining** (`previews/reports/shelves.md`, D175): with shelves 13.5 MB of source instead of 25.5, 4.7 MB packed instead of 9.0. Off until the
   scene `shelves` has run in Studio (**engine**). Then the budget gets a second row, `script_bytes_joining` 15 MB; the row `script_bytes` stays at 20 MB and
   stays red until the server's half is smaller too: a budget is not moved because it is missed.
 - **Umble**, the giant under the home, has his real body and nine faces (`build/labs/umble_final_cheeks.png`); his tail throws one onto his back. Nobody sees him asleep at a ranch until **home** draws him there.

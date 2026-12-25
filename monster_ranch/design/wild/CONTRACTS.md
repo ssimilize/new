@@ -132,7 +132,7 @@ her back; gain: half as fast again. Budget 1.5 MB, 900 instances.
 Depends on big (kind `t`). Reads `Lands`, `Worlds`, the `Kit` of each `world_*`. Must not spawn monsters or pay anything.
 ```
 Actions  none
-Topics   Weather { land, weather }      Hour { hour }: 24 a day of 24 minutes      Regrown { key }     Woken { key, power }: a power woke a thing
+Topics   Weather { land, weather }      Hour { hour }: 24 in a day of the land (`Lands.DAY`)      Regrown { key }     Woken { key, power }: a power woke a thing
 Cues     Built land   Dropped land
 G  weather = { [land] = coat id | "clear" }, gone = { [key] = back }, awake = { [key] = { power, till } }
 Both     At(x, z) -> land id            Height(x, z) -> studs       Hour() -> 0..24 (from the time alone)   Weather(land)
