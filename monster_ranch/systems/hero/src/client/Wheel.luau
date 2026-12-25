@@ -54,7 +54,7 @@ local START = { x = 0, y = 0, r = 96 }
 local THUMB = 22 -- points around her that are still her: at the size of a kitten she is as small as a pea
 
 local LITTLE, MARK = 0.84, 0.38 -- of a disc
-local TURNS = 3 -- every so many frames each of them moves, taking turns
+local TURNS = 5 -- every so many frames each of them moves, taking turns: twelve pictures a second, as in a drawn film
 
 local function finger(input: any): boolean
 	return input.UserInputType == Enum.UserInputType.Touch
