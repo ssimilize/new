@@ -108,7 +108,7 @@ end
 local function show(one: any)
 	local u = clamp(one.t / LAY, 0, 1)
 	if one.flat then
-		local fall = (1 - u * u) * 1.25 - 0.1 * sin(u * pi)
+		local fall = (1 - u * u) * 0.45 - 0.05 * sin(u * pi)
 		local half = one.scale / 2
 		one.thing:PivotTo(
 			one.frame
@@ -171,8 +171,10 @@ function Field:Lay(size: number)
 			local a = (i + ring * 0.37) / n * 2 * pi
 			local at = middle + V(cos(a), 0, sin(a)) * r
 			if at.Z < -0.12 * deep then
+				-- The line at its edge only on the far side: close to the lens it would be a bar before a kitten's feet.
+				local edge = ring == #CIRCLES and at.Z < middle.Z + 0.3 * far
 				self:_put(
-					if ring == #CIRCLES then row.edge or row.lay else row.lay,
+					edge and row.edge or row.lay,
 					at,
 					-a - pi / 2 + 0.14,
 					long,

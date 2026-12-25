@@ -101,8 +101,8 @@ local function trampled(chalk: boolean): any
 				lying(
 					Shape,
 					0.72 + 0.14 * ((i * 5) % 4) / 3,
-					0.046,
-					0.05 + 0.02 * (i % 2),
+					0.04, -- flat: the lens looks along the ground, and whatever stands up there is a hedge
+					0.022 + 0.012 * (i % 2),
 					if tone == 0 then 0x3E9E3A else 0x2B7D3A,
 					if tone == 0 then 0x9BE465 elseif tone == 1 then 0x3C9C41 else 0x348D3F
 				),
@@ -115,12 +115,12 @@ local function trampled(chalk: boolean): any
 			for i, stroke in { { -0.5, -0.17, 0.03 }, { -0.13, 0.2, 0.038 }, { 0.235, 0.5, 0.027 } } do
 				local from, to, wide = stroke[1], stroke[2], stroke[3]
 				sheaf:Add(Shape.tube({
-					{ from, 0.05, -0.145 },
-					{ from + (to - from) * 0.4, 0.062, -0.15 - 0.012 * (i % 2) },
-					{ to, 0.05, -0.145 },
+					{ from, 0.012, -0.21 },
+					{ from + (to - from) * 0.4, 0.016, -0.215 - 0.012 * (i % 2) },
+					{ to, 0.012, -0.21 },
 				}, function(t)
 					return wide * (0.75 + 0.35 * sin(t * 9 + i * 2))
-				end, { sides = 5, smooth = 2, soft = 180, flat = 0.4, colour = 0xFFF8E4 }))
+				end, { sides = 5, smooth = 2, soft = 180, flat = 0.3, colour = 0xFFF8E4 }))
 			end
 		end
 		return { make.Craft.piece(round(sheaf), "SmoothPlastic") }
