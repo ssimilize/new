@@ -26,11 +26,11 @@ A child says "that one is a balloon, hold her tight!". Everything on her pulls *
 ## The pieces
 | Slot, id | Name | What |
 |---|---|---|
-| hat `letdown` | The Let-Down | a fat golden crown full of air, askew; one of its five points has a puncture, hangs limp and wears a plaster. When she lands it gets up for a moment, and sinks again |
+| hat `letdown` | The Let-Down | a fat golden crown full of air, askew; one of its five points has a puncture, hangs flat over the ring and wears a large plaster. When she lands it gets up for a moment, and sinks again |
 | hair `squeakytwist` | Squeaky Twist | two pigtails of modelling balloon, four sausages each, and they stand *up* and sway like corks in water; a fringe of three short sausages |
 | top `overblown` | Overblown | a bodice of two chambers, sleeves like two balls, a collar that is one long ring; where others wear a brooch she has the valve, with a bow so that it stays shut |
 | bottom `fullofair` | Full of Air | a gown of eight chambers, its hem bobs up at the back; under it striped stockings |
-| shoes `keepmedown` | Keep Me Down | the weights one ties balloons to: silver, a frill on top, a heart on the toe. The only heavy thing on her, and it clunks |
+| shoes `keepmedown` | Keep Me Down | the weights one ties balloons to: silver, a frill on top, a heart on the toe. The only heavy thing on her, and it clunks; under each sole a face with its eyes pressed shut, because it pulls and she flies all the same |
 | wings `finderskeepers` | Finders Keepers | five lost balloons on their strings: a heart, a star, a fish that is offended, a moon asleep, a cat's head. On the ground they stand over her shoulders and look around; in the air they spread and carry her |
 | hand `pointless` | Pointless | a sword of modelling balloon. Bends when she strikes, squeaks, and is straight again a beat later |
 | aura `dontletgo` | Static | small lost balloons drift past, get a shock, and stick to her until somebody shakes them off |

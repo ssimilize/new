@@ -44,42 +44,37 @@ return {
 			{ 0.075, 0.29, 0.53, 0.36, X, 0, 2.4 },
 			{ 0.09, 0.27, 0.5, 0.34, X, 0, 2.4 },
 		}, { sides = if far then 6 else 14, crisp = 60, colour = c.second, bottom = true, top = false })
+		put(sole, "sole", 0.034)
 		if not far then
 			-- In flight nobody sees more of her than her soles: there each weight pulls a face, because it pulls and she flies all the same.
 			-- Eyes pressed shut (> <), a mouth like a wave, red cheeks; its chin is at the toes.
-			local Cut = w.Cut
-			local function under(field: (number, number) -> number): any
-				return function(x: number, y: number, z: number): number
-					return if y > 0.01 then -0.1 else field(x - X, z)
-				end
+			local own = {
+				name = "face",
+				pair = true,
+				on = "leg",
+				at = home,
+				bind = bind,
+				line = false,
+				thin = false,
+				tones = false,
+			}
+			w:Put(
+				Foot.mark(w, {
+					at = X,
+					colour = mix(c.second, c.main, 0.6),
+					dots = { { -0.18, -0.13, 0.055 }, { 0.18, -0.13, 0.055 } },
+				}),
+				table.clone(own)
+			)
+			local strokes = {}
+			for side = 1, -1, -2 do
+				table.insert(strokes, { 0.18 * side, 0.09, 0.06 * side, 0.02 })
+				table.insert(strokes, { 0.06 * side, 0.02, 0.18 * side, -0.05 })
+				table.insert(strokes, { 0, -0.24, 0.05 * side, -0.2 })
+				table.insert(strokes, { 0.05 * side, -0.2, 0.1 * side, -0.24 })
 			end
-			Cut.split(
-				sole,
-				under(function(x, z)
-					return 0.052 - math.sqrt((abs(x) - 0.175) ^ 2 + ((z + 0.12) * 1.3) ^ 2)
-				end),
-				mix(c.second, c.main, 0.6)
-			)
-			Cut.split(
-				sole,
-				under(function(x, z)
-					local a = abs(x) - 0.12 -- from the middle of an eye outwards
-					if a < -0.075 or a > 0.075 then
-						return -0.02
-					end
-					return 0.021 - abs(abs(z - 0.03) - (a + 0.065) * 0.55) * 0.85
-				end),
-				w.ink
-			)
-			Cut.split(
-				sole,
-				under(function(x, z)
-					return if abs(x) > 0.105 then -0.02 else 0.02 - abs(z + 0.215 - 0.024 * math.cos(x * 45))
-				end),
-				w.ink
-			)
+			w:Put(Foot.mark(w, { at = X, colour = w.ink, wide = 0.036, strokes = strokes }), own)
 		end
-		put(sole, "sole", 0.034)
 		local bag = w.Loft.make({
 			{ 0.08, 0.25, 0.48, 0.32, X, 0, 2.3 },
 			{ 0.13, 0.3, 0.55, 0.37, X, 0, 2.2 },

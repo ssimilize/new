@@ -1,7 +1,8 @@
 --!native
 --[[
 	Take One, Take Two: patent leather with a white spat, and on each toe lies a clapper with a bow at its hinge. It opens while the
-	foot is in the air and bites shut when it comes down. Behind, on the spat, stands which one it is: 1 on the right, 2 on the left.
+	foot is in the air and bites shut when it comes down. Behind, on the spat, stands which one it is: 1 on the right, 2 on the left;
+	and under the soles, for everybody who flies behind her: THE END.
 	Page: design/hero/lands/film.md.
 ]]
 local Build = script.Parent.Parent.Parent.Build
@@ -26,6 +27,21 @@ local TWO = {
 	{ 0.14, 0.46, 0.25, 0.22 },
 	{ 0.25, 0.22, -0.26, -0.5 },
 	{ -0.26, -0.5, 0.28, -0.5 },
+}
+-- Letters from -1 to 1.
+local LETTERS = {
+	T = { { -1, 1, 1, 1 }, { 0, 1, 0, -1 } },
+	H = { { -1, 1, -1, -1 }, { 1, 1, 1, -1 }, { -1, 0, 1, 0 } },
+	E = { { -1, 1, -1, -1 }, { -1, 1, 1, 1 }, { -1, 0, 0.7, 0 }, { -1, -1, 1, -1 } },
+	N = { { -1, -1, -1, 1 }, { -1, 1, 1, -1 }, { 1, -1, 1, 1 } },
+	D = {
+		{ -1, 1, -1, -1 },
+		{ -1, 1, 0.4, 1 },
+		{ 0.4, 1, 1, 0.4 },
+		{ 1, 0.4, 1, -0.4 },
+		{ 1, -0.4, 0.4, -1 },
+		{ 0.4, -1, -1, -1 },
+	},
 }
 local function stroke(rows: { { number } }, u: number, v: number): number
 	local best = 9
@@ -84,6 +100,9 @@ return {
 			Cut.split(shoe, function(_, y)
 				return 0.108 - y
 			end, c.accent)
+			Cut.split(shoe, function(_, y)
+				return 0.036 - y
+			end, c.main)
 			Film.satin(w, shoe, c.main, { at = 20 })
 			Cut.split(shoe, spat(0.017), w.ink)
 			Cut.split(shoe, spat(0), c.second)
@@ -121,6 +140,33 @@ return {
 				finish = "satin",
 				tones = tones,
 			})
+
+			-- Under it, for all who fly behind her: THE on the left, END on the right, letters below each other as before a cinema.
+			if not far then
+				local under = {
+					name = "end" .. side,
+					on = "waist",
+					at = here,
+					bind = Foot.bind(w, { ankle = 0.5, soft = 0.1, toe = 0.2 }),
+					line = false,
+					thin = false,
+					tones = false,
+				}
+				local strokes = {}
+				for i, letter in if side > 0 then { "E", "N", "D" } else { "T", "H", "E" } do
+					for _, one in LETTERS[letter] do
+						local z = 0.17 - (i - 1) * 0.265
+						table.insert(
+							strokes,
+							{ one[1] * 0.115, z + one[2] * 0.09, one[3] * 0.115, z + one[4] * 0.09 }
+						)
+					end
+				end
+				w:Put(
+					Foot.mark(w, { at = cx, y = 0.02, colour = c.second, wide = 0.05, strokes = strokes }),
+					under
+				)
+			end
 
 			-- ── The clapper: the lower stick lies on the toe, the upper one bites ──
 			local place = CFrame.new(cx - X, 0, 0) * STICK

@@ -26,7 +26,7 @@ A child says "she is a cloud, and there is a washing machine on her back, and it
 ## The pieces
 | Slot, id | Name | What |
 |---|---|---|
-| hair `standsonend` | Stands on End | all of it stands straight up, a tower of wool with a round end, leaning a little to her left; shivers when she stands still |
+| hair `standsonend` | Stands on End | all of it stands straight up, a tower of wool with a round end, leaning a little to her left, small puffs down to the neck; shivers when she stands still |
 | hat `hungout` | Hung Out to Dry | two poles stuck into her hair, a washing line between them behind her head, and on it the washing of somebody very small: a sock, a shirt, trousers |
 | top `extrasoft` | Extra Soft | the coat: a round collar as wide as her shoulders, sleeves like three balls each, two pompoms |
 | bottom `shrunk` | Shrunk in the Wash | knitted trousers that were two sizes larger this morning: cables, a rolled hem of wool above the knee, below it striped stockings, the only pair the dryer has left her |

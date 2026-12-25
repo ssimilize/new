@@ -16,18 +16,16 @@ local MID = V(0, 2.5, 0.86) -- of the projector
 local W, H, DEEP = 0.44, 0.36, 0.5 -- half as wide, half as high; how deep
 local LENS = V(0.66, 2.56, 0.9) -- where the light comes out, at her right
 local REELS = { { V(-0.27, 3.17, 0.93), 0.36, 5 }, { V(0.36, 3.05, 0.93), 0.25, 3 } }
-local LONG = 2.3
--- The beam as a flat picture: along it, up. It grows wider, and ends as a screen does: with round corners.
-local BEAM = {
-	{ 0, -0.1, true },
-	{ 0, 0.1, true },
-	{ LONG - 0.2, 0.86, true },
-	{ LONG - 0.03, 0.8, true },
-	{ LONG + 0.04, 0.6, true },
-	{ LONG + 0.04, -0.52, true },
-	{ LONG - 0.03, -0.72, true },
-	{ LONG - 0.2, -0.78, true },
+-- The beam as rays with the night between them, each of another length: one large sheet was a card of cream paper.
+-- { how far up it goes, half as wide, how long }, for each stud along it
+local RAYS = {
+	{ 0.355, 0.05, 2.24 },
+	{ 0.2, 0.066, 2.5 },
+	{ 0.035, 0.058, 2.36 },
+	{ -0.13, 0.066, 2.54 },
+	{ -0.29, 0.05, 2.2 },
 }
+local FIRST = 0.34 -- up to here it is one light
 -- The shadow: an arm and four long feathers.
 local WING = {
 	{ 0.3, 0.02 },
@@ -280,27 +278,53 @@ return {
 				end
 				return own
 			end
-			local beam = Slab.slab(w, flip(BEAM), {
-				thick = 0.03,
-				rim = 0.1,
-				side = c.glow,
-				border = c.glow,
-				face = lamp,
-				middle = { 1.45 * side, 0.02 },
-			})
-			if not far then
-				local scratch = Film.scratch(w)
-				Film.on(w, beam, function(x, y, _, _, _, _, old)
-					-- Rays, dust and a scratch or two.
-					local u = abs(x)
-					local ray = y / (0.1 + u * 0.33)
-					if scratch(x + 3, y) then
-						return 0xFFFFFF
-					elseif math.noise(x * 21, y * 21, 4) > 0.62 then
-						return 0xFFFFFF
+			local beam = w.Shape.new()
+			local owner = beam:Part("lathe")
+			-- A light has no thickness: each ray is a sheet that one sees from both sides.
+			local function sheet(outline: { any }, colour: number, z: number)
+				local front, back = {}, {}
+				for k, p in outline do
+					front[k] = beam:Vertex(p[1] * side, p[2], z - 0.006)
+					back[k] = beam:Vertex(p[1] * side, p[2], z + 0.006)
+				end
+				for k = 2, #outline - 1 do
+					-- (Counted round to the left as one looks at it from behind, for her right side.)
+					if side > 0 then
+						beam:Triangle(back[1], back[k], back[k + 1], colour, 0.2, owner)
+						beam:Triangle(front[1], front[k + 1], front[k], colour, 0.2, owner)
+					else
+						beam:Triangle(back[1], back[k + 1], back[k], colour, 0.2, owner)
+						beam:Triangle(front[1], front[k], front[k + 1], colour, 0.2, owner)
 					end
-					return if abs((ray * 2.6 + 0.2) % 1 - 0.5) < 0.17 then lamp else old
-				end)
+				end
+			end
+			sheet({
+				{ 0, -0.1 },
+				{ FIRST, -0.34 * FIRST - 0.02 },
+				{ FIRST, 0.405 * FIRST + 0.02 },
+				{ 0, 0.1 },
+			}, lamp, 0)
+			for i, one in RAYS do
+				local up, half, long = one[1], one[2], one[3]
+				local wide = half * long
+				local colour = if i % 2 == 0 then lamp else c.glow
+				sheet({
+					{ FIRST, (up - half) * FIRST - 0.012 },
+					{ long - 0.08, up * long - wide },
+					{ long, up * long - wide * 0.55 },
+					{ long, up * long + wide * 0.55 },
+					{ long - 0.08, up * long + wide },
+					{ FIRST, (up + half) * FIRST + 0.012 },
+				}, colour, 0)
+			end
+			if not far then
+				-- Dust in it, white, and a little of it has got out.
+				for i = 1, 11 do
+					local u = 0.6 + 2.1 * ((i * 0.618) % 1)
+					local v = u * (-0.33 + 0.72 * ((i * 0.387) % 1))
+					local r = 0.022 + 0.012 * ((i * 0.27) % 1)
+					sheet({ { u - r, v }, { u, v - r }, { u + r, v }, { u, v + r } }, 0xFFFFFF, 0.02)
+				end
 			end
 			put(beam, "beam", place, pin(chain, n), { finish = "flame", line = false, tones = false })
 			local first, second = bones[n + 1], bones[n + 2]

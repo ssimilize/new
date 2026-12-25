@@ -27,7 +27,7 @@ local function open(y: number): number
 	return if y > CLOSED then 0.035 + (y - CLOSED) * 0.36 else 0.035 + (CLOSED - y) * 1.15
 end
 -- The hem of the tails: { degrees from the middle of her back, height }.
-local HEM = { { 0, 1.72 }, { 7, 0.98 }, { 20, 0.92 }, { 44, 1.02 }, { 80, 1.5 }, { 118, 1.93 } }
+local HEM = { { 0, 1.9 }, { 5, 1.72 }, { 13, 0.98 }, { 25, 0.86 }, { 44, 1.0 }, { 78, 1.52 }, { 118, 1.93 } }
 local function hem(degrees: number): number
 	local d = abs(((degrees % 360) + 360) % 360 - 180)
 	for i = 2, #HEM do
@@ -182,7 +182,8 @@ return {
 			inside = c.accent,
 			colour = c.main,
 		})
-		Film.satin(w, tails, c.main, { at = 160, wide = 0.12 })
+		-- (Only a narrow light, at the side: with the light behind they were a silver apron.)
+		Film.satin(w, tails, c.main, { at = 118, wide = 0.05 })
 		if not far then
 			Cut.split(tails, function(x, y, z, a, _, d)
 				if Skirt.inside(x, z, a, d) then
