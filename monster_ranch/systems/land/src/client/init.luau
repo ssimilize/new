@@ -42,6 +42,7 @@ local Over = require(ReplicatedStorage.Systems.Land.Over)
 local Frozen = require(script.Frozen)
 local Golden = require(script.Golden)
 local Glitter = require(script.Glitter)
+local Ripples = require(script.Ripples)
 local Grass = require(script.Grass)
 local Hem = require(script.Hem)
 local Hound = require(script.Hound)
@@ -69,6 +70,7 @@ local sky: any
 local lamps: any
 local toys: any
 local glitter: any
+local ripples: any
 local golden: any
 local frozen: any
 local near: { [string]: boolean } = {}
@@ -380,6 +382,7 @@ function Land.Start()
 		end, { name = "Golden", hz = 6 })
 		drawn = Drawn.new(ctx)
 		glitter = Glitter.new(ctx)
+		ripples = Ripples.new()
 		frozen = Frozen.new(ctx)
 		local hem = Hem.new(ctx)
 		Land._hem = hem -- for specs
@@ -415,6 +418,7 @@ function Land.Start()
 			if camera then
 				drawn:Step(camera.CFrame.Position)
 				drawn:Waves(ctx:Now(), sky:Ice())
+				ripples:Step(camera.CFrame.Position, ctx:Now(), sky:Ice())
 			end
 		end, { name = "Drawn", hz = 15 })
 		ctx:OnStep(function(dt)

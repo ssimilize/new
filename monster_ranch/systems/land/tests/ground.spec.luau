@@ -255,6 +255,33 @@ return function(t)
 		)
 
 		it(
+			"lays ripples around the eye that come again after a step, light and with their faces up",
+			function()
+				local Ripple = t.Shared("Land", "Ripple")
+				local seen = {}
+				for which = 1, 2 do
+					local sheet = Ripple.sheet(which)
+					expect(#sheet.faces > 300 and #sheet.faces < 1600).toBe(true)
+					for _, face in sheet.faces do
+						local a, b, c = sheet.places[face[1]], sheet.places[face[2]], sheet.places[face[3]]
+						expect((b - a):Cross(c - a).Y > 0).toBe(true)
+					end
+					for _, p in sheet.places do
+						seen[string.format("%d %.2f %.2f", which, p.X, p.Z)] = true
+					end
+					for _, p in sheet.places do
+						if p.X < Ripple.REACH - Ripple.STEP - 2 and math.abs(p.Z) < Ripple.REACH - 2 then
+							local far = string.format("%d %.2f %.2f", which, p.X + Ripple.STEP, p.Z)
+							expect(seen[far] or far).toBe(true)
+						end
+					end
+				end
+				local x, z = Ripple.under(100, -47)
+				expect(math.abs(x - 100) <= 16 and math.abs(z + 47) <= 16 and x % Ripple.STEP == 0).toBe(true)
+			end
+		)
+
+		it(
 			"draws foam on the water along every shore and small waves out on it, and nothing of it on land",
 			function()
 				local Drawn, Ground = t.Shared("Land", "Drawn"), t.Shared("Land", "Ground")

@@ -15,6 +15,7 @@ for _, a in process.args do
 end
 local REACH = tonumber(args[3]) or 420
 local get = Loader.get
+local Ripple = get("Systems.Land.Ripple")
 local Lands = get("Content.Lands")
 local Ground, Things, Drawn, Palette =
 	get("Systems.Land.Ground"),
@@ -217,6 +218,26 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		v.tiles = {}
 		local S = Drawn.SIZE
 		local reach = if args[5] == "near" then { 230, 0, 0 } else { 150, 380, 900 } -- as the client lays them at middle quality
+		local function lay(tile: any, x: number, z: number)
+			local t = { x = x, z = z, p = {}, c = {}, f = {} }
+			for i, p in tile.places do
+				for _, k in { p.X, p.Y, p.Z } do
+					table.insert(t.p, round(k * 100) / 100)
+				end
+				t.c[i] = hex(tile.paints[i])
+			end
+			for _, f in tile.faces do
+				for k = 1, 3 do
+					table.insert(t.f, f[k])
+				end
+			end
+			table.insert(v.tiles, t)
+		end
+		if v.eye[2] < 26 then -- as client/Ripples lays them, both turns at once
+			local rx, rz = Ripple.under(ex, ez)
+			lay(Ripple.sheet(1), rx, rz)
+			lay(Ripple.sheet(2), rx, rz)
+		end
 		Drawn.around(ex, ez, reach[1], reach[2], reach[3], function(grain, tx, tz, _, open)
 			local size = S * grain
 			if open or not seen((tx + 0.5) * size, (tz + 0.5) * size, size * 0.75) then
@@ -236,19 +257,7 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 				end
 			end
 			for _, tile in all do
-				local t = { x = (tx + 0.5) * size + 2, z = (tz + 0.5) * size + 2, p = {}, c = {}, f = {} }
-				for i, p in tile.places do
-					for _, k in { p.X, p.Y, p.Z } do
-						table.insert(t.p, round(k * 100) / 100)
-					end
-					t.c[i] = hex(tile.paints[i])
-				end
-				for _, f in tile.faces do
-					for k = 1, 3 do
-						table.insert(t.f, f[k])
-					end
-				end
-				table.insert(v.tiles, t)
+				lay(tile, (tx + 0.5) * size + 2, (tz + 0.5) * size + 2)
 			end
 		end)
 		-- the pictures on the fold: with "sewn" as the fourth word a third of them are done

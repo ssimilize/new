@@ -136,6 +136,52 @@ return function(t)
 		)
 	end)
 
+	describe("Ripples", function()
+		it(
+			"lie where a small one looks over water, take turns, and are gone on land, high up and on ice",
+			function()
+				local h = t.TestKernel.new({ systems = { "big", "land" } })
+				local c = t.ClientHarness.new(h, h:Join(), { clients = { "big", "land" }, ground = false })
+				local Ripples = c:require(
+					c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Ripples
+				)
+				local V3 = t.Roblox.Vector3
+				local ripples
+				c.world:Run(function()
+					ripples = Ripples.new()
+					function ripples:_make()
+						self._parts = {}
+						for which = 1, 2 do
+							self._parts[which] = {
+								part = c.world:InstanceLibrary().new("Part"),
+								home = t.Roblox.CFrame.new(0, 0.13, 0),
+							}
+						end
+					end
+				end)
+				local function look(x: number, y: number, z: number, now: number, still: number): number
+					local most = 0
+					c.world:Run(function()
+						ripples:Step(V3.new(x, y, z), now, still)
+						for _, one in ripples._parts or {} do
+							most = math.max(most, 1 - one.part.Transparency)
+						end
+					end)
+					return most
+				end
+				look(-200, 3, 1290, 1.3, 0)
+				expect(look(-200, 3, 1290, 1.3, 0) > 0.5).toBe(true)
+				expect(ripples._parts[1].part.Position.X).toBe(-192)
+				expect(look(-200, 3, 1290, 1.3, 1)).toBe(0)
+				expect(look(-200, 60, 1290, 1.3, 0)).toBe(0)
+				expect(look(-1300, 12, 200, 1.3, 0)).toBe(0)
+				c.world:Run(function()
+					ripples:Destroy()
+				end)
+			end
+		)
+	end)
+
 	describe("Sewing at the hem", function()
 		it("draws a finger over the cloth, and the threads lie there", function()
 			local V2 = t.Roblox.Vector2

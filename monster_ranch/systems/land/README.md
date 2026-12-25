@@ -43,6 +43,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `client/Litter` | what lies round the feet of a kitten: pebbles, petals, dew, ants in a row; nobody larger has any of it |
 | `client/Rain` | drops that never fall nearer than 12 studs; rings, dark spots and puddles make the rain, and stay a while (`:Puddle(x, z)`) |
 | `client/Glitter` | the way of light on the water from the eye to the moon, and to a low sun |
+| `shared/Ripple`, `client/Ripples` | small strokes on the water within 48 studs of a low eye: two sheets that take turns, go with the eye in steps of 32 studs (their pattern repeats) and are made when water is near for the first time; none on ice, they sink with a tide |
 | `server/Lost` | what lies under the dog and is only there while he stands (rows with `lost`) |
 | fields of blossoms | one in each open land, where a cloud becomes candy floss: the place in `content/Skies` BLOOMS, the swirl in `Ground.Field` and `Palette.Field`, the flowers in `Kit/blossom` and at the end of the rows |
 | `Kit/farm` | rows of a vegetable garden, 26 long: carrots, cabbages; one of each row sleeps. Set side by side, 8.8 apart: a lane for a kitten |
