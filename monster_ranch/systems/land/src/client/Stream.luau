@@ -11,6 +11,9 @@
 		                             One that was gone and is seen from here comes up out of the ground; one that goes, goes with a puff
 		stream:Site(id)              a home site has been taken or left: its present goes or comes
 		stream:Float(now)            what floats in a basin that runs dry goes down with the water (shared/Tide)
+		stream:Aside(eye, dt)        what floats and is no larger than a house swims out of the eye's way, and home again behind it: in
+		                             this player's picture only. As a wall it stays where the row says
+		Stream.clear(x, z, away) -> x, z      a place out of that circle: away = { x, z, r, turn = radians round it meanwhile }
 		stream:Root(row) -> instance | nil
 		stream:Lay(row, move | nil)  the thing and all that is fastened to it stand at move * their place for now; nil: at their place again
 		stream:Laid(row) -> boolean  it does, or a part of it
@@ -37,6 +40,8 @@ local STAY = 1.12 -- shown until so much farther
 local BUCKETS = 6
 local LOOK = 160 -- studs in which going and coming is shown
 local SWING = 0.45 -- seconds in which a thing takes its new size
+local ROOM = 3.5 -- studs between the eye and what swims by
+local SWIMS, HOMEWARD, ROUND = 34, 9, 1.6 -- studs: the tallest that goes aside; studs a second on its way home; radians a second round the eye
 local clamp, max, floor = math.clamp, math.max, math.floor
 
 local Stream = {}
@@ -78,6 +83,12 @@ end
 -- Where it stands now.
 local function placed(one: any): CFrame
 	return if one.laid then one.laid * one.at else one.at
+end
+
+-- So far from its place: with the water, and out of the eye's way.
+local function off(one: any): Vector3
+	local aside = one.aside
+	return Vector3.new(if aside then aside.x else 0, one.deep or 0, if aside then aside.z else 0)
 end
 
 local function move(one: any, to: CFrame)
@@ -158,7 +169,7 @@ function Stream:_drop(one: any)
 			one.swing:Stop()
 		end
 		self._ctx.World.Kit:Drop(one.thing)
-		one.thing, one.life, one.swing = nil, nil, nil
+		one.thing, one.life, one.swing, one.aside = nil, nil, nil, nil
 		self._wheels[one] = nil
 		self._floats[one] = nil
 		self._swings[one] = nil
@@ -178,7 +189,66 @@ function Stream:Float(now: number)
 		local deep = sunk(one, now)
 		if math.abs(deep - one.deep) > 0.02 then
 			one.deep = deep
-			move(one, placed(one) + Vector3.new(0, deep, 0))
+			move(one, placed(one) + off(one))
+		end
+	end
+end
+
+function Stream.clear(
+	x: number,
+	z: number,
+	away: { x: number, z: number, r: number, turn: number? }
+): (number, number)
+	local dx, dz = x - away.x, z - away.z
+	local far = math.sqrt(dx * dx + dz * dz)
+	if far >= away.r then
+		return x, z
+	end
+	local a = if far < 0.01 then 0 else math.atan2(dz, dx) + (away.turn or 0)
+	return away.x + math.cos(a) * away.r, away.z + math.sin(a) * away.r
+end
+
+-- It is moved from where it is, not from its place: so it goes round the eye and never springs from one side to the other.
+function Stream:Aside(eye: Vector3, dt: number)
+	for one in self._floats do
+		local row = one.row
+		local tall, wide = row.tall * one.factor, row.wide * one.factor
+		local aside = one.aside
+		if row.on or one.laid or tall > SWIMS then
+			continue
+		end
+		local near = wide / 2 + ROOM
+		if not aside and (math.abs(eye.X - one.x) > near or math.abs(eye.Z - one.z) > near) then
+			continue
+		end
+		local x, z = if aside then aside.x else 0, if aside then aside.z else 0
+		local far = math.sqrt(x * x + z * z)
+		local left = max(0, far - HOMEWARD * dt)
+		if far > 0 then
+			x, z = x / far * left, z / far * left
+		end
+		-- As wide as an egg around it is at the height of the eye.
+		local high = (eye.Y - (one.y + (one.deep or 0) + tall * 0.4)) / (tall / 2 + ROOM)
+		if math.abs(high) < 1 then
+			-- round the eye, the shorter way home: or one that is met head on would swim before it for ever
+			local hx, hz, dx, dz = one.x - eye.X, one.z - eye.Z, one.x + x - eye.X, one.z + z - eye.Z
+			local round = math.atan2(dx * hz - dz * hx, dx * hx + dz * hz)
+			x, z = Stream.clear(one.x + x, one.z + z, {
+				x = eye.X,
+				z = eye.Z,
+				r = near * math.sqrt(1 - high * high),
+				turn = clamp(round, -ROUND * dt, ROUND * dt),
+			})
+			x, z = x - one.x, z - one.z
+		end
+		if x * x + z * z < 0.0001 then
+			if aside then
+				one.aside = nil
+				move(one, placed(one) + off(one))
+			end
+		elseif not aside or math.abs(aside.x - x) + math.abs(aside.z - z) > 0.01 then
+			one.aside = { x = x, z = z }
+			move(one, placed(one) + off(one))
 		end
 	end
 end
@@ -228,7 +298,7 @@ function Stream:Lay(row: any, to: CFrame?)
 		if one and one.laid ~= to then
 			one.laid = to
 			if one.thing then
-				move(one, placed(one) + Vector3.new(0, one.deep or 0, 0))
+				move(one, placed(one) + off(one))
 				self._ask.moved(one, to)
 			elseif one.lent then
 				self._ask.changed(self._of[part.on or part])

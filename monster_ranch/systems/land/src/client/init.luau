@@ -364,6 +364,7 @@ function Land.Start()
 		grass = Grass.new(ctx)
 		litter = Litter.new(ctx)
 		Land._grass, Land._litter = grass, litter -- for specs
+		Land._stream = stream
 		for id, round in rounds do
 			grass:Round(id, round)
 		end
@@ -428,6 +429,7 @@ function Land.Start()
 			if camera then
 				hound:Step(ctx:Now(), ctx.Stage.Beat(), camera.CFrame.Position)
 				stream:Float(ctx:Now())
+				stream:Aside(camera.CFrame.Position, dt)
 				golden:Step(dt)
 				grass:Step(camera.CFrame.Position, dt, seen())
 				local Mount = ctx:Get("Mount")

@@ -118,6 +118,39 @@ return function(t)
 			expect(Grass.down(eye, her, Vector3.new(3.6, 0, -1), 1.4, 2)).toBe(0)
 		end)
 
+		it("has no duck before the lens: the large one of the lake swims round it, and home again", function()
+			local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+			local Land, Mount = h:System("Land"), h:System("Mount")
+			local p = h:Join(14)
+			local c = t.ClientHarness.new(h, p, { clients = { "big", "land", "friends", "mount" } })
+			c:Advance(0.5)
+			Mount:Put(p, 40, Land:Height(40, -60), -60, "spec")
+			c:Advance(5)
+			local stream, Vector3 = c.kernel:Get("Land")._stream, c.globals.Vector3
+			local duck
+			for one in stream._floats do
+				if one.row.recipe == "toon/duck" and one.row.scale > 2 then
+					duck = one
+				end
+			end
+			expect(duck ~= nil).toBe(true)
+			local at, near, spring = nil, math.huge, 0
+			for step = 0, 400 do -- 24 studs a second straight through it, at the height of its middle
+				local eye = Vector3.new(duck.x - 50 + 0.4 * step, duck.y + 8, duck.z)
+				c.world:Run(function()
+					stream:Aside(eye, 1 / 60)
+				end)
+				local aside = duck.aside or { x = 0, z = 0 }
+				local now = Vector3.new(duck.x + aside.x, eye.Y, duck.z + aside.z)
+				near = math.min(near, (now - eye).Magnitude)
+				spring = math.max(spring, if at then (now - at).Magnitude else 0)
+				at = now
+			end
+			expect(near > duck.row.wide / 2 + 2).toBe(true)
+			expect(spring < 1).toBe(true) -- it swims, it does not jump
+			expect(duck.aside).toBe(nil)
+		end)
+
 		it(
 			"leaves no plate of a mushroom in a round of grass that lies: what is no plant is under the ground",
 			function()
