@@ -103,7 +103,7 @@ return function(bot, t)
 
 	local function jobs(add: any)
 		local Work, Home = bot.h:System("Work"), bot:Sys("Home")
-		local site = Work and Home:Site(bot.player)
+		local site = Work and bot:Site()
 		if not site or not bot.before then -- in the first evening she shows it once, and that is the written step
 			return
 		end

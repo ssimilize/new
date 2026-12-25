@@ -91,7 +91,7 @@ function Small.play(first: any, t: any, options: any): string
 				does = "a morning",
 				run = function()
 					bot:Wait(4)
-					local site = bot:Sys("Home"):Site(me)
+					local site = bot:Site()
 					if site and bot:Far(site.x, site.z) < 120 then
 						bot:Try("Work.Fetch")
 						bot:Try("Work.Woken")

@@ -333,7 +333,7 @@ return function(bot, t, hands)
 
 		-- Home: a visitor with a present, a step, a new thing for the hill.
 		local Home, Rules = bot:Sys("Home"), t.Shared("Home", "Rules")
-		local site = Home:Site(bot.player)
+		local site = bot:Site()
 		local mine, home = save("Bag"), save("Home")
 		if site then
 			for id, guest in home.guests do

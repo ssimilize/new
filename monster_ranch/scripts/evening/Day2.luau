@@ -20,7 +20,7 @@ return function(bot, t)
 		return bot:Sys("Story"):Hearts(player(), TOON)
 	end
 	local function site(): any
-		return bot:Need(bot:Sys("Home"):Site(player()), "home", "a player without a ranch (Home:Site)")
+		return bot:Need(bot:Site(), "home", "a player without a ranch (Home:Site)")
 	end
 	local function minute(n: number): number
 		return n * 60 - bot:Now()

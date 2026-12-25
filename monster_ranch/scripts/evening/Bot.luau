@@ -518,7 +518,7 @@ function Bot:Light(shown: any?): any
 		paid = paid,
 		ponds = ponds,
 		day = day,
-		site = Home and Home:Site(me),
+		site = Home and self:Site(),
 		hill = awake and awake.x and awake,
 		cap = self.h:System("Caps") and self.h:System("Caps"):Up(me) or nil,
 		caps = self.h:System("Caps") and self.h:Section(me, "Caps"),
@@ -546,6 +546,14 @@ function Bot:Light(shown: any?): any
 		wild = self.h:System("Wild") and self.h:System("Wild"):Near(at.x, at.z, 500),
 		book = self.h:Section(me, "Friends").book,
 	}
+end
+
+-- Her ranch: its place, and where it is just now: on the giant's back it goes from land to land.
+function Bot:Site(): any
+	local Home = self:Sys("Home")
+	local site, frame = Home:Site(self.player), Home:Frame(self.player)
+	return site
+		and { id = site.id, x = if frame then frame.X else site.x, z = if frame then frame.Z else site.z }
 end
 
 function Bot:Far(x: number, z: number): number
