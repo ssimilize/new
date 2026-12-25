@@ -24,14 +24,23 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
--- While a film is taken in Studio (tools/slot.py --quiet holds this file open) a run past the queue would take the memory away from it.
+-- A run past the queue takes memory away from whoever waits for it in tools/slot.py, which holds one of these files open meanwhile.
 if not process.env.SLOT_HELD then
-	local film = (process.env.TEMP or "") .. "/monster_ranch_slots/quiet.lock"
-	if fs.isFile(film) and not pcall(fs.removeFile, film) then
-		print(
-			"again later: a film is being taken in Studio, ten minutes at most. Or put it into your line: python tools/line.py <lane> + test <spec>"
-		)
-		process.exit(75)
+	for name, why in
+		{
+			quiet = "a film is being taken in Studio, ten minutes at most",
+			first = "the queue waits for memory, and single runs have taken it all",
+		}
+	do
+		local held = (process.env.TEMP or "") .. "/monster_ranch_slots/" .. name .. ".lock"
+		if fs.isFile(held) and not pcall(fs.removeFile, held) then
+			print(
+				"again later: "
+					.. why
+					.. ". Or put it into your line: python tools/line.py <lane> + test <spec>"
+			)
+			process.exit(75)
+		end
 	end
 end
 

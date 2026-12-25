@@ -220,25 +220,32 @@ def take(kind, say=True, needs=None):
     polite()
     started, told = time.time(), 0
     path, line = _queue_up(kind)
-    mine = None
+    mine, since, alone = None, 0.0, None
+    patience = 20 if os.environ.get("SLOT_FAST") == "1" else 600
     try:
         while True:
             before = 0 if mine else _before(path)
             if not mine and before < KINDS[kind]:
                 lock = next(filter(None, (_lock(f"{kind}_{i}.lock") for i in range(KINDS[kind]))), None)
-                mine = lock and Place(lock, os.path.basename(path), needs or NEEDS[kind])
+                mine, since = lock and Place(lock, os.path.basename(path), needs or NEEDS[kind]), time.time()
             # the browser ends work that has begun: it does not stand behind those who have not
             if mine and _starts(mine, kind == "draw"):
                 if told and say:
                     print(f"slot: got {kind} after {time.time() - started:.0f} s", file=sys.stderr)
                 given, mine = mine, None
                 return given
+            # single runs past the queue take every bit of memory that comes free: while this is held they give way (scripts/runtime/worker).
+            # 24 Dec 2026: the start of the whole game waited half an hour behind them, others two hours
+            if mine and not alone and mine.needs < 3 and time.time() - since > patience:
+                alone = _lock("first.lock")
             if time.time() - started >= 600 * told and say:  # at once, then every ten minutes
                 told += 1
                 why = f"for {needs or NEEDS[kind]:.1f} GB of memory, it is my turn" if mine else f"for {kind}, {before} before me"
                 print(f"slot: waiting {why} ({room()})", file=sys.stderr, flush=True)
             time.sleep(1 if mine else 0.5 if before < KINDS[kind] else min(15, 0.5 * before))
     finally:
+        if alone:
+            alone.close()
         if mine:
             mine.close()
         line.close()
