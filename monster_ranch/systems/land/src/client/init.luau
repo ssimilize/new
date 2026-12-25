@@ -26,6 +26,7 @@
 	The ground itself is terrain, made by the server; near the eye it is drawn once more with clean edges (Drawn).
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage.Content.Big)
 local Lands = require(ReplicatedStorage.Content.Lands)
@@ -40,6 +41,7 @@ local Fold = require(ReplicatedStorage.Systems.Land.Fold)
 local Front = require(ReplicatedStorage.Systems.Land.Front)
 local Over = require(ReplicatedStorage.Systems.Land.Over)
 local Frozen = require(script.Frozen)
+local Snow = require(script.Snow)
 local Golden = require(script.Golden)
 local Glitter = require(script.Glitter)
 local Ripples = require(script.Ripples)
@@ -53,7 +55,8 @@ local Sky = require(script.Sky)
 local Stream = require(script.Stream)
 local Toys = require(script.Toys)
 local Tide = require(ReplicatedStorage.Systems.Land.Tide)
-local Cover = require(game:GetService("Players").LocalPlayer.PlayerScripts.Core.Cover)
+local SnowRule = require(ReplicatedStorage.Systems.Land.Snow)
+local Cover = require(Players.LocalPlayer.PlayerScripts.Core.Cover)
 
 local Land = { Name = "Land", Dependencies = { "Big" } }
 
@@ -73,6 +76,7 @@ local glitter: any
 local ripples: any
 local golden: any
 local frozen: any
+local snow: any
 local near: { [string]: boolean } = {}
 
 require(ReplicatedStorage.Systems.Land.Api)(Land)
@@ -317,6 +321,48 @@ local function seen(): Vector3?
 	return at and at.Position + Vector3.new(0, BACK[Mount:Size() + 1] or 5, 0)
 end
 
+-- How much snow lies by now on the land that has any: all see the same, for it began when the front came in. 0: none, or it goes.
+local function fallen(): number
+	if sky:Asked() then
+		return if sky:Asked() == "frost" then 1 else 0
+	end
+	local most = 0
+	for land in SnowRule.LANDS do
+		if Lands.open(land) and Land:Sees(land) == "frost" then
+			local front = Land:Front(land)
+			most = math.max(most, Snow.fallen(if front then front.at + Front.SECONDS / 2 else 0, ctx:Now()))
+		end
+	end
+	return most
+end
+
+-- Who treads it down: she first, then the others near by. { x, z, r }
+local TREAD, BESIDE = 0.34, 130 -- a foot's share of her height; studs
+local function feet(eye: Vector3): { any }
+	local Mount = ctx:Get("Mount")
+	local list = {}
+	if not (Mount and Mount.Seen) then
+		return list
+	end
+	local function add(user: number)
+		local one = Mount:Seen(user)
+		if
+			one
+			and (one.at - eye).Magnitude < BESIDE
+			and one.at.Y - Ground.Height(one.at.X, one.at.Z) < 1.5
+		then
+			table.insert(list, { x = one.at.X, z = one.at.Z, r = math.max(1, one.tall * TREAD) })
+		end
+	end
+	add(ctx.Player.UserId)
+	for _, player in Players:GetPlayers() do
+		if player ~= ctx.Player then
+			add(player.UserId)
+		end
+	end
+	return list
+end
+
 -- The shape of the whole map under the real ground, a little every frame: four tiles, because only the one that the eye is over is
 -- surely drawn on a weak machine (labs/openland).
 local function shell()
@@ -385,6 +431,8 @@ function Land.Start()
 		glitter = Glitter.new(ctx)
 		ripples = Ripples.new()
 		frozen = Frozen.new(ctx)
+		snow = Snow.new(ctx)
+		Land._snow = snow -- for specs
 		local hem = Hem.new(ctx)
 		Land._hem = hem -- for specs
 		ctx:OnStep(function(dt)
@@ -438,6 +486,14 @@ function Land.Start()
 				sky:Step(dt, camera.CFrame)
 			end
 		end, { name = "Stream" })
+		ctx:OnStep(function(dt)
+			local camera = workspace.CurrentCamera
+			local much = fallen()
+			if camera and (much > 0 or snow:Deep() > 0) then
+				local eye = camera.CFrame.Position
+				snow:Step(eye, feet(eye), much, dt)
+			end
+		end, { name = "Snow" })
 		ctx:OnStep(function()
 			local camera = workspace.CurrentCamera
 			if camera then

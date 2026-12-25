@@ -4,7 +4,7 @@
 
 A view a line, as for tools/view.py: name  x z height-of-the-eye  x z height-to-look-at  [field of view]; studs of the world (the ground of a
 land lies at about 20). The ground, the drawn ground, all rows and presents, one sun with its shadow. With `grass` at the end of the line the tufts stand, too, with `her` they
-make way for a kitten who stands where one looks. Not in it: monsters, hours and weathers, the glow and the materials of the game. For shapes, places and colours; the light is judged with tools/view.py or in Studio.
+make way for a kitten who stands where one looks; `snow0.7`: so much of the snow has fallen. Not in it: monsters, hours and weathers, the glow and the materials of the game. For shapes, places and colours; the light is judged with tools/view.py or in Studio.
 """
 import argparse, json, math, subprocess, sys, time
 from pathlib import Path

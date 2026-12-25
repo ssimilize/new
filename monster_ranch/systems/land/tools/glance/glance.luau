@@ -22,6 +22,7 @@ local Ground, Things, Drawn, Palette =
 	get("Systems.Land.Things"),
 	get("Systems.Land.Drawn"),
 	get("Systems.Land.Palette")
+local Snow = get("Systems.Land.Snow")
 local Recipes = get("Packages.Craft.Recipes")
 local Hem, Sampler = get("Systems.Land.Hem"), get("Systems.Land.Sampler")
 local function hex(c)
@@ -65,9 +66,15 @@ local function client(name)
 		script = { Parent = {} },
 		Vector3 = Vector3,
 		CFrame = CFrame,
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
 	}
 	local source = fs.readFile("systems/land/src/client/" .. name .. ".luau")
 	source = string.gsub(source, "require%(script%.Parent%.Roof%)", "{ floor = function() return false end }")
+	source = string.gsub(source, "require%(script%.Parent%.Mesh%)", "{}")
 	source = string.gsub(
 		source,
 		'require%(game:GetService%("Players"%)[^\n]+Cover%)',
@@ -87,6 +94,22 @@ local function meadow(eye, her)
 		for _ = 1, 3 do
 			litter:Step(Vector3.new(her.X, Ground.Floor(her.X, her.Z), her.Z), 0, 2)
 		end
+	end
+	return up
+end
+-- The heaps of a snowfall around the eye; she has come from behind it and stands where one looks (her).
+local function heaps(eye, her, fallen, tall)
+	table.clear(up)
+	local snow = client("Snow").new(fake)
+	local r = math.max(1, tall * 0.34)
+	local ax, az = her.X - eye.X, her.Z - eye.Z
+	for i = 0, 90 do
+		local k = math.min(1, i / 60) * 1.5 - 0.5
+		local bow = math.sin(k * 3) * tall
+		local x, z = eye.X + ax * k - az * bow * 0.06, eye.Z + az * k + ax * bow * 0.06
+		snow._deep, snow._busy = fallen, true
+		snow._puffs = math.huge
+		snow:Step(eye, { { x = x, z = z, r = r } }, fallen, 1 / 30)
 	end
 	return up
 end
@@ -261,6 +284,27 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 				lay(tile, (tx + 0.5) * size + 2, (tz + 0.5) * size + 2)
 			end
 		end)
+		-- "snow0.7": so much of it has fallen (shared/Snow), as client/Snow lays it
+		local fallen = tonumber(string.match(line, "snow(%S+)"))
+		if fallen then
+			local size = Snow.SIZE
+			local tall = tonumber(string.match(line, "tall(%S+)")) or 8
+			set(heaps(Vector3.new(n[1], n[3], n[2]), Vector3.new(n[4], n[6], n[5]), fallen, tall))
+			for tx = math.floor((ex - 620) / size), math.floor((ex + 620) / size) do
+				for tz = math.floor((ez - 620) / size), math.floor((ez + 620) / size) do
+					local x, z = (tx + 0.5) * size, (tz + 0.5) * size
+					local near = math.max(math.abs(x - ex), math.abs(z - ez)) < 190 + size / 2
+					local tile = seen(x, z, size * 0.75)
+						and Snow.tile(tx, tz, if near then 4 else 8, function() end)
+					if tile then
+						for i, p in tile.places do
+							tile.places[i] = p - Vector3.new(0, Snow.RISE * (1 - fallen), 0)
+						end
+						lay(tile, x, z)
+					end
+				end
+			end
+		end
 		-- the pictures on the fold: with "sewn" as the fourth word a third of them are done
 		local land = Hem.land()
 		if land and (Hem.near(land, n[1], n[3])) < 700 then

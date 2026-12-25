@@ -27,6 +27,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
 | `shared/Seam` | what mends a border between two open lands: patches of cloth and what was lost while sewing |
 | `shared/Hem`, `shared/Sampler`, `server/Hem`, `client/Hem` | the cloth at which all servers sew, on the first roll of the land that opens next: `Land:Stitch(player, n, why)`, or a finger with stars. On the shelf once a minute |
 | `shared/Golden`, `server/Golden`, `client/Golden` | what the twelve golden kinds of a land do when one touches them: `Land:Touch(key)` (client), topic `Touched` (server), cue `Golden` |
+| `shared/Snow`, `client/Snow`, `Kit/stuffing` | what lies on Plush while it snows there (`frost`): a sheet that comes up through the ground, seams first, ways stay free; heaps around the eye, trodden down where somebody walked. Another land: a line in `Snow.LANDS` and three recipes `<land>/stuffing_1..3` |
 | `shared/Ice`, `client/Frozen` | snow at the banks and cracks, while the water of her sky is frozen |
 | `shared/Express`, `client/Express` | the Sheep Express on the dog, by the clock; `Land:Express(0..4)` is a car of it |
 | `shared/Sizes` | generated: how large every recipe is |
@@ -60,7 +61,7 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section land. Messages: 
     lune run systems/land/tools/census                          things, recipes and triangles of each open land, and what one holds from every place
     python systems/land/tools/glance/glance.py <views.txt> --reach 480 --size 640x360
                                                                  one sheet of up to eight views in a minute, without the queue. A line of the file:
-                                                                 `name x z eye x z look [fov] [grass|her|leanX,Z]`; `+6` = over the ground there. It has no hours and
+                                                                 `name x z eye x z look [fov] [grass|her|leanX,Z|snow0.7 tall8]`; `+6` = over the ground there. It has no hours and
                                                                  weathers: light is judged with view.py or in Studio
     python systems/land/tools/view.py <views.txt> --reach 1300  pictures, one line a view
     python systems/land/tools/place.py --open                   a Studio place that holds only the land

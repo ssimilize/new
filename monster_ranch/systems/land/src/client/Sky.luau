@@ -5,7 +5,7 @@
 		local sky = Sky.new(ctx, hour, weather, front)       hour() -> 0..24, weather(land) -> coat | "clear", front(land) -> { x, z, at } | nil
 	A weather comes with a front (shared/Front, Wall): the light turns when it goes over the eye, not before.
 		sky:Step(dt, camera)      camera: CFrame      sky:Land() -> land     sky:Destroy()
-		sky:Hour() -> 0..24      sky:Ice() -> 0..1, how much the water is frozen      sky:Dark() -> 0..1, do lamps burn
+		sky:Hour() -> 0..24      sky:Ice() -> 0..1, how much the water is frozen      sky:Asked() -> coat | nil      sky:Dark() -> 0..1, do lamps burn
 		sky:Ask(hour?, coat?)  only this, from now on (pictures, films, specs); nothing: by the clock
 ]]
 
@@ -109,6 +109,11 @@ end
 -- What the screen shows, also when somebody has asked for another one.
 function Sky:Hour(): number
 	return self._askHour or self._hour()
+end
+
+-- The weather that somebody has asked for (a picture), or nil.
+function Sky:Asked(): string?
+	return self._askCoat
 end
 
 function Sky:Ask(hour: number?, coat: string?)
