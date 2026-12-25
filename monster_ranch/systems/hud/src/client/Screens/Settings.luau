@@ -222,7 +222,7 @@ return {
 		-- Two moving pictures: one taps the one one likes to look at.
 		local function look(wild: boolean): any
 			local name = if wild then "Wild" else "Calm"
-			local x = if wild then 456 else 384
+			local x = if wild then 424 else 352
 			local function mine(): boolean
 				return Prefs.Motion() == wild
 			end

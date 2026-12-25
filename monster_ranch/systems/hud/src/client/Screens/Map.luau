@@ -40,7 +40,7 @@ return {
 				0.5,
 				0,
 				0.5,
-				if ReplicatedStorage.Systems:FindFirstChild("Hills") then -6 else 12
+				if ReplicatedStorage.Systems:FindFirstChild("Hills") then -14 else 12
 			),
 		})
 		local stop: any

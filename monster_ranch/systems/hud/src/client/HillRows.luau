@@ -2,8 +2,8 @@
 	HillRows: under the quilt, one patch for each Hill of the land that was tapped (at first the one she stands in). No word.
 
 		its face      chalk while she has never met it; in felt once she has helped it or beaten one like it
-		a gold paw    beside the face: she has won against one like it with one monster that stood there alone
-		eight paws    under the face, one for each of her families that did so, in the family's colour; the rest are empty stitches
+		a gold paw    at its ear: she has won against one like it with one monster that stood there alone
+		eight paws    beside the face, in two rows, one for each of her families that did so, in the family's colour; the rest are empty stitches
 		a cloud       in the colour of its weather, while the gong is for it (it is awake, or the next to wake)
 
 	A tap plants a flag with its light before the Hill's door (Hud:Mark) and closes the map.
@@ -18,7 +18,7 @@ local Skies = require(ReplicatedStorage.Content.Skies) :: any
 
 local CENTRE = Vector2.new(0.5, 0.5)
 local GOLD = Color3.fromRGB(255, 200, 60)
-local CELL, HIGH, PAWS = 88, 44, 8
+local CELL, HIGH, PAWS = 106, 44, 8
 local FLAG = 180 -- seconds the light stays on the way
 
 local HillRows = { HIGH = HIGH }
@@ -89,13 +89,13 @@ function HillRows.Build(ctx: any, said: any, wide: number): any
 		for i = 1, PAWS do
 			local line = families[i] and Lines.ById[families[i]]
 			local print =
-				paw(if line then "Paw_" .. line.id else "Empty" .. i, 9, line and line.colour or nil)
-			print.Position = UDim2.fromOffset((CELL - PAWS * 10) / 2 + (i - 1) * 10, HIGH - 11)
+				paw(if line then "Paw_" .. line.id else "Empty" .. i, 12, line and line.colour or nil)
+			print.Position = UDim2.fromOffset(46 + (i - 1) % 4 * 14, 9 + (i - 1) // 4 * 15)
 			table.insert(prints, print)
 		end
 		local gold = #families > 0 and paw("GoldPaw", 14, GOLD) or nil
 		if gold then
-			gold.Position, gold.ZIndex = UDim2.fromOffset(CELL / 2 - 30, 9), 3
+			gold.Position, gold.ZIndex = UDim2.fromOffset(3, 3), 3
 		end
 		local weather = nil
 		for _, sky in if calls() then Skies.List else {} do
@@ -104,7 +104,7 @@ function HillRows.Build(ctx: any, said: any, wide: number): any
 					Name = "Calls",
 					Size = 22,
 					Dye = sky.dye,
-					Position = UDim2.fromOffset(CELL / 2 + 14, 0),
+					Position = UDim2.fromOffset(30, -9),
 					ZIndex = 3,
 				})
 			end
@@ -139,10 +139,10 @@ function HillRows.Build(ctx: any, said: any, wide: number): any
 						Name = "Face",
 						Line = row.line,
 						Form = 4,
-						Size = 32,
+						Size = 38,
 						State = if met then "now" else "chalk",
-						AnchorPoint = Vector2.new(0.5, 0),
-						Position = UDim2.fromScale(0.5, 0),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0, 25, 0.5, 0),
 						ZIndex = 2,
 					}),
 					gold,

@@ -397,8 +397,9 @@ function Hud:Quiet(why: string, on: boolean)
 		return
 	end
 	quiet[why] = if on then true else nil
-	if on and ENDS[why] and ctx.Router:Current() then
-		ctx.Router:Close()
+	if on and ENDS[why] then
+		ctx.Router:Close() -- the page
+		ctx.Router:Close("Hud.Photo") -- it lies beside the pages, for it has no veil
 	end
 	settle()
 	everything() -- in a fight some stand elsewhere

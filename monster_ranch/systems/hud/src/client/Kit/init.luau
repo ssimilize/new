@@ -331,6 +331,8 @@ local function say(props: any): string
 	return if props.Raw then tostring(read(props.Text) or "") else Say.resolve(props.Text)
 end
 
+Kit.Say = say -- the words of { Text, Raw? } in her language
+
 local function inkOf(props: any): any
 	return props.Colour or function()
 		return Kit.Stuff()[read(props.On) or "page"].text

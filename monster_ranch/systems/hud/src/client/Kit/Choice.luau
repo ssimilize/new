@@ -11,6 +11,8 @@
 
 local UserInputService = game:GetService("UserInputService")
 
+local Letters = require(script.Parent.Letters) :: any
+
 local CENTRE = Vector2.new(0.5, 0.5)
 local HIGH = 44
 
@@ -191,10 +193,31 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 
 	function Choice.Pick(props: any): any
 		local value, rows = props.Value, props.Rows
-		local each = ((props.Width or 320) + 6) / #rows
 		local children = {}
+		-- a long word gets more of the row than a short one: { from, wide } of each patch
+		local spans = Live.Map(function()
+			local room = (props.Width or 320) - 6 * (#rows - 1)
+			local want, all = {}, 0
+			for index, row in rows do
+				want[index] = if row.colour
+					then 44
+					else Letters.width(Kit.Say({ Text = row.text, Raw = row.raw }), 12) + 28
+				all += want[index]
+			end
+			local list, from = {}, 0
+			for index in rows do
+				local wide = if all > room
+					then math.floor(want[index] * room / all)
+					else math.floor(want[index] + (room - all) / #rows)
+				list[index] = { from, wide }
+				from += wide + 6
+			end
+			return list
+		end)
 		for index, row in rows do
-			local wide = math.floor(each - 6)
+			local function wide(): number
+				return spans()[index][2]
+			end
 			local function chosen(): boolean
 				return value() == row.id
 			end
@@ -211,7 +234,9 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 					BackgroundTransparency = 1,
 					AnchorPoint = CENTRE,
 					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(wide, 36),
+					Size = function()
+						return UDim2.fromOffset(wide(), 36)
+					end,
 					Children = {
 						function()
 							return Kit.Patch({
@@ -219,7 +244,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 								Sewn = chosen(),
 								Round = 9,
 								Seed = index,
-								Size = UDim2.fromOffset(wide, 36),
+								Size = UDim2.fromOffset(wide(), 36),
 							})
 						end,
 						if row.colour
@@ -247,7 +272,9 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 								On = function()
 									return if chosen() then "main" else "page"
 								end,
-								Most = wide - 18,
+								Most = function()
+									return wide() - 18
+								end,
 								AnchorPoint = CENTRE,
 								Position = UDim2.fromScale(0.5, 0.5),
 								ZIndex = 3,
@@ -256,8 +283,12 @@ return function(Kit: any, Live: any, Make: any, Env: any, Motion: any, place: an
 				})
 				return Make("TextButton", {
 					Name = "Pick_" .. row.id,
-					Position = UDim2.fromOffset((index - 1) * each, 0),
-					Size = UDim2.fromOffset(wide, HIGH),
+					Position = function()
+						return UDim2.fromOffset(spans()[index][1], 0)
+					end,
+					Size = function()
+						return UDim2.fromOffset(wide(), HIGH)
+					end,
 					Text = "",
 					SelectionImageObject = Env.ClothRing,
 					On = on,

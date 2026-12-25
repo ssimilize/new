@@ -226,6 +226,64 @@ local Draw: { [string]: { any } } = {
 		fine(1, "cap", 45, 39, 39, 34, 3.4),
 	},
 	-- a face with its brows drawn together, right before a bump
+	-- a pup that means it, and its boxing glove (it looks to the right)
+	boxer = {
+		{ "union", { { "disc", 0, 18, 19 }, { "cap", -11, 30, -13, 41, 7 }, { "cap", 11, 30, 13, 41, 7 } } },
+		{
+			"union",
+			{
+				{ "disc", 0, -8, 26 },
+				{ "poly", { -24, -16, -27, -44, -5, -30 }, 3 },
+				{ "poly", { 24, -16, 27, -44, 5, -30 }, 3 },
+			},
+		},
+		fine(3, "disc", -5, -4, 5),
+		fine(3, "disc", 14, -4, 5),
+		fine(3, "cap", -13, -17, 0, -11, 3.4),
+		fine(3, "cap", 21, -17, 9, -11, 3.4),
+		fine(3, "cap", 0, 9, 10, 9, 2.6),
+	},
+	glove = {
+		{ "cap", -34, 4, -18, 2, 9, c = 2 },
+		{ "union", { { "disc", 6, 0, 21 }, { "cap", -4, -16, 8, -20, 8 } } },
+		fine(3, "arc", 4, -8, 12, 10, 120, 2.6),
+	},
+	-- times two
+	double = {
+		{ "union", { { "cap", -40, 0, -18, 24, 5.5 }, { "cap", -18, 0, -40, 24, 5.5 } } },
+		{
+			"line",
+			{
+				-0.5,
+				-12.9,
+				1.9,
+				-17.8,
+				5.8,
+				-21.6,
+				10.9,
+				-23.7,
+				16.3,
+				-23.8,
+				21.5,
+				-22.0,
+				25.7,
+				-18.4,
+				28.3,
+				-13.6,
+				29.0,
+				-8.2,
+				27.7,
+				-2.9,
+				24.6,
+				1.6,
+				0,
+				27,
+				31,
+				27,
+			},
+			6.5,
+		},
+	},
 	grim = {
 		{ "union", { { "disc", 0, 6, 38 }, EARS[1], EARS[2] } },
 		fine(3, "line", { -30, -12, -7, -1 }, 4.5),
@@ -1033,22 +1091,39 @@ local Scenes: { [string]: any } = {
 	-- come, let us fight: forehead to forehead
 	fight = {
 		seconds = 1.5,
-		still = 0.62,
+		still = 0.66,
 		layers = {
-			{ draw = "grim", colours = MINT, x = -25, y = 14, size = 0.68 },
-			{ draw = "grim", colours = SUN, x = 25, y = 14, size = 0.68 },
-			{ draw = "burst", colours = FLASH, x = 0, y = -27, size = 0.5 },
+			{ draw = "boxer", colours = MINT, x = -25, y = 9, size = 0.7 },
+			{ draw = "boxer", colours = SUN, x = 25, y = 9, size = 0.7, flip = true },
+			{ draw = "burst", colours = FLASH, x = 0, y = -25, size = 0.5 },
+			{
+				draw = "glove",
+				colours = { rgb(76, 148, 250), rgb(255, 255, 255), INK },
+				x = -9,
+				y = 17,
+				size = 0.42,
+			},
+			{
+				draw = "glove",
+				colours = { rgb(76, 148, 250), rgb(255, 255, 255), INK },
+				x = 9,
+				y = 17,
+				size = 0.42,
+				flip = true,
+			},
 		},
 		move = function(u: number, layer: any)
 			local back = if u < 0.5 then ease(u / 0.5) elseif u < 0.6 then 1 - (u - 0.5) / 0.1 else 0
 			local shake = if u > 0.6 and u < 0.85 then sin(u * 90) * 1.5 * (0.85 - u) / 0.25 else 0
-			layer(1, -back * 6 + shake, 0, 12 - back * 20)
-			layer(2, back * 6 + shake, 0, back * 20 - 12)
+			layer(1, -back * 4 + shake, 0, 6 - back * 12)
+			layer(2, back * 4 + shake, 0, back * 12 - 6)
 			local pop = if u < 0.58
 				then 0
 				elseif u < 0.68 then (u - 0.58) / 0.1 * 1.15
 				else 1.15 - 0.4 * ease((u - 0.68) / 0.3)
 			layer(3, 0, 0, u * 30, pop, u < 0.58 or u > 0.96)
+			layer(4, -back * 16 + shake, 0)
+			layer(5, back * 16 + shake, 0)
 		end,
 	},
 	-- a hand strokes a small head that leans into it
@@ -1131,31 +1206,17 @@ local Scenes: { [string]: any } = {
 		end,
 	},
 	-- it hops, and its echo hops after it, twice
-	twin = {
+	twin = { -- a pup that hops twice, and what that is called
 		seconds = 1.8,
-		still = 0.18,
+		still = 0.7,
 		layers = {
-			{
-				draw = "pup",
-				colours = { rgb(206, 240, 232), rgb(232, 250, 244), rgb(150, 138, 164) },
-				x = 27,
-				y = 11,
-				size = 0.5,
-			},
-			{
-				draw = "pup",
-				colours = { rgb(142, 226, 208), rgb(220, 250, 238), rgb(98, 82, 116) },
-				x = 4,
-				y = 10,
-				size = 0.56,
-			},
-			{ draw = "pup", colours = MINT, x = -22, y = 9, size = 0.64 },
+			{ draw = "pup", colours = MINT, x = -22, y = 4, size = 0.76 },
+			{ draw = "double", colours = PAPER, x = 24, y = 6, size = 0.62 },
 		},
 		move = function(u: number, layer: any)
-			for n = 1, 3 do
-				local from = (3 - n) * 0.2
-				layer(n, 0, -(if u > from and u < from + 0.36 then sin((u - from) / 0.36 * pi) else 0) * 16)
-			end
+			local hop = if u < 0.6 then u / 0.3 % 1 else 0
+			layer(1, 0, -sin(hop * pi) * 13)
+			layer(2, 0, 0, 0, if u > 0.3 and u < 0.5 then 1 + 0.25 * sin((u - 0.3) / 0.2 * pi) else 1)
 		end,
 	},
 	-- from here to over there
