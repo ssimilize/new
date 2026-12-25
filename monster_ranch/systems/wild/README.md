@@ -108,3 +108,16 @@ picture scene calls `h.adapters._step()` after each of them, for `s:Step` too ti
   green in Toon, pink in Plush, with two eyes looking out), hops along with the leaf when it has to go, and asks nobody for a fight. Then the leaf flies off.
 - `Wild:Soon(x, z)`: whoever moves her (a film, a flight) says where she will be; the bodies of the nearest eight kinds there are made first.
 - `Wild:Stats().leaves` says how many still lie under one: zero is what a film of the game should show after a few seconds.
+
+## Whom she is about to meet (client/Nearing)
+- Bus 6 (24 Dec 2026) filmed forty seconds of a sleeping bun, in the fight and in her hands: its body was sewn behind those of a herd.
+- Three times a second `Nearing` says whom she walks towards (when she stands: looks towards), from four seconds of her run away, asleep or
+  awake. `Critters.Foe` makes its four bodies before those of every herd (`core/client/Critters/Meshes`, rank 2); its critter comes first too.
+- It stays with the one it chose: every change throws away what is half made. A bow, or one held right beside her, goes before.
+- `Wild:Meets()` says who it is and whether all four are here. `tests/nearing.spec.luau` measures the seconds.
+
+## Somebody leans on it (server/Notice, `nudge`)
+- A house or a hill that somebody smaller has stood right up against for a second turns its head, then itself, and bends down until one sees the
+  face, also asleep and from behind; then it sleeps on. For kittens and horses the rule of the boo stays (nobody hears a kitten behind it).
+- `Wild:Bulks(x, z, reach)` are the round feet of the large ones: mount lets whoever is smaller slide off them.
+- The dark green "back" that land saw at the foot of the beanstalk was a leaf (client/Tuft) over a body that had not come for fifteen seconds.

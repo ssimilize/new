@@ -9,11 +9,14 @@
 	  Wild:Near(position, reach) -> { row }      the nearest first
 	  Wild:Body(key) -> critter | nil   while it is held (a fight, somebody's hands) whoever holds it moves it; it always gets one then
 	  Wild:At(key) -> CFrame | nil      where its feet stand
+	  Wild:Bulks(x, z, reach) -> { { key, x, z, r } }      the round feet of the houses and hills that stand on the ground here: whoever
+	                                    is smaller slides off them (mount)
 	  Wild:Veil(id, fn(row) -> boolean | nil)      while fn says true this one is not shown here, neither as a body nor as a shape: its
 	                                    row lives on. row = { key, x, y, z, studs, size, act }; nil = over. One that is held keeps its body
 	                                    (Wild:Body), whoever holds it may move that
 	  Wild:Soon(x, z, seconds?)         she will be there in a moment (a film, a flight): the bodies of the herds round this place are
 	                                    made first, the nearest before all others. Ends by itself when she is there, or after 90 s
+	  Wild:Meets() -> key | nil, whole  whom she is about to meet (Nearing); whole = its bodies of all four sizes are here
 	  Wild:Stats() -> { all, bodies, shapes, leaves, aloft, pictures, scarves, ms }      leaves = so many still sleep under
 	                                    a leaf, without a body; aloft = so many hang, float or look out of a pocket (Perch)
 	Cues
@@ -25,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Air = require(ReplicatedStorage.Systems.Land.Air)
+local Sizes = require(ReplicatedStorage.Content.Big)
 local Config = require(ReplicatedStorage.Systems.Wild.Config)
 local Habits = require(ReplicatedStorage.Systems.Wild.Habits)
 local Herd = require(ReplicatedStorage.Systems.Wild.Herd)
@@ -33,6 +37,7 @@ local Blanket = require(script.Blanket)
 local Body = require(script.Body)
 local Bowl = require(script.Bowl)
 local Far = require(script.Far)
+local Nearing = require(script.Nearing)
 local Perch = require(script.Perch)
 local Track = require(script.Track)
 local Tuft = require(script.Tuft)
@@ -45,6 +50,9 @@ local far: any
 local blanket: any
 local tuft: any
 local perch: any
+local nearing: any
+local meets: any -- the row she is about to meet
+local whole = false -- are its four bodies here?
 local soon: any -- { x, z, till }: where she will be in a moment
 local veils: { [string]: (any) -> boolean } = {}
 local rows: { [number]: any } = {}
@@ -60,7 +68,7 @@ local BOWS = 46 -- studs: so far one can be asked to play
 local HELD, BOW = Herd.CODE.held, Herd.CODE.bow
 local BARE = 24 -- pixels: larger than this nobody may see a mere shape; it sits under a leaf until its body is there
 local CLOSE = 150 -- studs: nearer than this neither, however small, nor who gets no body at all because there are too many
-local FOE = 120 -- studs from her: the nearest awake one may be her next fight
+local BULK = 0.38 -- of its height: so wide is a large one where it stands
 local ACTS = Herd.ACTS
 local atan2, max, clamp, exp = math.atan2, math.max, math.clamp, math.exp
 
@@ -120,12 +128,41 @@ function Wild:Near(at: Vector3, reach: number): { any }
 	return found
 end
 
+local bulks: { any } = {}
+function Wild:Bulks(x: number, z: number, reach: number): { any }
+	local n = 0
+	for _, row in list do
+		if row.size >= 2 and row.line and row.act ~= HELD and not row.hidden and not row.veiled then
+			local r = BULK * row.studs
+			local far = reach + r
+			if
+				(row.x - x) ^ 2 + (row.z - z) ^ 2 < far * far
+				and not row.aloft
+				and not (row.size == 3 and perch:Under(row))
+			then
+				n += 1
+				local one = bulks[n] or {}
+				bulks[n] = one
+				one.key, one.x, one.z, one.r = row.key, row.x, row.z, r
+			end
+		end
+	end
+	for i = #bulks, n + 1, -1 do
+		bulks[i] = nil
+	end
+	return bulks -- the same table every time: read it at once
+end
+
 function Wild:Veil(id: string, fn: ((any) -> boolean)?)
 	veils[id] = fn :: any
 end
 
 function Wild:Soon(x: number, z: number, seconds: number?)
 	soon = { x = x, z = z, till = ctx:Now() + (seconds or 90) }
+end
+
+function Wild:Meets(): (string?, boolean)
+	return meets and meets.key, whole
 end
 
 function Wild:Stats(): any
@@ -162,6 +199,9 @@ local function drop(row)
 		ctx.Cue:Publish("Rested", { key = row.key })
 	end
 	rows[row.id], asked[row.id] = nil, nil
+	if row == meets then
+		meets, whole = nil, false
+	end
 	local i = table.find(list, row)
 	if i then
 		list[i] = list[#list]
@@ -428,7 +468,7 @@ local function rank()
 		local body = row.body
 		row.due = i <= most and row.pixels > Config.TINY
 		if body then
-			if i > most + 4 or row.pixels < Config.TINY * 0.7 then
+			if row ~= meets and (i > most + 4 or row.pixels < Config.TINY * 0.7) then
 				body:Destroy()
 				row.body = nil
 				bodies -= 1
@@ -442,6 +482,10 @@ local function rank()
 		then
 			table.insert(wanted, row)
 		end
+	end
+	-- Whom she meets is the first to get a critter, however small it still is in the picture, or hidden behind her.
+	if meets and meets.line and not meets.body and rows[meets.id] == meets and wanted[1] ~= meets then
+		table.insert(wanted, 1, meets)
 	end
 end
 
@@ -498,12 +542,13 @@ local function bows(row)
 	end
 end
 
--- The one she may fight next: its bodies come right after her own, so that no egg steps into the ring.
-local foeKey: any = nil
+-- The one she may fight next: its bodies come right after her own, before those of every herd, so that no egg steps into the ring.
+-- Whom she walks or looks towards, asleep or awake (Nearing), from four seconds of her run away.
 local function foe()
-	local Ring = ctx:Get("Ring")
+	local Ring, Mount = ctx:Get("Ring"), ctx:Get("Mount")
 	if Ring and Ring.Fight and Ring:Fight() ~= nil then
-		foeKey = nil
+		nearing:Forget()
+		meets, whole = nil, false
 		return -- the ring has its own rival ready
 	end
 	local camera = Workspace.CurrentCamera
@@ -513,21 +558,19 @@ local function foe()
 	if not from then
 		return
 	end
-	local best, near = nil, FOE ^ 2
-	for _, row in list do
-		local act = ACTS[row.act]
-		local d = (row.x - from.X) ^ 2 + (row.z - from.Z) ^ 2
-		if row.key == foeKey then
-			d *= 0.6 -- not to and fro between two who are equally near
-		end
-		if row.line and d < near and not row.hidden and act and act.act ~= "sleep" then
-			best, near = row, d
-		end
-	end
-	foeKey = best and best.key
-	if best then
-		ctx.Critters.Foe(best.line, best.stuff, best.size + 1)
+	local eye = if camera then camera.CFrame.LookVector else Vector3.zAxis
+	local size = if Mount and Mount.Size then Mount:Size() else 1
+	meets = nearing:Pick(list, {
+		x = from.X,
+		z = from.Z,
+		run = Sizes.SIZES[size + 1].speed,
+		eyeX = eye.X,
+		eyeZ = eye.Z,
+	}, ctx:Now())
+	if meets then
+		whole = ctx.Critters.Foe(meets.line, meets.stuff, meets.size + 1)
 	else
+		whole = false
 		ctx.Critters.Foe(nil)
 	end
 end
@@ -653,6 +696,7 @@ function Wild.Init(context)
 	table.clear(veils)
 	blanket = Blanket.start(ctx)
 	tuft, soon = Tuft.new(ctx), nil
+	nearing, meets, whole = Nearing.new(), nil, false
 	perch = Perch.new(ctx, Land)
 	for _, land in Lands.List do
 		local mound = Lands.open(land.id) and Perches.mound(land.id)

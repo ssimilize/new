@@ -33,15 +33,27 @@ local LEAF = {
 	moon = Color3.fromRGB(186, 164, 255),
 }
 
+local function at(one: any, place: CFrame, scale: number)
+	scale = math.max(scale, 0.02)
+	one.thing:At(place, scale)
+	one.eyes:At(place, scale)
+end
+
+local function gone(one: any)
+	one.thing:Destroy()
+	one.eyes:Destroy()
+end
+
 function Tuft.new(ctx: any): any
 	local self = setmetatable({ ctx = ctx, on = {} :: { [any]: boolean }, flying = {} :: { any } }, Tuft)
 	ctx.World.Kit:Expect("wild/leaf", 600)
+	ctx.World.Kit:Expect("wild/peep", 600)
 	ctx.Bin:Add(function()
 		for row in self.on do
 			self:Hide(row)
 		end
 		for _, one in self.flying do
-			one.thing:Destroy()
+			gone(one)
 		end
 		table.clear(self.flying)
 	end)
@@ -56,6 +68,7 @@ function Tuft:Show(row, x: number, y: number, z: number, r: number, speed: numbe
 				shadow = row.studs > 5,
 				colour = LEAF[row.stuff] or LEAF.ink,
 			}),
+			eyes = Thing.new(self.ctx.World.Kit, "wild/peep", Workspace),
 			from = now,
 			turn = ((row.id * 0.618) % 1 - 0.5) * 0.9, -- no two lie the same way, but the eyes look where it goes
 		}
@@ -74,7 +87,7 @@ function Tuft:Show(row, x: number, y: number, z: number, r: number, speed: numbe
 		* CFrame.Angles(0, r + pi + one.turn, 0) -- the eyes are at its tip
 		* CFrame.Angles(0.025 * breath, 0, 0.02 * sin(now * 0.9 + row.id))
 	one.scale = s * k * (2 - k)
-	one.thing:At(one.place, math.max(one.scale, 0.02))
+	at(one, one.place, one.scale)
 end
 
 function Tuft:Lift(row, now: number)
@@ -94,7 +107,7 @@ function Tuft:Hide(row)
 	local one = row.tuft
 	if one then
 		row.tuft, self.on[row] = nil, nil
-		one.thing:Destroy()
+		gone(one)
 	end
 end
 
@@ -103,15 +116,16 @@ function Tuft:Step(now: number)
 		local one = self.flying[i]
 		local k = (now - one.off) / FLIES
 		if k >= 1 then
-			one.thing:Destroy()
+			gone(one)
 			table.remove(self.flying, i)
 		else
 			local s = one.scale
-			one.thing:At(
+			at(
+				one,
 				one.place
 					* CFrame.new(0.5 * s * sin(k * 5), s * (1.5 * k - 0.5 * k * k), -1.1 * s * k)
 					* CFrame.Angles(-k * 2.6, k * 1.4, 0.6 * sin(k * 7)),
-				math.max(s * (1 - k * k), 0.02)
+				s * (1 - k * k)
 			)
 		end
 	end

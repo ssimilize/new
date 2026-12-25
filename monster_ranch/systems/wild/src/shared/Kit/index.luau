@@ -4,7 +4,8 @@
 	  wild/blanket    cloud wool over a body, a cord tied round it
 	  wild/foot       one of the feet that look out: nearly white, it takes the colour of its family. The sole is +z, the heel stands on the origin
 	  wild/knot       a knot of the cord, front +z
-  wild/leaf       a leaf over somebody who sleeps, 1 = as tall as whoever lies there. Nearly white: it takes the green of its land
+	  wild/leaf       a leaf over somebody who sleeps, 1 = as tall as whoever lies there. Nearly white: it takes the green of its land
+	  wild/peep       the two eyes that look out of that leaf, in the same place
 ]]
 
 local Lump = require(script.Parent.Parent.Lump)
@@ -60,29 +61,35 @@ return {
 			{ x + 0.07, y + 0.24, z - 0.17 },
 			{ x + 0.05, y + 0.36, z - 0.11 },
 		}, 0.034, { sides = 6, smooth = 2, soft = 180, colour = 0xC8D6A8 }))
-		-- Two holes, and somebody looks out of them. The whole thing takes the colour of its land, so an eye is dark with a light spot.
-		for side = -1, 1, 2 do
-			local ex, ey, ez = leaf(side * 0.52, 0.7)
-			whole:Add(
-				Shape.ball(Vector3.new(0.21, 0.25, 0.12), 2):Paint(0xFFFFFF):Soft(180),
-				ex,
-				ey + 0.05,
-				ez
-			)
-			whole:Add(
-				Shape.ball(Vector3.new(0.15, 0.19, 0.1), 2):Paint(0x1E1830):Soft(180),
-				ex,
-				ey + 0.05,
-				ez + 0.035
-			)
-			whole:Add(
-				Shape.ball(Vector3.new(0.05, 0.06, 0.03), 1):Paint(0xFFFFFF),
-				ex - 0.03,
-				ey + 0.1,
-				ez + 0.085
-			)
-		end
 		return { make.Craft.piece(whole, "SmoothPlastic") }
+	end,
+
+	-- Two holes in it, and somebody looks out of them. A piece of its own, for the leaf takes the colour of its land and white has to stay white.
+	["wild/peep"] = function(make)
+		local Shape = make.Shape
+		local eyes
+		for side = -1, 1, 2 do
+			local x, y, z = leaf(side * 0.5, 0.66)
+			local function ball(
+				size: Vector3,
+				fine: number,
+				colour: number,
+				dx: number,
+				dy: number,
+				dz: number
+			)
+				local one = Shape.ball(size, fine):Paint(colour):Soft(180)
+				if eyes then
+					eyes:Add(one, x + dx, y + dy, z + dz)
+				else
+					eyes = one:Move(x + dx, y + dy, z + dz)
+				end
+			end
+			ball(Vector3.new(0.25, 0.3, 0.14), 2, 0xFFFFFF, 0, 0.03, 0)
+			ball(Vector3.new(0.17, 0.22, 0.1), 2, 0x1E1830, -side * 0.015, 0.027, 0.05)
+			ball(Vector3.new(0.065, 0.075, 0.03), 1, 0xFFFFFF, -0.035, 0.08, 0.1)
+		end
+		return { make.Craft.piece(eyes, "SmoothPlastic") }
 	end,
 
 	["wild/blanket"] = function(make)

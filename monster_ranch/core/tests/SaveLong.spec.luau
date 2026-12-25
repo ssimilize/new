@@ -3,8 +3,6 @@
 	open world started with it, left and compared. Sizes and findings: previews/reports/saves.md.
 
 	SAVE_SIZES=1   prints the table of sizes
-	SAVE_FAULTS=1  the known faults run as plain cases and fail with what is wrong today. Without it such a case passes as long as the
-	               fault is there, and fails once it is mended: then make it an `it`.
 ]]
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
@@ -14,21 +12,6 @@ return function(t)
 	local serde = require("@lune/serde")
 	local USER = 987654321
 	local DAY = 86400
-
-	-- `says` = how it fails today, so that a broken spec is not taken for the fault.
-	local function known(name: string, says: string, fn: () -> ())
-		it(name, function()
-			if process.env.SAVE_FAULTS then
-				return fn()
-			end
-			local ok, why = pcall(fn)
-			if ok then
-				error("this fault is mended: make it a plain case")
-			elseif not string.find(tostring(why), says, 1, true) then
-				error(why, 0)
-			end
-		end)
-	end
 
 	-- What the store of Roblox refuses or gives back as something else: text of the first such place, or nil.
 	local function breaks(value: any, path: string, seen: { [any]: boolean }?): string?
@@ -531,7 +514,21 @@ return function(t)
 			local new, why = Friends:Move(a, id, b)
 			expect(new).toBe(nil)
 			expect(why).toBe("store")
-			h:Advance(5)
+			-- That server is gone. In the store the friend lies in the open row of her save; a new server gives it back to her.
+			local adapters = t.MockAdapters.new({ startTime = h.adapters.Clock.Now() + DAY })
+			adapters.store = store
+			local later = t.TestKernel.new({ systems = { "big", "friends" }, adapters = adapters })
+			local a2, b2 = later:Join(USER), later:Join(USER + 1)
+			later:Advance(100)
+			local function has(player): number
+				local n = 0
+				for _, one in later:Section(player, "Friends").monsters do
+					n += if one.line == "budling" then 1 else 0
+				end
+				return n
+			end
+			expect(has(a2)).toBe(1)
+			expect(has(b2)).toBe(0)
 			expect(count()).toBe(1)
 		end)
 	end)

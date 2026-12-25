@@ -11,6 +11,7 @@
 	    scatter  small ones run from what is much bigger, stop, and look back      gap 2 and more
 	    baby     but some take you for their mother and trot after you             gap 2 and more
 	    bend     looks down at you, lies down so that you can see its face         gap -1 and less
+	    nudge    somebody smaller has leant on it for a second: head round, there is a face; it sleeps or chews on afterwards     houses, hills
 	    creep    walks up behind you, hides its face when you turn round           Boolet
 	    bow      chest down, rump up: play with me                   after all kind ones; that is how a fight begins
 	    follow   it was asked for (hiccups, lost babies ...): stays behind you
@@ -28,6 +29,7 @@ local Notice = {}
 
 local MOST = 3 -- of one herd
 local CALM, GALLOP = 9, 26 -- studs a second, of the player's own size (see pace)
+local NUDGE, AGAIN = 0.9, 14 -- seconds somebody leans on a large one until it looks round; so long it then lets it be
 local AS = { 0.4, 1, 0.75, 0.8 } -- what is quick for a horse is quicker for a kitten
 
 local Life: any
@@ -55,6 +57,28 @@ local function begin(m, kind: string, p, now: number, seconds: number, more: any
 	m.notice = notice
 end
 Notice.Begin = begin
+
+-- Is she right up against one that is larger than she, and has been for a moment? It may sleep, chew or stand with its back to her: nobody
+-- walks against a green wall and does not learn that it is a monster (land, 24 Dec 2026).
+local function nudged(m, p, now: number): boolean
+	if m.size < 2 or p.size >= m.size or m.herd.still or m.perch then
+		return false
+	end
+	if away(m, p) > 0.45 * m.studs + 0.3 * p.studs + 1 then
+		if m.leans and m.leans.user == p.user then
+			m.leans = nil
+		end
+		return false
+	elseif not m.leans or m.leans.user ~= p.user then
+		m.leans = { user = p.user, since = now }
+	end
+	if now - m.leans.since < NUDGE or now < (m.felt or 0) then
+		return false
+	end
+	m.felt = now + AGAIN
+	begin(m, "nudge", p, now, 7, { slept = m.herd.asleep })
+	return true
+end
 
 -- Does the herd's member care about this player now?
 local function meet(life, h, m, p, now: number): boolean
@@ -173,7 +197,7 @@ function Notice.Herd(life, h, players, now: number)
 				and not m.notice
 				and not (m.only and m.only ~= p.user)
 			then
-				if meet(life, h, m, p, now) then
+				if nudged(m, p, now) or meet(life, h, m, p, now) then
 					busy += 1
 				end
 			end
@@ -346,6 +370,18 @@ function steps.bend(life, m, n, p, now, dt)
 			if since < 3 then "tilt" elseif m.size >= 2 then "lie" elseif since < 6 then "look" else "boop"
 		)
 	end
+	return true
+end
+
+function steps.nudge(life, m, n, p, now, dt)
+	local far, since = away(m, p), now - n.at
+	if now > n.till or far > 2 * m.studs + 10 then
+		return if n.slept or far > 2 * m.studs + 8 then bore(m, p, now, 20) else ask(life, m, p, now)
+	end
+	m.v = 0
+	local there = Life.Turn(m, Life.To(m.x, m.z, p.x, p.z), dt)
+	-- The head first, the rest of it follows; then down to her, so that she sees the face.
+	Life.Say(m, if since < 0.7 then "peek" elseif not there or since < 3 then "tilt" else "lie")
 	return true
 end
 

@@ -183,6 +183,7 @@ return function(t)
 			p = w.h:Rejoin(p, Config.BOWL.away + 60) or p
 			at[p] = { x = 0, z = 40, r = 0, land = "toon" }
 			w.h:Advance(5)
+			at[p].x = 4 -- a step of her own: before that whoever sits there waits (server/Bowl)
 			w.h:Advance(Config.BOWL.moment + 5)
 			return p
 		end

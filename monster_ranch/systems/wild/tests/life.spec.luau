@@ -408,6 +408,61 @@ return function(t)
 		end)
 	end)
 
+	describe("a large one somebody leans on", function()
+		local function front(m, p)
+			local dx, dz = p.x - m.x, p.z - m.z
+			return (-math.sin(m.r) * dx - math.cos(m.r) * dz) / math.sqrt(dx * dx + dz * dz)
+		end
+
+		-- hour 2: it sleeps; hour 12: it grazes. A kitten behind its back, where nobody hears her.
+		local function lean(hour, x)
+			local w = world()
+			w.hour = hour
+			local m = w.herd("budling", { 0, 0, 1 }).list[1]
+			local p = w.player(0, 300, 300)
+			w.live(2)
+			m.r, m.v, m.tx, m.face = 0, 0, nil, nil
+			p.x, p.z = m.x, m.z + x -- it looks to -z
+			return w, m, p
+		end
+
+		it("looks round after a second, asleep or awake, and shows its face", function()
+			for _, hour in { 2, 12 } do
+				local w, m, p = lean(hour, 11)
+				local slept = name(m) == "sleep"
+				expect(slept).toBe(hour == 2)
+				w.live(0.6)
+				expect(m.notice).toBe(nil)
+				w.live(4)
+				expect(m.notice ~= nil and m.notice.kind == "nudge").toBe(true)
+				expect(front(m, p) > 0.9).toBe(true)
+				expect(name(m)).toBe("lie")
+				if slept then -- and sleeps on, without asking anybody for a fight
+					p.z += 80
+					w.live(14)
+					expect(m.notice).toBe(nil)
+					expect(name(m) == "sleep" or name(m) == "lie" or name(m) == "stand").toBe(true)
+				end
+			end
+		end)
+
+		it("but not for who only passes by, nor for one as large as itself", function()
+			local w, m, p = lean(2, 30)
+			w.live(3)
+			expect(m.notice).toBe(nil)
+			for _ = 1, 6 do -- half a second at its flank, half a second away
+				p.z = m.z + 11
+				w.live(0.5)
+				p.z = m.z + 40
+				w.live(0.5)
+			end
+			expect(m.notice).toBe(nil)
+			p.z, p.size, p.studs = m.z + 11, 2, 26
+			w.live(3)
+			expect(m.notice).toBe(nil)
+		end)
+	end)
+
 	describe("cost", function()
 		-- The budget says under 1 ms a frame of 1/60 s for 600. Here on Lune, without native code, all of them awake.
 		it("moves six hundred in well under its budget", function()
