@@ -9,7 +9,8 @@
 	  Bloom    the hearts of a land: ten beds of flowers on the dog
 	  Print    the footprint in the lake
 	  Treads   the others: Pond (Jelly), Pool (Plush), Tub (Foil), Puddle (Clay). Giant = whoever they belong to
-	  Spark    the light on her shoulder: it flies ahead a little when nothing happens (where to: shared/Pull)
+	  Spark    the light on her shoulder: it flies ahead a little when nothing happens
+	  Guide    where to (shared/Pull, shared/Lead), and what it does when she has followed: it stands there, shows, and thanks her
 	  Lambs    the same for Fluff: twelve sheep as small as snowflakes
 	  Lion     the same for Painted: a lion who is still a pencil drawing      Gust = the whole land feels it
 	  Seam     the same for Plush: a cat, her ball and a hole that has to be sewn    Bits = ropes, things by name
@@ -29,8 +30,10 @@
 	  Story:Hour() -> 0..24 | nil               the first evening's own time of day, on this screen; nil = the clock of the world
 	  Story:Opening() -> boolean                the film waits under the cover of the start
 	  Story:Film() -> phase, seconds | nil      the first minute is running, and since when it is in this phase
+	  Story:Lead(x, z, y?) -> boolean           the light on her shoulder flies ahead to there, once; false = it is busy
 	  Story:Skip()                              puts the film away, as a finger on "I know this" does; test scenes begin after it
 	  Story:Reel() -> Minute | nil              the film itself, for specs that look at its pictures
+	  Story:Guide() -> Guide                    whoever leads the light on her shoulder, for specs
 	  Story:Mill() -> mill                      the mill and the washing of Toon (Minute/Mill): their size is mine alone
 	Cues   Minute (phase | false)
 ]]
@@ -38,18 +41,15 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Calendar = require(ReplicatedStorage.Content.Calendar)
-local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
-local Pull = require(ReplicatedStorage.Systems.Story.Pull)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Mill = require(script.Minute.Mill)
 local Bay = require(script.Bay)
 local Bloom = require(script.Bloom)
-local Call = require(script.Call)
 local Eye = require(script.Eye)
+local Guide = require(script.Guide)
 local Lambs = require(script.Lambs)
 local Lion = require(script.Lion)
 local Minute = require(script.Minute)
@@ -90,7 +90,7 @@ local Story = {
 local ctx: any
 local folder: any
 local blooms: { [string]: any } = {}
-local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, lambs: any, lion: any, seam: any, bay: any
+local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, guide: any, lambs: any, lion: any, seam: any, bay: any
 local built = false -- all that stands in the lands is there
 local photo = false -- one was taken since she came
 local treads: { [string]: any } = {} -- [land] = the footprint one has to do something at
@@ -177,6 +177,10 @@ function Story:Reel(): any
 	return minute
 end
 
+function Story:Guide(): any
+	return guide
+end
+
 function Story:Mill(): any
 	return mill
 end
@@ -218,6 +222,10 @@ local function broke(why: any)
 	end
 	handing = 0
 	seen("mama")
+end
+
+function Story:Lead(x: number, z: number, y: number?): boolean
+	return guide ~= nil and guide:Lead(x, z, y)
 end
 
 function Story:Skip()
@@ -303,8 +311,8 @@ end
 -- What a finger of light shows (Hud:Finger): one thing at a time, and it hides itself while anything moves. "drag" = how to
 -- steer, "size" = a silhouette, "light" = the light that whirls nearest.
 local shows, takeBack = nil :: string?, nil :: (() -> ())?
-local function point(kind: string?, size: number?)
-	local what = if kind then kind .. (size or "") else nil
+local function point(kind: string?, size: any?, name: string?)
+	local what = if kind then kind .. (name or size or "") else nil
 	if what == shows then
 		return
 	end
@@ -318,7 +326,7 @@ local function point(kind: string?, size: number?)
 		return
 	elseif kind == "drag" then
 		takeBack = Hud:Finger("drag")
-	elseif kind == "size" then
+	elseif kind == "size" or kind == "spot" then
 		takeBack = Hud:Finger("tap", size)
 	else
 		takeBack = Hud:Finger("tap", function()
@@ -329,243 +337,6 @@ local function point(kind: string?, size: number?)
 			local seen = at and Workspace.CurrentCamera:WorldToScreenPoint(at)
 			return if seen and seen.Z > 0 then Vector2.new(seen.X, seen.Y) else nil
 		end)
-	end
-end
-
-local stood, led = 0, 0 -- seconds she has stood still; since the light last flew ahead
-local met: { [string]: boolean } = {} -- what waits at her ranch and what she has already come home to in this visit
--- So often the light has flown there: it asks, it does not nag. After LEAD.forget seconds it may ask again.
-local shown: { [string]: number } = { home = 0, came = 0, cloud = 0, cap = 0 }
-local forgets = 0
-local capped: string? = nil -- the cap these are counted for
-local tall = 0 -- seconds she has been a hill
-local known, quiet = 0, 0 -- how many things she knows (Pull.known), and seconds since that number has changed
--- Of today: the guests and new families the light has flown to, and with how many hearts the day began (SIM.md: one of them a day, the
--- next one after a heart).
--- cords = the lands whose cord it has shown her.
-local today: { day: number, company: { [string]: boolean }, hearts: number, cords: { [string]: boolean } } =
-	{ day = -1, company = {}, hearts = 0, cords = {} }
-
--- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
-local function wool(at: Vector3): any
-	local Clouds = ctx:Get("Clouds")
-	if tall <= 0 or not Clouds or shown.cloud >= Config.LEAD.most or Clouds:Near() or Clouds:Held() then
-		return nil
-	end
-	local best, least = nil, Config.LEAD.wool
-	for id in ctx.Store:Get("global.Clouds.clouds") or {} do
-		local spot = Clouds:Where(id)
-		local far = if spot then math.sqrt((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2) else math.huge
-		if spot and far < least then
-			best, least = { x = spot.X, y = spot.Y, z = spot.Z }, far
-		end
-	end
-	return best
-end
-
--- The nearest cord she may pull today and has not been shown today (Hills.Cords): with ten hearts of her own, or because all who are
--- here just now have the ten between them.
-local function tassel(at: Vector3, day: number): any
-	local best, least = nil, math.huge
-	for land, bloom in blooms do
-		local down = bloom.cord >= 1 or ctx.Store:Get("global.Hills.reach." .. land) == true
-		local top = down and not today.cords[land] and bloom:Top()
-		local far = top and (top.X - at.X) ^ 2 + (top.Z - at.Z) ^ 2
-		if far and far < least and ctx.Store:Get("profile.Hills.pulls." .. land) ~= day then
-			best, least = { x = top.X, z = top.Z }, far
-		end
-	end
-	return best
-end
-
--- The state shared/Pull asks for, as this player's own machine knows it.
-local function where(at: Vector3): any
-	local Store = ctx.Store
-	local Hills = ctx:Get("Hills")
-	local old = Hills and Hills:Where()
-	-- Her ranch, wherever he has carried it.
-	local Home = ctx:Get("Home")
-	local spot = Home and Home:Where()
-	local home = spot and { x = spot.X, z = spot.Z }
-	if not home then
-		local id = Store:Get("session.Home.site")
-		for _, site in Lands.SITES do
-			if site.id == id then
-				home = site
-			end
-		end
-	end
-	local waits: any, there = false, home and (at.X - home.x) ^ 2 + (at.Z - home.z) ^ 2 < Config.LEAD.home ^ 2
-	for name in
-		Pull.waits({
-			eggs = Store:Get("profile.Nests.eggs"),
-			morning = Store:Get("session.Work.morning"),
-			guests = Store:Get("profile.Home.guests"),
-			sack = Store:Get("profile.Folk.sack"),
-		}, ctx:Now())
-	do
-		if there then
-			met[name] = true
-		elseif not met[name] and waits ~= true then -- a guest with a present is company, everything else is hers
-			waits = if string.sub(name, 1, 5) == "gift " then name else true
-		end
-	end
-	local cap = Store:Get("profile.Caps.up")
-	if cap and cap.id ~= capped then
-		capped, shown.cap = cap.id, 0
-	end
-	local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
-	local came, day, hearts = {}, Calendar.day(ctx:Now()), 0
-	for land in Config.BEDS do
-		hearts += Story:Hearts(land)
-	end
-	if day ~= today.day then
-		today = { day = day, company = {}, hearts = hearts, cords = {} }
-	end
-	if shown.came < Config.LEAD.most then
-		for _, row in Calendar.came(day) do
-			table.insert(came, row.land)
-		end
-	end
-	local state: any = {
-		cloud = wool(at),
-		cap = cap and shown.cap < Config.LEAD.most and cap or nil,
-		caps = Store:Get("profile.Caps"),
-		body = Big
-			and Mount
-			and Pull.borrowed(Store:Get("session.Big.loans"), Big:Free(), Mount:Size(), ctx:Now()),
-		hands = Store:Get("session.Story.hands"),
-		sewn = save(".sewn") or {},
-		need = Story:Needed(Lands.at(at.X, at.Z) or "toon"),
-		friends = Store:Get("profile.Hills.friends"),
-		shown = shown,
-		lamps = {
-			lit = Store:Get("session.Home.lights") or 0,
-			giant = Store:Get("profile.Home.giant.at") or 0,
-		},
-		wild = ctx:Get("Wild") and ctx:Get("Wild"):Near(at, Config.LEAD.wild) or {},
-		book = Store:Get("profile.Friends.book"),
-		waits = waits and shown.home < Config.LEAD.most,
-		came = came,
-		company = today.company,
-		got = hearts - today.hearts,
-		shows = Pull.shows(
-			Store:Get("global.Hills.wonder"),
-			Store:Get("profile.Hills.wonders"),
-			Store:Get("global.Dusk.now"),
-			Store:Get("profile.Dusk.met")
-		),
-		seen = save(".seen") or {},
-		hearts = Story:Hearts("toon"),
-		step = Story:Land("toon").step,
-		print = save(".prints.toon") == true,
-		at = { x = at.X, z = at.Z },
-		open = Store:Get("global.Tasks.open"),
-		paid = Store:Get("profile.Tasks.done"),
-		ponds = Store:Get("profile.Tasks.ponds"),
-		day = math.floor(ctx:Now() / Lands.DAY),
-		site = home,
-		hill = old and { x = old.X, z = old.Z },
-		cord = tassel(at, day),
-		first = Store:Get("session.Story.first"),
-		sun = Firsts.sun(ctx:Now()),
-	}
-	local n = Pull.known(state)
-	if n ~= known then
-		known, quiet = n, 0
-		for id in shown do -- what called her yesterday may call again
-			if string.sub(id, 1, 4) == "new " then
-				shown[id] = nil
-			end
-		end
-	end
-	state.quiet = quiet
-	return Pull.where(state)
-end
-
--- The cap for today, the hem or a blanket for this week. Hud takes one of each kind; the one for now is the light itself.
-local pins: { [string]: any } = {}
-local function mark()
-	local Hud, at = ctx:Get("Hud"), feet()
-	if not Hud or not at then
-		return
-	end
-	local Store = ctx.Store
-	local want = if minute
-		then {}
-		else Pull.marks({
-			seen = save(".seen") or {},
-			at = { x = at.X, z = at.Z },
-			cap = Store:Get("profile.Caps.up"),
-			blankets = Store:Get("session.Wild.blankets"),
-		})
-	for _, when in { "today", "week" } do
-		local old, new = pins[when], want[when]
-		local far = old and new and (old.x - new.x) ^ 2 + (old.z - new.z) ^ 2 or 0
-		if old and (not new or old.icon ~= new.icon or far > 60 ^ 2) then
-			old.gone()
-			pins[when], old = nil, nil
-		end
-		if new and not old then
-			new.gone =
-				Hud:Mark("story." .. when, { icon = new.icon, x = new.x, z = new.z, order = 5, when = when })
-			pins[when] = new
-		end
-	end
-end
-
--- She stands about, or nothing has come of anything for a while: the light on her shoulder gets up and looks ahead.
-local function lead(dt: number, free: boolean, row: any, at: Vector3?)
-	local Mount = ctx:Get("Mount")
-	local calm = free and at ~= nil and not ctx.Store:Get("session.Tasks.now") and not ctx.Router:Current()
-	if not calm then
-		stood, led = 0, math.min(led, Config.LEAD.again / 2)
-		return
-	end
-	-- A borrowed minute as a hill is short: then it does not wait until she stands about.
-	local was = tall
-	tall = if Mount and Mount:Size() == 3 then tall + dt else 0
-	if was < Config.LEAD.tall and tall >= Config.LEAD.tall and shown.cloud == 0 then
-		stood, led = Config.LEAD.stands, Config.LEAD.again
-	end
-	local still = Mount and Mount.Seen and (Mount:Seen(ctx.Player.UserId) or {}).speed or 0
-	stood = if still < 3 or tall > 0 and led >= Config.LEAD.again and shown.cloud == 0 then stood + dt else 0
-	led += dt
-	forgets += dt
-	if forgets > Config.LEAD.forget then
-		forgets = 0
-		for id in shown do
-			-- What she has never done and has been shown so often she does not want just now: it calls again when something was new.
-			if string.sub(id, 1, 4) ~= "new " then
-				shown[id] = 0
-			end
-		end
-	end
-	if
-		led < Config.LEAD.again
-		or stood < Config.LEAD.stands and idle < math.max(row and row.help or 60, 8)
-	then
-		return
-	end
-	local next = where(at :: Vector3)
-	if next and (next.x - (at :: Vector3).X) ^ 2 + (next.z - (at :: Vector3).Z) ^ 2 > 30 ^ 2 then
-		if spark:Lead(next.x, next.z, next.y) then
-			local what = if next.what then next.id .. " " .. next.what else next.id
-			led = 0
-			shown[what] = (shown[what] or 0) + 1
-			if next.whom then
-				today.company[next.whom] = true
-			end
-			if next.id == "cord" then
-				today.cords[Lands.at(next.x, next.z) or ""] = true
-			end
-			if next.what then -- she has never done it: it calls her itself
-				Call.from(ctx, next, at :: Vector3)
-			end
-			ctx.Cue:Publish("Lead", next)
-		end
-	else
-		led = Config.LEAD.again - 4 -- she stands before it, or there is nothing: ask again soon
 	end
 end
 
@@ -589,16 +360,6 @@ local function sentence(dt: number, free: boolean, at: Vector3?)
 	end
 end
 
--- "Now" (NUMBERS.md 21.5) is the light on her shoulder. It flies only when she stands about; the hud shows the same place at
--- the edge of the screen as long as she cannot see it.
-local function goal(at: Vector3?)
-	local Hud = ctx:Get("Hud")
-	if Hud and Hud.Goal then
-		local told = not minute or minute.told
-		Hud:Goal(if at and told and not eye then where(at) else nil)
-	end
-end
-
 local function pull(dt: number)
 	local step = Story:Step()
 	if step ~= now then
@@ -616,7 +377,7 @@ local function pull(dt: number)
 		local kind = minute:Hint()
 		point(kind, if kind == "size" then 0 else nil)
 	else
-		point(nil)
+		point(guide:Finger())
 		if step == "horse" and free and idle > row.help then
 			grow = 1 -- a finger on her second body: the hud says when, and for how long
 		end
@@ -644,8 +405,7 @@ local function pull(dt: number)
 		end
 	end
 	sentence(dt, free and not eye, at)
-	quiet += dt
-	lead(dt, free and not eye and not pour, row, at)
+	guide:Step(dt, free and not eye and not pour, row, at, tall, idle)
 	spark:Step(dt, at, tall)
 end
 
@@ -769,11 +529,12 @@ function Story.Start()
 	end
 	trail, hop = Trail.new(ctx, folder), Hop.new(ctx, folder)
 	spark = Spark.new(ctx, shelf("Spark"))
+	guide = Guide.new(ctx, Story, spark, { Feet = feet, Blooms = blooms, Save = save })
 	ctx:OnStep(step, { name = "Story" })
 	ctx:OnStep(function() -- what is where asks half the save: once a second, in a frame that has time for it
 		if built then
-			mark()
-			goal((feet()))
+			guide:Mark(minute ~= nil)
+			guide:Second(not minute or minute.told == true, eye ~= nil)
 		end
 	end, { name = "Goal", hz = 1 })
 	local Big = ctx:Get("Big")
@@ -822,10 +583,6 @@ function Story.Start()
 			end
 		end
 		looked = true
-		local put = ctx.Store:Get("session.Mount.put")
-		if put and put.why == "back" then -- she has come back in the middle of it: the light says at once where it goes on
-			stood, led = Config.LEAD.stands, Config.LEAD.again
-		end
 		washing = Washing.new(ctx, shelf("Washing"), mill, Story)
 		for land in Config.BEDS do
 			if Lands.open(land) then
@@ -873,8 +630,8 @@ function Story.Start()
 			eye:Destroy()
 		end
 		point(nil)
-		for _, one in pins do
-			one.gone()
+		if guide then
+			guide:Destroy()
 		end
 		trail:Destroy()
 		if not hop.gone then

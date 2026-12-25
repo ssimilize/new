@@ -20,7 +20,12 @@
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first; away = true: in another land), sun = Firsts.sun(now) }
 		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, cord, came, lamp, pants, stolen,
-		    champion, print, show, task, over; whom = the guest or family, for state.company
+		    champion, print, show, task, over; whom = the guest or family, for state.company; task = the place of `tasks` it is, if it is one
+		Pull.still(state, goal) -> "on" | "done" | "gone", x?, z?      a goal that where() gave earlier: is it still one, and where is it now?
+		    done = she has done it; gone = it is not there any more, and it was not she. Besides the above: errand = { x, z }? what she wants to
+		    have for her ranch and went off for herself (Home:Errand), pulled = profile.Hills.pulls
+		Pull.urgent(goal, next) -> boolean      may this one take her away from that one: a Hill that is awake, her own errand, a body for a while
+		Pull.key(goal) -> string | nil          under this name it counts in state.shown
 		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
 		    global.Hills.wonder, profile.Hills.wonders, global.Dusk.now, profile.Dusk.met: what happens just now and she has never seen
 
@@ -68,6 +73,9 @@ local AWAKE = 1500 -- an old one further away than that is not for now
 local SEE = 900 -- and of tasks only what lies in this land or the next
 
 local SLEEPS = Firsts.kinds()
+
+-- Whoever calls her while she is on her way to something else.
+local RANK: { [string]: number } = { hill = 4, errand = 3, cloud = 2, wants = 1 }
 
 -- Would she get something for it now: not solved, not paid today, awake for her, and no footprint of hers that is still filling.
 local function free(state: any, id: string, row: any): boolean
@@ -199,16 +207,16 @@ end
 
 function Pull.new(state: any): any
 	local best, least = nil, SEE
-	local function look(what: string, at: any, reach: number)
+	local function look(what: string, at: any, reach: number, task: string?)
 		local far = math.sqrt((at.x - state.at.x) ^ 2 + (at.z - state.at.z) ^ 2)
 		if far < math.min(least, reach) and fresh(state, "new " .. what) then
-			best, least = { id = "new", what = what, x = at.x, z = at.z }, far
+			best, least = { id = "new", what = what, x = at.x, z = at.z, task = task }, far
 		end
 	end
 	local kinds, has = done(state), families(state)
 	for id, row in state.open or {} do
 		if not kinds[row.kind] and free(state, id, row) then
-			look(row.kind, row, SEE)
+			look(row.kind, row, SEE, id)
 		end
 	end
 	for _, row in state.first or {} do
@@ -218,9 +226,9 @@ function Pull.new(state: any): any
 	end
 	-- Nothing new is awake: then to somebody who sleeps, whom she can stamp awake. That uses up the next sunrise, so only one ahead.
 	if not best and state.sun and state.caps and (state.caps.sun or 0) <= state.sun then
-		for _, row in state.open or {} do
+		for id, row in state.open or {} do
 			if SLEEPS[row.kind] and not kinds[row.kind] and not row.till then
-				look(row.kind, row, SEE)
+				look(row.kind, row, SEE, id)
 			end
 		end
 	end
@@ -252,7 +260,7 @@ function Pull.new(state: any): any
 		end
 	end
 	if best and string.sub(best.what, 1, 5) == "wild " then
-		best.whom = best.what
+		best.whom, best.line = best.what, string.sub(best.what, 6)
 	end
 	return best
 end
@@ -285,8 +293,8 @@ local function show(state: any): any
 end
 
 -- The nearest open task, and true if a heart is in it; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
-local function task(state: any, hole: boolean?, body: number?): (any, boolean?)
-	local best, least = nil, SEE
+local function task(state: any, hole: boolean?, body: number?, reach: number?): (any, boolean?)
+	local best, least = nil, reach or SEE
 	local other, near = nil, Config.LEAD.tired -- the nearest that asks something else of her hands
 	local tired = Pull.tired(state.hands)
 	local heart, close = nil, SEE
@@ -294,6 +302,7 @@ local function task(state: any, hole: boolean?, body: number?): (any, boolean?)
 		local mouse = row.kind == "hole"
 		if
 			free(state, id, row)
+			and fresh(state, "task " .. id)
 			and (hole == nil or hole == mouse)
 			and (body == nil or Pull.wants(id) == body)
 		then
@@ -474,15 +483,159 @@ function Pull.waits(has: any, now: number): { [string]: boolean }
 	return out
 end
 
-function Pull.where(state: any): any
-	local function to(id: string, at: any): any
-		return at and { id = id, x = at.x, z = at.z }
+function Pull.key(goal: any): string?
+	return if goal.what
+		then goal.id .. " " .. goal.what
+		elseif goal.id == "task" or goal.id == "over" then goal.task and "task " .. goal.task
+		elseif Config.ById[goal.id] or RANK[goal.id] then nil
+		else goal.id
+end
+
+function Pull.urgent(goal: any, next: any): boolean
+	return next ~= nil and (RANK[next.id] or 0) > (RANK[goal.id] or 0)
+end
+
+-- The nearest of this family to where it was; it walks about.
+local STROLLS = 160
+local function same(state: any, line: string, goal: any): any
+	local best, least = nil, STROLLS * STROLLS
+	for _, row in state.wild or {} do
+		local far = (row.x - goal.x) ^ 2 + (row.z - goal.z) ^ 2
+		if row.line == line and row.size <= 2 and not row.only and far < least then
+			best, least = row, far
+		end
 	end
-	if state.hill and state.seen.friend then
+	return best
+end
+
+-- What becomes of each kind of goal: true = done; nil and a place = still on; nil and nil = gone.
+local STILL: { [string]: (any, any) -> (boolean?, any) } = {
+	hill = function(state)
+		return nil, state.hill
+	end,
+	errand = function(state)
+		return state.errand == nil, state.errand
+	end,
+	cloud = function(state)
+		return nil, state.cloud
+	end,
+	cap = function(state, goal)
+		local caps = state.caps or {}
+		if (caps.been or {})[goal.cap] or (caps.woken or {})[goal.cap] then
+			return true
+		end
+		return nil, state.cap and state.cap.id == goal.cap and state.cap or nil
+	end,
+	home = function(state)
+		return nil, state.waits and state.site or nil
+	end,
+	stones = function(state, goal)
+		return (state.friends or {})[goal.land] == true, goal
+	end,
+	cord = function(state, goal)
+		return (state.pulled or {})[goal.land] == state.day, goal
+	end,
+	came = function(state, goal)
+		return Lands.at(state.at.x, state.at.z) == goal.land, goal
+	end,
+	champion = function(state, goal)
+		return Hearts.has(bits(state, goal.land), "champion" .. goal.n), goal
+	end,
+	print = function(state, goal)
+		return state.print == true, goal
+	end,
+	show = function(state, goal)
+		for _, one in state.shows or {} do
+			if one.id == goal.show then
+				return nil, goal
+			end
+		end
+		-- Over, or she has seen it: then she was there.
+		return if (goal.x - state.at.x) ^ 2 + (goal.z - state.at.z) ^ 2 < 200 ^ 2 then true else nil, nil
+	end,
+}
+for _, id in { "pants", "stolen", "giant" } do
+	STILL[id] = function(state, goal)
+		return state.step ~= goal.step, goal
+	end
+end
+for _, id in { "place", "work", "eye" } do
+	STILL[id] = function(state) -- he may have carried it somewhere else
+		return nil, state.site
+	end
+end
+
+function Pull.still(state: any, goal: any): (string, number?, number?)
+	local done_, at: any = nil, goal
+	local line = goal.line
+	if goal.id ~= "hill" and Config.ById[goal.id] and state.seen[goal.id] then -- "hill" as a goal is one that is awake now
+		return "done"
+	elseif goal.task then
+		local row = (state.open or {})[goal.task]
+		local print = (state.ponds or {})[goal.task]
+		if (state.paid or {})[goal.task] == (state.day or -1) or print and (print.full or 0) < 10 then
+			return "done"
+		end
+		at = if row and not row.till and (goal.id ~= "wants" or state.body) then row else nil
+	elseif line then
+		at = same(state, line, goal)
+		if families(state)[line] then
+			return "done"
+		elseif
+			not at
+			and (goal.x - state.at.x) ^ 2 + (goal.z - state.at.z) ^ 2 > (Config.LEAD.wild - STROLLS) ^ 2
+		then
+			at = goal -- too far away to know
+		end
+	elseif goal.what then
+		local caps = state.caps or {}
+		if done(state)[goal.what] or (caps.been or {})[goal.what] then
+			return "done"
+		end
+		local hill = string.sub(goal.what, 1, 5) == "hill "
+		for _, row in state.first or {} do
+			if row.id == goal.what then
+				at, hill = row, false
+			end
+		end
+		if hill then
+			at = nil -- it has slept its last, or somebody was there before
+		end
+	elseif STILL[goal.id] then
+		done_, at = STILL[goal.id](state, goal)
+	end
+	if done_ then
+		return "done"
+	elseif not at then
+		return "gone"
+	end
+	return "on", at.x, at.z
+end
+
+function Pull.where(state: any): any
+	-- more = what still() needs to know about it later
+	local function to(id: string, at: any, more: any?): any
+		if not at then
+			return nil
+		end
+		local goal = more or {}
+		goal.id, goal.x, goal.z = id, at.x, at.z
+		for task_, row in state.open or {} do
+			if row == at then
+				goal.task = task_
+			end
+		end
+		return goal
+	end
+	-- Nobody is called to a Hill before she has a home: it takes more light than she has, and she has just learned to follow.
+	if state.hill and (state.seen.place or state.seen.hill) then
 		local far = math.sqrt((state.hill.x - state.at.x) ^ 2 + (state.hill.z - state.at.z) ^ 2)
 		if far < AWAKE then
 			return to("hill", state.hill)
 		end
+	end
+	if state.errand then
+		return to("errand", state.errand)
 	end
 	if state.cloud then
 		return { id = "cloud", x = state.cloud.x, z = state.cloud.z, y = state.cloud.y }
@@ -494,7 +647,7 @@ function Pull.where(state: any): any
 		end
 	end
 	if state.cap then
-		return to("cap", state.cap)
+		return to("cap", state.cap, { cap = state.cap.id })
 	end
 	if state.seen.place and (state.quiet or 0) >= Config.LEAD.dull then
 		local one = Pull.new(state)
@@ -504,7 +657,7 @@ function Pull.where(state: any): any
 	end
 	for _, id in Rules.wishes(state.seen, #Config.STEPS) do
 		local way = WAYS[id]
-		local found = to(id, way and way(state))
+		local found = to(id, way and way(state), { step = state.step })
 		if found then
 			return found
 		elseif id == "mama" or id == "horse" then
@@ -518,10 +671,10 @@ function Pull.where(state: any): any
 	local here = Lands.at(state.at.x, state.at.z)
 	local call = fresh(state, "stones") and here and stones(state, here)
 	if call then
-		return to("stones", call)
+		return to("stones", call, { land = here })
 	end
 	if state.cord then
-		return to("cord", state.cord)
+		return to("cord", state.cord, { land = Lands.at(state.cord.x, state.cord.z) })
 	end
 	local new, least = nil, math.huge
 	for _, id in state.came or {} do
@@ -532,30 +685,35 @@ function Pull.where(state: any): any
 		end
 	end
 	if new then
-		return { id = "came", x = new.x, z = new.z, whom = "came " .. new.id }
+		return { id = "came", x = new.x, z = new.z, whom = "came " .. new.id, land = new.id }
 	end
 	local dark = fresh(state, "lamp") and Pull.lamp(state)
 	if dark and welcome(state, "wild " .. dark.line) then
-		return { id = "lamp", x = dark.x, z = dark.z, whom = "wild " .. dark.line }
+		return { id = "lamp", x = dark.x, z = dark.z, whom = "wild " .. dark.line, line = dark.line }
 	end
 	local at, why = deed(state)
 	if at then
-		return to(why, at)
+		return to(why, at, { step = state.step })
 	end
 	at = fresh(state, "champion") and here and champion(state, here)
 	if at then
-		return to("champion", at)
+		local who = (require(ReplicatedStorage.Systems.Folk.Cast) :: any).Champions[at.id]
+		return to("champion", at, { land = here, n = who.n })
 	elseif state.hearts >= Config.PRINT and not state.print and fresh(state, "print") then
 		return to("print", Config.LAKE)
 	end
 	local open, heart = task(state)
 	at = not heart and show(state)
 	if at then
-		return to("show", at)
+		return to("show", at, { show = at.id })
 	elseif open then
 		return to("task", open)
 	end
-	-- Nothing is left here: over the nearest border.
+	-- Nothing is left here: over the border, to the nearest thing that waits there.
+	open = task(state, nil, nil, math.huge)
+	if open then
+		return to("over", open)
+	end
 	local land = Lands.ById[Lands.at(state.at.x, state.at.z)] or Lands.ById.toon
 	local dx, dz = state.at.x - land.x, state.at.z - land.z
 	if math.abs(dx) > math.abs(dz) then

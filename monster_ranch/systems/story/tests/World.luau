@@ -119,6 +119,7 @@ return function(t)
 						{ line = who.line, stuff = who.stuff, way = way, start = size }
 					)
 				end,
+				Face = function() end,
 				Tell = function(_, key, act)
 					w.told = w.told or {}
 					w.told[act] = key

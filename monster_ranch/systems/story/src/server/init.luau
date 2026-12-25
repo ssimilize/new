@@ -222,6 +222,23 @@ local function hiccup(foe: any, Wild: any, now: number)
 	Wild:Tell(foe.key, if foe.up then "boing" else "sit", 6)
 end
 
+-- Nobody is in a match all of a sudden: it has seen her, turns to her and hops with joy. It begins when she comes up to it; whoever
+-- stands there and looks is asked a little later. -> true: now
+local function greets(player: any, foe: any, Wild: any, now: number): boolean
+	if not foe.sees then
+		foe.sees = now
+		local at = Mount:Where(player)
+		if Wild and foe.key and at then
+			Wild:Face(foe.key, at.x, at.z)
+			Wild:Tell(foe.key, "hop", Config.STARES + 1)
+		end
+		return false
+	end
+	local waited = now - foe.sees
+	return waited >= Config.STARES
+		or waited >= Config.GREETS and Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.UP_TO)
+end
+
 -- Does she stand on the bridge for the same reason, with free hands?
 local function ready(player: any): boolean
 	local foe, Ring = foes[player], ctx:GetSystem("Ring")
@@ -342,15 +359,18 @@ local function bridge(player: any, now: number)
 		end
 		return
 	end
-	if Wild and foe.key then
-		hiccup(foe, Wild, now)
-	end
 	if now < foe.at or not Mount:Near(player, Config.BRIDGE.x, Config.BRIDGE.z, Config.NEAR) then
+		foe.sees = nil
+		if Wild and foe.key then
+			hiccup(foe, Wild, now)
+		end
 		return
 	elseif Mount:Busy(player) or fight or Ring and late(player, foe, Ring) then
 		return
+	elseif not greets(player, foe, Wild, now) then
+		return
 	end
-	foe.at = now + Config.AGAIN
+	foe.at, foe.sees = now + Config.AGAIN, nil
 	local all = if Ring then party:With(player, ctx:Players(), ready) else { player }
 	foe.fight = Ring
 		and Ring:Start(all, {
@@ -572,6 +592,24 @@ function Story.Init(context)
 			ctx:Fail("Not just now.")
 		end
 		return {}
+	end)
+	ctx.Net:Handle("How", function(player, args)
+		local Tasks, at = ctx:GetSystem("Tasks"), Mount:Where(player)
+		local row = Tasks and Tasks:Place(args.task)
+		-- Only for who stands there: the lands are no list of answers.
+		if not row or not at or (row.x - at.x) ^ 2 + (row.z - at.z) ^ 2 > Config.HOW ^ 2 then
+			ctx:Fail("Go a little closer.")
+		end
+		local hint = Tasks:Hint(player, args.task) or {}
+		return {
+			x = hint.x,
+			z = hint.z,
+			size = hint.size,
+			key = hint.key,
+			to = hint.to,
+			what = hint.what,
+			set = hint.set and true or nil,
+		}
 	end)
 	ctx.Net:Handle("Photo", function(player)
 		if not Story:Did(player, "mama") then

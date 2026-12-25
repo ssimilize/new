@@ -58,6 +58,7 @@ return function(t)
 			c:Advance(3)
 			expect(told ~= nil and told.id ~= "cord").toBe(true)
 			together = true
+			c.kernel:Get("Story"):Guide().lead:Drop() -- else it holds on to what it was about (shared/Lead)
 			phone:Until(4, function()
 				return told ~= nil and told.id == "cord"
 			end)

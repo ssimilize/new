@@ -68,7 +68,7 @@ return function(t)
 			for _, p in { a, b, c } do
 				w.go(p, Config.BRIDGE)
 			end
-			h:Advance(1)
+			h:Advance(3)
 			if w.fights[a].guest then -- whoever the server looks at first begins
 				a, b = b, a
 			end
@@ -83,7 +83,7 @@ return function(t)
 			expect(w.Story:Did(a, "bridge")).toBe(true)
 			expect(w.Story:Did(b, "bridge")).toBe(false) -- it was not hers
 			expect(w.spawned["w_" .. b.UserId].only).toBe(b.UserId) -- there sits the next one
-			h:Advance(Config.AGAIN + 1)
+			h:Advance(Config.AGAIN + 3)
 			expect(w.fights[b].id).toBe("f" .. b.UserId)
 			expect(w.fights[a]).toBe(nil) -- whoever has hers already goes in by the door, if she likes
 			w.over(b, true)
@@ -105,12 +105,15 @@ return function(t)
 			expect(w.asked).toBe(nil)
 			w.go(p, Config.BRIDGE)
 			h:Advance(1)
+			expect(w.fights[p]).toBe(nil) -- it has seen her, and is glad: nobody is in a match all of a sudden
+			expect(w.told.hop).toBe(key)
+			h:Advance(2)
 			expect(w.fights[p].foe.brain).toBe("first")
 			expect(w.fights[p].foe.key).toBe(key)
 			w.over(p, false) -- lost: it wants to play once more
 			h:Advance(1)
 			expect(w.fights[p]).toBe(nil)
-			h:Advance(Config.AGAIN)
+			h:Advance(Config.AGAIN + 2)
 			w.over(p, true)
 			expect(w.Story:Step(p)).toBe("friend")
 			h.kernel.Bus:Publish("Hold.Given", p, { key = key, lights = 1 })
@@ -161,7 +164,7 @@ return function(t)
 			local p = h:Join()
 			h:Call(p, "Story.Seen", { step = "mama" })
 			w.go(p, Config.BRIDGE)
-			h:Advance(Config.TRIES * (Config.AGAIN + 1) + 3)
+			h:Advance(Config.TRIES * (Config.AGAIN + 3) + 3)
 			expect(w.asked).toBe(Config.TRIES)
 			expect(w.Story:Did(p, "friend")).toBe(true)
 
@@ -169,7 +172,7 @@ return function(t)
 			local q = k:Join()
 			k:Call(q, "Story.Seen", { step = "mama" })
 			v.go(q, Config.BRIDGE)
-			k:Advance(1)
+			k:Advance(3)
 			v.over(q, true)
 			v.closed = true
 			k:Advance(Config.WAIT + 2) -- the door of Friends is closed just now
@@ -186,7 +189,7 @@ return function(t)
 			h:Call(b, "Story.Seen", { step = "mama" })
 			w.go(a, Config.BRIDGE)
 			w.go(b, Config.BRIDGE)
-			h:Advance(1)
+			h:Advance(3)
 			expect(w.spawned["w_" .. a.UserId].only).toBe(a.UserId)
 			expect(w.spawned["w_" .. b.UserId].only).toBe(b.UserId)
 			w.over(a, true)

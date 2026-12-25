@@ -227,7 +227,15 @@ return {
 		dull = 60, -- seconds without anything new: then to what she has never done (NUMBERS.md 22.16: two minutes at most)
 		wool = 700,
 		tall = 4,
+		-- shared/Lead: one goal, until she is there
+		there = 42, -- studs: she stands before it
+		leaves = 60, -- so many further away, and she has left it
+		shows = 4, -- seconds she looks at it herself before the light shows what to do
+		helps = 9, -- and until a finger does
+		tires = 75, -- nothing has come of it for so long, or she has not come any nearer: something else
+		thanks = 3, -- the light dances for her before it looks for the next thing
 	},
+	HOW = 260, -- studs from the middle of a place at which one hears how it goes (a race and a herd are long)
 	-- The gold on the way there, in the order in which his bag loses it: { x, z, studs over the ground }. Two rows: a short one over a
 	-- bale, and a long one round through a puddle; the first and the last drop belong to both.
 	GOLD = {
@@ -258,6 +266,9 @@ return {
 		throw = 74,
 	},
 	NEAR = 34, -- studs from the bridge at which the big one gets up
+	GREETS = 1.4, -- seconds it is glad to see her before there can be a match
+	UP_TO = 22, -- studs: she has come up to it
+	STARES = 5, -- so many seconds she may stand there and only look
 	AGAIN = 4, -- seconds until it wants to play once more after a fight that was not won
 	WAIT = 15, -- seconds after the fight until it comes along by itself, if nobody offered it to her hands
 	LOSES = 2, -- so many fights lost: the big one laughs so much that it falls over, and lies in her hands

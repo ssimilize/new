@@ -60,10 +60,11 @@ return function(t)
 			expect(Pull.where(state({ seen = seen, paid = { near = 2 } })).x).toBe(40)
 		end)
 
-		it("lets an old one that is awake come first, but not before there is a friend", function()
-			expect(id({ hill = { x = 365, z = -75 } })).toBe("hill")
+		it("lets an old one that is awake come first, but not before she has a home", function()
+			expect(id({ hill = { x = 365, z = -75 }, seen = after("place") })).toBe("hill")
 			expect(id({ hill = { x = 365, z = -75 }, seen = after("horse") })).toBe("bridge")
-			expect(id({ hill = { x = 365, z = 2600 } })).toBe("touch")
+			expect(id({ hill = { x = 365, z = -75 } })).toBe("touch")
+			expect(id({ hill = { x = 365, z = 2600 }, seen = after("place") }) ~= "hill").toBe(true)
 		end)
 
 		it(
@@ -88,7 +89,7 @@ return function(t)
 				local there = Pull.where(state({ cloud = wool, seen = after("giant"), waits = true }))
 				expect(there.id).toBe("cloud")
 				expect(there.y).toBe(130)
-				expect(id({ cloud = wool, hill = { x = 365, z = -75 } })).toBe("hill")
+				expect(id({ cloud = wool, hill = { x = 365, z = -75 }, seen = after("giant") })).toBe("hill")
 			end
 		)
 
