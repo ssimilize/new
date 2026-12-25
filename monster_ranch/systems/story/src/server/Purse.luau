@@ -3,7 +3,8 @@
 	a size of it for herself. The lights go out of one, into her hands, and into the other, before they fly home; if they do, all is as before.
 
 		local purse = Purse.new(shelf)          shelf = { ctx, Big, Mount, Story }
-		purse:Add(key, { x, z, natural, may = fn(player) -> boolean })
+		purse:Add(key, { x, z, natural, may = fn(player) -> boolean, reach? })     reach = studs from which her light gets there; else
+		                                        that of Mount. She is a kitten when it goes in, so it counts from where she stood
 		purse:Pour(player, key) -> boolean      she becomes a kitten, and all she has goes in, as large as it gets
 		purse:Keep(player, from, into)          for good: `into` is a hill, `from` is empty, her own lights are hers again
 ]]
@@ -24,6 +25,7 @@ function Purse.new(shelf: any): any
 					mine = true,
 					x = row.x,
 					z = row.z,
+					reach = row.reach,
 					may = player ~= nil and shelf.Story:Did(player, "mama") and row.may(player),
 				}
 		end,

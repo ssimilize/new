@@ -7,7 +7,7 @@ return function(t)
 
 	describe("The red thread, on a phone", function()
 		local function start(x: number, z: number, step: number, done: { string })
-			local phone = Phone.start(t, { friend = true, x = x, z = z })
+			local phone = Phone.start(t, { friend = true, poured = true, x = x, z = z })
 			local Story = phone.h:System("Story")
 			for _, name in done do
 				Story:Turn(phone.p, "plush", step, name)

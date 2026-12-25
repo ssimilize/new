@@ -37,7 +37,9 @@ function Plush.new(shelf: any): any
 		return land.step == 2 and land.done.pull2 == true
 	end
 	shelf.Purse:Add(BALL, { x = C.BALL.x, z = C.BALL.z, natural = 3, may = may })
-	shelf.Purse:Add(STAR, { x = C.HOLE.x, z = C.HOLE.z, natural = 0, may = may })
+	-- She pulls at the loop, and that hangs beyond the rim of the hole.
+	local far = math.sqrt((C.LOOP.x - C.HOLE.x) ^ 2 + (C.LOOP.z - C.HOLE.z) ^ 2) + C.LOOP.r
+	shelf.Purse:Add(STAR, { x = C.HOLE.x, z = C.HOLE.z, natural = 0, may = may, reach = far })
 	shelf.ctx.Bus:Subscribe("Big.Sized", function(player, what)
 		if player and what.key == STAR and what.size == 3 and may(player) then
 			shelf.Story:Turn(player, LAND, 3)

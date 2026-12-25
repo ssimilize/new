@@ -62,7 +62,7 @@ local function pressed(
 	long: number,
 	colour: number
 ): any
-	return disc(Shape, 1, 10, colour, function(a, k)
+	return disc(Shape, 1, 14, colour, function(a, k)
 		local u, v = cos(a) * wide / 2 * k, sin(a) * long / 2 * k
 		local px, pz = x + u * cos(turn) + v * sin(turn), z - u * sin(turn) + v * cos(turn)
 		return px, sand(px, pz), pz
@@ -163,33 +163,18 @@ return {
 					return 1.25 - math.abs(r - far)
 				end, TIDE)
 			end
-			for n, at in Sand.TRACK do
+			for _, at in Sand.TRACK do
 				local x, z, turn = at[1], at[2], at[3]
 				local s, c = sin(turn), cos(turn)
 				for part, row in { { 1.7, 4.6, 6 }, { -3, 3.6, 3.7 } } do
 					local px, pz = x + s * row[1], z + c * row[1]
 					bed:Add(pressed(Shape, px, pz, turn, row[2] + 1.5, row[3] + 1.5, CREST), 0, 0.12, 0)
 					bed:Add(
-						pressed(Shape, px, pz, turn, row[2], row[3], if part == 1 then 0xA9583F else 0x9A4C38),
+						pressed(Shape, px, pz, turn, row[2], row[3], if part == 1 then 0xC9704C else 0xBC6345),
 						0,
 						0.22,
 						0
 					)
-				end
-				-- The two wheels of his vacuum cleaner.
-				local to = Sand.TRACK[n + 1]
-				if to then
-					for _, side in { -1, 1 } do
-						local list = {}
-						for i = 0, 2 do
-							local wx = x + (to[1] - x) * i / 2 + side * 9 * c
-							local wz = z + (to[2] - z) * i / 2 - side * 9 * s
-							list[i + 1] = { wx, sand(wx, wz) + 0.1, wz }
-						end
-						bed:Add(
-							Shape.tube(list, 0.55, { sides = 3, cap = "flat", colour = 0xB9654A, soft = 180 })
-						)
-					end
 				end
 			end
 			local water = Shape.new()

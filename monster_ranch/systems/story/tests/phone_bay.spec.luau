@@ -7,7 +7,7 @@ return function(t)
 
 	describe("The sea in a bathtub, on a phone", function()
 		local function start(at: any, done: { string })
-			local phone = Phone.start(t, { friend = true, x = at.x, z = at.z })
+			local phone = Phone.start(t, { friend = true, poured = true, x = at.x, z = at.z })
 			local Story = phone.h:System("Story")
 			for _, name in done do
 				Story:Turn(phone.p, "jelly", 0, name)
@@ -69,6 +69,8 @@ return function(t)
 				me.go({ x = tub.x + (back.x - tub.x) * i / 9, z = tub.z + (back.z - tub.z) * i / 9 })
 			end
 			expect(me.land().done.tub).toBe(true)
+			phone:Be(0) -- a house has all her lights in herself, and the plug wants them
+			c:Advance(1, FRAME)
 			me.wish("s_plug", 2)
 			expect(me.land().done.plug).toBe(true)
 			me.go({ x = C.DUCK.x, z = C.DUCK.z + 30 })

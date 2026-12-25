@@ -6,6 +6,14 @@ return function(s)
 	end)
 	local shared = s.game:GetService("ReplicatedStorage").Systems.Story
 	local C, Belly = require(shared.Config).JELLY, require(shared.Belly)
+	-- While a picture is baked the clock runs on: she would swim out of it. Here her mouth is at the bank.
+	local at, NOW = Belly.at, 0.75 * math.pi / Belly.FAST
+	function Belly.at(_, middle)
+		return at(NOW, middle)
+	end
+	function Belly.round()
+		return 0.75 * math.pi
+	end
 	local Story, Big, player = g.server:System("Story"), g.server:System("Big"), g.player
 	local mine = s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems
 	local Whale = require(mine.Story.Whale)
@@ -24,10 +32,13 @@ return function(s)
 	end
 	local bay = V(C.BAY.x, 0, C.BAY.z)
 	local tub, hole = V(C.TUB.x, 0, C.TUB.z), V(C.HOLE.x, 0, C.HOLE.z)
+	local function bank(x: number, z: number): Vector3 -- from the middle of the bay
+		return V(bay.X + x, g.floor.Height(bay.X + x, bay.Z + z), bay.Z + z)
+	end
 	-- before
-	rides(bay + V(-60, C.BAY.up, -205), bay + V(-10, 0, 30), 2, 30, 40)
+	rides(bank(95, -165), bay + V(-70, 0, -20), 2, 20, 34)
 	g.shot("from the road: a bay without its sea")
-	rides(tub + V(-30, 6, -26), tub + V(6, 0, 4), 1, 16, 22)
+	rides(bank(-114, -128), tub, 1, 13, 24)
 	g.shot("a sea in a tub")
 	rides(hole + V(-34, C.BAY.up, -14), hole + V(60, 0, 50), 1)
 	g.shot("the hole, shells, the shoes of a thief")
@@ -38,23 +49,24 @@ return function(s)
 	Big:SetSize(player, "s_plug", 2)
 	Story:Turn(player, "jelly", 0, "tub")
 	Story:Turn(player, "jelly", 1)
-	rides(bay + V(-120, 6, -110), bay + V(0, 0, 40), 1.1, 24, 34)
+	rides(bank(75, -128), bay + V(-30, 0, 20), 1.1, 17, 28)
 	g.shot("it comes back")
-	rides(bay + V(-120, 6, -110), bay + V(0, 0, 40), 2.2, 24, 34)
+	rides(bank(75, -128), bay + V(-30, 0, 20), 2.2, 17, 28)
 	g.shot("out she leaps")
-	rides(bay + V(-120, 6, -110), bay + V(0, 0, 40), 4, 24, 34)
+	rides(bank(75, -128), bay + V(-30, 0, 20), 4, 17, 28)
 	g.shot("a sea, and a boat on it")
 	-- for ever
 	local function there(z: number, y: number): Vector3
-		return (Belly.at(s.kernel:Now(), bay) * CFrame.new(0, y, z)).Position
+		return (Belly.at(0, bay) * CFrame.new(0, y, z)).Position
 	end
-	rides(there(175, -24), there(0, -24), 0.1, 17, 30)
+	local mouth = there(138, 0)
+	rides(bank(mouth.X - bay.X, mouth.Z - bay.Z), there(0, -24), 0.3, 13, 24)
 	g.shot("into her mouth")
 	for n = 1, 7 do
 		whale.lit[n] = true
 	end
 	whale.away = 0
-	rides(there(6, -23), there(-90, -23), 0.1, 14, 26)
+	rides(there(14, -24), there(-90, -24), 0.1, 15, 27)
 	g.shot("past twelve ribs")
 	for n = 8, 12 do
 		whale.lit[n] = true
@@ -64,6 +76,8 @@ return function(s)
 		s:Step(1 / 30, 1 / 30)
 	end
 	whale.away = 0
-	rides(there(-150, 10), there(-20, 0), 0.1, 14, 60)
+	local up = there(-120, 14)
+	pet:Place(CFrame.lookAlong(up, (up - there(0, 14)).Unit))
+	g.look(there(-172, 34) + V(-26, 0, 10), there(-60, 0), 62, 0.1)
 	g.shot("and out at the back")
 end
