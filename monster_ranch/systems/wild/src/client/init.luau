@@ -633,10 +633,11 @@ function Wild.Init(context)
 	tuft, soon = Tuft.new(ctx), nil
 	perch = Perch.new(ctx, Land)
 	for _, land in Lands.List do
-		if Lands.open(land.id) and Perches.mound(land.id) then
+		local mound = Lands.open(land.id) and Perches.mound(land.id)
+		if mound then
 			Land:RegisterTop("mound_" .. land.id, function(x, z)
 				return Perches.top(Land, land.id, x, z)
-			end)
+			end, mound.x, mound.z, mound.reach)
 		end
 	end
 	ctx.Net:On("Herd", told)

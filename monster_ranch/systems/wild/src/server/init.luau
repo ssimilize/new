@@ -880,10 +880,11 @@ function Wild.Init(context)
 	ctx:Every(1, tidy)
 	ctx:Every(0.5, tickle)
 	for _, land in Lands.List do
-		if Lands.open(land.id) and Perches.mound(land.id) then
+		local mound = Lands.open(land.id) and Perches.mound(land.id)
+		if mound then
 			Land:RegisterTop("mound_" .. land.id, function(x, z)
 				return Perches.top(Land, land.id, x, z)
-			end)
+			end, mound.x, mound.z, mound.reach)
 		end
 	end
 	ctx:Every(60, welcome)

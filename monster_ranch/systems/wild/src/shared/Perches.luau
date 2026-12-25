@@ -120,7 +120,14 @@ function Perches.mound(land: string): Any
 	if lies[land] == nil then
 		local one, home = MOUNDS[land], Lands.ById[land]
 		lies[land] = if one
-			then { x = home.x + one.x, z = home.z + one.z, r = rad(one.r), line = one.line, studs = TALL }
+			then {
+				x = home.x + one.x,
+				z = home.z + one.z,
+				r = rad(one.r),
+				line = one.line,
+				studs = TALL,
+				reach = TALL * math.max(Perches.LONG, Perches.WIDE) + 2,
+			}
 			else false
 	end
 	return lies[land] or nil
