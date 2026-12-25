@@ -73,6 +73,7 @@ local HURRY = 8.5 -- studs a second: from here on she runs
 local CLOTH = 14 -- studs: from here on nobody counts how often in a second a lock swings
 local GALLOP = 0.55 -- of what her monster can run: from here on her trail flies behind her
 local TRAILS = 24 -- studs a second, when something else carries her
+local RARE = 1 / 19 -- seconds between two swings on the lowest quality: a weak phone makes thirty pictures, and each lock moves in every second
 local PLAIN = 70 -- studs: from here on nobody sees that a hand comes after its arm
 local AWAKE = 25 -- seconds
 local HILL = 3 -- the size at which she awakens with her monster
@@ -546,7 +547,7 @@ function Walker:Step(dt: number, may: boolean?)
 		-- From a house on the player sees her small: every other frame, as long as there are plenty of them.
 		every = if far < 40 or flies or dt > 1 / 45 then 1 else 2
 	end
-	hero.Half = far > CLOTH
+	hero.Half = if Worn.Quality() < 2 then RARE else far > CLOTH
 	-- Whoever comes into sight together (a film ends) would think in the same frame from then on: each begins at another one.
 	self._wait = every + (if self._place then 0 else self._turn % every)
 	dt, self._late = self._late, 0

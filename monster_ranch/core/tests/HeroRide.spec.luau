@@ -310,6 +310,16 @@ return function(t)
 				end
 				s.go(0.3)
 				expect(trails).toBe(false)
+				-- And on the lowest quality her hair swings in every second picture, however near she is.
+				local Worn = s.c:require(s.c.core.Hero).Worn
+				local quality = Worn.Quality
+				expect(type(s.walker.Hero.Half)).toBe("boolean")
+				Worn.Quality = function()
+					return 1
+				end
+				s.go(0.1)
+				expect(type(s.walker.Hero.Half)).toBe("number")
+				Worn.Quality = quality
 				s.ride.speed = 14 -- it walks
 				s.go(0.3)
 				expect(trails).toBe(false)

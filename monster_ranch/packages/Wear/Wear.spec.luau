@@ -333,6 +333,34 @@ return function(t)
 			end
 		)
 
+		it("swings in every second of thirty pictures on a weak phone, and stays the same hair", function()
+			local rows = { chain(), chain() }
+			rows[2].bones = { 104, 105, 106 }
+			local whole, rare = Sway.new(rows), Sway.new(rows)
+			local most, rested, seen = 0, { 0, 0 }, {}
+			for i = 1, 90 do
+				local t = i / 30
+				local now = joints(
+					CFrame.new(math.sin(t * 2) * 5, 0, -18 * t) * CFrame.Angles(0, math.sin(t * 2) * 0.6, 0)
+				)
+				whole:Step(1 / 30, now, {})
+				rare:Step(1 / 30, now, { half = 1 / 19 })
+				local neck = Figure.warp(now, CFrame.new(), rows[1].above)
+				for n, row in rows do
+					most = math.max(most, (tip(whole, row) - tip(rare, row)).Magnitude)
+					local own = neck:PointToObjectSpace(tip(rare, row))
+					if seen[n] and (own - seen[n]).Magnitude < 1e-4 then
+						rested[n] += 1
+					end
+					seen[n] = own
+				end
+			end
+			expect(most).toBeLessThan(0.75)
+			for n = 1, 2 do
+				expect(rested[n] >= 40 and rested[n] <= 48).toBe(true)
+			end
+		end)
+
 		it("lets a piece say itself how its bones move", function()
 			local row, seen = chain(), {}
 			row.kind, row.side, row.above = "own", -1, Figure.INDEX.waist

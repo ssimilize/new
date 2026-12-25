@@ -10,7 +10,7 @@
 			hands   { [1] = right, [-1] = left }: Vector3 of the two front fingers, the last one and the thumb: 0 open, 1 closed
 			wings   { up, sweep, bend, beat, pace, flat } of the pose: flat = 1 beats towards the back, for one who lies in the air    lift  0..1: hair rises (awakening)
 			half    true = seen from some way off: hair and cloth are reckoned thirty times a second, half of them now and half in the
-			        next frame, and go along with head and body in between
+			        next frame, and go along with head and body in between. A number: so many seconds between two, for a weak phone
 			joints  what Figure.warp says of the joints, when somebody has asked already
 		sway.warps[bone] = CFrame      what moves the skin of this bone from the bind pose into the world
 
@@ -166,7 +166,8 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 	dt = min(dt, 0.1)
 	self.time += dt
 	local time = self.time
-	local half = o.half == true and dt > 0
+	local rare = if type(o.half) == "number" then o.half else HALF
+	local half = o.half and dt > 0
 	self.halves = if half then (self.halves or 0) + 1 else 0
 	local wings, hands = o.wings or REST_WINGS, o.hands or REST_HANDS
 	self.beat = (self.beat or 0) + dt * wings.pace
@@ -192,7 +193,7 @@ function Sway:Step(dt: number, out: { CFrame }, options: Any?)
 		if SOFT[row.kind or "hair"] then
 			dt += if dt > 0 then own.late else 0
 			-- In the second frame every other one goes first: from then on they take turns.
-			if half and self.halves > 1 and dt < HALF and not (self.halves == 2 and n % 2 == 1) then
+			if half and self.halves > 1 and dt < rare and not (self.halves == 2 and n % 2 == 1) then
 				own.late = dt
 				for i, id in row.bones do
 					warps[id] = warp * own.kept[i]
