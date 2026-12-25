@@ -1,0 +1,35 @@
+# Faults in the servers of dreams, night, work, story, chain, things, pulse, hero, hero_studio, settings (independent reading, 25 December 2026)
+
+Nothing was mended. Line numbers are from 01:55 UTC of 25 December; others edit these files, so go by the function name.
+
+- **certain** = a case in `core/tests/bug3_dreams.spec.luau` is red because of it (same number; it says what should be true). 7 red cases for 6 faults, 6 controls green.
+- **suspicion** = followed in the code, not run.
+- All cases run with the real systems and mock players. In 5 the rooms of the floor are set to done by hand, in 6 the night is won by `Night._dawn`. Nothing was seen in Studio.
+
+| Nr | What | File:line | Scenario | Wrong result | Smallest cure |
+|---|---|---|---|---|---|
+| 1 | certain | `systems/dreams/src/server/init.luau:324-327` (wake), `:109` (kitOf); it stumbles in `src/shared/Solver.luau:69` | Two friends are in any dream. One wakes, or leaves the game, while the other dreams on and rooms are still open. | `kit.calls` is nil: an error, 10 of 10 ordinary dreams in the spec. She is awake but reads "Something went wrong"; the rooms are not made easier for the one who stays; when time is up for both, the loop of `wakeAll` ends at the first and the other sleeps on for a while; when she leaves the game `asked[player]` stays. `midnight.md` 11 has the same line, but only for the dream of the week, and its cure (`Weekly.kit`) does not help here. | In Solver.fits `(kit.calls or {})[way.call]`, or give `kitFor` the calls that the sleepers still have. |
+| 2 | certain | `systems/dreams/src/server/init.luau:1129-1143` (Enter) | A guest taps the bubble. While Roblox is asked whether they are friends she leaves the game, and the answer comes during her last save. | Her session is still there, so `Mount:Take` says yes and she is written into the dream after her own `PlayerRemoving`. Nobody ever takes her out. When the host wakes the dream stays open: one of 8 slots is lost until the server ends, after eight nobody can dream ("Everybody is dreaming just now"). | After "Asking took a moment" also ask `ctx:IsReady(player)`. |
+| 3 | certain | `systems/work/src/server/Day.luau:442-469` (Show) | A worker comes along in the team (it keeps its place) and is given to a friend for good. Its row stays at the mill. She rides another one there and shows it the work. | The one that is gone shall take the seat in the team, `Friends:Order` says no, and nobody looks at the answer. "Show" says yes, but the new one stays in the team and does not work. The same happens at every visit until a second one is shown. | `gone` only when `Friends:Get(player, old.id)` is still there; better also drop the row when its monster is gone. |
+| 4 | certain | `systems/work/src/server/Day.luau:429` (Rest), `:439` (Show, `was`) | The mill has finished a piece, it lies on its table (no peg free, or she stands 8 to 15 studs away: the prompt is there, the fetching is not). She taps "come along", or shows the maker another place. | The row is thrown away, and the finished piece with it. For a great one that waits for light (`done` 2 or 3, no `on`) that is 3 to 8 hours of work. WORK.md 2: what is made stays on its table; HOME.md 1: nothing is ever lost. When another one changes seats with it the piece does stay (control). | Before the row goes: bring what is finished to the line, and keep a row without a worker, or refuse, as long as something is left. |
+| 5 | certain | `systems/dreams/src/server/init.luau:262` (wake, `deep`) | She walks floor 1, sleeps on floor 2 until her time is up. | `at.over` is meant for the last door, but `wakeAll` sets it when time is up, too: depth 2 instead of 1, so a floor nobody walked counts as her record and the next dream may start there. Who wakes by hand on the same floor gets 1 (control). The dream of the week is safe (it takes the smaller of both). | Set the mark only in `reach` behind the last door, or take `row.first - 1 + floors walked`. |
+| 6 | certain, small | `systems/night/src/server/init.luau:516-534` (answer) | A friend knocks at her bell. She rides or leaps away and says yes within the 20 seconds from another land. | `knock` asks whether she is at home, `answer` does not. The night runs without her, her home is closed for building meanwhile, and if the friend wins it is her best night: from 0 to 5 in the spec, with the stuffs of a first win, and she has done nothing. | In `answer` the same question as in `check()`: `Mount:Near(owner, site.x, site.z, Config.IN)`. |
+| 7 | suspicion | `systems/work/src/server/Tower.luau:222` (_horn), only while hills has no `Come` | She blows the horn while all three Hills of her land are tired. | `Hills:Want` has already put another Hill on the next gong for everybody, then `_horn` says "Not just now." and keeps the horn: she can do it again and again. | Ask first whether the land has a rested Hill, or give `Want` a way to look only. |
+| 8 | suspicion | `systems/work/src/server/Day.luau:316, 327, 464` (`self.busy`) | Anything throws between `busy = true` and `busy = false` (Again, Come, Show). | The mark is one for the whole server: from then on `Again` and `Stands` return at once for every player, no work counts until each comes back, and `Sized` is deaf. I found nothing that throws there today. | One mark for each player, and the middle in a `pcall`. |
+| 9 | suspicion, tiny | `systems/story/src/server/Toon.luau:195-203` (_stolen), `:255` (Gone) | The stolen Mochibun has come along out of her hands, and she leaves within the half second before `Toon:Step` looks. | The story of the land stays at step 5: on the next visit it sits there again, and she gets a second one. | On `Friends.Joined` with `row.held` turn the step at once. |
+
+## Read and found sound
+
+- Bus: every topic these systems and `content/Pulse.luau` listen to is published, and the fields they read are there. No `GetSystem` of an undeclared system was found (both compared by script).
+- The first evening: leaving and coming back in each step, the friend's fight on the bridge, steps in another order, a friend won elsewhere first. I found no step that gets stuck.
+- Hero pieces: what is worn is cleaned against what she owns, each source gives one piece once, also when she comes back.
+- Clocks: work counts nothing for a clock that runs backwards, and a jump of years is held by the lamp. A round is paid once a game day at each place.
+- Two dreams cannot get one slot: nothing yields between choosing it and taking it.
+- The horn, bell, bridge, camp, cake and colour of the hill cannot be used twice, also when she leaves in the middle.
+- Tables by player: chain, night, uses, tower, press, post and hero_studio are cleared when she leaves.
+
+## Not covered
+
+- Skipped, not in the set "wild": toys, seesaw. Without a server of their own: burrow, made, made_more, hero_wear.
+- Not done: no Studio, no whole suite, no real night played to its end by two, no server left on for days.
+- Known from others and not repeated: a dream's present when the ranch is full (`bugs_server_wild.md`), workers and their sizes (`bugs_core.md`), day and week at midnight (`midnight.md`).
