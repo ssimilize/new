@@ -1,6 +1,7 @@
 --[[
 	Pals, server: friends on Roblox who are on the same server find each other (previews/reports/together.md 1 and 3).
 	Nothing is moved but oneself, and only friends on Roblox hear of each other here, never two of whom one hides from the other.
+	Whom nobody may ask (the settings, Folk) nobody calls and nobody comes to.
 
 		local pals = Pals.new(ctx, Hud)       pals:Added(player)   pals:Removing(player)   pals:Look()   pals:Tell()
 		pals:Call(player, why?) -> { users }      "come!", with the limits of the button (Hud:Come)
@@ -12,7 +13,7 @@
 	Event     Pal { user, kind = "come" | "yes" | "here" | "came", x?, z?, why? }       came: she has just begun to play; x, z = her ranch
 
 	The laziest cheats: going where a ride does not lead (Go stands on open land only, never on a ranch whose gate is shut, never in a night), calling
-	without end (Config.CALL: three without an answer and she has peace).
+	without end (Config.CLOCK for every card; Config.CALL: three without an answer and she has peace).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,12 +47,28 @@ function Pals.new(ctx: Any, hud: Any): Any
 		_last = {}, -- [player] = { x, y, z }: the last place on a land
 		_calls = {}, -- [player called] = { [user who called] = { t, unheard } }
 		_said = {}, -- ["kind a b"] = when
+		_clock = {}, -- [user who sends] = when her next card may go
 		_begun = {}, -- [player] = the others have heard that she is here
 	}, Pals) :: Any
 end
 
 function Pals:_get(name: string): Any
 	return self._ctx:GetSystem(name)
+end
+
+-- "Who may ask: nobody" means nobody: not for coming either.
+function Pals:_closed(her: Any): boolean
+	local Folk = self:_get("Folk")
+	return Folk ~= nil and Folk:Asking(her) == "none"
+end
+
+-- One clock for all the cards she sends.
+function Pals:_rested(her: Any): boolean
+	return self._ctx:Exact() >= (self._clock[her.UserId] or 0)
+end
+
+function Pals:_spend(her: Any)
+	self._clock[her.UserId] = self._ctx:Exact() + Config.CLOCK
 end
 
 -- Two who are friends on Roblox and do not hide from each other. The first time it asks Roblox, which takes a moment: until then no.
@@ -237,6 +254,9 @@ function Pals:_go(me: Any, args: Any): Any
 	if at then
 		owner, shut = self:_shut(me, at)
 	end
+	if self:_closed(her) then
+		ctx:Fail(NOT_NOW)
+	end
 	if shut and not SHUT[why] then
 		ctx:Fail("The gate is shut just now.")
 	elseif
@@ -276,26 +296,31 @@ function Pals:_go(me: Any, args: Any): Any
 	end
 	Mount:Put(me, x, y, z, "pal", math.atan2(x - at.x, z - at.z)) -- a body looks along -z: at her
 	self:_heard(me, her)
-	self:_say(me, her, "here", Config.HERE)
+	if self:_rested(me) then
+		self:_spend(me)
+		self:_card(me, her, "here")
+	end
 	return { x = x, z = z }
 end
 
--- ─── Come! ───────────────────────────────────────────────────────────────────────────
+-- ─── Come ────────────────────────────────────────────────────────────────────────────
 
--- One word from her to him, and not twice within so many seconds.
-function Pals:_say(from: Any, to: Any, kind: string, again: number, more: Any?): boolean
-	local ctx, now = self._ctx, self._ctx:Exact()
-	local key = kind .. from.UserId .. "_" .. to.UserId
-	if now < (self._said[key] or 0) then
-		return false
-	end
-	self._said[key] = now + again
+-- One word from her to him.
+function Pals:_card(from: Any, to: Any, kind: string, more: Any?)
 	local news = { user = from.UserId, kind = kind }
 	for name, value in more or {} do
 		news[name] = value
 	end
-	ctx.Net:Fire(to, "Pal", news)
-	return true
+	self._ctx.Net:Fire(to, "Pal", news)
+end
+
+-- What the game says for her, not twice within so many seconds.
+function Pals:_say(from: Any, to: Any, kind: string, again: number, more: Any?)
+	local key, now = kind .. from.UserId .. "_" .. to.UserId, self._ctx:Exact()
+	if now >= (self._said[key] or 0) then
+		self._said[key] = now + again
+		self:_card(from, to, kind, more)
+	end
 end
 
 -- She has answered: the calls count from the beginning again.
@@ -314,24 +339,24 @@ function Pals:Call(me: Any, why: string?): Any
 	local ctx, Mount = self._ctx, self:_get("Mount")
 	local now, users = ctx:Exact(), {}
 	local mine = Mount and Mount:Where(me)
-	for _, her in ctx:Players() do
-		if ctx:IsReady(her) and self:Are(me, her) then
+	for _, her in if self:_rested(me) then ctx:Players() else {} do
+		if ctx:IsReady(her) and self:Are(me, her) and not self:_closed(her) then
 			local at = Mount and Mount.Where and Mount:Where(her)
 			local near = at and mine and (at.x - mine.x) ^ 2 + (at.z - mine.z) ^ 2 < Config.FAR ^ 2
 			self._calls[her] = self._calls[her] or {}
 			local call = self._calls[her][me.UserId] or { t = 0, unheard = 0 }
-			local rest = if call.unheard >= Config.CALL.unheard then Config.CALL.quiet else Config.CALL.again
-			if
-				not near
-				and now - call.t >= rest
-				and self:_say(me, her, "come", Config.CALL.again, { why = why })
-			then
+			local rest = if call.unheard >= Config.CALL.unheard then Config.CALL.quiet else 0
+			if not near and now - call.t >= rest then
+				self:_card(me, her, "come", { why = why })
 				call.unheard = if call.unheard >= Config.CALL.unheard then 1 else call.unheard + 1
 				call.t = now
 				self._calls[her][me.UserId] = call
 				table.insert(users, her.UserId)
 			end
 		end
+	end
+	if #users > 0 then
+		self:_spend(me)
 	end
 	return { users = users }
 end
@@ -342,7 +367,11 @@ function Pals:_yes(me: Any, args: Any): Any
 	if not caller or not self:Are(me, caller) then
 		ctx:Fail("Nobody is there.")
 	end
-	local fine = self:_heard(me, caller) and self:_say(me, caller, "yes", 2)
+	local fine = self:_rested(me) and self:_heard(me, caller)
+	if fine then
+		self:_spend(me)
+		self:_card(me, caller, "yes")
+	end
 	return { told = fine }
 end
 
@@ -385,6 +414,7 @@ end
 
 function Pals:Removing(player: Any)
 	self._last[player], self._calls[player], self._begun[player] = nil, nil, nil
+	self._clock[player.UserId] = nil
 	for pair in table.clone(self._friends) do -- they may become friends until she comes again
 		if string.find("_" .. pair .. "_", "_" .. player.UserId .. "_", 1, true) then
 			self._friends[pair] = nil

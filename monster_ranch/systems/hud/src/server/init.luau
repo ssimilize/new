@@ -1,16 +1,18 @@
 --[[
 	Hud, server: who does not want to see whom (design/wild/NUMBERS.md 21.18). It works in both directions at once and nobody is told who
 	began: no signs, asks, joining, boarding, gate. Whoever is blocked in Roblox counts as hidden; only her own client knows that list.
+	Who holds something between two ends it at once: the topic goes out the moment it changes (design/wild/PEOPLE.md 1).
 	Every system that shows, asks or lets somebody in asks here: OptionalDependencies = { "Hud" }.
 	And the other way round: friends on Roblox find each other (Pals.luau).
 
 	API       Hud:Hidden(player, other) -> boolean
 	          Hud:Come(player, why?) -> number      "come!" to her friends on Roblox who are far from her, as if she had pressed the button and
 	                                                with its limits (Pals, Config.CALL) -> how many were called
+	Topic     Hud.Hid { by, who, on }: by and who are user ids (who may be gone already), on = true hidden, false shown again
 	Save      grown = how often she has taken a larger body (three at most: then no finger shows her that any more)
-	          hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
+	          hides = { [u<id>] = when }, 300 at most; then "full" Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
 	                                                          whichever of the two wanted it.  pals: see Pals
-	Actions   Hide { user }    Show {}: everybody again, but not those blocked in Roblox    Blocked { users }: of those who are here
+	Actions   Hide { user }    Show { user }: that one again, unless blocked in Roblox      Blocked { users }: of those who are here
 	          Go, Call, Yes: see Pals
 ]]
 
@@ -18,7 +20,7 @@ local Pals = require(script.Pals)
 
 local Hud = {
 	Name = "Hud",
-	OptionalDependencies = { "Big", "Home", "Land", "Mount", "Night" }, -- for Pals; asked only while the game runs
+	OptionalDependencies = { "Big", "Folk", "Home", "Land", "Mount", "Night" }, -- for Pals; asked only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -27,7 +29,7 @@ local Hud = {
 	},
 }
 
-local MOST = 100 -- the oldest one goes
+local MOST = 300 -- then the list is full: nobody who was hidden comes back by herself
 
 local ctx: any
 local pals: any
@@ -74,25 +76,69 @@ local function tell()
 	end
 end
 
+local function hid(by: number, who: number, on: boolean)
+	ctx.Bus:Publish("Hid", { by = by, who = who, on = on })
+end
+
 local function hide(player: any, args: any)
 	local other = ctx:PlayerByUserId(args.user)
 	if not other or other == player then
 		ctx:Fail("Nobody is there.")
 	end
 	local hides = ctx:Section(player).hides
-	local count, oldest, when = 0, nil, math.huge
-	for uid, at in hides do
-		count += 1
-		if at < when then
-			oldest, when = uid, at
+	local new = not wants(player, other)
+	if not hides[uidOf(other)] then
+		local count = 0
+		for _ in hides do
+			count += 1
 		end
-	end
-	if count >= MOST and oldest then
-		hides[oldest] = nil
+		if count >= MOST then
+			ctx:Fail("The list is full.")
+		end
 	end
 	hides[uidOf(other)] = ctx:Now()
 	ctx:Dirty(player, "hides")
 	tell()
+	if new then
+		hid(player.UserId, other.UserId, true)
+	end
+	return {}
+end
+
+local function show(player: any, args: any)
+	local hides, uid = ctx:Section(player).hides, "u" .. args.user
+	if not hides[uid] then
+		ctx:Fail("Nobody is there.")
+	end
+	hides[uid] = nil
+	ctx:Dirty(player, "hides")
+	tell()
+	if not (blocked[player] and blocked[player][uid]) then
+		hid(player.UserId, args.user, false)
+	end
+	return {}
+end
+
+local function block(player: any, args: any)
+	local was, set = blocked[player] or {}, {}
+	for _, user in args.users do
+		set["u" .. user] = true
+	end
+	blocked[player] = set
+	tell()
+	local hides = ctx:Section(player).hides
+	for uid in set do
+		if not was[uid] and not hides[uid] then
+			hid(player.UserId, tonumber(string.sub(uid, 2)) :: number, true)
+		end
+	end
+	for uid in was do
+		local user = tonumber(string.sub(uid, 2)) :: number
+		-- who has left is missing from her list, too: that is nobody shown
+		if not set[uid] and not hides[uid] and ctx:PlayerByUserId(user) then
+			hid(player.UserId, user, false)
+		end
+	end
 	return {}
 end
 
@@ -112,21 +158,8 @@ function Hud.Init(context)
 		ctx.Bus:Subscribe("Big.Sized", grew)
 	end
 	ctx.Net:Handle("Hide", hide)
-	ctx.Net:Handle("Show", function(player)
-		ctx:Section(player).hides = {}
-		ctx:Dirty(player, "hides")
-		tell()
-		return {}
-	end)
-	ctx.Net:Handle("Blocked", function(player, args)
-		local set = {}
-		for _, user in args.users do
-			set["u" .. user] = true
-		end
-		blocked[player] = set
-		tell()
-		return {}
-	end)
+	ctx.Net:Handle("Show", show)
+	ctx.Net:Handle("Blocked", block)
 	pals = Pals.new(ctx, Hud)
 	pals:Start()
 end

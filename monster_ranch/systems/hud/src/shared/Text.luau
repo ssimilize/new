@@ -1,9 +1,10 @@
 -- The words of the hud in Spanish and Portuguese. English is the key.
 return {
 	es = {
-		["Come!"] = "¡Ven!",
-		["Yes!"] = "¡Sí!",
-		["I am here!"] = "¡Estoy aquí!",
+		["Come"] = "Ven",
+		["The list is full."] = "La lista está llena.",
+		["Yes"] = "Sí",
+		["I am here"] = "Estoy aquí",
 		["Your friend hears you!"] = "¡Tu amigo te oye!",
 		["Only a friend as big as a hill reaches a cloud"] = "Solo un amigo grande como una colina llega a una nube",
 		["Up on a sleeping Hill it is cold"] = "Sobre una Colina dormida hace frío",
@@ -47,9 +48,10 @@ return {
 		["In your gallery"] = "En tu galería",
 	},
 	pt = {
-		["Come!"] = "Vem!",
-		["Yes!"] = "Sim!",
-		["I am here!"] = "Estou aqui!",
+		["Come"] = "Vem",
+		["The list is full."] = "A lista está cheia.",
+		["Yes"] = "Sim",
+		["I am here"] = "Estou aqui",
 		["Your friend hears you!"] = "Seu amigo ouviu você!",
 		["Only a friend as big as a hill reaches a cloud"] = "Só um amigo grande como uma colina alcança uma nuvem",
 		["Up on a sleeping Hill it is cold"] = "Em cima de uma Colina dormindo faz frio",

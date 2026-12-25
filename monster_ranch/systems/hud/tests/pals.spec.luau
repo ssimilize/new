@@ -116,7 +116,7 @@ return function(t)
 		h:Advance(3)
 		expect(h:Call(b, "Hud.Yes", { user = 501 }).told).toBe(false) -- once
 		for _ = 1, 12 do
-			h:Advance(Config.CALL.again + 1)
+			h:Advance(Config.CLOCK + 1)
 			h:Call(a, "Hud.Call", {})
 		end
 		expect(said(h, b, "come") <= 1 + Config.CALL.unheard).toBe(true)
@@ -137,7 +137,7 @@ return function(t)
 		expect(h:Call(a, "Hud.Call", {}).users).toEqual({})
 		local n = 0
 		for _ = 1, 8 do
-			h:Advance(Config.CALL.again + 1)
+			h:Advance(Config.CLOCK + 1)
 			n += Hud:Come(a, "cord")
 		end
 		expect(n).toBe(Config.CALL.unheard - 1) -- nobody answers: then there is quiet

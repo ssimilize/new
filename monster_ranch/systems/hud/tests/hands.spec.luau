@@ -144,24 +144,33 @@ return function(t)
 			local old = c.kernel.Net.Request
 			c.kernel.Net.Request = function(self, name, args)
 				if name == "Folk.Asks" or name == "Hud.Show" then
-					table.insert(sent, name .. (args.who or ""))
+					table.insert(sent, name .. (args.who or args.user or ""))
 					return true
 				end
 				return old(self, name, args)
 			end
 			c.kernel.Store:ApplyPatches({
 				{ "profile.Folk", { asks = "friends" } },
-				{ "profile.Hud", { hides = { u7 = 1 } } },
+				{ "profile.Hud", { hides = { u7 = 1, u8 = 2 } } },
 			})
 			c.kernel.Router:Open("Hud.Settings")
 			c:Advance(1)
 			local page = c.playerGui.Screens
 			c:Click(find(find(page, "Asks"), "Pick_none"))
 			c:Advance(0.3)
+			-- Their faces in a row; a touch brings back that one only.
 			c:Click(find(page, "ShowAll"))
 			c:Advance(0.5)
-			expect(sent).toEqual({ "Folk.Asksnone", "Hud.Show" })
+			expect(find(page, "Asks")).toBe(nil)
+			c:Click(find(page, "Hidden_7"))
+			c:Advance(0.5)
+			expect(find(page, "Hidden_7")).toBe(nil)
+			expect(find(page, "Hidden_8") ~= nil).toBe(true)
+			c:Click(find(page, "Hidden_8"))
+			c:Advance(0.5)
+			expect(sent).toEqual({ "Folk.Asksnone", "Hud.Show7", "Hud.Show8" })
 			expect(find(page, "ShowAll")).toBe(nil)
+			expect(find(page, "Asks") ~= nil).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
 	end)

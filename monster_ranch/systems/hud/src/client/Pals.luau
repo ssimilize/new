@@ -1,6 +1,6 @@
 --[[
 	Pals, client: friends on Roblox who are here. Where each of them is, so that a lantern can hang there, and what they say to each other from far
-	away: a card with her face that says "Come!", "Yes!" or "I am here!". One tap on the face, E or Y goes to her. (server/Pals has the rules.)
+	away: a card with her face that says "Come", "Yes" or "I am here". One tap on the face, E or Y goes to her. (server/Pals has the rules.)
 
 		pals.Where(user) -> Vector3 | nil, why      nil: not a friend, not here, or on no map; why: nobody can go there now ("dream", "gate" ...)
 		pals.List() -> { { user, uid, why } }       in the same order every time
@@ -23,10 +23,10 @@ local CREAM = Color3.fromRGB(255, 244, 224)
 local CENTRE, V2 = Vector2.new(0.5, 0.5), Vector2.new
 
 local WORDS: { [string]: string } = {
-	come = "Come!",
-	yes = "Yes!",
-	here = "I am here!",
-	came = "I am here!",
+	come = "Come",
+	yes = "Yes",
+	here = "I am here",
+	came = "I am here",
 }
 local STAYS: { [string]: number } = { come = 15, came = 9, here = 3.5, yes = 3.5 } -- seconds on the glass
 local OLD: { [string]: number } = { come = Config.CALL.lives, came = 240, here = 25, yes = 25 } -- so long it waits for the screen
@@ -442,7 +442,7 @@ return function(env: any): any
 					close(now)
 				end
 			end
-			if now.left <= 0 or busy then
+			if now.left <= 0 or busy or not rows()["u" .. now.user] then -- gone, or hidden this moment
 				close(now)
 			end
 			if now.goes then

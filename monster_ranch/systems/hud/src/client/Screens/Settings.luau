@@ -11,6 +11,7 @@ local Env = require(game:GetService("Players").LocalPlayer.PlayerScripts:WaitFor
 local ROW = 47
 local LEAVE = 0.3
 local CENTRE = Vector2.new(0, 0.5)
+local ROW_MOST = 30 -- faces of hidden ones in the row at once
 
 return {
 	Build = function(ctx)
@@ -53,58 +54,136 @@ return {
 			return nil
 		end
 
-		-- Who may ask me for a swap or a play fight (systems/folk keeps it), and those I have hidden: a touch shows them again.
+		-- Who may ask me for a swap or a play fight (systems/folk keeps it), and those I have hidden: a touch on the crossed
+		-- speaker shows their faces in a row, a touch on a face brings back that one only. No names.
 		local asks = Live.Value("all")
-		local hides = Live.Value(0)
+		local hidden = Live.Value({} :: { number }) -- user ids, the one hidden last first
+		local faces = Live.Value(false)
+
+		local function show(user: number)
+			local left = {}
+			for _, one in hidden() do
+				if one ~= user then
+					table.insert(left, one)
+				end
+			end
+			hidden(left)
+			task.spawn(function()
+				Env.kernel.Net:Request("Hud.Show", { user = user })
+			end)
+			if #left == 0 then
+				faces(false)
+				ctx:Get("Hud"):Toast({ Text = "Nobody is hidden", Icon = "friends" })
+			end
+		end
+
+		local function row(): any
+			local buttons: { any } = {
+				UI.Make("UIListLayout", {
+					FillDirection = Enum.FillDirection.Horizontal,
+					Padding = UDim.new(0, 8),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				}),
+			}
+			for n, user in hidden() do
+				if n > ROW_MOST then
+					break -- the older ones come into the row as these go
+				end
+				table.insert(
+					buttons,
+					Kit.Button({
+						Name = "Hidden_" .. user,
+						Tone = "soft",
+						Size = 44,
+						LayoutOrder = n,
+						Children = {
+							UI.Make("ImageLabel", {
+								Image = "rbxthumb://type=AvatarHeadShot&id=" .. user .. "&w=100&h=100",
+								BackgroundTransparency = 1,
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.5),
+								Size = UDim2.fromOffset(36, 36),
+								ZIndex = 3,
+								Children = { UI.Make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) },
+							}),
+						},
+						Do = function()
+							show(user)
+						end,
+					})
+				)
+			end
+			return UI.Make("ScrollingFrame", {
+				Name = "Faces",
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(0, ROW * 4 - 2),
+				Size = UDim2.fromOffset(448, 50),
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.X,
+				ScrollingDirection = Enum.ScrollingDirection.X,
+				ScrollBarThickness = 0,
+				Children = buttons,
+			})
+		end
 
 		local function who(): any
 			if not ctx.Store:Get("profile.Folk") then
 				return nil
 			end
 			asks(ctx.Store:Get("profile.Folk.asks") or "all")
-			local count = 0
-			for _ in ctx.Store:Get("profile.Hud.hides") or {} do
-				count += 1
+			local hides = ctx.Store:Get("profile.Hud.hides") or {}
+			local list = {}
+			for uid in hides do
+				table.insert(list, tonumber(string.sub(uid, 2)) :: number)
 			end
-			hides(count)
-			return {
-				word("friends", "Who may ask", 0, 4, 108),
-				function()
-					local some = hides() > 0
-					return {
-						Kit.Pick({
-							Name = "Asks",
-							Value = asks,
-							Changed = function(new: string)
-								task.spawn(function()
-									Env.kernel.Net:Request("Folk.Asks", { who = new })
-								end)
-							end,
-							Width = if some then 304 else 350,
-							Position = UDim2.fromOffset(150, ROW * 4),
-							Rows = {
-								{ id = "all", text = "Everybody" },
-								{ id = "friends", text = "Friends" },
-								{ id = "none", text = "Nobody" },
+			table.sort(list, function(a, b)
+				return hides["u" .. a] > hides["u" .. b]
+			end)
+			hidden(list)
+			faces(false)
+			return function()
+				local some, open = #hidden() > 0, faces()
+				return {
+					if open then row() else nil,
+					if open
+						then nil
+						else UI.Make("Frame", {
+							BackgroundTransparency = 1,
+							Size = UDim2.fromScale(1, 1),
+							Children = {
+								word("friends", "Who may ask", 0, 4, 108),
+								Kit.Pick({
+									Name = "Asks",
+									Value = asks,
+									Changed = function(new: string)
+										task.spawn(function()
+											Env.kernel.Net:Request("Folk.Asks", { who = new })
+										end)
+									end,
+									Width = if some then 304 else 350,
+									Position = UDim2.fromOffset(150, ROW * 4),
+									Rows = {
+										{ id = "all", text = "Everybody" },
+										{ id = "friends", text = "Friends" },
+										{ id = "none", text = "Nobody" },
+									},
+								}),
 							},
 						}),
-						some and Kit.Button({
-							Name = "ShowAll",
-							Icon = "mute",
-							Size = 44,
-							Do = function()
-								hides(0)
-								task.spawn(function()
-									Env.kernel.Net:Request("Hud.Show", {})
-								end)
-								ctx:Get("Hud"):Toast({ Text = "Nobody is hidden", Icon = "friends" })
-							end,
-							AnchorPoint = Vector2.new(0.5, 0.5),
-							Position = UDim2.fromOffset(480, ROW * 4 + 22),
-						}) or nil,
-					}
-				end,
-			}
+					some and Kit.Button({
+						Name = "ShowAll",
+						Icon = "mute",
+						Size = 44,
+						Tone = if open then "main" else nil,
+						Do = function()
+							faces(not faces())
+						end,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromOffset(480, ROW * 4 + 22),
+					}) or nil,
+				}
+			end
 		end
 
 		local function page(): any

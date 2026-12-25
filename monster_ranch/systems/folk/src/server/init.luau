@@ -134,6 +134,11 @@ function Folk:Sack(player: any): any
 	return save(player).sack or nil
 end
 
+-- Who may ask her: "all", "friends" or "none". "none" counts for coming to her and calling her as well (hud, Pals).
+function Folk:Asking(player: any): string
+	return save(player).asks
+end
+
 -- One question at a time, whoever asks it: ring asks here before a play fight. See Asks.
 function Folk:MayAsk(from: any, to: any): (boolean, string?)
 	return asks:May(from, to)
