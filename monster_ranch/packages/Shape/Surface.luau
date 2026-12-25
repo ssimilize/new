@@ -27,7 +27,9 @@
 	                                 the skin (its y along the normal; up = 1 keeps them upright)
 	  Strip(from, direction, length, width, { height, cells, ragged, colour, seed })   a flat ribbon that lies on the skin
 	                                 and follows it: brush strokes, ink lines, straps. Gives a new shape
-	  Hull(thickness, colour, { uneven, below })   the ink line: the same skin inside out, a little larger
+	  Hull(thickness, colour, { uneven, below, treads })   the ink line: the same skin inside out, a little larger.
+	                                 treads = 0.6: no line where the skin looks up more than that (one walks there, and a small eye
+	                                 would get under it)
 ]]
 
 type Any = any
@@ -971,7 +973,7 @@ return function(Shape: Any)
 	function Shape.Hull(self: Any, thickness: number, colour: any, options: any): Any
 		Shape.Rest()
 		options = options or {}
-		local uneven, below = options.uneven or 0.35, options.below or 0.5
+		local uneven, below, treads = options.uneven or 0.35, options.below or 0.5, options.treads
 		local ink = Colour.of(colour or 0x1B1B2F)
 		local x, y, z, f = self.x, self.y, self.z, self.f
 		local nx, ny, nz = self:Smooth()
@@ -988,6 +990,7 @@ return function(Shape: Any)
 			local thick = thickness
 				* (1 + uneven * 1.6 * math.noise(x[n] * wave + 0.5, y[n] * wave + 0.5, z[n] * wave))
 				* (1 - below * ny[n])
+				* (if treads then math.clamp((treads - ny[n]) / 0.3, 0, 1) else 1)
 			px[n], py[n], pz[n] = x[n] + nx[n] * thick, y[n] + ny[n] * thick, z[n] + nz[n] * thick
 		end
 		local u, v, w = {}, {}, {}
@@ -1003,7 +1006,10 @@ return function(Shape: Any)
 			self.u[index], self.v[index], self.w[index] = value, v[index], w[index]
 		end
 		for i = 1, #f, 3 do
-			self:Triangle(base + f[i], base + f[i + 2], base + f[i + 1], ink, -1, -1) -- owner -1: inside out on purpose
+			local a, b, c = f[i], f[i + 1], f[i + 2]
+			if not treads or ny[a] < treads or ny[b] < treads or ny[c] < treads then
+				self:Triangle(base + a, base + c, base + b, ink, -1, -1) -- owner -1: inside out on purpose
+			end
 		end
 		return self:Touch()
 	end

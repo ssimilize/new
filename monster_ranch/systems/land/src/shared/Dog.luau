@@ -5,7 +5,7 @@
 	tail, which hangs down to the grass: that is the ramp.
 
 		Dog.top(x, z) -> studs | nil, under     how high he is there now: what one rides on (Ground.RegisterTop)
-		Dog.lying(x, z, bare?) -> studs | nil   the same as he lies; bare: without tail and paws
+		Dog.lying(x, z, bare?) -> studs | nil   the same as he lies, as he is drawn (DogSkin); bare: without head, legs, tail and paws
 		Dog.line(t) -> x, z, angle       his middle, t from 0 (neck) to 1 (rump)
 		Dog.skin(t, turn) -> x, y, z     a place on him, turn from 0 (inner foot) over 0.5 (back) to 1 (outer foot)
 		Dog.spots() -> { { x, y, z, r } }        the meadows on his back
@@ -36,6 +36,7 @@
 
 ]]
 
+local Skin: any = require(script.Parent.DogSkin)
 local Wonders = require(game:GetService("ReplicatedStorage").Content.Wonders)
 
 type Any = any
@@ -187,79 +188,85 @@ Dog.LIMBS = {
 	{ beside(0.89, -55, 8, 10), beside(0.855, -57, 6, 9), beside(0.825, -55, 6, 8.5) },
 }
 
--- The balls his head is puffed from (world_toon Kit/dog): x, y, z, radius in the frame of the head.
-local SKULL = {
-	{ 0, 88, 0, 82 },
-	{ 0, 62, 62, 58 },
-	{ 0, 52, 122, 48 },
-	{ 22, 44, 160, 37 },
-	{ -22, 44, 160, 37 },
-	{ 0, 70, 186, 20 },
-}
-
--- x and z of a place in the frame of a head or a paw.
-local function within(x: number, z: number, place: { number }): (number, number)
-	local a = math.rad(place[3])
-	local dx, dz = (x - place[1]) / place[4], (z - place[2]) / place[4]
-	return dx * cos(a) - dz * sin(a), dx * sin(a) + dz * cos(a)
-end
-
--- How high a tail or a leg is there: a chain of { x, y, z, r }. -1 = not there.
-local function along(chain: { { number } }, x: number, z: number): number
-	local best = -1
-	for i = 1, #chain - 1 do
-		local a, b = chain[i], chain[i + 1]
-		local wx, wz = b[1] - a[1], b[3] - a[3]
-		local k = clamp(((x - a[1]) * wx + (z - a[3]) * wz) / (wx * wx + wz * wz), 0, 1)
-		local r = a[4] + (b[4] - a[4]) * k
-		local d = (x - a[1] - wx * k) ^ 2 + (z - a[3] - wz * k) ^ 2
-		if d < r * r then
-			best = max(best, a[2] + (b[2] - a[2]) * k + sqrt(r * r - d) * 0.8)
+-- How high he is as he is drawn, every STEP studs: one stands on what one sees (DogSkin, written by tools/skin). -1 = not there.
+local STEP, ACROSS, DEEP, WEST, NORTH = Skin.step, Skin.wide, Skin.deep, Skin.x, Skin.z
+local heights = buffer.create(ACROSS * DEEP * 2)
+do
+	local text = string.gsub(Skin.skin, "%s", "")
+	local at, n = 1, 0
+	local function pair(): number
+		local a, b = string.byte(text, at, at + 1)
+		at += 2
+		return (a - 35) * 90 + b - 35
+	end
+	while at < #text do
+		if string.byte(text, at) == 126 then
+			at += 1
+			for _ = 1, pair() do
+				buffer.writei16(heights, n * 2, -1)
+				n += 1
+			end
+		else
+			buffer.writei16(heights, n * 2, pair())
+			n += 1
 		end
 	end
-	return best
+	assert(n == ACROSS * DEEP, "DogSkin is not whole")
+end
+
+local function drawn(x: number, z: number): number?
+	local u, v = (x - WEST) / STEP, (z - NORTH) / STEP
+	local i, j = u // 1, v // 1
+	if i < 0 or j < 0 or i >= ACROSS - 1 or j >= DEEP - 1 then
+		return nil
+	end
+	u -= i
+	v -= j
+	local k = (j * ACROSS + i) * 2
+	local a, b = buffer.readi16(heights, k), buffer.readi16(heights, k + 2)
+	local c, d = buffer.readi16(heights, k + ACROSS * 2), buffer.readi16(heights, k + ACROSS * 2 + 2)
+	if a >= 0 and b >= 0 and c >= 0 and d >= 0 then
+		return ((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v) / 50
+	end
+	-- at his edge: he ends half way to the next point
+	local near = if v < 0.5 then (if u < 0.5 then a else b) else (if u < 0.5 then c else d)
+	if near < 0 then
+		return nil
+	end
+	local sum, weight = 0, 0
+	for corner = 0, 3 do
+		local h = if corner == 0 then a elseif corner == 1 then b elseif corner == 2 then c else d
+		if h >= 0 then
+			local w = (if corner % 2 == 0 then 1 - u else u) * (if corner < 2 then 1 - v else v)
+			sum += h * w
+			weight += w
+		end
+	end
+	return sum / weight / 50
 end
 
 function Dog.lying(x: number, z: number, bare: boolean?): number?
+	if not bare then
+		return drawn(x, z)
+	end
 	local dx, dz = x - Dog.X, z - Dog.Z
 	local far = sqrt(dx * dx + dz * dz)
 	if far > 350 or far < 100 then
 		return nil
 	end
-	local best = -1
 	local t = ((atan2(dz, dx) - FROM) % (2 * pi)) / WAY
-	if t <= 1 then
-		local wide, tall = girth(t)
-		local u = abs(far - Dog.RADIUS) / max(wide, 0.01)
-		if u < 1 then
-			local c = u ^ (1 / BEND)
-			best = (1 - c * c) ^ (BEND / 2) * tall
-		end
+	if t > 1 then
+		return nil
 	end
-	if not bare and x < -100 and z > 60 then
-		best = max(best, along(Dog.LIMBS[1], x, z))
-	elseif not bare and x > 60 and z > 60 then
-		best = max(best, along(Dog.LIMBS[2], x, z), along(Dog.LIMBS[3], x, z))
+	local wide, tall = girth(t)
+	local u = abs(far - Dog.RADIUS) / max(wide, 0.01)
+	if u >= 1 then
+		return nil
 	end
-	if x > 160 and z > 100 and not bare then
-		best = max(best, along(Dog.TAIL, x, z))
-	elseif x < 0 and z > 120 then
-		local hx, hz = within(x, z, Dog.HEAD)
-		for _, ball in SKULL do
-			local d = (hx - ball[1]) ^ 2 + (hz - ball[3]) ^ 2
-			if d < ball[4] * ball[4] then
-				best = max(best, (ball[2] + sqrt(ball[4] * ball[4] - d)) * Dog.HEAD[4])
-			end
-		end
-	end
-	for _, paw in if bare then {} else Dog.PAWS do
-		local px, pz = within(x, z, paw)
-		local d = (px / 38) ^ 2 + ((pz - 6) / 54) ^ 2
-		if d < 1 then
-			best = max(best, (22 + 26 * sqrt(1 - d)) * paw[4])
-		end
-	end
-	return if best > 0 then best else nil
+	local c = u ^ (1 / BEND)
+	local high = (1 - c * c) ^ (BEND / 2) * tall
+	local skin = drawn(x, z) -- his skin is drawn in flat pieces, a little under the round one
+	return if skin and skin < high then skin else high
 end
 
 -- ─── The wonder: he gets up ─────────────────────────────────────────────────────

@@ -146,8 +146,10 @@ local function flank(outer: boolean): any
 			out:Split(Dog.brown, Dog.CARAMEL)
 			local locks = Shape.new()
 			coat(locks, outer, SWELLS, SINKS, true)
-			local pieces =
-				make.Craft.toon(out, { unit = 70, line = 0.01, strokes = 0, shine = false, shade = 0.24 })
+			local pieces = make.Craft.toon(
+				out,
+				{ unit = 70, line = 0.01, strokes = 0, shine = false, shade = 0.24, treads = 0.6 }
+			)
 			local shape = pieces[1].shape
 			-- without the ink around it: there is no edge
 			local f, c, g, k, o = {}, {}, {}, {}, {}
@@ -284,7 +286,10 @@ return {
 			end)
 			out:Split(Dog.brown, Dog.CARAMEL)
 			out:Add(locks:Soft(62):Calm(0.7))
-			return make.Craft.toon(out, { unit = 50, line = 1, strokes = 0, shine = false, shade = 0.24 })
+			return make.Craft.toon(
+				out,
+				{ unit = 50, line = 1, strokes = 0, shine = false, shade = 0.24, treads = 0.6 }
+			)
 		end,
 	},
 	-- The legs beside him while he lies.
@@ -320,7 +325,10 @@ return {
 			feathers(locks, Dog.LIMBS[2], 1, 0, 0.9, CREAMY)
 			feathers(locks, Dog.LIMBS[3], -1, 0, 0.9, CREAMY)
 			out:Add(locks:Soft(62):Calm(0.7))
-			return make.Craft.toon(out, { unit = 40, line = 1, strokes = 0, shine = false, shade = 0.24 })
+			return make.Craft.toon(
+				out,
+				{ unit = 40, line = 1, strokes = 0, shine = false, shade = 0.24, treads = 0.6 }
+			)
 		end,
 	},
 	-- A paw, 120 long towards +z, sole at 0: three locks fall over it, four pink pads are under it, and the heel shows a bit of the large one.
@@ -355,7 +363,10 @@ return {
 				pads:Add(ball(Shape, 17, 5, 20, 1, 0xFF8FA3), i * 23, 0, 38 - math.abs(i) * 7)
 			end
 			out:Add(pads:Minor())
-			return make.Craft.toon(out, { unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.24 })
+			return make.Craft.toon(
+				out,
+				{ unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.24, treads = 0.6 }
+			)
 		end,
 	},
 	-- His nose, over the one of the head (world_toon toon/dog_head), a little larger: it smells. In the measure of the head.
@@ -366,6 +377,9 @@ return {
 			out:Add(ball(Shape, 13, 15, 9, 1, INK), side * 13, -5, 18)
 		end
 		out:Add(ball(Shape, 18, 8.5, 6.5, 1, 0xFFFFFF):Minor(), -11, 12.5, 13.5)
-		return make.Craft.toon(out, { unit = 40, line = 1.2, strokes = 0, shine = false, shade = 0.24 })
+		return make.Craft.toon(
+			out,
+			{ unit = 40, line = 1.2, strokes = 0, shine = false, shade = 0.24, treads = 0.6 }
+		)
 	end,
 }

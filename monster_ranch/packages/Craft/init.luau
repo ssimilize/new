@@ -242,6 +242,7 @@ end
 	  shine     false = no light spot                    ink      its colour
 	  fine      a share of unit (0.12): more triangles for what is seen near, so that the shade has a clean edge. The ink
 	            line stays as coarse as the body was
+	  treads    0.6 = no line where the skin looks up more than that: for what is so large that one walks on it
 ]]
 function Craft.toon(shape: Any, options: any): { Piece }
 	options = options or {}
@@ -308,7 +309,11 @@ function Craft.toon(shape: Any, options: any): { Piece }
 	end
 	shape:Calm(0.8)
 	-- Around a carved face the line follows the body as it was before: only its rim is ever seen, not a thousand small faces.
-	shape:Hull(line, ink, { of = options.body or plain, uneven = 0.45, below = 0.45 })
+	shape:Hull(
+		line,
+		ink,
+		{ of = options.body or plain, uneven = 0.45, below = 0.45, treads = options.treads }
+	)
 	return { piece(shape, "SmoothPlastic") }
 end
 

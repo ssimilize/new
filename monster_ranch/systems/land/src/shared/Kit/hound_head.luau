@@ -72,7 +72,10 @@ return {
 					return thick * (1.25 - 0.8 * t) * math.min(1, math.sqrt(math.max(0.01, (1 - t) * 6)))
 				end, { sides = 9, smooth = 3, colour = 0xC07A3C, soft = 180 }))
 			end
-			return make.Craft.toon(out, { unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.2 })
+			return make.Craft.toon(
+				out,
+				{ unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.2, treads = 0.6 }
+			)
 		end,
 	},
 	-- An ear, 156 long: hangs from 0 along -y, the side one sees +z. Narrow where it grows, broad and round where it ends.
@@ -117,7 +120,10 @@ return {
 				}, { 0xB06B37, 0xD8924E, 0x74401C, 0x86491F })
 			end
 			ear:Add(locks:Soft(62):Calm(0.7))
-			return make.Craft.toon(ear, { unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.22 })
+			return make.Craft.toon(
+				ear,
+				{ unit = 60, line = 1.5, strokes = 0, shine = false, shade = 0.22, treads = 0.6 }
+			)
 		end,
 	},
 }

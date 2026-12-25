@@ -12,7 +12,7 @@ end
 local function toon(make, shape: any, unit: number, line: number, face: any?): any
 	return make.Craft.toon(
 		shape,
-		{ unit = unit, line = line, strokes = 0, shine = false, shade = 0.24, face = face }
+		{ unit = unit, line = line, strokes = 0, shine = false, shade = 0.24, face = face, treads = 0.6 }
 	)
 end
 

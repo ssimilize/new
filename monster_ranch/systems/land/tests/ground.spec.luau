@@ -737,6 +737,37 @@ return function(t)
 			end
 		)
 
+		it(
+			"lets one stand on the dog as he is drawn: back, tongue, legs, paws, and nowhere in him",
+			function()
+				local Dog = t.Shared("Land", "Dog")
+				local function between(x, z, low, high)
+					local y = Dog.lying(x, z) or -1
+					if y < low or y > high then
+						error(
+							string.format(
+								"%d,%d: %.1f, not %.1f to %.1f (tools/skin -- write)",
+								x,
+								z,
+								y,
+								low,
+								high
+							)
+						)
+					end
+				end
+				between(-18, 225, 3.5, 5.5) -- his tongue
+				between(-225, 20, 45, 65) -- his back
+				between(-276, 87, 20, 34) -- the leg beside him
+				between(-118, 291, 20, 34) -- a paw
+				between(204, 240, 20, 34) -- his tail
+				expect(Dog.lying(0, 20)).toBeNil() -- in the middle is the lake
+				-- while he gets up nobody falls or jumps: his back is the same height lying and standing
+				local x, _, z = Dog.skin(0.5, 0.5)
+				expect(Dog.lying(x, z)).toBe(Dog.lying(x, z, true))
+			end
+		)
+
 		it("hides what was lost under the dog: nothing looks out of him while he sleeps", function()
 			local Dog, Things = t.Shared("Land", "Dog"), t.Shared("Land", "Things")
 			local Ground = t.Shared("Land", "Ground")
