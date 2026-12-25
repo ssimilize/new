@@ -1,12 +1,12 @@
-# Lane home: running note (24 Dec 2026, 21:10)
+# Lane home: running note (24 Dec 2026, 21:46)
 
-1. Mine: `home`, `bag`. `work`, `made`, `made_more` belong to games. All of it is committed on `monster-mania` (last: bfcdffe6); everything compiles, selene is clean.
-2. **All 18 spec files of home are green (20:55)**, core/Words too. New: `people` (hiding, walked out, letters, stars, asked twice, the giant's dream), `far` (costs), the door with slow pictures in `room`.
-3. **The film's missing room (bus5, 27.4 s):** land's drawn ground lay at twice its height and covered it; land has mended it (0d622b93). At home: she goes in only when floor and walls are there, no fading any more (a half seen house is black), a puff of dust instead. Not filmed again yet.
-4. The flat red squares when building starts: the hud's Kit gives up waiting for its cloth 4 s after mounting; cause and way out are with hud (#3039), not mended yet.
-5. **D165, D166 are in:** 45 stars for each new kind once for ever, visitors bring things, the giant dreams after an hour of play or the next day, the sign draws only what is open; hiding ends invitation, light, blanket and picture and closes letterbox and gate; walked out stays out until tomorrow; ids only in the save; letters through the Handover; GUM STORM.
-6. Real faults found by specs and mended: after a visit the house stood there without its tiles; the rope of a tower of small houses carried nobody; prank and light paid again on another server; a half answered placing stopped the whole ranch.
-7. Measured headless on this PC: a far ranch of 110 pieces 0.072 ms a frame, dozing 0.017; mine with 301 pieces 8.8 ms, on a weak phone 4.7. In Roblox (engine): growing to size 3 costs 22 ms (was 103), size 1 once 193 ms: `home/cost` tells which part, it waits in the line.
-8. Pictures: `gains` is seen and good. Hands, wake, pranks, doll, together, lawn, cost, tower, morning wait in the line (`python tools/line.py home --show`; 17 jobs of all lanes before them at 21:05).
+1. Mine: `home`, `bag`. `work`, `made`, `made_more` belong to games. My client half is committed on `monster-mania` (last: d37c51bb); it compiles, selene is clean. **Nothing since 21:00 has been run or seen yet** (film in Studio): the points marked (*).
+2. All 18 spec files of home were green at 20:55, before (*). Night's server spec has one line that D165 turns round (dreams knows, #3195).
+3. (*) **A card one cannot build yet shows what is missing** (the crumb itself, "1/3"); a touch puts the hammer away and marks the nearest crumb until there is enough, then home (`client/Errand`); the board does the same. An empty bag opens on what can be made. The very first toy will be a present as soon as the server half is in. `Home:Errand()` waits for story's yellow light (start, #3194).
+4. (*) The ten client faults of `core/tests/bug4_home.spec` are mended (46907cf7). The sixteen server faults, `Home:Expect`, `Home.Up`, the first toy and the tiny wishes: helper agent, still at work, files open in `systems/home/src/{server,shared}` and `systems/bag`.
+5. (*) Umble sleeps round every ranch with his own body (`World/Sleeper`): one eye when touched, smiles when stroked, eight lamps over his brow; the sign stands before his face. Spec `sleeper`, scene `home/umble`.
+6. (*) The morning is one film with one voice; after three days they have built something for her. The tiny one with a suitcase before the plank: rules and picture are in, sleeps until the server gives `save.tiny`.
+7. Measured headless: a far ranch of 110 pieces 0.072 ms a frame, mine with 301 pieces 8.8 ms, on a weak phone 4.7. Growing to size 1 once cost 193 ms in Roblox: `home/cost` tells which part.
+8. Pictures: only `gains` is seen and good. Nine others wait in the line (`python tools/line.py home --show`). Flat red squares when building starts: hud's Kit (#3039).
 9. **Nothing has been played in Studio by me.** Ten seconds for the film: 0-3 mushroom house out of the pocket, slid from kitten to house; 3-6 its wall steps aside: stove, bed, sun; 6-10 morning at the gate: a friend with a pot on its head, a touch, it flies off, hearts.
-10. Open: judge those pictures and pick the strips; the 193 ms; 300 pieces x 20 homes in Studio; a craft table on the lawn ends up in the room when the house grows (whose it is, is not known).
+10. Open: run all of (*); judge the pictures and pick the strips; `full_server` 8 (guests looks at every ranch for every player); 300 pieces x 20 homes in Studio.
