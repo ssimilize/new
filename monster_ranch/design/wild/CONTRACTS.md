@@ -522,6 +522,13 @@ Fights only through `Ring:Start` and `Ring:Duel`; monsters change hands only thr
 twice a day, a body changed in the last moment, the same one given away twice, half a swap, gifts of the only one, stars for rings that
 were none. Budget 1 MB, 500 instances.
 
+### plays: rounds on the lawn (new, 24 Dec; lane plays)
+One lawn in Toon, Plush and Jelly (`systems/plays/src/shared/Config.luau` LAWNS, 126 studs across, ground raised by `Mount:Floor`; rows in `lands/TAKEN.md`). Whoever stands on it is in, whoever walks off is out.
+Server `Plays:In(player) -> land | nil`, `Plays:Row(land) -> row`, `Plays:Wake(land, game?)`; client `Plays:In()`, `Plays:View(land)`. G `lawns = { [land] = row }` (what stands in it: head of `server/Lawn`), `ribbons = { [u<id>] = { game, till } }`.
+P `paid = { [land] = game day }`, `ribbons = { [game] = n }`. Topics `Began` player { land, game }; `Done` player { land, game, place, of, paid }. Events `Go` (folk and the ball, five times a second, only to those near), `Paid`.
+In a round `Big:Play(player, 8, "plays")` holds, wishes are refused (`RegisterBlock`), but in football for the own body and for the ball: `Big` kind `l`, key `l_<land>`. `Mount:Busy` is "plays" while somebody flies and in the picture at the end.
+A game is a row in `Config.GAMES` and three modules `Games/<Name>` (shared, server, client): `hot`, `sock`, `soup`, `relay`; bodies of the soup are `l_<land>_<n>`.
+
 ### leap: the seesaw as travel
 Depends on big, mount, land, bag. Copies what it needs from `flight` and `seesaw` into its own folder (they need the old `pets`).
 ```
