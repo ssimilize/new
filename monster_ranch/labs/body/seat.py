@@ -2,7 +2,7 @@
 points of every monster: the hero whole, from behind, a sixth of the picture high, and as little of her own back, ears, wings, drums and tail
 in the picture as there can be. Where he is hidden on her head, or she covers the way (a lantern, a wheel, a sun on her back), he stands on
 the highest place of what she carries that holds still while she runs: { .., { bone, x, y, z } }. That is measured by
-lune run scripts/test -- labs/body/steady (writes build/body/steady.json). First: lune run labs/body/outline
+sh labs/body/steady.sh (writes build/body/steady.json). First: lune run labs/body/outline
 
     python labs/body/seat.py                       searches all, writes Seats.luau and the sheet build/body/seats.png
     python labs/body/seat.py staticat              only shows her two seats, large

@@ -1,11 +1,9 @@
--- The nine laws of the stuffs, each once, around the drawing boards behind the ink bath (lane body): off the ramp and on over the air as
--- ink, bouncing as jelly, up a boulder as high as a hill as plush, off its top as foil, over the brook in one jump as moon, flat between
--- two things as clay, round and round on one's own trail as paint, off an edge and back in time as film, through the geese as fluff.
+-- The nine laws of the stuffs, each once, from the ink bath over the eastern meadow (lane body).
 -- One client. Headless: lune run labs/body/route laws
 local thumb = require(script.Parent.thumb) :: any
 
 return {
-	seconds = 80,
+	seconds = 64,
 	server = function(stage)
 		thumb.start(stage, -300, 341, -math.pi / 2)
 	end,
@@ -14,21 +12,6 @@ return {
 			return
 		end
 		local my = thumb.new(stage)
-		local function slide(recipe: string, x: number, z: number, size: number)
-			local Things = require(game:GetService("ReplicatedStorage").Systems.Land.Things) :: any
-			local row, near = nil, 40
-			for _, one in Things.of("toon") do
-				local far = math.sqrt((one.x - x) ^ 2 + (one.z - z) ^ 2)
-				if one.recipe == recipe and one.key and far < near then
-					row, near = one, far
-				end
-			end
-			if row then
-				my.system("Big", "Wish", row.key, size, row.natural)
-			else
-				stage.note("not there", recipe)
-			end
-		end
 		-- The button is held from one second of the way to another.
 		local function held(from: number, long: number): (number) -> ()
 			return function(t)
@@ -37,48 +20,49 @@ return {
 				end
 			end
 		end
-		my.step("ink")
+		my.step("ink") -- off the ramp and on over the air, to the table
 		my.size(1)
 		my.law("ink")
-		my.to(-124, 341, 8, 6)
-		my.stop(1)
+		my.to(-110, 330, 8, 7)
+		my.stop(0.8)
+		my.step("foil") -- a sail: down from the table over the brook
+		my.law("foil")
+		my.to(-96, 262, 8, 7, held(0.4, 9))
+		my.stop(0.6)
 		my.step("jelly")
 		my.law("jelly")
-		my.to(-40, 400, 8, 7, held(0.4, 9))
-		my.stop(1.5)
-		my.step("plush")
-		slide("toon/boulder", -92, 366, 3)
-		my.stop(0.6)
-		my.law("plush")
-		my.to(-92, 366, 4, 9)
-		my.stop(1)
-		my.step("foil")
-		my.law("foil")
-		my.to(40, 420, 8, 6, held(0.3, 9))
-		my.step("moon")
-		slide("toon/boulder", -92, 366, 1)
-		my.law("moon")
-		my.to(-40, 345, 8, 6, held(0.4, 0.5))
-		my.step("paint")
-		my.law("paint")
-		for turn = 0, 23 do -- three rounds: from the second on she slides
-			local a = turn * math.pi / 4
-			my.to(-20 + 26 * math.cos(a), 400 + 26 * math.sin(a), 8, 2)
-		end
-		my.step("film")
-		my.law("film")
-		my.stop(0.4)
-		my.to(30, 440, 8, 4)
-		my.hop(0.3)
+		my.to(-14, 262, 8, 9, held(0.3, 9))
 		my.stop(0.5)
-		my.hop(0.1) -- once more in the air: backwards
+		my.step("moon") -- one jump over the second brook
+		my.law("moon")
+		my.to(58, 262, 8, 7, held(0.2, 0.6))
+		my.stop(0.5)
+		my.step("paint") -- two rounds: in the second she slides on her own trail
+		my.law("paint")
+		for turn = 0, 17 do
+			local a = turn * math.pi / 4
+			my.to(90 + 26 * math.cos(a), 340 + 26 * math.sin(a), 8, 2)
+		end
+		my.step("clay") -- flat between two trees
+		my.law("clay")
+		my.to(150, 458, 8, 5)
+		my.to(238, 458, 8, 5)
+		my.stop(0.5)
+		my.step("plush") -- up the trees
+		my.law("plush")
+		my.to(190, 474, 4, 8)
+		my.stop(1)
+		my.step("film") -- over the edge, and back in time before she is down
+		my.law("film")
+		my.to(190, 440, 8, 0.9)
+		my.hop(0.2)
 		my.stop(2)
 		stage.note("film: back at", tostring(my.place()))
-		my.step("fluff")
+		my.step("fluff") -- as quiet as a flock of down, a kitten goes to the sheep
 		my.law("fluff")
 		my.size(0)
-		my.to(-150, 417, 5, 10)
-		my.stop(2)
+		my.to(284, 416, 5, 9)
+		my.stop(1.5)
 		my.done()
 	end,
 }

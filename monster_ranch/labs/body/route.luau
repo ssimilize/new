@@ -323,12 +323,18 @@ local WAYS: { [string]: () -> () } = {
 		end
 		from(-300, 341, 1)
 		law("ink", -110, 330, 8, 6)
-		law("jelly", -92, 366, 3, 4)
-		law("jelly", -62, 434, 6, 4, first(0.5, 9))
-		law("jelly", -10, 470, 8, 6, first(0, 9))
-		law("plush", -84, 341, 4, 9)
-		law("foil", 40, 420, 8, 6, first(0.3, 9))
-		law("moon", -60, 395, 8, 6, first(0.4, 0.5))
+		law("foil", -96, 262, 8, 6, first(0.4, 9))
+		law("jelly", -14, 262, 8, 8, first(0.3, 9))
+		law("moon", 58, 262, 8, 6, first(0.2, 0.6))
+		for turn = 0, 15 do
+			local a = turn * math.pi / 4
+			law("paint", 90 + 26 * math.cos(a), 340 + 26 * math.sin(a), 8, 2)
+		end
+		law("clay", 150, 458, 8, 6)
+		law("clay", 238, 458, 8, 6)
+		law("plush", 190, 474, 4, 8)
+		law("film", 190, 440, 8, 4)
+		law("fluff", 284, 416, 5, 6)
 	end,
 	giant = function() -- shot 10
 		from(-150, -420, 3)

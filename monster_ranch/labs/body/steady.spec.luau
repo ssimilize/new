@@ -1,5 +1,5 @@
 -- How far every bone in the middle of a house or a hill goes to and fro while she runs and while she stands, in shares of her height:
--- where the hero may stand (labs/body/seat.py). Writes build/body/steady.json. lune run scripts/test -- labs/body/steady --limit 600
+-- where the hero may stand (labs/body/seat.py). Writes build/body/steady.json. sh labs/body/steady.sh
 return function(t)
 	t.describe("steady", function()
 		t.it("measures", function()
