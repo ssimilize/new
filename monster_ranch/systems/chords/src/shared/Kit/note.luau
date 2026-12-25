@@ -22,19 +22,23 @@ local function pillow(Shape: any, wide: number, high: number, colour: number): a
 	return shape
 end
 
+local PET = {
+	{ 0.3, 0 },
+	{ 0.38, 0.16 },
+	{ 0.35, 0.34 },
+	{ 0.24, 0.46 },
+	{ 0.31, 0.62 },
+	{ 0.3, 0.8 },
+	{ 0.27, 1.1 },
+	{ 0.1, 0.92 },
+}
 local function pet(Shape: any, k: number, colour: number): any
-	local shape = Shape.ball(Vector3.new(0.72 * k, 0.6 * k, 0.2), 2)
-	shape:Move(0, 0.3 * k, 0)
-	shape:Add(Shape.ball(Vector3.new(0.6 * k, 0.5 * k, 0.22), 2), 0, 0.68 * k, 0.02)
-	for side = -1, 1, 2 do
-		shape:Add(
-			Shape.ball(Vector3.new(0.17 * k, 0.34 * k, 0.18), 1):Turn(0, 0, -side * 20),
-			side * 0.2 * k,
-			0.94 * k,
-			0
-		)
+	local line = {}
+	for n, at in PET do
+		line[n] = { at[1] * k, at[2] * k }
+		line[#PET * 2 + 1 - n] = { -at[1] * k, at[2] * k }
 	end
-	return shape:Paint(colour)
+	return Shape.slab(line, 0.2):Paint(colour)
 end
 
 local Kit = {
@@ -77,7 +81,7 @@ local Kit = {
 			local k = n / 6 - 1
 			rope[n + 1] = { k * 10, 14.6 + 3 * k * k, -19.2 }
 		end
-		shape:Add(Shape.tube(rope, 0.14, { sides = 5, colour = CREAM }))
+		shape:Add(Shape.tube(rope, 0.14, { sides = 5, smooth = 1, colour = CREAM }))
 		for n = 1, 11, 2 do
 			local at = rope[n + 1]
 			shape:Add(
@@ -98,7 +102,7 @@ local Kit = {
 			local a = n / 26 * 2 * math.pi
 			seam[n + 1] = { math.sin(a) * 4.52, 0.92, math.cos(a) * 4.52 }
 		end
-		shape:Add(Shape.tube(seam, 0.17, { sides = 6, colour = 0xF2E4C8 }))
+		shape:Add(Shape.tube(seam, 0.17, { sides = 6, smooth = 1, colour = 0xF2E4C8 }))
 		shape:Add(Shape.ball(Vector3.new(0.9, 0.5, 0.9), 2):Paint(0xF2E4C8), 0, 1.62, 0)
 		return Craft.toon(shape, { unit = 9, seed = 3 })
 	end,

@@ -21,19 +21,23 @@ local function heart(Shape: any, r: number, deep: number): any
 end
 
 -- A sitting kitten as a sign painter does it: k high.
+local PET = {
+	{ 0.3, 0 },
+	{ 0.38, 0.16 },
+	{ 0.35, 0.34 },
+	{ 0.24, 0.46 },
+	{ 0.31, 0.62 },
+	{ 0.3, 0.8 },
+	{ 0.27, 1.1 },
+	{ 0.1, 0.92 },
+}
 local function pet(Shape: any, k: number, colour: number): any
-	local shape = Shape.ball(Vector3.new(0.72 * k, 0.6 * k, 0.24), 2)
-	shape:Move(0, 0.3 * k, 0)
-	shape:Add(Shape.ball(Vector3.new(0.6 * k, 0.5 * k, 0.26), 2), 0, 0.68 * k, 0.02)
-	for side = -1, 1, 2 do
-		shape:Add(
-			Shape.ball(Vector3.new(0.17 * k, 0.34 * k, 0.2), 1):Turn(0, 0, -side * 20),
-			side * 0.2 * k,
-			0.94 * k,
-			0
-		)
+	local line = {}
+	for n, at in PET do
+		line[n] = { at[1] * k, at[2] * k }
+		line[#PET * 2 + 1 - n] = { -at[1] * k, at[2] * k }
 	end
-	return shape:Paint(colour)
+	return Shape.slab(line, 0.24):Paint(colour)
 end
 
 local function gate(size: number)
@@ -47,7 +51,7 @@ local function gate(size: number)
 				{ side * 13.7, 9, 0.5 },
 				{ side * 14.3, 18, -0.3 },
 				{ side * 12.8, 26, 0 },
-			}, 1.05, { sides = 8, smooth = 3, colour = WOOD }))
+			}, 1.05, { sides = 8, smooth = 2, colour = WOOD }))
 			shape:Add(Shape.tube({
 				{ side * 14.6, 14, 0 },
 				{ side * 17, 18.5, 0.6 },
@@ -63,7 +67,10 @@ local function gate(size: number)
 				}
 			do
 				shape:Add(
-					Shape.ball(Vector3.new(tuft[4], tuft[4] * 0.78, tuft[4] * 0.9), 2)
+					Shape.ball(
+						Vector3.new(tuft[4], tuft[4] * 0.78, tuft[4] * 0.9),
+						if tuft[4] > 3 then 2 else 1
+					)
 						:Paint(if n % 2 == 0 then FRESH else LEAF),
 					side * tuft[1],
 					tuft[2],
@@ -76,7 +83,7 @@ local function gate(size: number)
 			{ -5, 26.8, 0 },
 			{ 5, 26.8, 0 },
 			{ 13.6, 25.4, 0 },
-		}, 0.85, { sides = 8, smooth = 3, colour = WOOD }))
+		}, 0.85, { sides = 7, smooth = 2, colour = WOOD }))
 		-- its sign on two ropes: four of us, one in gold
 		for side = -1, 1, 2 do
 			shape:Add(
@@ -121,13 +128,13 @@ local Kit = {
 	["chords/twinegg"] = function(make)
 		local Shape, Craft = make.Shape, make.Craft
 		local line = { { 0, 0 } }
-		for n = 1, 15 do
-			local t = n / 16
+		for n = 1, 11 do
+			local t = n / 12
 			local y = 2.44 * (1 - math.cos(t * math.pi)) / 2
 			line[n + 1] = { math.sin(t * math.pi) ^ 0.92 * (1.03 - 0.15 * t), y }
 		end
 		table.insert(line, { 0, 2.44 })
-		local shape = Shape.lathe(line, { sides = 30, colour = APRICOT })
+		local shape = Shape.lathe(line, { sides = 22, colour = APRICOT })
 		shape:Paint(MINT, function(x: number): boolean
 			return x < 0
 		end)
@@ -139,7 +146,7 @@ local Kit = {
 			for side = -1, 1, 2 do
 				local size = 0.24 + 0.1 * (n % 3)
 				shape:Add(
-					Shape.ball(Vector3.new(size, size * 1.1, 0.12), 2)
+					Shape.ball(Vector3.new(size, size * 1.1, 0.12), 1)
 						:Paint(if side < 0 then 0xC9F7E4 else 0xFFDDB8)
 						:Turn(0, side * math.deg(a), 0),
 					side * math.sin(a) * r,
@@ -154,7 +161,7 @@ local Kit = {
 			local t = n / 26 * 2 * math.pi
 			seam[n + 1] = { 0, 1.2 - 1.22 * math.cos(t), 0.99 * math.sin(t) * (1 - 0.08 * -math.cos(t)) }
 		end
-		shape:Add(Shape.tube(seam, 0.05, { sides = 6, colour = CREAM }))
+		shape:Add(Shape.tube(seam, 0.05, { sides = 5, smooth = 1, colour = CREAM }))
 		return Craft.toon(shape, { unit = 2, seed = 2, shine = 0.3 })
 	end,
 	["chords/twinheart"] = function(make)
@@ -175,22 +182,16 @@ local Kit = {
 			{ 11.2, 1.2 },
 			{ 10.6, -0.5 },
 			{ 0, -0.5 },
-		}, { sides = 26, colour = STRAW })
+		}, { sides = 22, colour = STRAW })
 		for n = 0, 21 do
 			local a = n * 2.4
 			local r, y = 9.4 + 1.2 * (n % 3) / 3, 1.2 + 0.95 * (n % 4)
 			local b = a + 0.62
-			shape:Add(
-				Shape.tube(
-					{
-						{ math.sin(a) * r, y, math.cos(a) * r },
-						{ math.sin((a + b) / 2) * (r + 0.9), y + 0.5, math.cos((a + b) / 2) * (r + 0.9) },
-						{ math.sin(b) * (r + 0.2), y - 0.2, math.cos(b) * (r + 0.2) },
-					},
-					0.34,
-					{ sides = 5, smooth = 2, cap = "round", colour = if n % 2 == 0 then STRAW2 else STRAW }
-				)
-			)
+			shape:Add(Shape.tube({
+				{ math.sin(a) * r, y, math.cos(a) * r },
+				{ math.sin((a + b) / 2) * (r + 0.9), y + 0.5, math.cos((a + b) / 2) * (r + 0.9) },
+				{ math.sin(b) * (r + 0.2), y - 0.2, math.cos(b) * (r + 0.2) },
+			}, 0.34, { sides = 5, smooth = 1, colour = if n % 2 == 0 then STRAW2 else STRAW }))
 		end
 		for n = 0, 6 do
 			local a = n * 0.9 + 0.2

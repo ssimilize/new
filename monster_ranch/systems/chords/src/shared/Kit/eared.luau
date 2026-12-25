@@ -24,7 +24,7 @@ return {
 				local a = i / 18 * 2 * math.pi
 				line[i + 1] = { math.sin(a) * r, 0.14 - 0.01 * n, math.cos(a) * r * 0.86 }
 			end
-			rim:Add(Shape.tube(line, 0.045, { sides = 5, colour = LIGHT }))
+			rim:Add(Shape.tube(line, 0.045, { sides = 5, smooth = 1, colour = LIGHT }))
 		end
 		for n = 0, 5 do
 			local a, r = n * 1.1 + 0.4, 1.9 + 0.35 * (n % 3)
@@ -44,7 +44,7 @@ return {
 
 	["chords/cloudcap"] = function(make)
 		local Shape, Craft = make.Shape, make.Craft
-		local shape = Shape.ball(Vector3.new(0.8, 0.42, 0.74), 4):Paint(FOAM)
+		local shape = Shape.ball(Vector3.new(0.8, 0.42, 0.74), 3):Paint(FOAM)
 		shape:Move(0, 0.16, 0)
 		for _, puff in
 			{
@@ -56,7 +56,7 @@ return {
 			}
 		do
 			shape:Add(
-				Shape.ball(Vector3.new(puff[4], puff[4] * 0.86, puff[4]), 3):Paint(FOAM),
+				Shape.ball(Vector3.new(puff[4], puff[4] * 0.86, puff[4]), 2):Paint(FOAM),
 				puff[1],
 				puff[2],
 				puff[3]

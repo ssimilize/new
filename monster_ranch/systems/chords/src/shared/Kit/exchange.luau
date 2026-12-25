@@ -11,13 +11,13 @@ return {
 		local Shape, Craft = make.Shape, make.Craft
 		local shape = Shape.lathe(
 			{ { 0, 0 }, { 2.7, 0 }, { 2.5, 0.22 }, { 0, 0.3 } },
-			{ sides = 18, colour = DARK }
+			{ sides = 14, colour = DARK }
 		)
 		for n = 0, 8 do
 			local a = n / 9 * 2 * math.pi
 			local k = 0.9 + 0.35 * ((n * 4) % 5) / 5
 			shape:Add(
-				Shape.ball(Vector3.new(1.15 * k, 0.8 * k, 0.95 * k), 2)
+				Shape.ball(Vector3.new(1.15 * k, 0.8 * k, 0.95 * k), 1)
 					:Paint(if n % 3 == 0 then STONE2 else STONE)
 					:Turn(0, math.deg(a) + 20 * (n % 2), 0),
 				math.sin(a) * 2.5,
@@ -32,7 +32,7 @@ return {
 				Shape.tube(
 					{ { dx, 0.3, dz }, { 0, 0.72, 0 }, { -dx, 0.34, -dz } },
 					0.27,
-					{ sides = 7, smooth = 2, cap = "round", colour = WOOD }
+					{ sides = 6, smooth = 1, colour = WOOD }
 				)
 			)
 		end
@@ -42,22 +42,22 @@ return {
 			shape:Add(Shape.tube({
 				{ math.sin(a) * 3.1, 0, math.cos(a) * 3.1 },
 				{ math.sin(a) * -0.25, 6.4, math.cos(a) * -0.25 },
-			}, 0.16, { sides = 6, cap = "round", colour = WOOD }))
+			}, 0.16, { sides = 5, colour = WOOD }))
 		end
 		shape:Add(Shape.tube({ { 0, 6, 0 }, { 0, 4.4, 0 } }, 0.07, { sides = 5, colour = STONE2 }))
 		shape:Add(
 			Shape.lathe(
 				{ { 0, 2.5 }, { 0.8, 2.55 }, { 1.2, 3 }, { 1.14, 3.6 }, { 0.8, 3.95 }, { 0, 4 } },
-				{ sides = 18, colour = KETTLE }
+				{ sides = 14, colour = KETTLE }
 			)
 		)
 		shape:Add(
 			Shape.lathe(
 				{ { 0, 3.96 }, { 0.82, 3.92 }, { 0.7, 4.14 }, { 0, 4.3 } },
-				{ sides = 16, colour = RIM }
+				{ sides = 12, colour = RIM }
 			)
 		)
-		shape:Add(Shape.ball(Vector3.new(0.3, 0.3, 0.3), 2):Paint(BRASS), 0, 4.4, 0)
+		shape:Add(Shape.ball(Vector3.new(0.3, 0.3, 0.3), 1):Paint(BRASS), 0, 4.4, 0)
 		shape:Add(
 			Shape.tube(
 				{ { 1.1, 3.1, 0 }, { 1.7, 3.4, 0 }, { 1.95, 3.95, 0 } },
@@ -71,7 +71,7 @@ return {
 			local log = Shape.tube(
 				{ { -1.7, 0.55, 0 }, { 0, 0.62, 0.12 }, { 1.7, 0.55, 0 } },
 				0.6,
-				{ sides = 10, smooth = 2, cap = "round", colour = WOOD }
+				{ sides = 9, smooth = 1, colour = WOOD }
 			)
 			log:Turn(0, math.deg(a), 0)
 			shape:Add(log, math.sin(a) * 5.6, 0, math.cos(a) * 5.6)
@@ -92,7 +92,7 @@ return {
 				line[i + 1] = { tongue[3] * 0.5 * math.sin(math.pi * t ^ 0.62), 0.45 + tongue[4] * t }
 			end
 			flame:Add(
-				Shape.lathe(line, { sides = 10, colour = tongue[5] }):Turn(0, 0, 5 * (n % 3 - 1)),
+				Shape.lathe(line, { sides = 8, colour = tongue[5] }):Turn(0, 0, 5 * (n % 3 - 1)),
 				tongue[1],
 				0,
 				tongue[2]

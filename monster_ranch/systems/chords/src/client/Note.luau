@@ -30,6 +30,7 @@ local function gone(self: any, id: string)
 	if view.pin then
 		view.pin()
 	end
+	self.ctx:Get("Land"):Roof("chords_note" .. id, nil)
 end
 
 function Note:Clear()
@@ -38,11 +39,14 @@ function Note:Clear()
 	end
 end
 
-function Note:_new(row: any): any
+function Note:_new(id: string, row: any): any
 	local ctx = self.ctx
 	local Folk = ctx:Get("Folk")
 	local view = { things = {}, beat = 0, signs = {}, jump = { 0, 0, 0 }, phase = row.phase, since = row.at }
-	view.y = ctx:Get("Land"):Height(row.x, row.z)
+	local Land = ctx:Get("Land")
+	view.y = Land:Height(row.x, row.z)
+	-- no grass through the planks; a ceiling under the floor: whoever stands on it is not indoors
+	Land:Roof("chords_note" .. id, { x = row.x, z = row.z, r = 22 * STAGE, low = view.y, high = view.y - 2 })
 	function view.put(name: string, options: any?): any
 		local thing = Folk:Thing(name, Workspace, options or { shadow = true })
 		table.insert(view.things, thing)
@@ -221,7 +225,7 @@ function Note:Step(dt: number)
 		end
 		local view = self.seen[id]
 		if not view then
-			view = self:_new(row)
+			view = self:_new(id, row)
 			self.seen[id] = view
 		end
 		if view.phase ~= row.phase or view.since ~= row.at then

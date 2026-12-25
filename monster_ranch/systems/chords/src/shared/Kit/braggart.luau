@@ -82,13 +82,13 @@ return {
 			local a = n / sides * 2 * math.pi
 			ring[n + 1] = { math.sin(a) * 0.62, 0.34 * math.sin(a) - 0.05, math.cos(a) * 0.6 }
 		end
-		local shape = Shape.tube(ring, 0.1, { sides = 8, colour = RED })
+		local shape = Shape.tube(ring, 0.1, { sides = 7, smooth = 1, colour = RED })
 		local edge = {}
 		for n = 0, sides do
 			local a = n / sides * 2 * math.pi
 			edge[n + 1] = { math.sin(a) * 0.665, 0.34 * math.sin(a) - 0.05, math.cos(a) * 0.645 }
 		end
-		shape:Add(Shape.tube(edge, 0.065, { sides = 6, colour = CREAM }))
+		shape:Add(Shape.tube(edge, 0.065, { sides = 6, smooth = 1, colour = CREAM }))
 		-- the star, cut out by itself: one point is longer
 		shape:Add(star(Shape, 0.36, 0.12):Paint(GOLD):Turn(0, 0, 9), 0.05, -0.04, 0.74)
 		shape:Add(Shape.ball(Vector3.new(0.2, 0.2, 0.08), 2):Paint(INK), 0.05, -0.04, 0.8)

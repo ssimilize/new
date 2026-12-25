@@ -10,6 +10,7 @@ local Exchange = {}
 Exchange.__index = Exchange
 
 local SEES, MINE = 700, 400 -- studs
+local BARE = 13 -- studs round the fire without grass: five of them sit there
 local V3, exp = Vector3.new, math.exp
 
 function Exchange.new(ctx: any): any
@@ -48,6 +49,9 @@ local function gone(list: any, id: string)
 	if view.pin then
 		view.pin()
 	end
+	if view.grows then
+		view.grows()
+	end
 end
 
 function Exchange:Clear()
@@ -58,10 +62,15 @@ function Exchange:Clear()
 	end
 end
 
-function Exchange:_camp(row: any): any
+function Exchange:_camp(id: string, row: any): any
 	local Folk, Land = self.ctx:Get("Folk"), self.ctx:Get("Land")
 	local y = Land:Height(row.x, row.z)
-	local view = { things = {}, y = y }
+	local view: any = { things = {}, y = y }
+	-- high = under the floor: whoever sits there is not indoors
+	Land:Roof("chords_camp" .. id, { x = row.x, z = row.z, r = BARE, low = y, high = y - 2 })
+	function view.grows()
+		Land:Roof("chords_camp" .. id, nil)
+	end
 	local function put(name: string): any
 		local thing = Folk:Thing(name, Workspace, { shadow = true })
 		table.insert(view.things, thing)
@@ -120,7 +129,7 @@ function Exchange:_camps(dt: number, me: Vector3)
 			continue
 		end
 		if not view then
-			view = self:_camp(row)
+			view = self:_camp(id, row)
 			self.camps[id] = view
 		end
 		local open = Hud
