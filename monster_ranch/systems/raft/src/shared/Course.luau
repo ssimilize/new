@@ -3,10 +3,9 @@
 	Course: where he swims, as a pure function of the time. The server writes a row whenever something pulls him (weight, sail, whale), always a
 	second ahead; from that row on both sides count the same steps, so nothing else is sent and all of them stand on the same back.
 
-	  row = { t, x, z, r, v, w, way = 1 | -1, side = -1..1, sail = times as fast, px, pz, dull }
+	  row = { t, x, z, r, v, w, way = 1 | -1, side = -1..1, sail = times as fast, px, pz }
 	                                      x, z from the middle of the lagoon; r = yaw, 0 looks to -z; v, w = how fast he swims and turns;
-	                                      px, pz = what pushes him off; dull = how long he has made no headway (0..1), above 1: he swims
-	                                      his own way for a while
+	                                      px, pz = what pushes him off
 
 	  Course.step(state, t)                 one step of STEP seconds, in place
 	  Course.start(share, way, t) -> row    on his lane, 0 = at the north wing of Aunt Pancake, 1 = at the other
@@ -37,7 +36,6 @@ export type Row = {
 	sail: number,
 	px: number,
 	pz: number,
-	dull: number,
 }
 
 local STEP = Config.STEP
@@ -77,12 +75,12 @@ function Course.start(share: number, way: number, t: number): Row
 		sail = 1,
 		px = 0,
 		pz = 0,
-		dull = 0,
 	}
 end
 
--- He as three rounds one behind the other: how far ahead of his middle, how wide.
-local ROUNDS = { { 47, 21 }, { 4, 32 }, { -42, 22 } }
+-- He as four rounds one behind the other: how far ahead of his middle, how wide: head, shoulders, belly, legs. Nothing of Body.out may stick
+-- out of them: with three his shoulders did, by nine studs, and he took whoever sat on an islet along with him.
+local ROUNDS = { { 49, 23 }, { 29, 31 }, { 2, 33 }, { -41, 28 } }
 Course.ROUNDS = ROUNDS
 
 -- How far a round is from the nearest thing, and the way out.
@@ -119,49 +117,36 @@ end
 function Course.step(s: Row, rests: number)
 	local share = Course.share(s.x, s.z)
 	local fx, fz = -sin(s.r), -cos(s.r)
-	local pull = clamp(math.abs(s.side) * 1.7, 0, 1)
-	-- Somebody heavy has steered him into a corner: he feels it with his feet, swims out by himself, and then she has the helm again.
-	if s.dull > 1 then
-		if s.v > Config.FAST * 0.6 then -- only what he really swims counts, or she has him back in the corner before he is out
-			s.dull -= STEP / Config.OWN
-		end
-		if s.dull <= 1 then
-			s.dull = 0
-		end
-		pull = 0
-	elseif pull > 0 and rests < 0.3 and s.v < Config.FAST * 0.45 then
-		s.dull += STEP / Config.DULL
-		if s.dull > 1 then
-			s.dull = 2
-		end
-	else
-		s.dull = math.max(0, s.dull - STEP / Config.DULL)
-	end
 	if s.way > 0 and share > 0.99 then
 		s.way = -1
 	elseif s.way < 0 and share < 0.01 then
 		s.way = 1
-	elseif pull > 0.5 and share > 0.1 and share < 0.9 then
-		-- Whoever turned him round has turned him round: he goes on that way. Along his lane is over the north.
-		local along = (s.z * fx - s.x * fz) / sqrt(s.x * s.x + s.z * s.z)
-		if along * s.way < -0.3 then
-			s.way = -s.way
-		end
 	end
 	local tx, tz = Course.lane(clamp(share + s.way * Config.AHEAD / LONG, 0, 1))
 	local want = wrap(atan2(-(tx - s.x), -(tz - s.z)) - s.r)
 	if math.abs(want) > 2.4 then -- right behind him: he goes on the way round he has begun, else the way with his face to Medusa
 		want = math.abs(want) * (if s.w > 0.01 then 1 elseif s.w < -0.01 then -1 else s.way)
 	end
+	-- Whoever is heavy draws him off his lane to her side, never across it: he is longer than the water between the islets is wide, and once
+	-- across he would be stuck there with her.
+	-- The nearer something is on that side, there or a little ahead, the less she draws: a wall never holds him.
+	if s.side ~= 0 then
+		local free, to = Config.FREE, if s.side > 0 then 1 else -1
+		for n = 0, #ROUNDS do
+			local round = ROUNDS[math.max(n, 1)]
+			local on = if n == 0 then round[1] + Config.AHEAD * 0.8 else round[1]
+			local far, nx, nz = gap(s.x + fx * on, s.z + fz * on, if n == 0 then ROUNDS[3][2] else round[2])
+			if (nx * fz - nz * fx) * to > -0.3 then
+				free = math.min(free, far)
+			end
+		end
+		want -= clamp(s.side * 1.7, -1, 1) * Config.LEANS * clamp((free - 4) / (Config.FREE - 4), 0, 1)
+	end
 	local w = clamp(want * 0.35, -Config.TURN, Config.TURN)
-	-- Who is heavy says where he goes; an empty belly swims home to its lane.
-	w += (-s.side * Config.LEANS - w) * pull
 	w *= 1 - rests
 
 	local v = Config.FAST * s.sail * (1 - rests)
-	if pull < 1 then
-		v *= 1 - (1 - pull) * (1 - clamp(1.25 * cos(want), 0.1, 1))
-	end
+	v *= clamp(1.25 * cos(want), 0.1, 1)
 	local px, pz = 0, 0
 	local lx, lz = -cos(s.r), sin(s.r) -- where what is ahead of his middle goes when he turns left
 	for n, round in ROUNDS do

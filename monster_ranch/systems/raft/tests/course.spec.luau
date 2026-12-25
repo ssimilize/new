@@ -103,26 +103,85 @@ return function(t)
 			expect(math.abs(x - u) + math.abs(z - v) < 0.05).toBe(true)
 		end)
 
-		it("a heavy one who never leaves her side gets round the lagoon all the same", function()
-			for _, side in { 1, -1, 0.5, -0.5 } do
-				for _, share in { 0.1, 0.3, 0.6, 0.9 } do
-					local row = Course.start(share, 1, 0)
-					row.side = side
-					local x, z, stands, most = row.x, row.z, 0, 0
-					for _ = 1, 120 do -- ten minutes, five seconds at a time
-						for _ = 1, 5 / Config.STEP do
-							Course.step(row, 0)
+		-- The longest time without headway in half an hour: five studs in five seconds is headway.
+		local function still(side: number, share: number): number
+			local row = Course.start(share, 1, 0)
+			row.side = side
+			local x, z, stands, most = row.x, row.z, 0, 0
+			for _ = 1, 360 do
+				for _ = 1, 5 / Config.STEP do
+					Course.step(row, 0)
+				end
+				local far = math.sqrt((row.x - x) ^ 2 + (row.z - z) ^ 2)
+				x, z = row.x, row.z
+				stands = if far < 5 then stands + 5 else 0
+				most = math.max(most, stands)
+			end
+			return most
+		end
+
+		it(
+			"a heavy one who never leaves her side holds him up no longer than his own turn at the end takes",
+			function()
+				local own = still(0, 0.3)
+				expect(own <= 90).toBe(true)
+				for _, side in { 1, -1, 0.5, -0.5 } do
+					for _, share in { 0.1, 0.3, 0.6, 0.9 } do
+						local most = still(side, share)
+						if most > own + 10 then
+							error(
+								string.format(
+									"helm %.1f from %.1f: he stood still for %d s, alone %d",
+									side,
+									share,
+									most,
+									own
+								)
+							)
 						end
-						local far = math.sqrt((row.x - x) ^ 2 + (row.z - z) ^ 2)
-						x, z = row.x, row.z
-						stands = if far < 5 then stands + 5 else 0
-						most = math.max(most, stands)
 					end
-					if most > 75 then
-						error(
-							string.format("helm %.1f from %.1f: he stood still for %d s", side, share, most)
-						)
+				end
+			end
+		)
+
+		it("and she does draw him to her side, where there is room", function()
+			local function widest(side: number): (number, number)
+				local s, low, high = Course.start(0.02, 1, 0), math.huge, 0
+				s.side = side
+				while s.way == 1 do
+					Course.step(s, 0)
+					local far = math.sqrt(s.x ^ 2 + s.z ^ 2)
+					low, high = math.min(low, far), math.max(high, far)
+				end
+				return low, high
+			end
+			local low, high = widest(0)
+			local _, out = widest(1)
+			local into = widest(-1)
+			expect(out > high + 8).toBe(true)
+			expect(into < low - 4).toBe(true)
+		end)
+
+		it("nothing of his body comes near an islet, whoever weighs where", function()
+			local Body = t.Shared("Raft", "Body")
+			for _, side in { 0, 1, -1 } do
+				local s, least = Course.start(0.3, 1, 0), math.huge
+				s.side = side
+				for n = 1, 4 * 1500 do
+					Course.step(s, 0)
+					if n % 4 == 0 then
+						local c, si = math.cos(-s.r), math.sin(-s.r)
+						for _, at in Config.PLACES do
+							for a = 0, 11 do
+								local x = at[1] + math.cos(a / 6 * math.pi) * 12 - s.x
+								local z = at[2] + math.sin(a / 6 * math.pi) * 12 - s.z
+								least = math.min(least, Body.out(x * c + z * si, z * c - x * si))
+							end
+						end
 					end
+				end
+				if least < 3 then
+					error(string.format("helm %d: %.1f studs from an islet", side, least))
 				end
 			end
 		end)

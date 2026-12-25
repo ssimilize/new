@@ -18,7 +18,8 @@ return {
 	FAST = 2, -- studs a second by himself: there and back takes about twelve minutes
 	RUSH = 0.9, -- studs/s² he gets faster and slower by
 	TURN = 0.075, -- radians a second at most, by himself
-	LEANS = 0.105, -- the same when all the weight lies on one side
+	LEANS = 0.55, -- radians off his lane when all the weight lies on one side
+	FREE = 20, -- studs beside him from which on she draws him with all of it; at 4 not at all
 	EASE = 0.035, -- radians/s² of it
 	AHEAD = 44, -- studs ahead on his lane he looks
 	-- His lane: an arc round Medusa, from the cake in the north east over north and west to the tub of `care` before Aunt Pancake.
@@ -49,14 +50,12 @@ return {
 		{ -274, 39, 8 },
 		{ -260, 14, 8 },
 		-- the islets of the day (PLACES)
-		{ 21, -151, 10 },
-		{ -109, -106, 10 },
-		{ -150, -26, 10 },
-		{ -113, 102, 10 },
-		{ -61, -248, 10 },
+		{ 21, -151, 12 },
+		{ -109, -106, 12 },
+		{ -150, -26, 12 },
+		{ -113, 102, 12 },
+		{ -61, -248, 12 },
 	} :: { { number } },
-	DULL = 7, -- seconds without headway until he swims out of a corner by himself
-	OWN = 14, -- so many seconds of real headway
 	SOFT = 7, -- studs: nearer than this the water pushes him off
 	PUSH = 3, -- studs a second at most
 
@@ -95,7 +94,7 @@ return {
 		{ -109, -106, 230 },
 		{ -150, -26, 280 },
 		{ -113, 102, 310 },
-		{ -61, -248, 10 },
+		{ -61, -248, 12 },
 	},
 	TOP = 2.2, -- studs over the water
 	WIDE = 11,
