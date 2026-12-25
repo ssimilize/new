@@ -137,7 +137,7 @@ end
 local function body(): number
 	local Mount, Land = ctx:Get("Mount"), ctx:Get("Land")
 	local at = Mount:Place().Position
-	return Rules.body(Mount:Size(), Land:Weather(Lands.at(at.X, at.Z)))
+	return Rules.body(Mount:Size(), Land:WeatherAt(at.X, at.Z))
 end
 
 -- Towards where the camera looks; a kitten takes what lies nearest to that.

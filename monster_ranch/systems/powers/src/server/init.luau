@@ -284,7 +284,7 @@ function cast(player: any, one: any)
 			ctx:After(Config.WAIT, function()
 				cast(player, {
 					power = gives,
-					size = Rules.body(Big:Size(row.key), Land:Weather(land)),
+					size = Rules.body(Big:Size(row.key), Land:WeatherAt(row.x, row.z)),
 					stuff = one.stuff,
 					line = one.line,
 					key = one.key,
@@ -330,7 +330,7 @@ function Powers:Cast(player: any, x: number, z: number, key: string?): any
 	end
 	state.ready = ctx:Exact() + PowerRows.REST
 	ctx:DirtySession(player, "ready")
-	local own, weather = Big:Size(lead), Land:Weather(Lands.at(at.x, at.z))
+	local own, weather = Big:Size(lead), Land:WeatherAt(at.x, at.z)
 	local size = Rules.body(own, weather)
 	cast(player, {
 		power = line.trick,
@@ -365,7 +365,7 @@ local function warmed()
 	end
 	for _, player in ctx:Players() do
 		local at, lead = Mount:Where(player), Mount:Lead(player)
-		if at and lead and not Mount:Busy(player) and Land:Weather(Lands.at(at.x, at.z)) == "ember" then
+		if at and lead and not Mount:Busy(player) and Land:WeatherAt(at.x, at.z) == "ember" then
 			local size, columns = Big:Size(lead), {}
 			if size < 2 and at.y - Land:Floor(at.x, at.z) > 12 / (size + 1) then -- higher than she jumps
 				for _, thing in Land:Things(at.x, at.z, Warm.REACH) do

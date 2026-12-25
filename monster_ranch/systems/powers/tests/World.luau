@@ -28,6 +28,9 @@ function World.new(t, options)
 	function Land.Weather()
 		return self.coat
 	end
+	function Land.WeatherAt()
+		return self.coat
+	end
 	function Land.SetWeather(_, _, coat, seconds)
 		self.coat, self.coatSeconds = coat, seconds
 	end
