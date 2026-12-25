@@ -4,8 +4,16 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 	local World = require("./World")(t)
 	local Config = t.Shared("Tasks", "Config")
-	local ASKED =
-		{ bridge = true, copy = true, cork = true, hole = true, lookout = true, race = true, seek = true }
+	local ASKED = {
+		bridge = true,
+		copy = true,
+		cork = true,
+		hole = true,
+		lookout = true,
+		picture = true,
+		race = true,
+		seek = true,
+	}
 	local LONG = { trail = 240, picnic = 180, pond = 0 }
 
 	describe("Alone, with three lights", function()

@@ -60,18 +60,27 @@ return function(t)
 		end)
 	end)
 
+	-- She rides up to the camera and looks through it; then as the hint says.
+	local function play(w, p, task)
+		local place = w.Tasks:Place(task)
+		w:Go(p, place.x, place.z)
+		w.h:Advance(2)
+		w.h:Call(p, "Tasks.Begin", { task = task })
+		w:Play(p, task, 30)
+	end
+
 	describe("The camera", function()
 		it("takes three pictures of somebody with one light, and pays once a day", function()
 			local w = World.new()
 			local p = w:Join(1)
 			for _, task in { "brook_picture", "belly_picture", "shore_picture" } do
 				local before = w.paid.star
-				w:Play(p, task, 30)
+				play(w, p, task)
 				expect(w.paid.star - before).toBe(110)
 				expect(w.h:Session(p, "Tasks").now).toBe(false)
 			end
 			w.h:Advance(75)
-			w:Play(p, "brook_picture", 30)
+			play(w, p, "brook_picture")
 			expect(w.paid.star).toBe(330)
 		end)
 

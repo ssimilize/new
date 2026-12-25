@@ -56,7 +56,7 @@ return {
 					:Turn(20 * n, 60 * n, 35 * n)
 			)
 		end
-		return { make.Craft.piece(knot, "Fabric") }
+		return { make.Craft.piece(knot, "Snow") }
 	end,
 
 	-- 66 long along x, its top at 1: two broad handles, and in the middle a dish with a rim. It turns on task_ball.
