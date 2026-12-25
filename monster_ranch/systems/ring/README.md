@@ -27,7 +27,10 @@ No health bar, no level, no word on the screen.
 | `client/Seconds` | the other end of each of those ten; one sees the first one first, then they take turns |
 | `shared/Room` | what grows in the picture hops aside and home again; a room of its own for `hold` |
 | `client/Magic` | the stage and the clock of powers and stuffs: light of the world, stillness, both bodies act. `Spells` the twelve powers and `Traits` the nine stuffs, a row each; `Signs` puts up the drawings of `shared/Kit/Signs`. The wonders of two friends are drawn by the hand of system `powers` |
-| `client/Doors` | who can be asked, joined, answered |
+| `client/Podium` | who has won: up on the drum, and the bird of the ring holds its arrow that way |
+| `client/Verdict` | the woven label at the end, what follows from it, and `Again` |
+| `client/Mark` | who is who: a ribbon in the hero's colour for hers, the leaf of `wild` for the wild one |
+| `client/Doors` | who can be asked, joined, answered; `Doors:Again` |
 | `client/Field` | the ring in the grass: sheaves tip over in three circles, flowers at the edge, four small guests that duck and cheer (`shared/Kit/Field`) |
 | `client/Clods` | what flies in a crash: clods, petals, drops, buttons of this land, eight at most; Stage asks through `Fx.Throw` |
 | `client/Pour` | mine has sat down: a slide up on a friend's monster is a light for her |
@@ -62,7 +65,8 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
 - **A beginning nobody can miss** (`Show:_begin`, `_question`): both hop in from their sides while the lens draws back, the grass lies down where they
   land, and whoever asks the first question steps up to the lens as near as its head fits. Somebody new is waited for in this first beat.
 - **Nobody says anything** (`Bout.lull`, `row.hush`): one silent beat, and the fight waits. After 8 s it waves its paw and the right silhouette
-  breathes, after 20 it lies down and yawns, after 40 it trots off with a grin: a draw, nobody has lost. Two people: three silent beats, both laugh.
+  breathes, after 15 it yawns, after 30 it sits down, and only after 90 it trots off with a grin: a draw, nobody has lost, and a
+  line says that it has waited (studio_night_1: at 40 s a fight was gone without a word). Two people: three silent beats, both laugh.
 - **Helpers.** Only the owner's own three end a fight. The monster of a helper with three stars sits down and watches. Whoever gave no right answer
   has watched: no pay, no trust, nothing to hold.
 - **No helper makes a fight harder** (NUMBERS.md 22): the wild one takes as many stars as it would alone.
@@ -81,6 +85,11 @@ starts and fetched when a fight begins (24 Dec 2026, found because the first fil
   looked across the rows would show us the back of its head.
 - **The body of glass** stands to the right of whoever has left it, a step behind (`Places.glass`): between the two for mine, before the ladder for
   the other one's. It jumps and breaks when it hits, and is gone with a twinkle when it does not.
+- **Every fight ends with one picture of who has won**, about 2.5 s: the winner rises on a drum, the bird of the ring points its arrow at it, a woven
+  label says it and what follows from it. Lost against a wild one: one press on `Again`. A tie: the arrow spins between both. Left, trotted off, hugged:
+  words only, no drum. A lost fight never takes the ride away.
+- **The finger points twice for seven seconds at a silhouette, then never again at that one**, and only at a size she can take at this moment.
+- **Hers wears a ribbon, the wild one a leaf.** In a duel each has a ribbon in their own hero's colour, a rival's in the colour of their flag, never golden.
 - **Whoever was hit is the clearest thing** for the half second after it: before the winner, face to the lens, never covered by more than a quarter
   (`tests/picture.spec.luau`). Dust stays behind the two.
 - **Nothing large and flat before this lens.** It stands a stud over the ground, and where that falls a wave as wide as a house hangs before it like a

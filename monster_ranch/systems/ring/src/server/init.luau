@@ -18,6 +18,7 @@
 	          owner = "u<id>": whose fight it is; help = she holds up the paw: not only friends of Roblox may walk in
 	          at = the foe changes, ends = the clash, foe.turn = the beat its body is for; foe.glows, use: its trick comes
 	          next beat, in this one; foe.yawns: a dreamer, it is about to be a kitten. A hidden choice is in none of them.
+	          gone = the user who has left a duel; again = lost, and this wild one can be asked once more at once
 	          stay = what she is if she says nothing. stands = who of hers stands there (0 = nobody), act = who answers. may = the bodies she may take now, can = those her power goes with (0: not now), both as sets: bit 0 kitten to bit 3 hill
 	          
 

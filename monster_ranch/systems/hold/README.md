@@ -31,6 +31,7 @@ Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody 
   in the grass until they are there, and is lifted (they are made from the bow on, `Lap.Soon`); nothing ever stands in for them.
 - **They are her own hands**: her skin or gloves, her sleeves, fingers that close until they lie on its fur (`Hero:Hands()`, lane hero, 25 Dec). One strokes,
   the other goes on carrying. The mitten of chalk that shows her how is never one of hers: while it strokes, both of hers lie under it.
+- **It wears its leaf on the lap** (`Wild:Wear`), as in the meadow and in the ring, and shakes it off in the moment it becomes a friend.
 - **Two fingers, never a whole hand**, a third as wide as its face, from the side of the thumb and a little from below. They never lie on its
   eyes or its mouth: a finger that is there strokes its cheek or its chin (`Lap:_skin`, with a spec).
 - **Hearts fly into the row** above, into the next one, and stay on the glass. On a second visit the same day they only rise a little.
