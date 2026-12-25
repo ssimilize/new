@@ -615,6 +615,64 @@ local function strokes(
 	sheet(list, 300, 300, math.min(6, pictures_), out)
 end
 
+-- Two heroes before each other who do the same thing: the second one is the first, turned round the place halfway.
+local function two(name: string, away: number, pictures_: number, yaw: number, out: string, zoom: number)
+	local p, list = pair("staticat", 0), {}
+	local place = CFrame.new(0, 0, away / 2)
+	local halfway = V3.new(0, tonumber(process.env.HIGH) or 4.15, 0)
+	p.k, p.place, p.about = 1, place, place.Position
+	local round = CFrame.Angles(0, math.pi, 0)
+	local dt, time, next = 1 / 60, 0, 0
+	local long = Wear.Poses.Deeds.LIST[name].long
+	for _ = 1, 20 do
+		p.mover:Step(dt)
+	end
+	p.deed:Do(name, { at = halfway })
+	while #list < pictures_ do
+		p.mover:Set(Wear.Poses.Deeds.LIST[name].whole)
+		p.mover:Step(dt)
+		local angles = table.clone(p.mover.angles)
+		p.deed:Step(dt, place, 1, nil)
+		p.deed:More(angles)
+		Figure.solve(p.mover:Root(place), angles, p.out)
+		p.deed:Solve(p.out, p.about, dt)
+		p.sway:Step(dt, p.out, { wings = p.mover.wings, hands = p.deed:Hands(p.mover.hands) })
+		time += dt
+		if time >= next - 1e-6 then
+			next += long / pictures_
+			local palm = Wear.Reach.palm(p.out, 1)
+			print(
+				string.format(
+					"%.2f: her palm is %.2f from the place halfway",
+					time,
+					(palm - halfway).Magnitude
+				)
+			)
+			local canvas = Canvas.new(300, 300)
+			canvas:Camera(
+				CFrame.new(0, 3, 0)
+					* CFrame.Angles(0, rad(yaw), 0)
+					* CFrame.Angles(rad(-6), 0, 0)
+					* CFrame.new(0, 0, 15 * zoom),
+				30
+			)
+			canvas:Floor(0)
+			local warps = table.clone(p.sway.warps)
+			for i = 1, #Figure.JOINTS do
+				warps[i] = Figure.warp(p.out, CFrame.new(), i)
+			end
+			local face = pictures(p.deed:Face(p.mover.face))
+			canvas:Hero(hero, warps, Figure.INDEX, p.about, 1, face)
+			for i, warp in warps do
+				warps[i] = round * warp
+			end
+			canvas:Hero(hero, warps, Figure.INDEX, round * p.about, 1, face)
+			table.insert(list, canvas:Done())
+		end
+	end
+	sheet(list, 300, 300, math.min(6, pictures_), out)
+end
+
 local args = process.args
 local began = os.clock()
 if args[1] == "seats" then
@@ -646,6 +704,15 @@ elseif args[1] == "fond" then
 		tonumber(args[6]) or 100,
 		args[7] or "bond_fond",
 		tonumber(args[8]) or 1
+	)
+elseif args[1] == "two" then
+	two(
+		args[2],
+		tonumber(args[3]) or 3.4,
+		tonumber(args[4]) or 6,
+		tonumber(args[5]) or 90,
+		args[6] or "bond_two",
+		tonumber(args[7]) or 1
 	)
 elseif args[1] == "hold" then
 	arms(

@@ -617,6 +617,88 @@ return function(Poses: any): any
 		turn = 0.4,
 	}
 
+	-- Two on foot meet: hand against hand, over their heads. `at` is halfway between them; both begin at the same time.
+	Poses.ACTS.five = {
+		seconds = 1.7,
+		keys = {
+			{
+				0,
+				P({
+					rs = v(96, 0, 40),
+					re = v(58),
+					ls = v(-14, 0, -24),
+					le = v(30),
+					w = v(10, -16, 0),
+					n = v(4, 12, 0),
+					dip = 12,
+					ahead = -0.1,
+					quick = 21,
+					hand = 0,
+				}),
+				face = "determined",
+			},
+			{
+				0.3,
+				P({
+					rs = v(128, 0, 6),
+					re = v(6),
+					ls = v(-26, 0, -30),
+					le = v(24),
+					w = v(-9, 14, 0),
+					n = v(12, -8, 0),
+					A = -24,
+					ahead = 0.42,
+					quick = 27,
+					hand = 0,
+				}),
+				face = "laugh",
+			},
+			-- That one was good: she shakes her hand and laughs.
+			{
+				0.66,
+				P({
+					rs = v(52, 0, 34),
+					re = v(70),
+					ls = v(4, 0, -20),
+					le = v(28),
+					w = v(6, 0, -3),
+					n = v(6, 0, 7),
+					ahead = -0.05,
+					quick = 17,
+					hand = 0.1,
+					move = function(t, add)
+						add("rightwrist", 0, 0, 34 * sin(t * 30) * max(0, 1 - t * 1.6))
+					end,
+				}),
+				face = "laugh",
+				say = "giggle",
+			},
+		},
+	}
+	LIST.five = {
+		body = "five",
+		whole = "five",
+		arms = "right",
+		long = 1.7,
+		turn = 0.5,
+		hits = 0.43,
+		hand = function(d)
+			if d.t > 0.7 then
+				return nil
+			end
+			local wind = d.chest + d.right * 0.8 + d.up * 0.95 - d.look * 0.15
+			local at = wind:Lerp(d.at, rise(d.t, 0.26, 0.43) - 0.7 * rise(d.t, 0.5, 0.72))
+			return {
+				at = at,
+				out = -d.look,
+				way = d.up + d.look * 0.12,
+				share = rise(d.t, 0, 0.14),
+				grip = 0,
+				lift = 0.02,
+			}
+		end,
+	}
+
 	-- What she does with her own monster beside her.
 	Poses.Fond = require(script.Parent.Fond)(Poses)
 	for name, one in Poses.Fond.LIST do

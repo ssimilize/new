@@ -67,6 +67,8 @@ hud's way back (B, Backspace) closes it too.
 
 **Others**: two who meet wave to each other, on foot from 13 studs, from the backs of their monsters from as far as the larger one is high (24, 48, 140). Whoever leaves takes
 everything along; others' clothes are sewn every other second at most, the last ones they have put on.
+Two who stand before each other on foot, 2 to 5 studs apart, clap their hands together (`five`, `client/Fives`), once in 75 seconds. **Decided here:** HERO.md 7.3 says they
+greet with a hug; players are 8 to 15 and nobody has asked the other one, so it is a hand in the air. The hug stays with her own monster and with the sign `thank`.
 
 **The world around her** (`src/client/Around`): rain, frost, a cold night in Fluff and a late hour choose the small scenes she plays by herself (hands over her
 head, a shiver, a yawn); a weather that comes she notices once (`drops`, `cold`, `awe` and a look up); after a swim on a kitten or a horse she shakes herself
@@ -166,6 +168,7 @@ Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { a
 | `bond film <line> "<script>"` | hero and monster together: riding, jumping, popping, pulling light; `bond seats all <0..3>` everybody in the saddle; `bond hold <line> "hold 1 holdrub 1"` a kitten in her arms. The script is in its header |
 | `bond film <line> "size:1 0.3 off:1 1 walk:14 1 on:1 1"` | off and on again with body's numbers; `brow:96 4` is the jump from a hill. `TRACE=1` prints where she is instead of drawing, in 10 s |
 | `saddle <line>` | measures the seat and the skin around it for the four bodies of a line and writes `core/client/Hero/Fur/<line>` |
+| `bond two five 3.6 6 90 two_five` | two heroes before each other, 3.6 studs apart, who do the same thing |
 | `bond fond <line> <size> "nosehorse 1.35 fondhorse 3"` | she beside her monster on her own feet: two noses, a stroke; `FROM=0` before its face |
 | `flank [line ...]` | where its fur is for somebody beside it, from her hands to her forehead; writes `core/client/Hero/Fur/flank`. A new line, or one with a new body, has to be measured, else nobody can stroke it |
 | `puppet <scene> ...`, then `puppet.py` | the timing of a scene as a row of small figures, a hundred in two seconds |

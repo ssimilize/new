@@ -36,6 +36,7 @@ local Door = require(script.Door)
 local Enters = require(script.Enters)
 local Feels = require(script.Feels)
 local Finds = require(script.Finds)
+local Fives = require(script.Fives)
 local Nudged = require(script.Nudged)
 local Ringside = require(script.Ringside)
 local Rows = require(script.Rows)
@@ -62,6 +63,7 @@ local tools: any
 local ringside: ((number) -> ())?
 local around: ((number) -> ())?
 local finds: (() -> ())?
+local fives: any
 local shows: (() -> ())?
 local nudged: any
 local wheel: any
@@ -372,7 +374,20 @@ local function nosed(user: number, other: any, at: Vector3)
 end
 local function greet(now: number)
 	local mine = walkers[ctx.Player]
-	if now < greeted or not mine or not free(mine) then
+	if not mine or not free(mine) then
+		return
+	end
+	for player, walker in walkers do
+		if
+			player ~= ctx.Player
+			and free(walker)
+			and not hidden(player)
+			and fives:Try(mine, walker, player)
+		then
+			return
+		end
+	end
+	if now < greeted then
 		return
 	end
 	local here = mine.Hero:Feet()
@@ -468,6 +483,7 @@ local function begin()
 	ringside = Ringside.start(ctx, System)
 	around = Around.start(ctx, System)
 	finds = Finds.start(ctx, System)
+	fives = Fives.new(ctx)
 	shows = Shows.start(ctx, System)
 	nudged = Nudged.new(ctx)
 	wheel = Wheel.new(ctx, System)
