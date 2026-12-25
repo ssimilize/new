@@ -33,6 +33,9 @@
 				"Caps": {
 					"$path": "systems/caps/src/shared"
 				},
+				"Care": {
+					"$path": "systems/care/src/shared"
+				},
 				"Chain": {
 					"$path": "systems/chain/src/shared"
 				},
@@ -102,6 +105,9 @@
 				"Jelly": {
 					"$path": "systems/jelly/src/shared"
 				},
+				"Kites": {
+					"$path": "systems/kites/src/shared"
+				},
 				"Land": {
 					"$path": "systems/land/src/shared"
 				},
@@ -135,6 +141,9 @@
 				"Pets": {
 					"$path": "systems/pets/src/shared"
 				},
+				"Plays": {
+					"$path": "systems/plays/src/shared"
+				},
 				"Plush": {
 					"$path": "systems/plush/src/shared"
 				},
@@ -146,6 +155,9 @@
 				},
 				"Pulse": {
 					"$path": "systems/pulse/src/shared"
+				},
+				"Raft": {
+					"$path": "systems/raft/src/shared"
 				},
 				"Ranch": {
 					"$path": "systems/ranch/src/shared"
@@ -191,6 +203,9 @@
 				},
 				"Toys": {
 					"$path": "systems/toys/src/shared"
+				},
+				"Train": {
+					"$path": "systems/train/src/shared"
 				},
 				"Village": {
 					"$path": "systems/village/src/shared"
@@ -302,6 +317,9 @@
 				"Caps": {
 					"$path": "systems/caps/src/server"
 				},
+				"Care": {
+					"$path": "systems/care/src/server"
+				},
 				"Chain": {
 					"$path": "systems/chain/src/server"
 				},
@@ -353,6 +371,9 @@
 				"Jelly": {
 					"$path": "systems/jelly/src/server"
 				},
+				"Kites": {
+					"$path": "systems/kites/src/server"
+				},
 				"Land": {
 					"$path": "systems/land/src/server"
 				},
@@ -371,6 +392,9 @@
 				"Odd": {
 					"$path": "systems/odd/src/server"
 				},
+				"Plays": {
+					"$path": "systems/plays/src/server"
+				},
 				"Plush": {
 					"$path": "systems/plush/src/server"
 				},
@@ -379,6 +403,9 @@
 				},
 				"Pulse": {
 					"$path": "systems/pulse/src/server"
+				},
+				"Raft": {
+					"$path": "systems/raft/src/server"
 				},
 				"Ring": {
 					"$path": "systems/ring/src/server"
@@ -400,6 +427,9 @@
 				},
 				"Toon": {
 					"$path": "systems/toon/src/server"
+				},
+				"Train": {
+					"$path": "systems/train/src/server"
 				},
 				"Village": {
 					"$path": "systems/village/src/server"
@@ -448,6 +478,9 @@
 					},
 					"Caps": {
 						"$path": "systems/caps/src/client"
+					},
+					"Care": {
+						"$path": "systems/care/src/client"
 					},
 					"Chain": {
 						"$path": "systems/chain/src/client"
@@ -500,6 +533,9 @@
 					"Jelly": {
 						"$path": "systems/jelly/src/client"
 					},
+					"Kites": {
+						"$path": "systems/kites/src/client"
+					},
 					"Land": {
 						"$path": "systems/land/src/client"
 					},
@@ -518,11 +554,17 @@
 					"Odd": {
 						"$path": "systems/odd/src/client"
 					},
+					"Plays": {
+						"$path": "systems/plays/src/client"
+					},
 					"Plush": {
 						"$path": "systems/plush/src/client"
 					},
 					"Powers": {
 						"$path": "systems/powers/src/client"
+					},
+					"Raft": {
+						"$path": "systems/raft/src/client"
 					},
 					"Ring": {
 						"$path": "systems/ring/src/client"
@@ -541,6 +583,9 @@
 					},
 					"Toon": {
 						"$path": "systems/toon/src/client"
+					},
+					"Train": {
+						"$path": "systems/train/src/client"
 					},
 					"Village": {
 						"$path": "systems/village/src/client"
