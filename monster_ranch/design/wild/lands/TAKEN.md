@@ -6,6 +6,9 @@ What was there before this page: `PLACES` in `systems/tasks/src/shared/Config.lu
 | Land | x | z | radius | What | Who |
 |---|---|---|---|---|---|
 | toon | 158 | 7 | 75 | pan or tub of `care` before Bolster | care |
+| toon | -330 | -440 | 50 | snore organ: four sleepers in a half circle (`tasks`, `snore_meadow`) | games |
+| plush | -440 | -320 | 50 | snore organ (`tasks`, `snore_pillow`) | games |
+| jelly | -60 | 470 | 50 | snore organ (`tasks`, `snore_pearl`) | games |
 | toon | 322 | -167 | 75 | pan or tub of `care` before Posy | care |
 | toon | -317 | 469 | 75 | pan or tub of `care` before Blot | care |
 | plush | 325 | 193 | 75 | pan or tub of `care` before Mizzle | care |
