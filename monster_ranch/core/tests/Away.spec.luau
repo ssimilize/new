@@ -409,6 +409,10 @@ return function(t)
 			table.insert(out, "told: " .. one.tells[1].name)
 		end
 		for _, event in one.events do
+			-- Whoever came into her hands jumps down and is a friend now: that is the end of the same story.
+			if event.name == "Friends.Joined" and one.held and one.held.at < event.at then
+				last = event.at
+			end
 			if event.at <= till and not SILENT[event.name] and event.at ~= last then
 				table.insert(out, event.name .. " at " .. event.at) -- what comes in one second is one thing
 				last = event.at
