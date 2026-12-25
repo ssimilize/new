@@ -53,7 +53,7 @@ return function(t)
 				end
 				expect(found).toEqual({})
 			end)
-			it("no rails, no ranch and no activity on the lawn of " .. lawn.land, function()
+			it("no rails, no ranch, no herd and no activity on the lawn of " .. lawn.land, function()
 				local found = {}
 				local function near(what: string, x: number, z: number, wide: number)
 					if math.sqrt((x - lawn.x) ^ 2 + (z - lawn.z) ^ 2) < Config.EDGE + wide then
@@ -62,6 +62,9 @@ return function(t)
 				end
 				for _, at in t.Shared("Train", "Rails")[lawn.land] or {} do
 					near("rails", home.x + at[1], home.z + at[3], 8)
+				end
+				for _, herd in t.Shared("Wild", "Herds")[lawn.land] or {} do
+					near("herd " .. herd.line, home.x + herd.x, home.z + herd.z, herd.r)
 				end
 				for _, bed in Lands.BEDS do
 					near("bed " .. bed.id, bed.x, bed.z, Lands.BED / 2)
