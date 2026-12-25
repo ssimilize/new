@@ -9,6 +9,10 @@
 		                                                          each day leaves its end in build/evening/small-*.json
 		lune run scripts/evening -- --minutes 52 --days 7 --evening 7      only from this one on, with what the run before has left
 
+		lune run scripts/evening -- --minutes 52 --days 4 --evening 4 --stay plush        this one evening only in one land, which she does
+		                                                          not leave: never two minutes without anything new, and three things of
+		                                                          different kinds within 480 studs after every end (BUILD.md 6, 9)
+
 	The day that counts is the one on which the hearts of Toon are enough and she calls its Hill: the 15th at the latest.
 ]]
 
@@ -99,8 +103,17 @@ function Small.play(first: any, t: any, options: any): string
 				end,
 			})
 		end
+		if options.stay then
+			local land = bot.Lands.ById[options.stay]
+			steps, bot.stays = {}, options.stay
+			local spot = bot:Sys("Land"):Spots(options.stay, "bath")[1] or land
+			bot:Sys("Mount"):Put(me, spot.x, bot:Sys("Land"):Height(spot.x, spot.z), spot.z, "stay")
+			pcall(bot.Wait, bot, 2)
+		end
 		local function calls(): boolean
-			return hearts() >= Story:Needed(me, "toon") and not bot:Sys("Hills"):Friend(me, "toon")
+			return not options.stay
+				and hearts() >= Story:Needed(me, "toon")
+				and not bot:Sys("Hills"):Friend(me, "toon")
 		end
 		local function call()
 			if try(second.bolster) then
@@ -270,6 +283,26 @@ function Small.play(first: any, t: any, options: any): string
 			)
 		)
 		bot:_say(lines[#lines] .. "\n")
+		if options.stay then
+			local few, least = {}, math.huge
+			for _, one in bot.thin or {} do
+				least = math.min(least, one.n)
+				if one.n < 3 then
+					table.insert(few, string.format("%d at %d:%02d", one.n, one.at // 60, one.at % 60))
+				end
+			end
+			table.insert(
+				days,
+				string.format(
+					"\nOnly in %s. Things of different kinds near by after %d ends: never fewer than %d. Fewer than three: %s.",
+					options.stay,
+					#(bot.thin or {}),
+					least,
+					if #few > 0 then table.concat(few, "; ") else "never"
+				)
+			)
+			break -- what this evening leaves is nobody's save
+		end
 		bot:_keep(later, "small" .. day, { tried, done, gave, out })
 		if options.minutes < 30 and out.called and day > out.called then
 			break

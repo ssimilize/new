@@ -16,6 +16,7 @@ local PATIENCE = 120 -- seconds until somebody stops running after her
 local DULL = 60 -- seconds without anything new (story Config.LEAD.dull)
 local CALLS = 120 -- how much a call is worth, in seconds of way: she goes, unless something lies right before her feet
 local LOOKS = 3 -- seconds in which she looks round after something is over
+local PULLS = 480 -- studs, eight seconds as a horse: so near three things of different kinds should lie after every end (BUILD.md 6)
 
 local VERBS = {
 	["a leap"] = "leap",
@@ -133,7 +134,10 @@ return function(bot, t, hands)
 			near: number?,
 			beyond: boolean? -- also in another land
 		)
-			if not tried[id] and (beyond or bot.Lands.at(x, z) == here) then
+			local to = bot.Lands.at(x, z)
+			if bot.stays and (to ~= bot.stays or kind == "a leap") then
+				return -- an evening in one land (Small, --stay)
+			elseif not tried[id] and (beyond or to == here) then
 				table.insert(
 					list,
 					{ kind = kind, id = id, x = x, z = z, run = run, verb = verb or VERBS[kind], near = near }
@@ -497,7 +501,7 @@ return function(bot, t, hands)
 					bot.company[call.whom] = true
 				end
 				local to = bot.Lands.at(call.x, call.z)
-				if to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
+				if not bot.stays and to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
 					table.insert(list, {
 						kind = "over the border",
 						id = "over " .. to,
@@ -506,6 +510,17 @@ return function(bot, t, hands)
 						run = function() end,
 					})
 				end
+			end
+			if bot.stays then
+				local kinds, n = {}, 0
+				for _, idea in list do
+					if not kinds[idea.kind] and idea.kind ~= before and bot:Far(idea.x, idea.z) < PULLS then
+						kinds[idea.kind] = true
+						n += 1
+					end
+				end
+				bot.thin = bot.thin or {}
+				table.insert(bot.thin, { at = bot:Now(), n = n })
 			end
 			local best, least = nil, math.huge
 			for _, idea in list do
@@ -571,7 +586,7 @@ return function(bot, t, hands)
 		end
 		-- Wherever she has got to: home is in Toon.
 		local at = bot:At()
-		for _, board in bot:Sys("Leap"):Boards(bot.Lands.at(at.x, at.z)) do
+		for _, board in if bot.stays then {} else bot:Sys("Leap"):Boards(bot.Lands.at(at.x, at.z)) do
 			if board.to == "toon" and board.land ~= "toon" then
 				leap(board)
 				break
