@@ -76,5 +76,46 @@ return function(t)
 				expect(bare).toBe(0)
 			end
 		)
+
+		it("mows the lawn of every home in stripes, in the terrain and in what is drawn over it", function()
+			local Lands = t.Content("Lands")
+			local top, light = Palette.Of.toon.top, Palette.Of.toon.clover
+			local wrong, seen = {}, { [top] = 0, [light] = 0 }
+			for _, site in Lands.SITES do
+				for dx = -29, 29, 2 do
+					for dz = -30, 30, 15 do
+						local x, z = site.x + dx, site.z + dz
+						local h, road, edge = Ground.Fine(x, z)
+						local slope = Ground.Slope(x, z)
+						local look = Ground.Look(x, z, h, slope, road)
+						if look == top or look == light then
+							seen[look] += 1
+							local best, most = nil, -1
+							Ground.Draw(x, z, h, slope, edge, function(key, value, slot)
+								if slot ~= 0 and value > 0 and key > most then
+									best, most = slot, key
+								end
+							end)
+							if best and best ~= look then
+								table.insert(wrong, string.format("%s %d,%d", site.id, dx, dz))
+							end
+						end
+					end
+				end
+			end
+			expect(wrong).toEqual({})
+			expect(seen[top] > 800 and seen[light] > 800).toBe(true)
+		end)
+
+		it("lets nothing stand up within four studs of the lens", function()
+			local h = t.TestKernel.new({ systems = { "big", "land", "friends", "mount" } })
+			local c = t.ClientHarness.new(h, h:Join(12), { clients = { "big", "land", "friends", "mount" } })
+			local Grass, Vector3 = c.kernel:Get("Land")._grass, c.globals.Vector3
+			local eye, her = Vector3.new(0, 4, 0), Vector3.new(0, 1, -12)
+			-- a jungle blade beside the lens, at the edge of the picture; the same one six studs further out; one she can look over
+			expect(Grass.down(eye, her, Vector3.new(3.6, 0, -1), 1.4, 7) > 0.8).toBe(true)
+			expect(Grass.down(eye, her, Vector3.new(12, 0, -1), 1.4, 7)).toBe(0)
+			expect(Grass.down(eye, her, Vector3.new(3.6, 0, -1), 1.4, 2)).toBe(0)
+		end)
 	end)
 end

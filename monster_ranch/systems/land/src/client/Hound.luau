@@ -95,12 +95,13 @@ function Hound.new(ctx: any)
 	self._scale = Dog.HEAD[4]
 	self._home = lying(Dog.HEAD)
 	self._head = put("toon/dog_head", self._home, self._scale)
+	self._ruff = put("toon/hound_ruff", self._home, self._scale)
 	self._nose = put("toon/hound_nose", AWAY, self._scale)
 	self._sniffs = 0 -- beats from which on he smells again
 	self._lids = { put("toon/dog_lid", AWAY, self._scale), put("toon/dog_lid", AWAY, self._scale) }
-	self._ears = { put("toon/dog_ear", AWAY, self._scale), put("toon/dog_ear", AWAY, self._scale) }
+	self._ears = { put("toon/hound_ear", AWAY, self._scale), put("toon/hound_ear", AWAY, self._scale) }
 	for i, paw in { Dog.PAWS[2], Dog.PAWS[1], Dog.PAWS[3] } do -- in the order of Dog.leg
-		self._paws[i] = { thing = put("toon/dog_paw", lying(paw), paw[4]), home = lying(paw) }
+		self._paws[i] = { thing = put("toon/hound_paw", lying(paw), paw[4]), home = lying(paw) }
 	end
 	self:Step(0, 0, Vector3.zero)
 	return self
@@ -124,7 +125,7 @@ function Hound:_more()
 	for i = 1, 4 do
 		self._legs[i] = put("toon/hound_leg", 1)
 	end
-	self._paws[4] = { thing = put("toon/dog_paw", Dog.PAWS[3][4]), home = nil }
+	self._paws[4] = { thing = put("toon/hound_paw", Dog.PAWS[3][4]), home = nil }
 end
 
 function Hound:_less()
@@ -336,6 +337,7 @@ function Hound:Step(unix: number, beat: number, eye: Vector3)
 		head *= CFrame.new(0, 0.8 * math.sin(beat / 8 * TAU), 0)
 	end
 	self._head:PivotTo(head)
+	self._ruff:PivotTo(head)
 	-- Two or three short ones, then a pause; more often when somebody stands before it.
 	local nose = head * CFrame.new(0, 76 * scale, 188 * scale)
 	local close = (eye - nose.Position).Magnitude < 90

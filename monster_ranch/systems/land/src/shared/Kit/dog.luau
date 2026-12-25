@@ -1,6 +1,7 @@
 -- The dog of Toon Meadows as he lies on the ground (shared/Dog.luau): his body in three pieces and his tail. Head, ears, lids, paws
 -- and the tag are those of world_toon. The origin of all pieces is his middle, (0, 20) of the world, at height 0.
 local Dog = require(script.Parent.Parent.Dog)
+local Lock = require(script.Parent.Parent.Lock)
 local Express = require(script.Parent.Parent.Express)
 
 local RED = 0xFF5A5F
@@ -150,6 +151,50 @@ return {
 			tail:Split(function(_, _, z)
 				return z + Dog.Z - 262
 			end, 0xC98444)
+			-- a brush at its end that flicks up, and locks around where it begins
+			local last, before = Dog.TAIL[many], Dog.TAIL[many - 1]
+			local way = Vector3.new(last[1] - before[1], 0, last[3] - before[3]).Unit
+			local across = Vector3.new(way.Z, 0, -way.X)
+			local foot = Vector3.new(before[1] - Dog.X, 0, before[3] - Dog.Z)
+			local bow = {}
+			for n, at in { { -4, 5 }, { 10, 8 }, { 24, 13 }, { 35, 23 }, { 38, 36 }, { 33, 46 } } do
+				local spot = foot + way * at[1]
+				bow[n] = { spot.X, at[2], spot.Z }
+			end
+			local brush = Shape.tube(bow, function(t)
+				return 9
+					+ 5.5 * math.sin(math.clamp(t * 1.5, 0, 1) * math.pi * 0.72)
+					- 9.6 * math.clamp(t * 2 - 1, 0, 1) ^ 1.7
+			end, { sides = 11, smooth = 3, colour = 0xD8924E, soft = 180 })
+			brush:Split(function(x, y, z) -- its tip is white, as many a dog has it
+				return y - 25 + 1.6 * math.sin((x + z) * 0.7)
+			end, Dog.CREAM)
+			tail:Add(brush)
+			local middle, radii = foot + way * 15 + Vector3.new(0, 9, 0), Vector3.new(14, 13, 20)
+			local locks = Shape.new()
+			for row, one in { { 88, 24, 6, 0.5 }, { 132, 26, 5, 0 } } do
+				for i = 1, one[3] do
+					local a = (i + one[4]) / one[3] * 2 * math.pi
+					local off = math.rad(one[1])
+					local from = way * math.cos(off)
+						+ (across * math.cos(a) + Vector3.new(0, 1, 0) * math.sin(a)) * math.sin(off)
+					if from.Y > -0.5 then
+						Lock.curl(
+							locks,
+							Lock.ball(
+								middle,
+								radii,
+								from,
+								one[2],
+								19,
+								{ to = way + Vector3.new(0, 0.35, 0), fat = 0.55, lift = row }
+							),
+							{ 0xA9632F, 0xE6A562, 0x74401C, 0x86491F }
+						)
+					end
+				end
+			end
+			tail:Add(locks:Soft(62):Calm(0.7))
 			return toon(make, tail, 60, 1)
 		end,
 	},
