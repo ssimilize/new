@@ -5,7 +5,7 @@
 --		options.friends = { line }: the other two of her team    wild.team = { { line, stuff } }: a champion, hidden, with these
 --		wild.law = 11, wild.cup = 8: a turned rule of a cup, and its lights
 --		options.rival = { line, stuff, cup = 8, sizes = { 2, 0, 3 } }: against another player, who becomes these by turns
---		f:Begin()                 the bow; wild.brain = "first": the fight on the bridge, by the word of the story
+--		f:Begin(raw?)             the bow, raw: without waiting for the bodies; wild.brain = "first": the fight on the bridge, by the word of the story
 --		f:Play(seconds, every?)   plays, a picture every so many seconds
 --		f:Until(seconds, fn(show) -> boolean, name?, idle?)     plays (idle: does nothing) until then, and takes that picture
 local Fight = {}
@@ -78,7 +78,7 @@ function Fight:Ground(x: number, z: number)
 	end
 end
 
-function Fight:Begin()
+function Fight:Begin(raw: boolean?)
 	-- On a phone all this is here before one has walked up to it; here it is baked one after the other.
 	local stand = require(self.s.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Ring.Stand)
 	for _ = 1, 400 do
@@ -111,7 +111,7 @@ function Fight:Begin()
 	self.s:Step(0.1)
 	local ring = self.c.kernel:Get("Ring")
 	self.ring = ring
-	for _ = 1, 200 do
+	for _ = 1, if raw then 2 else 200 do
 		if ring:Show() and ring:Show():Ready() then
 			break
 		end
@@ -146,7 +146,11 @@ function Fight:_think(show)
 	end
 	local Big = self.s.Content.Big
 	local plan = show.plans[show.beat]
-	if not (plan and (plan.turned or self.rival)) or show.answer or show.phase ~= "wait" then
+	if
+		not (plan and (plan.turned or self.rival or self.wild.team))
+		or show.answer
+		or show.phase ~= "wait"
+	then
 		return
 	end
 	self.since = if self.seen == show.beat then self.since else self.clock

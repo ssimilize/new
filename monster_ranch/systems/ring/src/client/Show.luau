@@ -873,6 +873,60 @@ function Show:_enters(dt: number)
 	end
 end
 
+-- The bow waits for a body that has not come yet (Config.STAY at most): nobody stands about meanwhile. They circle each other, noses
+-- down, and sniff; as soon as the first question is near both are back in their places.
+local CIRCLE, ROUND, SNIFF = 15, 1.3, 1.15 -- degrees to both sides, radians a second, seconds between two sniffs
+function Show:_sniffs(dt: number)
+	local plan = self.plans[self.beat]
+	local on = self.beat == 1 and self.phase == "wait" and plan and not plan.turned and not self.enters
+	local was = self.circles or 0
+	local goal = if on and plan.at - self.now > 0.7 then 1 else 0
+	local much = was + (goal - was) * (1 - math.exp(-dt * (if goal == 1 then 4 else 11)))
+	local me = self:_me()
+	if not on or not me or much < 0.01 then
+		if self.circles then
+			self.circles, self.sniffed = nil, nil
+			for _, one in self:_all() do
+				one.fighter.pose = nil
+			end
+		end
+		return
+	end
+	self.circles = much
+	self.sniffed = (self.sniffed or 0) + dt
+	local calm = not self.ctx.Prefs.Motion()
+	local go = if calm then 0 else much
+	local two = { self.it, me.fighter }
+	local centre = (two[1].home + two[2].home) / 2
+	for index, fighter in two do
+		if fighter.pop then
+			fighter.pose = nil
+			continue
+		end
+		local beat = (self.sniffed / SNIFF + index / 2) % 1 -- in turns
+		local down = Track.arc(math.min(1, beat / 0.45)) * much
+		local step = math.abs(math.sin(self.sniffed * ROUND * 4 + index)) * 0.02 * go
+		-- A step or two of its own length: beside a house a kitten would run across the whole picture.
+		local arm = fighter.home - centre
+		local wide = math.min(math.rad(CIRCLE), 0.45 * fighter.tall / math.max(arm.Magnitude, 1)) * go
+		local turn = wide * math.sin(self.sniffed * ROUND)
+		fighter.pose = {
+			at = centre + CFrame.Angles(0, turn, 0) * arm + Vector3.new(0, step * fighter.tall, 0),
+			turn = fighter.turn + math.deg(turn),
+			run = wide * ROUND * math.abs(math.cos(self.sniffed * ROUND)) * arm.Magnitude,
+			pitch = -9 * down,
+			mid = 0.1,
+			press = 1 - 0.03 * down,
+		}
+		if beat < dt / SNIFF then
+			self.stand.stage.Sound:Play(
+				"sniff",
+				{ at = fighter.at, volume = 0.5, pitch = 1.25 - 0.2 * fighter.size }
+			)
+		end
+	end
+end
+
 -- The first question fills the picture: whoever has popped steps up to the lens as near as its head fits, and goes back again.
 local ASK = 0.75
 
@@ -1594,6 +1648,7 @@ function Show:Step(dt: number, now: number): any
 	end
 	self:_glow(dt)
 	self:_enters(dt)
+	self:_sniffs(dt)
 	self:_nears(dt)
 	self:_meeting(dt)
 	self:_beside(dt)

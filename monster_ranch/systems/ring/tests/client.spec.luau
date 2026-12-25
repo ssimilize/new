@@ -305,12 +305,26 @@ return function(t)
 		expect(math.abs(m:Row(p).at - at - Config.STAY) < 0.01).toBe(true) -- put off, on the server too
 		expect(show.beat).toBe(1)
 		expect(show.plans[1].turned).toBeNil()
+		-- Meanwhile they sniff at each other and circle, both on the ground and in the picture.
+		local far, low = 0, 0
+		until_(c, 1.2, function()
+			for _, fighter in { show.it, show.people["u" .. p.UserId].fighter } do
+				far = math.max(far, (fighter.at - fighter.home).Magnitude / fighter.tall)
+				low = math.min(low, fighter.pose and fighter.pose.pitch or 0)
+			end
+			return false
+		end)
+		expect(far > 0.05 and far < 0.6).toBe(true)
+		expect(low < -5).toBe(true)
 		egg = false
 		expect(until_(c, 5, function()
 			return show.plans[1].turned == true
 		end)).toBe(true)
+		for _, fighter in { show.it, show.people["u" .. p.UserId].fighter } do
+			expect(fighter.pose).toBeNil() -- each in its place again
+		end
 		local late = m:Row(p).at - at
-		expect(late > 1.6 and late < 2.2).toBe(true) -- and no longer than it took
+		expect(late > 2.8 and late < 3.4).toBe(true) -- and no longer than it took
 		Fighter.Ready = ready
 		expect(c:Problems()).toEqual({})
 	end)
