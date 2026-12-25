@@ -759,7 +759,7 @@ end
 
 -- The round feet of the large wild ones about me, asked ten times a second: Motion asks for every step of everybody I move.
 local LARGE = 60 -- studs round me
-local large: { any }, looked = {}, -1
+local bulks: { any }, looked = {}, -1
 local function aside(x: number, z: number, r: number, low: number, tall: number): (number, number)
 	local now = os.clock()
 	if abs(now - looked) > 0.1 then
@@ -767,17 +767,17 @@ local function aside(x: number, z: number, r: number, low: number, tall: number)
 		local Wild, n = ctx:Get("Wild"), 0
 		if me and not world.inside and Wild and Wild.Bulks then
 			for i, one in Wild:Bulks(me.x, me.z, LARGE) do
-				local own = large[i] or {}
-				large[i], n = own, i
+				local own = bulks[i] or {}
+				bulks[i], n = own, i
 				own.x, own.z, own.r = one.x, one.z, one.r
 				own.top = ground(one.x, one.z) + one.r * 2.2 -- whoever flies or leaps is over its back there
 			end
 		end
-		for i = #large, n + 1, -1 do
-			large[i] = nil
+		for i = #bulks, n + 1, -1 do
+			bulks[i] = nil
 		end
 	end
-	return Solids.Aside(large, x, z, r, tall, low)
+	return Solids.Aside(bulks, x, z, r, tall, low)
 end
 
 local function makeWorld()
