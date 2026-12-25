@@ -6,9 +6,9 @@ return function(t)
 	local CFrame, Vector2 = t.Roblox.CFrame, t.Roblox.Vector2
 	local FRAME = 1 / 30
 
-	local function boot(before)
+	local function boot(before, more)
 		local h = t.TestKernel.new({
-			systems = { "big", "bag", "land", "friends", "mount", "crumbs", "home" },
+			systems = { "big", "bag", "land", "friends", "mount", "crumbs", "home", more },
 		})
 		local p = h:Join()
 		if before then
@@ -49,6 +49,11 @@ return function(t)
 			c:Advance(0.8, FRAME)
 		end
 		return w
+	end
+
+	-- From the left: a card lies in a cell of the row.
+	local function where(card): number
+		return card.Parent.Position.X.Offset
 	end
 
 	describe("Home, what is missing", function()
@@ -102,7 +107,7 @@ return function(t)
 		end)
 
 		it("first visit, nothing in the bag: one card works at once, no card ever says no", function()
-			local w = boot()
+			local w = boot(nil, "work") -- its workplaces stand in the same row
 			local bag = w.h:System("Bag")
 			expect({ bag:Count(w.p, "star", "all"), bag:Count(w.p, "stuff", "ink") }).toEqual({ 0, 0 })
 			w.stand(0, 20)
@@ -118,6 +123,13 @@ return function(t)
 				end
 			end
 			expect({ works, #others > 0 }).toEqual({ 1, true })
+			local first = w.c.playerGui:FindFirstChild("Shelf_" .. Config.FIRST_TOY, true)
+			local places = 0
+			for _, name in others do
+				places += if string.find(name, "^Shelf_work_") then 1 else 0
+				expect(where(w.c.playerGui:FindFirstChild(name, true)) > where(first)).toBe(true)
+			end
+			expect(places > 0).toBe(true)
 			w.press(others[1]) -- not this one yet: it marks where the first bit lies
 			expect(w.c:HasText("Not enough for that yet.")).toBe(false)
 			expect(w.home:Errand() ~= nil).toBe(true)
@@ -143,11 +155,12 @@ return function(t)
 			w.press("HomeBuild")
 			local first, left = nil, math.huge
 			for _, one in w.c.playerGui:GetDescendants() do
-				if string.sub(one.Name, 1, 6) == "Shelf_" and one.LayoutOrder < left then
-					first, left = one.Name, one.LayoutOrder
+				if string.sub(one.Name, 1, 6) == "Shelf_" and where(one) < left then
+					first, left = one.Name, where(one)
 				end
 			end
 			expect(first).toBe("Shelf_" .. Config.FIRST_TOY)
+			expect(where(w.c.playerGui:FindFirstChild("Shelf_toon/cottage", true)) > left).toBe(true)
 			expect(w.c:HasText("0/100")).toBe(true)
 			expect(w.c:HasText("Not enough for that yet.")).toBe(false)
 			expect(w.c:Problems()).toEqual({})

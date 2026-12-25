@@ -5,6 +5,7 @@
 
 		local place = Place.new(ctx, yard)
 		place:Grow() -> ok, why           what the offer at the sign does
+		place:Sign() -> Vector3           where the sign of the next step stands
 		place:Rise()                      the one underneath stirs for the first time: everything on him hops
 		place:Lights(lines)               the lights of these families come flying out of their land
 		place:Look(seconds, face?)        he opens his eyes for so long (the first evening, somebody comes home)
@@ -306,6 +307,10 @@ function Place:Lights(lines: { string })
 			end)
 		end
 	end
+end
+
+function Place:Sign(): Vector3
+	return self.yard:Frame(Sleeper.sign(Config.STEPS[self:_step()].edge)).Position
 end
 
 function Place:Grow(): (boolean, any)

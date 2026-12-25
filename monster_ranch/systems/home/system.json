@@ -25,6 +25,7 @@
 		"Home:Morning(name, fn) -> () -> ()",
 		"Home:Wished(player, name) -> any",
 		"Home:Unbuilt(player) -> recipe | nil",
+		"Home:Sign() -> Vector3 | nil (client)",
 		"Home:Expect(player, line, stuff) -> boolean",
 		"client: Home:Where() -> Vector3?, Home:Go()",
 		"client: Home:Glass(id, { thing, at, radius, height } | nil), Home:Errand()"

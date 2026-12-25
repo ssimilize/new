@@ -10,6 +10,7 @@
 	  Home:Build(recipe?)                looks down on the ranch she stands on; with this one in the hand
 	  Home:Yard(user?) -> Yard | nil     a ranch in sight; without user my own
 	  Home:Mine() -> { id, x, z } | nil  my site
+	  Home:Sign() -> Vector3 | nil       where the sign of my next step stands
 	  Home:Where() -> Vector3 | nil      the middle of my ranch, also when he has carried it to another land
 	  Home:Go() -> ok, why               takes me to my gate
 	  Home:Errand() -> { x, z } | nil    where the next bit of what she would like to build lies (Errand)
@@ -761,6 +762,10 @@ end
 
 function Home:RegisterFrame(name: string, fn: (number, number) -> CFrame?): () -> ()
 	return frames:Register(name, fn)
+end
+
+function Home:Sign(): Vector3?
+	return mine and mine.extras.place and mine.extras.place:Sign()
 end
 
 function Home:Act(user: number?, slot: string, guest: any?): number
