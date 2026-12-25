@@ -477,7 +477,7 @@ return function(bot, t, hands)
 			end
 			local cost = Rules.cost(home.step + 1, mine.stuff)
 			local rich = cost ~= nil and (mine.star.all or 0) >= cost.stars
-			rich = rich and (home.step > 1 or home.down == true) -- his lid stays shut until she has been under a Hill
+			rich = rich and not bot:Client("session.Home.held") -- his lid stays shut: she has not been under a Hill, he has not walked
 			for stuff, n in if cost then cost.stuffs else {} do
 				rich = rich and (mine.stuff[stuff] or 0) >= n
 			end
@@ -493,7 +493,7 @@ return function(bot, t, hands)
 						"home",
 						before .. " lights before the step, " .. now .. " after"
 					)
-				end)
+				end, nil, nil, true) -- he has carried it somewhere else, perhaps
 			end
 			for _, row in t.Content("Decor").List do
 				local stars, stuff, n = Rules.price(row.id)
