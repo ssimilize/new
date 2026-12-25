@@ -90,7 +90,7 @@ local LIST: { Row } = {
 -- called already, and who it is one sees when the outline comes over the hill.
 local GIANTS: { Row } = {
 	{ id = "dusk_kitten", day = 14, built = true },
-	{ id = "dusk_angler", day = 28, built = false }, -- the lamp fish that is afraid of the dark
+	{ id = "dusk_angler", day = 28, built = true }, -- the lamp fish that is afraid of the dark
 	{ id = "dusk_kraken", day = 42, built = false }, -- eight arms and a very small hat
 	{ id = "dusk_sheep", day = 56, built = false }, -- a heap of sheep under one coat
 }

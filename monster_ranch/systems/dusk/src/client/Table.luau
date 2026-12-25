@@ -8,6 +8,7 @@
 		table:Step(dt, now, see | nil)          see: only while he has a wish
 		table:Pose(how, see, now)               what the wish in hand says about the figure is written into how
 		table:Fact(fact, mine)                  what has happened: the cake that had it jumps; mine: to me
+		table.who = fn() -> { { x, z, size } }  whose shadow falls on the sheet; scenes and stills put their own in
 		table:Destroy()
 ]]
 
@@ -61,8 +62,36 @@ function Table.Names(row: any): { string }
 	return names
 end
 
+-- Everybody I can see, for what is drawn from where somebody stands: { x, z, size }.
+local TALLS = { 2, 8, 26, 96 }
+local function people(ctx: any): { any }
+	local list, Mount = {}, ctx:Get("Mount")
+	for _, player in game:GetService("Players"):GetPlayers() do
+		local seen = Mount:Seen(player.UserId)
+		if seen then
+			local size = 0
+			for i = 2, #TALLS do
+				if seen.tall > math.sqrt(TALLS[i] * TALLS[i - 1]) then
+					size = i - 1
+				end
+			end
+			table.insert(list, { x = seen.at.X, z = seen.at.Z, size = size })
+		end
+	end
+	return list
+end
+
 function Table.new(ctx: any, ground: (number, number) -> number, row: any): any
-	return setmetatable({ ctx = ctx, ground = ground, own = row.things, things = {}, up = 0 }, Table)
+	return setmetatable({
+		ctx = ctx,
+		ground = ground,
+		own = row.things,
+		things = {},
+		up = 0,
+		who = function()
+			return people(ctx)
+		end,
+	}, Table)
 end
 
 -- How many lie over each other under the i-th place of the tower.
@@ -93,7 +122,7 @@ function Table:_put(see: any)
 	self.key, self.up = see.wish .. see.step, 0
 	local draws = drawer(see.wish)
 	if draws then
-		self.drawn = draws.new(self.ctx, self.ground)
+		self.drawn = draws.new(self.ctx, self.ground, self.who)
 	elseif see.wish == "wobble" then
 		put(own.seat, Wishes.SEATS)
 	elseif see.wish == "race" then

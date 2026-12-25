@@ -147,7 +147,16 @@ local function step(dt: number)
 		local n, share = Joy.beat(see, now)
 		if n > Joy.beat(see, was) then
 			local hit = Joy.hit(see, n)
-			bang(Vector3.new(hit.x, ground(hit.x, hit.z), hit.z), math.min(0.9, row.joy / 3))
+			local spot = Vector3.new(hit.x, ground(hit.x, hit.z), hit.z)
+			if hit.soft then
+				ctx.Stage.Fx:Burst("bubbles", spot + Vector3.new(0, 30, 0), { size = 9 })
+				ctx.Stage.Fx:Wave(
+					spot + Vector3.new(0, 1.5, 0),
+					{ size = 8, colour = Color3.fromRGB(255, 226, 140) }
+				)
+			else
+				bang(spot, math.min(0.9, row.joy / 3))
+			end
 			if n % math.max(1, math.floor(3 / row.joy)) == 0 then
 				ctx.Stage.Fx:Burst("confetti", at + Vector3.new(0, row.high, 0), { size = 9 })
 			end

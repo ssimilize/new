@@ -186,6 +186,9 @@ local function pose(name: string)
 				else 2.6
 		)
 	local tick, squash = clock, 1
+	board.who = function()
+		return folk
+	end
 	for _ = 1, seconds * 30 do
 		clock += 1 / 30
 		if wish and clock >= tick then
@@ -243,6 +246,7 @@ local function pose(name: string)
 				to = { 0, high * 0.7, 10 },
 				fov = 52,
 			}
+			elseif id == "shade" then { eye = { 230, 120, -120 }, to = { -10, 40, 130 }, fov = 52 }
 			elseif id == "cradle" then { eye = { -40, 70, 380 }, to = { 20, 50, 60 }, fov = 46 }
 			else { eye = { 170, 95, 300 }, to = { 0, high * 0.38, 40 }, fov = 46 }
 	)

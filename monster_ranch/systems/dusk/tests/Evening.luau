@@ -100,7 +100,10 @@ return function(t: any): any
 				expect(#one.granted >= (if count == 1 then 2 else 3)).toBe(true)
 				expect(one.seconds < Config.LONG).toBe(true)
 				local Bag = one.h:System("Bag")
-				for _, player in one.players do
+				for i, player in one.players do
+					if one.thanked[player] ~= 1 then
+						print("not thanked once: player", i, one.thanked[player])
+					end
 					expect(one.thanked[player]).toBe(1)
 					expect(Bag:Count(player, "thing", gifts[1])).toBe(1)
 				end

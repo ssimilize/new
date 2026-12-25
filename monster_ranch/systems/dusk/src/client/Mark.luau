@@ -2,12 +2,12 @@
 	Mark: a warm print in the grass that says how large somebody has to be who stands there. The same print as everywhere in the lands.
 
 		Mark.Names() -> { recipe }
-		Mark.new(ctx, size) -> mark
+		Mark.new(ctx, size, more?) -> mark                 more = so many times as wide as usual
 		mark:Place(at, dt, right)      at = the ground, toes to +z; right: somebody is there, it glows and lies still
 		mark:Destroy()
 ]]
 
-local WIDE = { [0] = 3.2, 8, 20, 52 } -- studs across: a kitten's is larger than her paw, or nobody would see it
+local WIDE = { 3.2, 8, 20, 52 } -- studs across, from size 0 on: a kitten's is larger than her paw, or nobody would see it
 local AWAY = CFrame.new(0, -4000, 0)
 
 local Mark = {}
@@ -17,8 +17,8 @@ function Mark.Names(): { string }
 	return { "toon/task_paw", "toon/task_pawglow" }
 end
 
-function Mark.new(ctx: any, size: number): any
-	local Kit, how = ctx.World.Kit, { scale = WIDE[size] / 10, shadow = false }
+function Mark.new(ctx: any, size: number, more: number?): any
+	local Kit, how = ctx.World.Kit, { scale = WIDE[size + 1] / 10 * (more or 1), shadow = false }
 	return setmetatable({
 		ctx = ctx,
 		scale = how.scale,

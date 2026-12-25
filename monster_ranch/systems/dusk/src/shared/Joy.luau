@@ -6,6 +6,7 @@
 	  Joy.beat(see, now) -> n, share          the how manieth beat, 1 is the first, and how far the next one is (it ends at 1)
 	  Joy.hit(see, n) -> { x, z, reach, up }  where the n-th comes down, how far it throws, how hard (studs a second)
 	  Joy.wave(hit, far) -> seconds           until it has run so far through the ground
+	                                        soft = true: nothing comes down, it only carries one up
 ]]
 
 local Config = require(script.Parent.Config)
@@ -33,9 +34,30 @@ local function spot(see: any, ahead: number, aside: number): (number, number)
 end
 Joy.spot = spot
 
+-- The lamp fish: where he is after so many beats, how high, and where he swims to (the angle for CFrame.Angles).
+function Joy.swims(see: any, beats: number): (number, number, number, number)
+	local all = (see.till - see.since) / Config.ById.angler.joy
+	-- Out of his place in a wider and wider circle, and home again.
+	local wide = math.clamp(beats / 2, 0, 1) * math.clamp((all - beats) / 1.5, 0, 1)
+	wide = wide * wide * (3 - 2 * wide)
+	local a = beats * math.pi / 2
+	local x, z = spot(see, 70 * wide * math.sin(a) + 20 * wide, 70 * wide * math.cos(a))
+	-- The way of the circle: he turns into it in half a beat, and out of it as fast.
+	local ax, az = spot(see, math.cos(a), -math.sin(a))
+	local front = math.atan2(-see.fx, -see.fz)
+	local turn = (math.atan2(ax - see.x, az - see.z) - front + math.pi) % (2 * math.pi) - math.pi
+	turn *= math.clamp(beats * 2, 0, 1) * math.clamp((all - beats) * 2, 0, 1)
+	return x, z, (46 + 14 * math.sin(a * 2)) * wide, front + turn
+end
+
 local WAYS: { [string]: (any, number) -> any } = {
 	king = function(see)
 		return { x = see.x, z = see.z, reach = 150, up = 74 }
+	end,
+	-- He swims round over the meadow, four beats for a circle, and where he is the air goes up with him.
+	angler = function(see, n)
+		local x, z = Joy.swims(see, n)
+		return { x = x, z = z, reach = 100, up = 50, soft = true }
 	end,
 	kitten = function(see, n)
 		local x, z = spot(see, 74, if n % 2 == 1 then 46 else -46)

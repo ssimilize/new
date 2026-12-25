@@ -108,8 +108,8 @@ return function(t)
 					for i, id in list do
 						met[id] = true
 						expect(table.find(list, id)).toBe(i)
-						small = small or Wishes.ById[id].size == 0
-						large = large or Wishes.ById[id].size >= 2
+						small = small or Wishes.ById[id].any or Wishes.ById[id].size == 0
+						large = large or Wishes.ById[id].any or Wishes.ById[id].size >= 2
 					end
 					expect(small and large).toBe(true)
 				end
@@ -138,6 +138,44 @@ return function(t)
 				expect(own).toBe(if giant.id == "king" then 0 else 2)
 			end
 		end)
+
+		it(
+			"gives a small part to whoever ran along when it went too fast for her, none to whoever only stood there",
+			function()
+				local visit = Visit.new("king", "toon", 1000, Rng.new(1))
+				local see = visit.see
+				local me = {
+					user = 1,
+					x = see.x + 200,
+					z = see.z,
+					up = 0,
+					size = 0,
+					lights = 0,
+					pool = 1,
+					moved = 1,
+				}
+				local idle = {
+					user = 2,
+					x = see.x + 100,
+					z = see.z,
+					up = 0,
+					size = 0,
+					lights = 0,
+					pool = 1,
+					moved = 0,
+				}
+				see.at -= Config.COMES
+				for tick = 1, 200 do
+					Visit.step(visit, 1000 + Config.COMES + tick / 4, 0.25, { me, idle })
+				end
+				visit.work = 1e9
+				Visit.step(visit, 1000 + Config.COMES + 51, 0.25, { me, idle })
+				see.share = 1
+				Visit.step(visit, 1000 + Config.COMES + 51.25, 0.25, { me, idle })
+				expect(visit.help[1]).toBe(1)
+				expect(visit.help[2]).toBe(nil)
+			end
+		)
 
 		it("wants a hill and a house at the same time only where there are eleven lights", function()
 			expect(Wishes.ById.cradle.pool).toBe(Big.SIZES[4].cost + Big.SIZES[3].cost)

@@ -26,6 +26,7 @@ local Rng = require(game:GetService("ReplicatedStorage").Packages.Rng)
 
 local Visit = {}
 
+local RAN = 40 -- studs
 local FIRST = Config.HOUR / 24 * Lands.DAY
 
 function Visit.due(now: number): (number, number)
@@ -89,7 +90,7 @@ function Visit.new(giant: string, land: string, at: number, rng: any): any
 			list[i], list[k] = list[k], list[i]
 		end
 	end
-	return { see = see, list = list, work = 0, need = 1, help = {}, rng = rng, mem = {} }
+	return { see = see, list = list, work = 0, need = 1, help = {}, ran = {}, rng = rng, mem = {} }
 end
 
 local function wish(visit: any, now: number, folk: { any }, facts: { any })
@@ -121,6 +122,7 @@ local function wish(visit: any, now: number, folk: { any }, facts: { any })
 		see.lifts[i] = { on = false, at = 0 }
 	end
 	see.play, visit.mem = nil, {}
+	table.clear(visit.ran)
 	mood(see, "wish", now, Config.WISH)
 	if row.begin then
 		see.play = {}
@@ -212,6 +214,11 @@ end
 function Visit.step(visit: any, now: number, dt: number, folk: { any }): { any }
 	local see, facts = visit.see, {}
 	if see.mood == "wish" then
+		for _, me in folk do
+			if (me.x - see.x) ^ 2 + (me.z - see.z) ^ 2 < Config.NEAR ^ 2 then
+				visit.ran[me.user] = (visit.ran[me.user] or 0) + me.moved
+			end
+		end
 		hands(visit, now, dt, folk, facts)
 	end
 	if now < see.till and see.share < 1 or see.mood ~= "wish" and now < see.till then
@@ -221,6 +228,13 @@ function Visit.step(visit: any, now: number, dt: number, folk: { any }): { any }
 		wish(visit, now, folk, facts)
 	elseif see.mood == "wish" then
 		see.glad = see.share >= 1
+		-- With twenty a wish is granted before everybody had her turn: whoever ran along for it has a small part in it, whoever only stood
+		-- there has none.
+		for user, far in if see.glad then visit.ran else {} do
+			if far > RAN then
+				helps(visit, user, 1)
+			end
+		end
 		mood(see, "glad", now, Config.GLAD)
 		table.insert(facts, { what = "glad", id = see.wish, granted = see.glad })
 	elseif see.mood == "glad" then

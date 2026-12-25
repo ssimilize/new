@@ -62,6 +62,29 @@ return function(Wishes: any): any
 			end
 			return Own.low(see, see.play.k)
 		end,
+		-- Large under the lamp, and then small.
+		glow = function(me, see, now, n, count)
+			local x, z = Wishes.ById.glow.spot(see)
+			local a = n / count * 6.28
+			local large = if me.pool >= 8 and n % 2 == 1 then 3 elseif me.pool >= 3 then 2 else 1
+			return x + 34 * math.cos(a),
+				z + 34 * math.sin(a),
+				if (now + n * 0.7) % 2.6 < 1.8 then large else 0
+		end,
+		-- One at a time goes where the outline is filled; the others wait beside the light.
+		shade = function(me, see, _, n, count)
+			local Own, play = Wishes.ById.shade, see.play
+			if n == play.n % count + 1 then
+				for _, size in { 2, 1, 3, 0 } do
+					local x, z = Own.from(see, play, size)
+					if x and COST[size] <= me.pool then
+						return x, z, size
+					end
+				end
+			end
+			local x, z = near(see, 40 + 12 * n, 130 + 9 * (n % 3))
+			return x, z, 1
+		end,
 	}
 	Bots.Ways = WAYS
 
