@@ -12,7 +12,7 @@
 	          Hero:Held(key | false, at?, tall?, want?)      a finger lies on a thing: she has it by its light
 	          Hero:Feel(id)                    one of the eight Feelings (src/shared/Feelings), for everybody to see
 	          Hero:Feels() -> id?              which of the eight she shows now, if it is one that stays
-	          Hero:Wheel(on?)                  the eight in a ring around her (Wheel); a tap on you two, G and the right stick do it
+	          Hero:Wheel(on?)                  the eight in a ring around her (Wheel); a finger that rests on her, G and the right stick do it
 	          Hero:Of(userId?) -> walker?      the hero of a player who is here: .Hero:Face(...), :Pose("wave", 2)
 	          Hero:Lend(on)                    a film shows me with a figure of its own: mine is not seen until Lend(false)
 	          Hero:Mine() -> hero?             mine, for a spec, a photo, a cheer

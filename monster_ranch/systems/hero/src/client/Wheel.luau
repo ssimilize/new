@@ -1,11 +1,11 @@
 --[[
 	Wheel: the eight feelings (shared/Feelings) in a ring around her. It frames the two and hides neither face: three tenths of the picture's
 	height from the middle between them, open at the top where her hair is; under a thumb it opens around the thumb, and the camera lets the
-	two step aside (Mount:Aside). Nothing of it stands on the glass: a finger that rests on her, a tap
-	on the monster she rides, G, or the right stick pressed opens it; a feeling, a tap beside it or six seconds close it. A tap on her
-	while she rides: she hops off (Mount:Foot); while she is on her own feet it opens the wheel, and a tap on her monster is not for us:
-	Mount takes it, and she is on it again. The finger is not taken away from anybody: who slides, turns the camera as ever, and a thing
-	in front of you two is touched first.
+	two step aside (Mount:Aside). Nothing of it stands on the glass: a finger that rests on her, G, or the right stick pressed opens it; a
+	feeling, a tap beside it, six seconds or her first step close it, and while she walks it does not open. A tap on her while she rides:
+	she hops off (Mount:Foot); while she is on her own feet it opens the wheel. A tap on an animal, hers or not, is never for us: it means
+	what one does with that animal. The finger is not taken away from anybody: who slides, turns the camera as ever, and a thing in front
+	of her, or under a finger that only comes near her, is touched first.
 	They are the eight signs of the game too (NUMBERS.md 21.18). The paw (help!) is on key 6 at any time, and in a fight, where the
 	wheel stays shut, a tap on her holds it up. The ear asks whom she does not want to see: the discs become the faces of those who are
 	near, and a tap on one hides the two from each other (Hud:Hide).
@@ -52,6 +52,7 @@ local KEYS = {
 local HELP = 6
 local START = { x = 0, y = 0, r = 96 }
 local THUMB = 22 -- points around her that are still her: at the size of a kitten she is as small as a pea
+local WALKS = 0.1 -- of a thumb pushed all the way
 
 local LITTLE, MARK = 0.84, 0.38 -- of a disc
 local TURNS = 5 -- every so many frames each of them moves, taking turns: twelve pictures a second, as in a drawn film
@@ -99,18 +100,15 @@ function Wheel.new(ctx: any, system: any): any
 		local down = self.downs[input]
 		self.downs[input] = nil
 		if down and os.clock() - down.t < TAP and (input.Position - down.at).Magnitude < STILL then
-			local hit = not self.Open and self:_hits(input.Position)
 			local Mount = ctx:Get("Mount")
 			local afoot = Mount and Mount.Afoot and Mount:Afoot()
 			if self.Open then
 				self:Toggle(false)
-			elseif hit == "hero" and Mount and Mount.Busy and Mount:Busy() == "ring" then
+			elseif not self:_hits(input.Position) then
+				return
+			elseif Mount and Mount.Busy and Mount:Busy() == "ring" then
 				self:_choose("help")
-			elseif hit == "hero" then
-				if afoot or not (Mount and Mount.Foot and self:_may() and Mount:Foot(true)) then
-					self:Toggle(true, thumbOf(input))
-				end
-			elseif hit and not afoot then
+			elseif afoot or not (Mount and Mount.Foot and self:_may() and Mount:Foot(true)) then
 				self:Toggle(true, thumbOf(input))
 			end
 		end
@@ -121,54 +119,48 @@ function Wheel.new(ctx: any, system: any): any
 	return self
 end
 
--- "hero" or "monster": is that a finger on you two? The line from the feet of her monster to her head, as thick as the monster; and she
--- herself, from her feet to her head, as thick as she is and a thumb more.
-function Wheel:_hits(point: Vector3): string?
+-- Is that a finger on her? From her feet to her head, as thick as she is; and a thumb more where nothing else is under it.
+function Wheel:_hits(point: Vector3): boolean
 	local ctx, walker, camera = self.ctx, self.system:Of(), Workspace.CurrentCamera
 	if not walker or not walker.Hero:Ready() or not camera then
-		return nil
+		return false
 	end
 	local inset = GuiService:GetGuiInset()
 	local ray = camera:ViewportPointToRay(point.X + inset.X, point.Y + inset.Y)
-	local Mount, Big = ctx:Get("Mount"), ctx:Get("Big")
-	local critter = Mount and Mount.Body and Mount:Body()
-	local head, own = walker.Hero:Head().Position, walker.Hero:Feet().Position
-	local afoot = Mount and Mount.Afoot and Mount:Afoot()
-	local feet = if critter and not afoot then critter.place.Position else own
-	local tall = walker.Hero:Tall()
-	-- The point of a line that comes nearest to the ray: how far beside it, and how far away.
-	local function near(from: Vector3): (number, number)
-		local best, far = math.huge, 0
-		for i = 0, 6 do
-			local at = from:Lerp(head, i / 6)
-			local along = (at - ray.Origin):Dot(ray.Direction)
-			local beside = (ray.Origin + ray.Direction * along - at).Magnitude
-			if along > 0 and beside < best then
-				best, far = beside, along
-			end
+	local head, feet, tall = walker.Hero:Head().Position, walker.Hero:Feet().Position, walker.Hero:Tall()
+	-- The point of her that comes nearest to the ray: how far beside it, and how far away.
+	local beside, far = math.huge, 0
+	for i = 0, 6 do
+		local at = feet:Lerp(head, i / 6)
+		local along = (at - ray.Origin):Dot(ray.Direction)
+		local off = (ray.Origin + ray.Direction * along - at).Magnitude
+		if along > 0 and off < beside then
+			beside, far = off, along
 		end
-		return best, far
 	end
-	local hit
-	local beside, far = near(own)
 	local stud = 2 * far * math.tan(math.rad(camera.FieldOfView) / 2) / math.max(camera.ViewportSize.Y, 1) -- studs, there
-	if beside < math.max(tall * 0.3, THUMB * stud) then
-		hit = "hero"
-	else
-		beside, far = near(feet)
-		if beside < math.max(if critter and not afoot then critter.height * 0.42 else 0, tall * 0.35) then
-			hit = "monster"
-		end
+	local herself = beside < tall * 0.3
+	if not herself and beside >= THUMB * stud then
+		return false
 	end
-	local thing = hit and Big and Big.Under and Big:Under(ray.Origin, ray.Direction)
-	if
-		thing
-		and thing.key ~= (Mount and Mount.Lead and Mount:Lead())
-		and (thing.at - ray.Origin).Magnitude <= far
-	then
-		return nil
+	local Mount, Big = ctx:Get("Mount"), ctx:Get("Big")
+	local thing = Big and Big.Under and Big:Under(ray.Origin, ray.Direction)
+	if not thing then
+		return true
 	end
-	return hit
+	local afoot = Mount and Mount.Afoot and Mount:Afoot()
+	if not afoot and thing.key == (Mount and Mount.Lead and Mount:Lead()) then
+		return true -- she sits on it
+	end
+	return herself and (thing.at - ray.Origin).Magnitude > far
+end
+
+-- Is she on her way? What the thumb says, not how fast the two are: a monster that glides to a halt is no step.
+function Wheel:_walks(): boolean
+	local player = self.ctx.Player
+	local character = player and player.Character
+	local human = character and character:FindFirstChildOfClass("Humanoid")
+	return human ~= nil and human.MoveDirection.Magnitude > WALKS
 end
 
 function Wheel:_may(): boolean
@@ -241,7 +233,7 @@ end
 -- thumb: where a finger opened it, on a phone.
 function Wheel:Toggle(on: boolean?, thumb: Vector2?)
 	local open = if on == nil then not self.Open else on
-	if open == self.Open or open and not self:_may() then
+	if open == self.Open or open and (not self:_may() or self:_walks()) then
 		return
 	end
 	local ctx = self.ctx
@@ -407,7 +399,7 @@ function Wheel:Step(dt: number)
 		for input, down in self.downs do
 			if not down.rests and os.clock() - down.t > RESTS then
 				down.rests = true -- asked once
-				if (input.Position - down.at).Magnitude < STILL and self:_hits(input.Position) == "hero" then
+				if (input.Position - down.at).Magnitude < STILL and self:_hits(input.Position) then
 					self:Toggle(true, thumbOf(input))
 				end
 			end
@@ -428,7 +420,7 @@ function Wheel:Step(dt: number)
 		self.clock(self.time)
 	end
 	self.left -= dt
-	if self.left <= 0 or not self:_may() then
+	if self.left <= 0 or not self:_may() or self:_walks() then
 		self:Toggle(false)
 	end
 end

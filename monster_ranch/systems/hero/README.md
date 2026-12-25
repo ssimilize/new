@@ -61,8 +61,8 @@ her ears: with somebody near, the wheel first shows their faces, a tap on one hi
 Who is hidden sees no sign, no greeting and no entrance of the other one. **Decided here:** of the eight in HERO.md `sorry` and `sleep` went: a bow says the
 one, and to doze is one of the two ways to sit.
 
-**The wheel** (`src/client/Wheel`): a tap on your monster, a finger resting on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it or
-six seconds close it. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
+**The wheel** (`src/client/Wheel`): a finger resting on her, on foot a tap on her, G, or the right stick pressed opens the eight feelings in a ring around her; a choice, a tap beside it,
+six seconds or her first step close it, and while she walks it does not open. Nothing stands on the glass, no finger is taken from the camera, and it stays shut in a fight, a film, a dream and on a page.
 On each disc she herself does it, small as a thumb (`Little`: the real scene of `Packages/Wear`, drawn from sixteen flat shapes in her own hair and skin).
 The ring frames the two: three tenths of the picture's height from the middle between them, open at the top, no disc on a face. Under a thumb it opens
 round the thumb and the camera lets the two step aside (`Mount:Aside`, asked of lane body #2651; until it is there the ring frames them there, too).
@@ -155,8 +155,9 @@ Lane `body` says when and where (`Mount:Foot`, `Mount.Afoot`; `walker.Legs = { a
 - **Entrance** (`client/Enters`): when she joins, comes home (within 70 studs of her ranch after 260), out of a dream, and the first time each day that she gets on.
   It waits up to 90 s until she can be seen and stands still, never comes twice in 40 s, and ends when she rides on. The server passes it on (action `Enter`, event
   `Entered`, 30 s apart). Two who meet on foot see each other's once.
-- **The finger** (`client/Wheel`): a tap on her while she rides is `Mount:Foot(true)`; a finger that rests on her for 0.35 s, G or the right stick is the wheel; a tap on
-  the monster is the wheel; on foot a tap on her is the wheel, and a tap on her monster is left to Mount.
+- **The finger** (`client/Wheel`): a tap on her while she rides is `Mount:Foot(true)`; a finger that rests on her for 0.35 s, G or the right stick is the wheel; on
+  foot a tap on her is the wheel. A tap on an animal, her own too, never opens it: it means what one does with that animal (a player by eye got the wheel at a
+  mushroom, a cat and an elephant). A thumb's width around her still counts as her, but only where no thing is under the finger.
 
 ## A new thing for her hand, a new companion
 

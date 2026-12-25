@@ -1,4 +1,4 @@
--- The eight feelings round her (src/client/Wheel): opened by a tap on you two or a key, closed by a choice, a tap beside it, or by itself.
+-- The eight feelings round her (src/client/Wheel): opened by a finger on her or a key, closed by a choice, a tap beside it, her first step, or by itself.
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
@@ -12,7 +12,7 @@ return function(t)
 		)
 		local V3, CF = c.globals.Vector3, c.globals.CFrame
 		local Wheel = c:require(c.systems.Hero.Wheel)
-		local b: any = { c = c, felt = {}, V3 = V3 }
+		local b: any = { c = c, felt = {}, V3 = V3, human = { MoveDirection = V3.zero } }
 		local walker = {
 			Hero = {
 				Ready = function()
@@ -90,6 +90,13 @@ return function(t)
 			Get = function(_, name)
 				return others[name]
 			end,
+			Player = {
+				Character = {
+					FindFirstChildOfClass = function()
+						return b.human
+					end,
+				},
+			},
 			Router = {
 				Current = function()
 					return nil
@@ -222,21 +229,33 @@ return function(t)
 			expect(b.c:Problems()).toEqual({})
 		end)
 
-		it("knows a tap on you two from one beside you, and leaves a fight alone", function()
+		it("knows a tap on her from one on an animal, and leaves a fight alone", function()
 			local b = bench()
 			local camera = b.c.globals.workspace.CurrentCamera
 			local inset = b.c.world.game:GetService("GuiService"):GetGuiInset()
-			local function tap(x, y, z)
+			-- right: points beside that place
+			local function tap(x, y, z, right)
 				local at = camera:WorldToViewportPoint(b.V3.new(x, y, z))
-				return b.wheel:_hits(b.V3.new(at.X - inset.X, at.Y - inset.Y, 0))
+				return b.wheel:_hits(b.V3.new(at.X - inset.X + (right or 0), at.Y - inset.Y, 0))
 			end
-			expect(tap(0, 10, 0)).toBe("hero")
-			expect(tap(1, 2, 0)).toBe("monster")
-			expect(tap(12, 3, 0)).toBe(nil)
-			b.thing = { key = "t_toon_1", at = b.V3.new(0, 5, 10) } -- a mushroom in front of them
-			expect(tap(0, 4, 0)).toBe(nil)
-			b.thing.at = b.V3.new(0, 5, -40)
-			expect(tap(0, 4, 0)).toBe("monster")
+			expect(tap(0, 10, 0)).toBe(true)
+			expect(tap(1, 2, 0)).toBe(false) -- the monster under her
+			expect(tap(12, 3, 0)).toBe(false)
+			-- A mushroom in front of her is touched first, one behind her is not.
+			b.thing = { key = "t_toon_1", at = b.V3.new(0, 9, 10) }
+			expect(tap(0, 9, 0)).toBe(false)
+			b.thing.at = b.V3.new(0, 9, -40)
+			expect(tap(0, 9, 0)).toBe(true)
+			-- Beside her, within a thumb: hers when nothing is there; the elephant's behind her when it is.
+			expect(tap(0, 9, 0, 18)).toBe(false)
+			b.thing = nil
+			expect(tap(0, 9, 0, 18)).toBe(true)
+			-- Her own: she sits on it, so it is she; on foot the kitten beside her is not.
+			b.thing = { key = "m_1_1", at = b.V3.new(0, 4, 0) }
+			expect(tap(0, 9, 0, 18)).toBe(true)
+			b.afoot = true
+			expect(tap(0, 9, 0, 18)).toBe(false)
+			b.afoot, b.thing = nil, nil
 			b.busy = "ring"
 			b.wheel:Toggle(true)
 			expect(b.wheel.Open).toBe(false)
@@ -245,6 +264,25 @@ return function(t)
 			b.busy = "film"
 			b.wheel:Step(0.1)
 			expect(b.wheel.Open).toBe(false)
+		end)
+
+		it("goes with her first step, and does not come while she walks", function()
+			local b = bench()
+			b.wheel:Toggle(true)
+			b.wheel:Step(0.1)
+			expect(b.wheel.Open).toBe(true)
+			b.human.MoveDirection = b.V3.new(0, 0, -1)
+			b.wheel:Step(0.1)
+			expect({ b.wheel.Open, b.at or "gone" }).toEqual({ false, "gone" })
+			b.wheel:Toggle(true)
+			expect(b.wheel.Open).toBe(false)
+			b.human.MoveDirection = b.V3.zero
+			b.wheel:Toggle(true)
+			expect(b.wheel.Open).toBe(true)
+			-- Somebody whose figure is not there yet may have it as well.
+			b.human = nil
+			b.wheel:Step(0.1)
+			expect(b.wheel.Open).toBe(true)
 		end)
 
 		it("stands round the thumb that opened it, and the two step aside", function()
