@@ -100,6 +100,7 @@ return function(t)
 			local mine, hers = treats(a), treats(b)
 			h:Advance(1)
 			expect(h:Call(a, "Home.Found", { user = b.UserId }).n > 0).toBe(true)
+			expect(h:Section(a, "Home").gave.got["light_" .. b.UserId]).toBe(true) -- in the save, so another server knows
 			expect(treats(a) > mine and treats(b) > hers).toBe(true)
 			expect(h:LastEvent(b, "Home.Found") ~= nil).toBe(true)
 			mine = treats(a)

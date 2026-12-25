@@ -239,7 +239,8 @@ end
 function Yard:Sync(pieces: any?)
 	local want = {}
 	for slot, spot in pieces or {} do
-		if Rows.get(spot.recipe) then
+		-- No recipe: an answer got lost and only its size has come; the rest is on its way (core Store).
+		if spot.recipe and Rows.get(spot.recipe) then
 			want[slot] = {
 				recipe = spot.recipe,
 				x = spot.x,

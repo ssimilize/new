@@ -55,8 +55,7 @@ return function(s)
 	set:Shot("1 the door is as high as I")
 	-- Shot 2.
 	local function put(recipe, on, at, n)
-		h:Advance(1.2)
-		return h:Call(p, "Home.Place", { recipe = recipe, x = 0, z = 0, turn = 0, on = on, at = at, n = n }).slot
+		return set:Call("Home.Place", { recipe = recipe, x = 0, z = 0, turn = 0, on = on, at = at, n = n }).slot
 	end
 	put("plush_bed", slot, "heart")
 	put("toon/sheep", slot, "shelf", 2)

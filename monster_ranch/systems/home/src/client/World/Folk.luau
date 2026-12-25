@@ -15,6 +15,8 @@ local replicated = game:GetService("ReplicatedStorage")
 local Big = require(replicated.Content.Big)
 local Guest = require(replicated.Systems.Decor.World.Guest)
 local Config = require(replicated.Systems.Home.Config)
+local Hill = replicated.Systems:FindFirstChild("Hills")
+local Hills: any = if Hill then (require :: any)(Hill:FindFirstChild("Config")) else { ByKey = {} }
 
 local Folk = {}
 Folk.__index = Folk
@@ -26,6 +28,7 @@ local EVENING, MORNING = Config.SLEEP[1], Config.SLEEP[2]
 local STUDS = 3.6 -- of a visitor: small enough to pet, large enough to see from the gate
 local COME = 34 -- studs: it runs to meet the owner
 local LOOK = 0.25
+local MURMUR = 14 -- studs from her
 local ABOARD = { "sit", "wave", "sit", "cheer", "doze" }
 
 function Folk.new(ctx: any, yard: any): any
@@ -36,6 +39,7 @@ function Folk.new(ctx: any, yard: any): any
 		cast = {},
 		clock = 0,
 		look = 0,
+		hush = 4,
 		offer = nil,
 		rng = Random.new(yard.site.x),
 	}, Folk)
@@ -478,6 +482,7 @@ function Folk:Step(dt: number)
 		self:_sync(at)
 		self.near = at
 		self:_ask(at)
+		self:_murmur(at)
 	end
 	for _, one in self.all do
 		if one.present then
@@ -498,6 +503,42 @@ function Folk:Step(dt: number)
 			self:_idle(one, at)
 		end
 	end
+end
+
+-- A Hill she has helped or beaten tells its family's young about her (NUMBERS 22.19): when she comes by one of them looks up, says
+-- something small to the next, and that one looks up too.
+function Folk:_murmur(at: Vector3)
+	if self.clock < self.hush or not self.yard.own or self.yard.quiet or self.yard.walks then
+		return
+	end
+	local ctx, known = self.ctx, {}
+	for _, kind in { "helped", "beat" } do
+		for key, n in ctx.Store:Get("profile.Hills." .. kind) or {} do
+			local hill = n and n ~= 0 and Hills.ByKey[key]
+			if hill then
+				known[hill.line] = true
+			end
+		end
+	end
+	if not next(known) then
+		self.hush = self.clock + 5
+		return
+	end
+	local told = 0
+	for _, one in self:Near(at, MURMUR, 9) do
+		if known[one.row.line] and not one.asleep and told < 2 then
+			told += 1
+			self.yard.later((told - 1) * 0.9, function()
+				if self.all[one.name] == one and not one.held and not one.guest then
+					one.critter:LookAt(at + Vector3.new(0, 2, 0))
+					local head = one.critter.place.Position + Vector3.new(0, one.critter.height + 0.6, 0)
+					ctx.Stage.Sound:Voice(one.row.line, "happy", { kg = 8, volume = 0.3, at = head })
+					ctx.Stage.Fx:Burst("hearts", head, { size = 0.5 })
+				end
+			end)
+		end
+	end
+	self.hush = self.clock + (if told > 0 then 45 + self.rng:NextNumber() * 30 else 1)
 end
 
 function Folk:Destroy()

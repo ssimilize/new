@@ -88,19 +88,25 @@ return function(t)
 			h:System("Bag"):Add(p, "thing", "toon/cottage", 3, "test")
 			slots[1] = Home:Add(p, "toon/cottage", 0, 0)
 			expect(Big:SetSize(p, Rules.key(p.UserId, slots[1]), 1)).toBe(true)
+			local phone
 			local function on(below)
 				h:Advance(1.2)
-				local slot = h:Call(
-					p,
-					"Home.Place",
-					{ recipe = "toon/cottage", x = 0, z = 0, turn = 0, on = below, at = "top" }
-				).slot
+				local where = { recipe = "toon/cottage", x = 0, z = 0, turn = 0, on = below, at = "top" }
+				local slot
+				if phone then -- what one asks for oneself comes with the answer
+					local ok, news = phone:Request("Home.Place", where)
+					expect(ok).toBe(true)
+					slot = news.slot
+				else
+					slot = h:Call(p, "Home.Place", where).slot
+				end
 				expect(Big:SetSize(p, Rules.key(p.UserId, slot), 1)).toBe(true)
 				return slot
 			end
 			slots[2] = on(slots[1])
 			h:Step()
 			local c = t.ClientHarness.new(h, p)
+			phone = c
 			local home = c.kernel:Get("Home")
 			local frame = Rules.frame(home:Mine())
 			local function stand(x, y, z, seconds)

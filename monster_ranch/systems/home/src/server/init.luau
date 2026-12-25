@@ -11,6 +11,7 @@
 	          by = user id of a guest who gave it; whoever puts it away while she is here gets her own things back
 	          giant = { at, day, played }: the one underneath. at = 0 asleep, 1 = eye open and eight lights: he waits for a Hill to get up,
 	          2 = he has seen it (or dreamt of it) and gets up as soon as she is at home, 3 = he has got up (NUMBERS.md 17.6)
+	          gave = { day, got = { prank1, prank2, light_<guest> } }: what has paid today (once a day, on whatever server)
 	          bricks = false | { x, z }: a present lies there | true: given      spot = { x, z } | false: where she was, for a line that breaks
 	          gate = "all" | "friends" | "none": who may come in
 	          weekly = { week, got = { [line] = true } }: which guests of this week have given her their piece
@@ -99,6 +100,7 @@ local Home = {
 				down = false,
 				hill = false,
 				pairs = {},
+				gave = { day = 0, got = {} },
 			}
 		end,
 	},
@@ -1433,6 +1435,20 @@ local function light(player: any, args: any)
 end
 
 -- She has found it: a treat for both, once a day for each pair.
+-- What pays once a day pays once, also after ten minutes away and on another server: the day is in the save. take: from now on it has.
+local function gave(player: any, what: string, take: boolean?): boolean
+	local save, today = ctx:Section(player), Calendar.day(ctx:Now())
+	local had = save.gave.day == today and save.gave.got[what] == true
+	if take and not had then
+		if save.gave.day ~= today then
+			save.gave = { day = today, got = {} }
+		end
+		save.gave.got[what] = true
+		ctx:Dirty(player, "gave")
+	end
+	return had
+end
+
 local function found(player: any, args: any)
 	local row, site = rowOf(player)
 	for _, one in row and row.left or {} do
@@ -1443,9 +1459,8 @@ local function found(player: any, args: any)
 			one.found = true
 			ctx:DirtyGlobal("sites", site)
 			local guest, day = ctx:PlayerByUserId(args.user), Calendar.day(ctx:Now())
-			local pair, n = "light_" .. args.user .. "_" .. player.UserId, 0
-			if visited[pair] ~= day then
-				visited[pair] = day
+			local n = 0
+			if not gave(player, "light_" .. args.user, true) then
 				local kind, id, many = Pranks.gift(Pranks.ById.pies, day, player.UserId)
 				n = Bag:Add(player, kind, id, many, "light")
 				if guest and ctx:Section(guest) then
@@ -1548,6 +1563,7 @@ end
 -- What those who stayed at home have been up to: two scenes near the gate, on free ground.
 local function prank(player: any)
 	local save, names = ctx:Section(player), {}
+	local today = Calendar.day(ctx:Now())
 	for id, pal in Home:Pals(player) do
 		if pal.size < 2 and not save.tucks[id] then -- who is tucked in sleeps on
 			table.insert(names, id)
@@ -1555,19 +1571,22 @@ local function prank(player: any)
 	end
 	table.sort(names)
 	local list, stands = {}, table.clone(save.pieces)
-	for index, one in Pranks.pick(Calendar.day(ctx:Now()), player.UserId, names) do
+	for index, one in Pranks.pick(today, player.UserId, names) do
+		if gave(player, "prank" .. index) then
+			continue -- she was away for a cup of tea: this one is over for today
+		end
 		local spot = Pranks.SPOTS[index]
 		local x, z = Rules.near(stands, save.step, PRANK, spot.x, spot.z, 1)
 		if x and z then
 			stands["prank" .. index] = { recipe = PRANK, x = x, z = z, turn = 0, size = 1 }
-			table.insert(list, { id = one.id, who = one.who, x = x, z = z })
+			table.insert(list, { id = one.id, who = one.who, x = x, z = z, spot = index })
 		end
 	end
 	ctx:Session(player).pranks = list
 	ctx:DirtySession(player, "pranks")
 end
 
--- She is there: what they had for her, or the one who needed her is free again. Once.
+-- She is there: what they had for her, or the one who needed her is free again. Once a day, on whatever server.
 local function helped(player: any, args: any)
 	local list = ctx:Session(player).pranks
 	local one = list and list[args.n]
@@ -1581,7 +1600,10 @@ local function helped(player: any, args: any)
 		ctx:Fail("It is too far away.")
 	end
 	local kind, id, n = Pranks.gift(Pranks.ById[one.id], Calendar.day(ctx:Now()), player.UserId)
-	one.done = { kind = kind, id = id, n = Bag:Add(player, kind, id, n, "prank") }
+	if gave(player, "prank" .. one.spot, true) then
+		n = 0
+	end
+	one.done = { kind = kind, id = id, n = if n > 0 then Bag:Add(player, kind, id, n, "prank") else 0 }
 	ctx:DirtySession(player, "pranks")
 	return { gift = one.done }
 end

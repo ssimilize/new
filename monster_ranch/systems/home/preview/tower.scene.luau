@@ -21,16 +21,15 @@ return function(s)
 		Bag:Add(p, "thing", "toon/cottage", 1, "scene")
 		Bag:Add(p, "thing", "toon_bouncer", 1, "scene")
 	end, 10)
-	local h, p, home = set.h, set.p, set.home
+	local h, home = set.h, set.home
 	local Land = h:System("Land")
 	set.real:Size(1)
 	set:Go(4, 34)
 	s:Step(2, 1 / 8)
 	set:Settle()
 	local function on(recipe, below)
-		h:Advance(1.2)
 		local slot =
-			h:Call(p, "Home.Place", { recipe = recipe, x = 0, z = 0, turn = 0, on = below, at = "top" }).slot
+			set:Call("Home.Place", { recipe = recipe, x = 0, z = 0, turn = 0, on = below, at = "top" }).slot
 		s:Step(1, 1 / 8)
 		return slot
 	end
@@ -41,7 +40,7 @@ return function(s)
 	local yard = home:Yard()
 	print("the mushroom on that", yard.pieces[tower[3]] ~= nil, yard.want[tower[3]] ~= nil)
 	local foot = yard.pieces[tower[1]].At.Position
-	h:Call(p, "Home.Move", { slot = tower[3], x = 0, z = 0, turn = 1, on = tower[2], at = "top" })
+	set:Call("Home.Move", { slot = tower[3], x = 0, z = 0, turn = 1, on = tower[2], at = "top" })
 	for _ = 1, 3 do
 		local piece = yard.pieces[tower[3]]
 		local lean = if piece then math.deg(math.acos(math.clamp(piece.At.UpVector.Y, -1, 1))) else -1
