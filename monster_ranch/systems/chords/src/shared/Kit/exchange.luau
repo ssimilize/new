@@ -32,7 +32,7 @@ return {
 				Shape.tube(
 					{ { dx, 0.3, dz }, { 0, 0.72, 0 }, { -dx, 0.34, -dz } },
 					0.27,
-					{ sides = 6, smooth = 1, colour = WOOD }
+					{ sides = 5, smooth = 1, cap = "flat", colour = WOOD }
 				)
 			)
 		end
@@ -42,9 +42,11 @@ return {
 			shape:Add(Shape.tube({
 				{ math.sin(a) * 3.1, 0, math.cos(a) * 3.1 },
 				{ math.sin(a) * -0.25, 6.4, math.cos(a) * -0.25 },
-			}, 0.16, { sides = 5, colour = WOOD }))
+			}, 0.16, { sides = 4, cap = "flat", colour = WOOD }))
 		end
-		shape:Add(Shape.tube({ { 0, 6, 0 }, { 0, 4.4, 0 } }, 0.07, { sides = 5, colour = STONE2 }))
+		shape:Add(
+			Shape.tube({ { 0, 6, 0 }, { 0, 4.4, 0 } }, 0.07, { sides = 4, cap = "flat", colour = STONE2 })
+		)
 		shape:Add(
 			Shape.lathe(
 				{ { 0, 2.5 }, { 0.8, 2.55 }, { 1.2, 3 }, { 1.14, 3.6 }, { 0.8, 3.95 }, { 0, 4 } },
@@ -62,7 +64,7 @@ return {
 			Shape.tube(
 				{ { 1.1, 3.1, 0 }, { 1.7, 3.4, 0 }, { 1.95, 3.95, 0 } },
 				0.2,
-				{ sides = 7, smooth = 2, colour = KETTLE }
+				{ sides = 6, smooth = 1, cap = "flat", colour = KETTLE }
 			)
 		)
 		-- logs between the five
@@ -71,7 +73,7 @@ return {
 			local log = Shape.tube(
 				{ { -1.7, 0.55, 0 }, { 0, 0.62, 0.12 }, { 1.7, 0.55, 0 } },
 				0.6,
-				{ sides = 9, smooth = 1, colour = WOOD }
+				{ sides = 7, smooth = 1, cap = "flat", colour = WOOD }
 			)
 			log:Turn(0, math.deg(a), 0)
 			shape:Add(log, math.sin(a) * 5.6, 0, math.cos(a) * 5.6)
@@ -87,12 +89,12 @@ return {
 			}
 		do
 			local line = {}
-			for i = 0, 7 do
-				local t = i / 7
+			for i = 0, 5 do
+				local t = i / 5
 				line[i + 1] = { tongue[3] * 0.5 * math.sin(math.pi * t ^ 0.62), 0.45 + tongue[4] * t }
 			end
 			flame:Add(
-				Shape.lathe(line, { sides = 8, colour = tongue[5] }):Turn(0, 0, 5 * (n % 3 - 1)),
+				Shape.lathe(line, { sides = 7, colour = tongue[5] }):Turn(0, 0, 5 * (n % 3 - 1)),
 				tongue[1],
 				0,
 				tongue[2]

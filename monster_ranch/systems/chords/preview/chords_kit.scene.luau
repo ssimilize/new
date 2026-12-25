@@ -6,7 +6,7 @@ return function(s)
 	c.kernel.Core.UI.Hud:Mode("off")
 	local names = {}
 	for _, name in Kit:Names() do
-		if string.find(name, "^chords/") then
+		if string.find(name, "^chords/") or name == "odd/mirror" or name == "odd/hands" then
 			table.insert(names, name)
 		end
 	end
@@ -58,4 +58,10 @@ return function(s)
 	put("twingate1", -32, 0, -204)
 	put("twingate3", 32, 0, -204)
 	shot("nest and gates", Vector3.new(0, 26, -130), Vector3.new(0, 11, -202), 52)
+	-- two of odd, slimmed the same evening
+	Kit:Put("odd/mirror", UP * CFrame.new(-2, 1, -300), { scale = 2 })
+	Kit:Put("odd/hands", UP * CFrame.new(3.5, 1.5, -300), { scale = 2.4 })
+	shot("mirror and hands", Vector3.new(0.6, 4.6, -289), Vector3.new(0.6, 2.4, -300), 46)
+	put("twinnest", 0, 0, -400)
+	shot("the nest", Vector3.new(0, 17, -372), Vector3.new(0, 1.5, -400), 50)
 end

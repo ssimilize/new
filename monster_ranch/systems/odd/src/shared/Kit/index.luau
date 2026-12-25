@@ -55,7 +55,7 @@ return {
 			{ -0.98, 1.7 },
 			{ -1.34, 1.06 },
 			{ -1.16, 0.44 },
-		}, 5)
+		}, 3)
 		local function within(share: number)
 			local small = {}
 			for n, point in line do
@@ -63,10 +63,10 @@ return {
 			end
 			return small
 		end
-		local rim = Shape.slab(line, 0.2, { round = 0.08, colour = DEEP }) -- flat: a puff would swell over the glass and who is in it
+		local rim = Shape.slab(line, 0.2, { round = 0.08, steps = 1, colour = DEEP }) -- flat: a puff would swell over the glass and who is in it
 		-- The wet edge catches the light all the way round; inside it the water lies still and pale.
-		local edge = Shape.slab(within(0.94), 0.12, { round = 0.04, colour = FOAM }):Move(0, 0, 0.07)
-		local glass = Shape.slab(within(0.88), 0.1, { puff = 0.03, rings = 3, colour = SHINE })
+		local edge = Shape.slab(within(0.94), 0.12, { colour = FOAM }):Move(0, 0, 0.07)
+		local glass = Shape.slab(within(0.88), 0.1, { puff = 0.03, rings = 1, colour = SHINE })
 			:Move(0, 0, 0.12)
 		for _, stroke in
 			{
@@ -75,9 +75,9 @@ return {
 				{ { -0.4, 0.26, 0.2 }, { 0, 0.21, 0.21 }, { 0.36, 0.27, 0.2 } },
 			}
 		do
-			glass:Add(Shape.tube(stroke, 0.04, { sides = 5, smooth = 3, cap = "round", colour = FOAM }))
+			glass:Add(Shape.tube(stroke, 0.04, { sides = 3, smooth = 2, cap = "point", colour = FOAM }))
 		end
-		glass:Add(Shape.ball(Vector3.new(0.12, 0.12, 0.06), 2):Paint(FOAM), -1, 0.78, 0.2)
+		glass:Add(Shape.ball(Vector3.new(0.12, 0.12, 0.06), 1):Paint(FOAM), -1, 0.78, 0.2)
 		local foam = Shape.bunch({
 			{ -0.8, 0.08, 0.08, 0.18, FOAM },
 			{ -0.46, 0.02, 0.16, 0.22, WATER },
@@ -86,10 +86,10 @@ return {
 			{ 0.72, 0.08, 0.1, 0.19, FOAM },
 			{ 1.16, 1.86, 0, 0.09, FOAM },
 			{ 1.34, 1.68, 0, 0.06, WATER },
-		}, { detail = 3 })
+		}, { detail = 2 })
 		return Craft.pieces(
-			Craft.toon(rim:Add(edge):Add(foam), { unit = 2, line = 0.03, strokes = 0, shade = 0.12 }),
-			{ Craft.piece(glass, "SmoothPlastic", { reflectance = 0.18, tile = false }) }
+			Craft.toon(rim:Add(foam), { unit = 2, line = 0.03, strokes = 0, shade = 0.12 }),
+			{ Craft.piece(glass:Add(edge), "SmoothPlastic", { reflectance = 0.18, tile = false }) }
 		)
 	end,
 

@@ -15,10 +15,10 @@ return {
 			local arm = Shape.tube(
 				{ { side * 0.5, 0.42, 0.35 }, { side * 0.86, 0.5, 0.62 }, { side * 1.02, 0.18, 0.95 } },
 				0.15,
-				{ sides = 9, smooth = 3, cap = "round", colour = FUR }
+				{ sides = 7, smooth = 3, cap = "round", colour = FUR }
 			)
-			arm:Add(Shape.ball(Vector3.new(0.25, 0.17, 0.25), 3):Paint(FUR), side * 1.04, 0.14, 1.02)
-			arm:Add(Shape.ball(Vector3.new(0.13, 0.05, 0.12), 2):Paint(PAD), side * 1.04, 0.3, 1.0)
+			arm:Add(Shape.ball(Vector3.new(0.25, 0.17, 0.25), 2):Paint(FUR), side * 1.04, 0.14, 1.02)
+			arm:Add(Shape.ball(Vector3.new(0.13, 0.05, 0.12), 1):Paint(PAD), side * 1.04, 0.3, 1.0)
 			for finger = -1, 1 do
 				arm:Add(
 					Shape.ball(Vector3.new(0.085, 0.1, 0.15), 2):Paint(DARK),

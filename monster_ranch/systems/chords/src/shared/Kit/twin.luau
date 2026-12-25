@@ -7,7 +7,7 @@
 local MINT, APRICOT, CREAM, PINK, RED = 0x8FE8C8, 0xFFC08A, 0xFFF6E2, 0xFF8FB1, 0xFF4F7B
 local WOOD, DARK, LEAF, FRESH, NIGHT, GOLD, DIM =
 	0xB9794B, 0x8A5536, 0x5DBB5A, 0x9BE070, 0x3B2C5E, 0xFFD24A, 0x7A6AA8
-local STRAW, STRAW2 = 0xF2CE72, 0xDDA84B
+local STRAW, STRAW2, PALE, DEEP = 0xF2CE72, 0xDDA84B, 0xFFE7A6, 0xB57F33
 
 local function heart(Shape: any, r: number, deep: number): any
 	local line = {}
@@ -51,12 +51,12 @@ local function gate(size: number)
 				{ side * 13.7, 9, 0.5 },
 				{ side * 14.3, 18, -0.3 },
 				{ side * 12.8, 26, 0 },
-			}, 1.05, { sides = 8, smooth = 2, colour = WOOD }))
+			}, 1.05, { sides = 7, smooth = 1, cap = "flat", colour = WOOD }))
 			shape:Add(Shape.tube({
 				{ side * 14.6, 14, 0 },
 				{ side * 17, 18.5, 0.6 },
 				{ side * 17.6, 22, 0.4 },
-			}, 0.42, { sides = 6, smooth = 2, cap = "round", colour = DARK }))
+			}, 0.42, { sides = 5, smooth = 1, cap = "flat", colour = DARK }))
 			for n, tuft in
 				{
 					{ 17.6, 22.4, 0.4, 3.4 },
@@ -69,7 +69,7 @@ local function gate(size: number)
 				shape:Add(
 					Shape.ball(
 						Vector3.new(tuft[4], tuft[4] * 0.78, tuft[4] * 0.9),
-						if tuft[4] > 3 then 2 else 1
+						if tuft[4] > 4 then 2 else 1
 					)
 						:Paint(if n % 2 == 0 then FRESH else LEAF),
 					side * tuft[1],
@@ -83,14 +83,14 @@ local function gate(size: number)
 			{ -5, 26.8, 0 },
 			{ 5, 26.8, 0 },
 			{ 13.6, 25.4, 0 },
-		}, 0.85, { sides = 7, smooth = 2, colour = WOOD }))
+		}, 0.85, { sides = 6, smooth = 1, cap = "flat", colour = WOOD }))
 		-- its sign on two ropes: four of us, one in gold
 		for side = -1, 1, 2 do
 			shape:Add(
 				Shape.tube(
 					{ { side * 6, 26.6, 0 }, { side * 6.2, 24.6, 0.2 } },
 					0.16,
-					{ sides = 5, colour = CREAM }
+					{ sides = 4, cap = "flat", colour = CREAM }
 				)
 			)
 		end
@@ -134,7 +134,7 @@ local Kit = {
 			line[n + 1] = { math.sin(t * math.pi) ^ 0.92 * (1.03 - 0.15 * t), y }
 		end
 		table.insert(line, { 0, 2.44 })
-		local shape = Shape.lathe(line, { sides = 22, colour = APRICOT })
+		local shape = Shape.lathe(line, { sides = 20, colour = APRICOT })
 		shape:Paint(MINT, function(x: number): boolean
 			return x < 0
 		end)
@@ -175,41 +175,53 @@ local Kit = {
 		local Shape, Craft = make.Shape, make.Craft
 		local shape = Shape.lathe({
 			{ 0, 0.5 },
-			{ 6, 0.6 },
-			{ 8.4, 1.8 },
-			{ 9.6, 3.4 },
-			{ 10.8, 3 },
-			{ 11.2, 1.2 },
-			{ 10.6, -0.5 },
-			{ 0, -0.5 },
-		}, { sides = 22, colour = STRAW })
-		for n = 0, 21 do
+			{ 7.6, 1 },
+			{ 9.4, 3 },
+			{ 10.8, 1.4 },
+			{ 10.2, -0.5 },
+		}, { sides = 14, colour = DEEP })
+		-- all that can be seen of it is straw: four layers round the rim, every stalk a little out of line
+		for n = 0, 27 do
+			local layer = n % 4
 			local a = n * 2.4
-			local r, y = 9.4 + 1.2 * (n % 3) / 3, 1.2 + 0.95 * (n % 4)
-			local b = a + 0.62
-			shape:Add(Shape.tube({
-				{ math.sin(a) * r, y, math.cos(a) * r },
-				{ math.sin((a + b) / 2) * (r + 0.9), y + 0.5, math.cos((a + b) / 2) * (r + 0.9) },
-				{ math.sin(b) * (r + 0.2), y - 0.2, math.cos(b) * (r + 0.2) },
-			}, 0.34, { sides = 5, smooth = 1, colour = if n % 2 == 0 then STRAW2 else STRAW }))
+			local b = a + 0.72 + 0.09 * (n % 3)
+			local r = ({ 10.9, 11.1, 10.6, 9.5 })[layer + 1]
+			local y = 0.35 + 0.95 * layer
+			local up = 0.55 * (n % 3 - 1)
+			shape:Add(Shape.tube(
+				{
+					{ math.sin(a) * (r - 0.2), y - up, math.cos(a) * (r - 0.2) },
+					{ math.sin((a + b) / 2) * (r + 0.25), y + 0.1, math.cos((a + b) / 2) * (r + 0.25) },
+					{ math.sin(b) * (r + 0.7), y + up, math.cos(b) * (r + 0.7) },
+				},
+				0.52,
+				{
+					sides = 3,
+					smooth = 1,
+					cap = "flat",
+					colour = ({ STRAW, STRAW2, PALE })[n % 3 + 1],
+				}
+			))
 		end
-		for n = 0, 6 do
-			local a = n * 0.9 + 0.2
-			for leaf = 0, 4 do
-				local c = leaf / 5 * 2 * math.pi
-				shape:Add(
-					Shape.ball(Vector3.new(0.8, 0.4, 0.8), 1):Paint(if n % 2 == 0 then PINK else CREAM),
-					math.sin(a) * 10.4 + math.sin(c) * 0.62,
-					3.5,
-					math.cos(a) * 10.4 + math.cos(c) * 0.62
-				)
-			end
+		-- a blossom is one piece with five round leaves
+		local leaves = {}
+		for n = 0, 14 do
+			local a = n / 15 * 2 * math.pi
+			local r = if n % 3 == 0 then 0.75 else 1.4
+			leaves[n + 1] = { math.cos(a) * r, math.sin(a) * r }
+		end
+		for n = 0, 3 do
+			local a = n * 1.57 + 0.45
+			local x, z = math.sin(a) * 10, math.cos(a) * 10
 			shape:Add(
-				Shape.ball(Vector3.new(0.6, 0.5, 0.6), 1):Paint(GOLD),
-				math.sin(a) * 10.4,
-				3.72,
-				math.cos(a) * 10.4
+				Shape.slab(leaves, 0.2, { puff = 0.22, rings = 1, centre = { 0, 0 } })
+					:Paint(if n % 2 == 0 then PINK else CREAM)
+					:Turn(-90, 0, 0),
+				x,
+				3.3,
+				z
 			)
+			shape:Add(Shape.ball(Vector3.new(0.9, 0.6, 0.9), 1):Paint(GOLD), x, 3.62, z)
 		end
 		return Craft.toon(shape, { unit = 20, seed = 9 })
 	end,
