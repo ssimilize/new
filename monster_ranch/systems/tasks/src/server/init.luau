@@ -27,6 +27,7 @@
 	  Tasks:Ever(player, kind) -> boolean         has she ever finished one of this kind
 	  Tasks:Finish(player, task) -> boolean, paid the server saw it solved: pays, once a game day
 	  Tasks:Place(task) -> its row in Config.PLACES
+	  Tasks:Dyed() -> { { id, land, x, z, coat } }       the places over which hangs a small weather until the next sunrise (Dyed)
 	  Tasks:Hitch(player) -> nil | who rides along with her: { act, x, z, wish, glad? } (Hitch)
 	  Tasks:Hint(player, task?) -> nil | { key?, to?, x?, z?, near?, size?, set?, what?, n? }     what somebody who knows the game does next, in
 	              this order: make `key` as big as `to`, go to x z (as exactly as `near` studs, 2 is enough without it), be as big as `size`, with `set` get off and leave it there, Act { what, n }. Without task: the one she is in
@@ -63,6 +64,7 @@ local Config = require(ReplicatedStorage.Systems.Tasks.Config)
 local Rules = require(ReplicatedStorage.Systems.Tasks.Rules)
 local Watch = require(ReplicatedStorage.Systems.Tasks.Watch)
 local Boo = require(script.Boo)
+local Dyed = require(script.Dyed)
 local Hitch = require(script.Hitch)
 local Flags = require(script.Flags)
 local House = require(script.House)
@@ -302,6 +304,10 @@ end
 -- Who rides along with her: nil | { act = "waits" | "rides" | "off", x, z, wish = the size he would like, glad? }
 function Tasks:Hitch(player: any): any
 	return Hitch.Of(player)
+end
+
+function Tasks:Dyed(): { any }
+	return Dyed.list()
 end
 
 function Tasks:Place(task: string): any
@@ -729,6 +735,7 @@ function Tasks.Init(context)
 	House.Init(ctx, shelf)
 	Sleep.Init(ctx, shelf)
 	Slide.Init(ctx, shelf, places)
+	Dyed.Init(ctx, shelf, places)
 
 	local last = ctx:Exact()
 	ctx:Every(Config.STEP, function()

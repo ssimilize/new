@@ -3,6 +3,7 @@
 
 	  Tasks:Now() -> nil | session.Tasks.now         Tasks:View(task) -> the thing that stands there, or nil
 	  Tasks:Ask(task)      what a tap on its prompt does
+	  Tasks:Dyed() -> { { id, land, x, z, coat } }    where a small weather hangs until the next sunrise (Dyed)
 	  Tasks:Asleep(kind) -> boolean                  nobody has woken this kind for me yet (Sleep)
 
 	A KIND is `new(shelf, place, state) -> view`, state = open[task]; its view has
@@ -23,6 +24,7 @@ local Ground = require(ReplicatedStorage.Systems.Land.Ground)
 
 local Boo = require(script.Boo)
 local Dress = require(script.Dress)
+local Dyed = require(script.Dyed)
 local Flags = require(script.Flags)
 local Hitch = require(script.Hitch)
 local House = require(script.House)
@@ -71,6 +73,10 @@ function Tasks:Ask(task: string)
 	elseif view then
 		shelf.Begin(task)
 	end
+end
+
+function Tasks:Dyed(): { any }
+	return Dyed.list()
 end
 
 function Tasks:Asleep(kind: string): boolean
@@ -316,6 +322,7 @@ function Tasks.Init(context)
 	Tug.Init(ctx, shelf, places)
 	House.Init(ctx, shelf)
 	Slide.Init(ctx, shelf, places)
+	Dyed.Init(ctx, shelf, places)
 	local wait = 0
 	ctx:OnStep(function(real: number)
 		wait -= real

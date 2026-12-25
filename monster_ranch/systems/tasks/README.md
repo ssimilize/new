@@ -88,3 +88,10 @@ state says `spot`, and the client builds it anew there. Every spot is a row in `
 5. `tests/<name>.spec.luau`: `World.new():Play(player, task)` solves it by its hints; and one that cheats. On a phone: a row in one of the `phone_*` specs. `preview/<name>.scene.luau` with `tests/Film`.
 
 Something in the wrong size that only wants bodies to stand there needs no code on the server: a row in `PROBLEMS` and `client/Problems/<Name>`.
+
+## Dyed places
+
+Every sunrise lays a small weather over one place with flags in each open land, until the next one (`shared/Dyed`, from the time alone, 45
+studs around it). Below its cloud the law of that weather holds, because `Land:WeatherAt` asks `Land:Over` first; caps notes the win, and
+`client/Flags` hangs a ribbon of that weather on the first flag of the line: ten of them at each place. It pays nothing. Without `Land.Over`
+there is no cloud and no law, only the ribbons won under the great weathers.
