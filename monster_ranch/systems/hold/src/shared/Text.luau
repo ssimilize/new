@@ -2,7 +2,7 @@
 return {
 	es = {
 		["It shakes its head."] = "Dice que no con la cabeza.",
-		["Not just now."] = "Ahora mismo no.",
+		["Not just now."] = "Ahora no.",
 		["There is nothing to give back yet."] = "Todavía no hay nada que devolver.",
 		["Your basket has none of these."] = "No tienes de esto en la cesta.",
 		["Your hands are empty."] = "Tienes las manos vacías.",
