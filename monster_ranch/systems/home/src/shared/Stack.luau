@@ -8,7 +8,9 @@
 	                                                 "heart" the one thing in the middle of a room     "shelf" n = 1..8, small things
 	                                                 "corner" n = 1..4, only in a hall
 
-		Stack.may(pieces, slot | nil, id, size, { on, at, n?, x?, z? }) -> boolean, why?     slot = the one that moves, nil = a new one
+		Stack.may(pieces, slot | nil, id, size, { on, at, n?, x?, z? }, load?) -> boolean, why?     slot = the one that moves, nil = a new
+		                                                 one; load = what it brings along
+		Stack.load(list) -> load                         of a suitcase (save, cases): how high and how many one on another
 		Stack.free(pieces, id, size, on, at, except?) -> { on, at, n | x, z } | nil         the next free place there
 		Stack.spot(pieces, slot, live?) -> { x, y, z, turn, scale, size } | nil    from the middle of the ranch, on level ground; turn in
 		                                                 eighths. live(slot) -> scale: as it is drawn just now (it may be growing)
@@ -207,11 +209,41 @@ local function above(pieces: Pieces, slot: string): (number, number)
 		high, count = math.max(high, more), math.max(count, many)
 	end
 	local piece = pieces[slot]
-	local thing = Things.get(piece.recipe) :: any
-	return high + (Stack.top(piece.recipe)) * Things.scale(thing, piece.size), count + 1
+	local thing = Things.get(piece.recipe)
+	if thing then -- an update may have taken it out of the game
+		high += (Stack.top(piece.recipe)) * Things.scale(thing, piece.size)
+	end
+	return high, count + 1
 end
 
-function Stack.may(pieces: Pieces, slot: string?, id: string, size: number, where: Where): (boolean, string?)
+export type Load = { high: number, many: number }
+
+function Stack.load(list: { any }): Load
+	local pieces: Pieces = {}
+	for index, one in list do
+		local thing = Things.get(one.recipe)
+		pieces["p" .. index] = {
+			recipe = one.recipe,
+			x = 0,
+			z = 0,
+			turn = 0,
+			size = one.size or thing and thing.natural or 0,
+			on = one.on and "p" .. one.on,
+			at = one.at,
+		}
+	end
+	local high, many = above(pieces, "p1")
+	return { high = high, many = many }
+end
+
+function Stack.may(
+	pieces: Pieces,
+	slot: string?,
+	id: string,
+	size: number,
+	where: Where,
+	load: Load?
+): (boolean, string?)
 	local carrier, thing = pieces[where.on], Things.get(id)
 	if not carrier or not thing then
 		return false, "It is not there any more."
@@ -241,6 +273,8 @@ function Stack.may(pieces: Pieces, slot: string?, id: string, size: number, wher
 		local more, many = (Stack.top(id)) * Things.scale(thing, size), 1
 		if slot then
 			more, many = above(pieces, slot)
+		elseif load then
+			more, many = load.high, load.many
 		end
 		if high + more > Stack.HIGH or count + many > Stack.MOST then
 			return false, "It would touch the moon."

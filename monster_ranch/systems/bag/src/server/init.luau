@@ -8,7 +8,7 @@
 	API
 	  Bag:Add(player, kind, id, n, why) -> added       less than n when there is no room; what is too much of treat and dye
 	                                                   becomes stitches (Land:Stitch)
-	  Bag:Take(player, kind, id, n, why) -> boolean    all of it or nothing
+	  Bag:Take(player, kind, id, n, why) -> boolean    all of it or nothing; topic Spent
 	  Bag:Count(player, kind, id?) -> n                without id: of all of this kind
 	  Bag:Room(player, kind) -> n
 	  Bag:RegisterRoom(name, fn(player, kind) -> more) a bigger home, a bigger bag
@@ -86,12 +86,15 @@ function Bag:Add(player: any, kind: string, id: string, n: number, why: string):
 	return added
 end
 
-function Bag:Take(player: any, kind: string, id: string, n: number, _why: string): boolean
+function Bag:Take(player: any, kind: string, id: string, n: number, why: string): boolean
 	assert(n >= 0 and n % 1 == 0, "whole numbers only")
 	if Bag:Count(player, kind, id) < n then
 		return false
 	end
-	change(player, kind, id, -n)
+	if n > 0 then
+		change(player, kind, id, -n)
+		ctx.Bus:Publish("Spent", player, { kind = kind, id = id, n = n, why = why })
+	end
 	return true
 end
 

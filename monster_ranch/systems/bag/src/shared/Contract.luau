@@ -9,6 +9,7 @@ return function(_T, _Content)
 		},
 		Topics = {
 			"Got", -- player, { kind, id, n, why }
+			"Spent", -- player, { kind, id, n, why }: it has left the bag, by whatever system
 		},
 		State = { profile = true },
 	}

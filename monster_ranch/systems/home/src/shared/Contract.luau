@@ -95,12 +95,14 @@ return function(T, _Content)
 			"Changed", -- player, { owner = user id, rev }: something stands, moved, grew or went
 			"Rises", -- player, { site }: the one underneath wants to get up, for the first time; walk plays it
 			"Moved", -- player, { site }: the ranch sets off, once for each walk
+			"Up", -- player, { site, woke }: once each time she comes in: her first step of her own, or 25 seconds. woke = she woke at her gate
 		},
 		Cues = {
 			"Placing", -- true while the player builds
 			"Tells", -- { name, act, at }: she wakes at home, and this one says that something has happened to it
 		},
-		-- session: { site = id | false, lights, free, held = false | why the next step waits, morning = { { name, x, z, y?, act? } } }; lights of the home, all and those nobody uses
+		-- session: { site = id | false, lights, free, held = false | why the next step waits, morning = { { name, x, z, y?, act? } },
+		-- pranks = { { id, who, x, z, spot, day, done? } }: a new list when a real day turns, also in the middle of the game; up = true: topic Up }; lights of the home, all and those nobody uses
 		State = { profile = true, session = true, global = true },
 	}
 end

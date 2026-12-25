@@ -113,9 +113,40 @@ function Rules.fits(
 	return true, nil
 end
 
+-- The same answer as Rules.fits for every cell, but each piece marks its own cells once: asked cell by cell, a full ranch without room for
+-- them held the whole server up for a fifth of a second.
+local WAY = 1024 -- cells from one row of the marks to the next: more than any ranch is wide
+local function marks(pieces: Pieces, size: number): { [number]: boolean }
+	local set, wide = {}, Things.wide(Things.get("home_brick") :: any, size)
+	local function mark(x: number, z: number, room: number)
+		for i = math.ceil((x - room) / 2), math.floor((x + room) / 2) do
+			for j = math.ceil((z - room) / 2), math.floor((z + room) / 2) do
+				if (i * 2 - x) ^ 2 + (j * 2 - z) ^ 2 < room * room then
+					set[i * WAY + j] = true
+				end
+			end
+		end
+	end
+	for _, free in { Config.GATE, Config.NEST, Config.TOWN } do
+		mark(free.x, free.z, free.r + wide)
+	end
+	for _, other in pieces do
+		local thing = not other.on and Things.get(other.recipe)
+		if thing then
+			mark(other.x, other.z, wide + Things.wide(thing, other.size))
+		end
+	end
+	return set
+end
+
 function Rules.bricks(pieces: Pieces, step: number, X: number, Z: number): { any }?
 	local best, near = nil, math.huge
-	local edge, all = Config.STEPS[step].edge, table.clone(pieces)
+	local edge = Config.STEPS[step].edge
+	local taken: { [number]: { [number]: boolean } } = {}
+	for _, one in Config.BRICKS do
+		assert(one[1] % 2 == 0, "Config.BRICKS: even studs only")
+		taken[one[2]] = taken[one[2]] or marks(pieces, one[2])
+	end
 	for turn = 0, 6, 2 do
 		local a = math.rad(turn * 45)
 		local u, v = math.round(math.sin(a)), math.round(math.cos(a))
@@ -125,15 +156,19 @@ function Rules.bricks(pieces: Pieces, step: number, X: number, Z: number): { any
 				if far >= near then
 					continue
 				end
-				local row = {}
-				for index, one in Config.BRICKS do
-					local at = { x = x + u * one[1], z = z + v * one[1], turn = turn, size = one[2] }
-					if not Rules.fits(all, step, "home_brick", at.x, at.z, one[2]) then
+				local free = true
+				for _, one in Config.BRICKS do
+					local ax, az = x + u * one[1], z + v * one[1]
+					if ax * ax + az * az > edge * edge or taken[one[2]][ax // 2 * WAY + az // 2] then
+						free = false
 						break
 					end
-					row[index] = at
 				end
-				if #row == #Config.BRICKS then
+				if free then
+					local row = {}
+					for index, one in Config.BRICKS do
+						row[index] = { x = x + u * one[1], z = z + v * one[1], turn = turn, size = one[2] }
+					end
 					best, near = row, far
 				end
 			end

@@ -195,11 +195,12 @@ return function(t)
 			Bag:Add(a, "stuff", "ink", 10, "test")
 			Bag:Add(a, "thing", "toon/cottage", 1, "test")
 			local slot = h:Call(a, "Home.Place", { recipe = "toon/cottage", x = 10, z = 8, turn = 0 }).slot
-			local ask = { slot = slot, user = a.UserId } -- the same table: that is how Build:_ask sends it up to three times
+			local ask = { slot = slot, user = a.UserId, ask = 1 } -- the same table: that is how Build:_ask sends it up to three times
+			local had = Bag:Count(a, "star", "all") -- the cottage has paid Config.KIND, the first of its kind
 			h:Call(a, "Home.Copy", ask)
 			h:Advance(5)
 			h:Call(a, "Home.Copy", ask)
-			expect(Bag:Count(a, "star", "all")).toBe(100 - Config.COPY.stars)
+			expect(Bag:Count(a, "star", "all")).toBe(had - Config.COPY.stars)
 		end)
 
 		it("6: a flower that opens while its seed is being resized is as large as Big says", function()
@@ -424,10 +425,15 @@ return function(t)
 				end
 			end
 			save.bricks = { x = 0, z = 0 }
-			h:Advance(1)
-			local began = os.clock()
-			expect(h:Reject(a, "Home.Unwrap", {})).toBe("They want to stand in a row. Make some room.")
-			expect((os.clock() - began) * 1000 < 33).toBe(true)
+			local meter = t.Quiet.Meter()
+			for _ = 1, 8 do
+				h:Advance(1)
+				local began = os.clock()
+				expect(h:Reject(a, "Home.Unwrap", {})).toBe("They want to stand in a row. Make some room.")
+				meter:Add((os.clock() - began) * 1000)
+				meter:Look()
+			end
+			expect(meter:Average() < 33).toBe(true)
 		end)
 
 		-- Measured on this PC: 47 to 56 ms, in one frame, every second; 41 of them in Look of Home, which counts the hills among all 290
@@ -454,12 +460,16 @@ return function(t)
 				end
 				Big:Sizes(a, wanted)
 			end
-			local began = os.clock()
+			-- Milliseconds of this PC when it is quiet (scripts/runtime/Quiet): other sessions run on it. The limit is the same.
+			local meter = t.Quiet.Meter()
 			for _ = 1, 10 do
+				local began = os.clock()
 				h.adapters.advance(1)
 				h.adapters._step()
+				meter:Add((os.clock() - began) * 1000)
+				meter:Look()
 			end
-			expect((os.clock() - began) * 1000 / 10 < 16).toBe(true)
+			expect(meter:Average() < 16).toBe(true)
 		end)
 
 		-- The same mistake as in 1, in two other systems: found on the way, held by other sessions.
