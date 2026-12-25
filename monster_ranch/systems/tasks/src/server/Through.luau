@@ -54,7 +54,7 @@ function Through.Tick(shelf: any, place: any, now: any, under: number, out: (any
 		end
 		if
 			shelf.In(place.id)[player]
-			and (shelf.Lost(player) or at and at.y > under / 2 and time - this.at > 3)
+			and (shelf.Lost(player) or at and at.y > under / 2 and time - this.at > 1)
 		then
 			out(player, false)
 			left = true

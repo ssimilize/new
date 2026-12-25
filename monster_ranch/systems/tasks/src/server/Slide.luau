@@ -28,7 +28,7 @@ function Slide.Init(ctx: any, shelf: any, places: { [string]: any })
 			x, z = place.out[1], place.out[2]
 		end
 		Mount:Give(player, WHY)
-		Mount:Put(player, x, shelf.Height(x, z), z, "hole", (place.turn or 0) + math.pi)
+		Mount:Put(player, x, shelf.Height(x, z), z, "hole", place.turn or 0) -- looks at it, so that the eye is outside
 	end
 
 	ctx.Net:Handle("Slide", function(player, args)

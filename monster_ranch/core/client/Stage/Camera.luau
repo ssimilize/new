@@ -121,6 +121,8 @@ function Camera.new(steps: any, speed: () -> number, prefs: any, scene: (() -> a
 		_scene = scene,
 		_solids = nil :: any,
 		_guard = {} :: any,
+		_below = nil :: any,
+		_under = false,
 		_shot = {} :: any,
 		_takes = {}, -- highest first
 		_order = 0,
@@ -208,9 +210,23 @@ function Camera:Ink(fn: any?)
 	self._ink = fn
 end
 
+-- fn() -> nil | height(x, z): she is in a burrow, a cave or a dream, and the ground there is another one than that of the land. Without it
+-- the guard lifts the eye of whoever sits 240 studs below a meadow up into the grass (first play in Studio, 25 Dec 2026).
+function Camera:Below(fn: any?)
+	self._below = fn
+end
+
 function Camera:_asks(): any
 	local scene = self._scene and self._scene()
 	if scene then
+		local below = self._below and self._below()
+		if below then
+			scene.height = below
+		end
+		if (below ~= nil) ~= self._under then
+			self._under = below ~= nil
+			self._guard = {} -- another world is a cut: nothing of the old one is waited out
+		end
 		scene.cast, scene.ink = self._solids, self._ink
 	end
 	return scene

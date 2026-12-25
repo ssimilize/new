@@ -1892,6 +1892,9 @@ function Mount.Start()
 				(if elsewhere or world.inside then all else solids):Cast(from, way, far, fat, fn)
 			end)
 		end
+		Camera:Below(function(): any
+			return if elsewhere or world.inside then height else nil
+		end)
 		Camera:Ink(function(x: number, z: number, more: number?): number?
 			if elsewhere or world.inside then
 				return nil

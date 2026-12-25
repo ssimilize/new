@@ -15,6 +15,8 @@ local Through = require(script.Parent.Parent.Through)
 
 local Hole = {}
 
+local UP = 1 -- seconds after which whoever is not below any more has left it
+
 function Hole.Open(shelf: any, place: any, seed: number): any
 	if place.through then
 		return Through.Open(seed)
@@ -45,12 +47,18 @@ function Hole.Close(shelf: any, _place: any, now: any)
 	end
 end
 
+-- She stands before it and looks at it: behind her, where the eye is, lies the meadow. The other way round the eye would be in the mound,
+-- and all is black until she takes a step.
 local function surface(shelf: any, place: any, player: any, out: boolean)
+	local at = shelf.Mount:Where(player)
+	if not at or at.y > Config.UNDER / 2 then
+		return -- a friend, a fight or a dream has her already: nobody pulls her back
+	end
 	local x, z = Fit.out(place, 0, 9)
 	if out and place.out then
 		x, z = place.out[1], place.out[2]
 	end
-	shelf.Mount:Put(player, x, shelf.Height(x, z), z, "hole")
+	shelf.Mount:Put(player, x, shelf.Height(x, z), z, "hole", math.atan2(x - place.x, z - place.z))
 end
 
 -- The last one has left a burrow in which something was moved.
@@ -113,7 +121,7 @@ function Hole.Tick(shelf: any, place: any, now: any)
 			surface(shelf, place, player, true)
 			shelf.Finish(player, place.id)
 			left = true
-		elseif shelf.Lost(player) or at and at.y > Config.UNDER / 2 and shelf.Now() - this.at > 3 then
+		elseif shelf.Lost(player) or at and at.y > Config.UNDER / 2 and shelf.Now() - this.at > UP then
 			shelf.Free(player)
 			surface(shelf, place, player, false)
 			left = true
