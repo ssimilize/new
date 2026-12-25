@@ -6,8 +6,9 @@
 		phone:Tap()          the prompt that is shown now, with E
 		phone.story, .mount, .big                  the systems of this machine
 	Phone.seen(h, p): she has had the first minute already.
-	Phone.start(t, { x, z, friend?, fresh?, all?, unfold?, also? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
+	Phone.start(t, { x, z, friend?, fresh?, all?, unfold?, also?, poured? }) -> phone        for specs: a new phone, there; fresh = the first minute is still to
 	                     come; friend = the one from the bridge is with her; all = with ring, hold and home as well;
+	                     poured = her light went into that friend long ago (server/Pour): else it takes the lead in the middle of a spec;
 	                     also = { id } more systems, on both sides;
 	                     unfold = also the lands that are still folded up in this build
 	phone:Until(seconds, fn) -> seconds | nil
@@ -54,13 +55,22 @@ function Phone.start(t: any, options: any): any
 	if not o.fresh then
 		Phone.seen(h, p)
 	end
+	if o.poured then
+		h:Section(p, "Story").poured = true
+	end
 	if o.friend then
 		h:System("Friends"):Join(p, { line = "budling", stuff = "ink", way = "giveBack", start = 1 })
 		h:Advance(1)
 	end
-	local c = require("./Mine")(
-		t.ClientHarness.new(h, p, { clients = client, viewport = t.Roblox.Vector2.new(568, 320) })
-	)
+	local c = require("./Mine")(t.ClientHarness.new(h, p, {
+		clients = client,
+		viewport = t.Roblox.Vector2.new(568, 320),
+		noBoot = true,
+	}))
+	if o.unfold then -- a client has a list of its own
+		c:require(c.world.game:GetService("ReplicatedStorage").Content.Lands).choose()
+	end
+	c:Boot()
 	c:Advance(1, FRAME)
 	local phone = Phone.new(h, c, p)
 	if o.x then
@@ -92,7 +102,16 @@ function Phone:Be(size: number)
 	end)
 end
 
+-- Nobody presses before there is something to press: up to two seconds for the prompt of the hud.
 function Phone:Tap()
+	self:Until(2, function()
+		for _, thing in self.c.globals.game:GetService("Players").LocalPlayer.PlayerGui:GetDescendants() do
+			if thing.Name == "Prompt" and thing.Visible then
+				return true
+			end
+		end
+		return false
+	end)
 	self.c:Press("E")
 end
 

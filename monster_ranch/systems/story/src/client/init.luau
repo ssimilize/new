@@ -151,9 +151,11 @@ function Story:Hour(): number?
 	return hour
 end
 
--- The film waits under the cover of the start until its first picture is complete; then it opens the cover itself.
+-- The film waits under the cover of the start until its first picture is complete; then it opens the cover itself. As long as nobody
+-- has looked whether she has had it already, it may begin: true as well.
+local looked = false
 function Story:Opening(): boolean
-	return minute ~= nil and not minute.open
+	return not looked or minute ~= nil and not minute.open
 end
 
 function Story:Film(): (string?, number?)
@@ -330,6 +332,10 @@ local forgets = 0
 local capped: string? = nil -- the cap these are counted for
 local tall = 0 -- seconds she has been a hill
 local known, quiet = 0, 0 -- how many things she knows (Pull.known), and seconds since that number has changed
+-- Of today: the guests and new families the light has flown to, and with how many hearts the day began (SIM.md: one of them a day, the
+-- next one after a heart).
+local today: { day: number, company: { [string]: boolean }, hearts: number } =
+	{ day = -1, company = {}, hearts = 0 }
 
 -- The cloud she could play with, as long as she is a hill. None any more when she stands beside one or holds one.
 local function wool(at: Vector3): any
@@ -365,7 +371,7 @@ local function where(at: Vector3): any
 			end
 		end
 	end
-	local waits, there = false, home and (at.X - home.x) ^ 2 + (at.Z - home.z) ^ 2 < Config.LEAD.home ^ 2
+	local waits: any, there = false, home and (at.X - home.x) ^ 2 + (at.Z - home.z) ^ 2 < Config.LEAD.home ^ 2
 	for name in
 		Pull.waits({
 			eggs = Store:Get("profile.Nests.eggs"),
@@ -376,8 +382,8 @@ local function where(at: Vector3): any
 	do
 		if there then
 			met[name] = true
-		elseif not met[name] then
-			waits = true
+		elseif not met[name] and waits ~= true then -- a guest with a present is company, everything else is hers
+			waits = if string.sub(name, 1, 5) == "gift " then name else true
 		end
 	end
 	local cap = Store:Get("profile.Caps.up")
@@ -385,9 +391,15 @@ local function where(at: Vector3): any
 		capped, shown.cap = cap.id, 0
 	end
 	local Big, Mount = ctx:Get("Big"), ctx:Get("Mount")
-	local came = {}
+	local came, day, hearts = {}, Calendar.day(ctx:Now()), 0
+	for land in Config.BEDS do
+		hearts += Story:Hearts(land)
+	end
+	if day ~= today.day then
+		today = { day = day, company = {}, hearts = hearts }
+	end
 	if shown.came < Config.LEAD.most then
-		for _, row in Calendar.came(Calendar.day(ctx:Now())) do
+		for _, row in Calendar.came(day) do
 			table.insert(came, row.land)
 		end
 	end
@@ -411,6 +423,14 @@ local function where(at: Vector3): any
 		book = Store:Get("profile.Friends.book"),
 		waits = waits and shown.home < Config.LEAD.most,
 		came = came,
+		company = today.company,
+		got = hearts - today.hearts,
+		shows = Pull.shows(
+			Store:Get("global.Hills.wonder"),
+			Store:Get("profile.Hills.wonders"),
+			Store:Get("global.Dusk.now"),
+			Store:Get("profile.Dusk.met")
+		),
 		seen = save(".seen") or {},
 		hearts = Story:Hearts("toon"),
 		step = Story:Land("toon").step,
@@ -505,6 +525,9 @@ local function lead(dt: number, free: boolean, row: any, at: Vector3?)
 			local what = if next.what then next.id .. " " .. next.what else next.id
 			led = 0
 			shown[what] = (shown[what] or 0) + 1
+			if next.whom then
+				today.company[next.whom] = true
+			end
 			if next.what then -- she has never done it: it calls her itself
 				Call.from(ctx, next, at :: Vector3)
 			end
@@ -557,13 +580,19 @@ local function pull(dt: number)
 		idle += dt
 	end
 	local row = Config.ById[step]
+	local grow = nil :: number?
 	if minute and not minute.told then
 		local kind = minute:Hint()
 		point(kind, if kind == "size" then 0 else nil)
-	elseif step == "horse" and free and idle > row.help then
-		point("size", 1)
 	else
 		point(nil)
+		if step == "horse" and free and idle > row.help then
+			grow = 1 -- a finger on her second body: the hud says when, and for how long
+		end
+	end
+	local Hud = ctx:Get("Hud")
+	if Hud and Hud.Grow then
+		Hud:Grow(grow)
 	end
 
 	-- The gold lies there until the one on the bridge has come along.
@@ -754,6 +783,7 @@ function Story.Start()
 				broke(why)
 			end
 		end
+		looked = true
 		washing = Washing.new(ctx, shelf("Washing"), mill, Story)
 		for land in Config.BEDS do
 			if Lands.open(land) then

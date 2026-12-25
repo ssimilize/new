@@ -11,6 +11,7 @@ return function(t)
 			while first:GetAttribute("Covered") and waited < 14 do
 				local phase, time = w.story:Film()
 				expect(phase == nil or phase == "wake" and time == 0).toBe(true)
+				expect(w.story:Opening()).toBe(true) -- from the very first moment: nobody else opens it meanwhile
 				w.c:Advance(Film.FRAME, Film.FRAME)
 				waited += Film.FRAME
 			end

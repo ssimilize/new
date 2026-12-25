@@ -435,6 +435,9 @@ return function(bot, t, hands)
 			call = call.quiet >= DULL and Pull.new(call) or nil
 			if call then
 				called["new " .. call.what] = (called["new " .. call.what] or 0) + 1
+				if call.whom then
+					bot.company[call.whom] = true
+				end
 				local to = bot.Lands.at(call.x, call.z)
 				if to ~= bot.Lands.at(bot:At().x, bot:At().z) then -- over the border, and there she looks round again
 					table.insert(list, {

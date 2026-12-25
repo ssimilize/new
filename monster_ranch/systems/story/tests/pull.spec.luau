@@ -339,5 +339,68 @@ return function(t)
 			expect(go(7, 1).id).toBe("task")
 			expect(go(7, 0, { lamp = 3 }).id).toBe("task")
 		end)
+
+		it("flies to one guest or new family a day, and to the next one after a heart", function()
+			local function go(change: any): any
+				change.seen = after("eye")
+				change.step = 9
+				change.open = { a = { kind = "race", x = 40, z = 300 } }
+				return Pull.where(state(change))
+			end
+			local one = go({ waits = "gift mossbun" })
+			expect(one.id .. " " .. one.whom).toBe("home gift mossbun")
+			local company = { [one.whom] = true }
+			expect(go({ waits = "gift mossbun", company = company }).id).toBe("home") -- still the same one
+			expect(go({ waits = "gift boolet", company = company }).id).toBe("task")
+			expect(go({ waits = "gift boolet", company = company, got = 1 }).id).toBe("home")
+			expect(go({ waits = true, company = company }).id).toBe("home") -- her own egg is no guest
+			expect(go({ came = { "plush" } }).whom).toBe("came plush")
+			expect(go({ came = { "plush" }, company = company }).id).toBe("task")
+			company["came plush"] = true
+			expect(go({ waits = "gift boolet", company = company, got = 1 }).id).toBe("task")
+		end)
+
+		it("shows her once what the world does today, before what she knows, after the next heart", function()
+			local wonder = { land = "toon", at = 0, till = 9 }
+			local giant = { giant = "king", land = "toon" }
+			expect(#Pull.shows(wonder, {}, giant, {})).toBe(2)
+			expect(#Pull.shows(wonder, { toon = 4 }, giant, { king = 1 })).toBe(0)
+			expect(#Pull.shows(false, nil, false, nil)).toBe(0)
+			local function go(sewn: number, shows: any, shown: any?): string
+				return Pull.where(state({
+					seen = after("eye"),
+					step = 9,
+					open = { a = { kind = "bridge", x = 40, z = 300 } },
+					sewn = { toon = sewn },
+					shows = shows,
+					shown = shown,
+				})).id
+			end
+			local all = 2 ^ 40 - 1
+			expect(go(all, Pull.shows(wonder, {}, false, {}))).toBe("show")
+			expect(go(all, Pull.shows(wonder, { toon = 4 }, false, {}))).toBe("task")
+			expect(go(all, Pull.shows(wonder, {}, false, {}), { show = 3 })).toBe("task")
+			expect(go(0, Pull.shows(wonder, {}, false, {}))).toBe("task") -- there is a heart in the bridge
+		end)
+
+		it("never asks for silver, and does not go out when everything is sewn", function()
+			local sewn = {}
+			for _, land in t.Content("Lands").List do
+				sewn[land.id] = 2 ^ 40 - 1
+			end
+			local there = Pull.where(state({
+				seen = after("eye"),
+				step = 9,
+				hearts = 10,
+				print = true,
+				sewn = sewn,
+				friends = { toon = true },
+				open = {
+					race = { kind = "race", x = 300, z = 300 }, -- its silver is still there to be had
+					near = { kind = "gate", x = 40, z = 300 },
+				},
+			}))
+			expect(there.id .. " " .. there.x).toBe("task 40")
+		end)
 	end)
 end

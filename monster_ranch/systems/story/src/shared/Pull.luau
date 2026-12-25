@@ -11,10 +11,17 @@
 		              sewn = profile.Story.sewn, need = hearts until the Hill of the land she is in may be called, friends = { [land] = true }
 		              whose Hill is her friend already, shown = { [id] = so often it was offered }: after LEAD.most it is something else's turn,
 		              lamps = { lit = lights of her home, giant = 0..3 }, wild = { { line, x, z, size } } near by, book = profile.Friends.book,
-		              waits = something waits at her ranch and she has not been there since?, came = { land id }? (new this morning),
+		              waits = something waits at her ranch and she has not been there since? (the name of a guest: nothing but he),
+		              came = { land id }? (new this morning),
+		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
+		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
+		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first), sun = Firsts.sun(now) }
-		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, came, lamp, pants, stolen, champion, print, task, over
+		    id = the step of the first evening it belongs to, or: hill, cloud, wants, cap, new, home, stones, came, lamp, pants, stolen,
+		    champion, print, show, task, over; whom = the guest or family, for state.company
+		Pull.shows(wonder, seen, dusk, met) -> { { id, x, z } }
+		    global.Hills.wonder, profile.Hills.wonders, global.Dusk.now, profile.Dusk.met: what happens just now and she has never seen
 
 		Pull.marks({ seen, at, cap, blankets }) -> { today = { icon, x, z }?, week = { icon, x, z }? }
 		    the two marks that stand on the screen (NUMBERS.md 21.5; the third, for now, is the light itself): the cap over the land,
@@ -40,7 +47,8 @@
 	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
 	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, the land
 	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
-	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening.
+	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening;
+	without one a giant at dusk or a wonder that she has never seen, and then whatever is awake. It never asks for silver.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -138,6 +146,15 @@ local function fresh(state: any, id: string): boolean
 	return (state.shown and state.shown[id] or 0) < Config.LEAD.most
 end
 
+-- A guest or a new family is always the quickest thing to get; whoever has a quarter of an hour a day would never wake a Hill.
+local function welcome(state: any, who: string): boolean
+	local company, n = state.company or {}, 0
+	for _ in company do
+		n += 1
+	end
+	return company[who] == true or n <= (state.got or 0)
+end
+
 -- The kinds of play she has done, on whatever day. A place that is not in the world just now says nothing.
 local function done(state: any): { [string]: boolean }
 	local kinds = {}
@@ -207,15 +224,46 @@ function Pull.new(state: any): any
 			and row.size <= 2
 			and not row.only
 			and not (state.shown or {})["new " .. what]
+			and welcome(state, what)
 		then
 			look(what, row, SEE)
+		end
+	end
+	if best and string.sub(best.what, 1, 5) == "wild " then
+		best.whom = best.what
+	end
+	return best
+end
+
+function Pull.shows(wonder: any, seen: any, dusk: any, met: any): { any }
+	local list = {}
+	if wonder and not (seen or {})[wonder.land] then
+		local row = (require(ReplicatedStorage.Content.Wonders) :: any).ById[wonder.land]
+		local land = Lands.ById[wonder.land]
+		table.insert(list, { id = "wonder " .. wonder.land, x = land.x + row.x, z = land.z + row.z })
+	end
+	if dusk and not (met or {})[dusk.giant] then
+		local stand = (require(ReplicatedStorage.Systems.Dusk.Config) :: any).Stands[dusk.land]
+		if stand then
+			table.insert(list, { id = "giant " .. dusk.giant, x = stand.x, z = stand.z })
+		end
+	end
+	return list
+end
+
+local function show(state: any): any
+	local best, least = nil, AWAKE
+	for _, one in state.shows or {} do
+		local far = math.sqrt((one.x - state.at.x) ^ 2 + (one.z - state.at.z) ^ 2)
+		if far < least and fresh(state, "show") then
+			best, least = one, far
 		end
 	end
 	return best
 end
 
--- The nearest open task; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
-local function task(state: any, hole: boolean?, body: number?): any
+-- The nearest open task, and true if a heart is in it; hole = only mouse holes (true) or only the others (false); body = only what wants exactly this one.
+local function task(state: any, hole: boolean?, body: number?): (any, boolean?)
 	local best, least = nil, SEE
 	local other, near = nil, Config.LEAD.tired -- the nearest that asks something else of her hands
 	local tired = Pull.tired(state.hands)
@@ -240,7 +288,7 @@ local function task(state: any, hole: boolean?, body: number?): any
 		end
 	end
 	if heart and not (other and verbOf(heart.kind) == tired) then
-		return heart
+		return heart, true
 	end
 	return other or best
 end
@@ -441,8 +489,9 @@ function Pull.where(state: any): any
 			return nil -- she is in a film, or the hand shows it
 		end
 	end
-	if state.waits and state.site then
-		return to("home", state.site)
+	local guest = if type(state.waits) == "string" then state.waits else nil
+	if state.waits and state.site and (not guest or welcome(state, guest)) then
+		return { id = "home", x = state.site.x, z = state.site.z, whom = guest }
 	end
 	local here = Lands.at(state.at.x, state.at.z)
 	local call = fresh(state, "stones") and here and stones(state, here)
@@ -453,16 +502,16 @@ function Pull.where(state: any): any
 	for _, id in state.came or {} do
 		local land = Lands.ById[id]
 		local far = math.sqrt((land.x - state.at.x) ^ 2 + (land.z - state.at.z) ^ 2)
-		if far < least and Lands.at(state.at.x, state.at.z) ~= id then
+		if far < least and Lands.at(state.at.x, state.at.z) ~= id and welcome(state, "came " .. id) then
 			new, least = land, far
 		end
 	end
 	if new then
-		return to("came", new)
+		return { id = "came", x = new.x, z = new.z, whom = "came " .. new.id }
 	end
 	local dark = fresh(state, "lamp") and Pull.lamp(state)
-	if dark then
-		return to("lamp", dark)
+	if dark and welcome(state, "wild " .. dark.line) then
+		return { id = "lamp", x = dark.x, z = dark.z, whom = "wild " .. dark.line }
 	end
 	local at, why = deed(state)
 	if at then
@@ -474,9 +523,12 @@ function Pull.where(state: any): any
 	elseif state.hearts >= Config.PRINT and not state.print and fresh(state, "print") then
 		return to("print", Config.LAKE)
 	end
-	at = task(state)
+	local open, heart = task(state)
+	at = not heart and show(state)
 	if at then
-		return to("task", at)
+		return to("show", at)
+	elseif open then
+		return to("task", open)
 	end
 	-- Nothing is left here: over the nearest border.
 	local land = Lands.ById[Lands.at(state.at.x, state.at.z)] or Lands.ById.toon

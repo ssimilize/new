@@ -459,6 +459,17 @@ function Bot:Light(shown: any?): any
 	end
 	local awake = Hills and Hills:Awake()
 	local Big = self.h:System("Big")
+	local function Hearts(sewn: any): number
+		local n = 0
+		for _, bits in sewn do
+			n += self.t.Content("Hearts").count(bits)
+		end
+		return n
+	end
+	local date = self.t.Content("Calendar").day(self:Unix())
+	if date ~= self.date then -- the light counts anew every day (Pull: company, got)
+		self.date, self.company, self.had = date, {}, Hearts(save.sewn)
+	end
 	local land = self.Lands.at(at.x, at.z)
 	return {
 		seen = save.seen,
@@ -482,6 +493,14 @@ function Bot:Light(shown: any?): any
 		friends = Hills and self.h:Section(me, "Hills").friends,
 		shown = shown,
 		came = {},
+		company = self.company,
+		got = Hearts(save.sewn) - (self.had or 0),
+		shows = self.t.Shared("Story", "Pull").shows(
+			self:Client("global.Hills.wonder"),
+			self:Client("profile.Hills.wonders"),
+			self:Client("global.Dusk.now"),
+			self:Client("profile.Dusk.met")
+		),
 		lamps = Home and { lit = Home:Lights(me), giant = Home:Giant(me) },
 		first = self:Client("session.Story.first"),
 		sun = self.t.Content("Firsts").sun(self:Unix()),

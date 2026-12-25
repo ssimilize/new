@@ -14,7 +14,8 @@ return function(t)
 
 	describe("The hearts of the land", function()
 		it("bloom on the dog, one after the other, and stand there when one comes back", function()
-			local _, c, h, p = start(0, -60)
+			local phone, c, h, p = start(0, -60)
+			expect(phone.story:Opening()).toBe(false) -- no film for whoever has seen it: the cover need not wait
 			local Story, shelf = h:System("Story"), part(c, "Hearts_toon")
 			local function beds(): string
 				local list = {}

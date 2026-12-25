@@ -81,6 +81,7 @@ local POPS = { 0.8, 1.5, 2.2 } -- of the pull
 local HOLDS = 0.53 -- so much slower while one pulls away from him
 local THIEF, CATCH, SNEEZE, AWAY = 5.1, 3, 1.7, 2.4 -- 5.1 seconds without hands, then up to 3 for one tap, then 4.1 without
 local JUMP = 0.45 -- of the light into the hand
+local CHIN, FACES = 0.95, 0.75 -- studs under his eyes, and to both sides of them: no light that whirls past comes there
 -- In the grass he sits with crossed legs, or the sole of a shoe is the largest thing in the picture; "sit" is made for the edge of
 -- something, so on the ground all of him is so much lower.
 local SUNK = 0.8
@@ -506,8 +507,12 @@ function Minute:_seat(dt: number)
 		end
 	end
 	self.sits = seat
-	-- On a kitten he is as small as somebody who rides a kitten.
+	-- On a kitten he is as small as somebody who rides a kitten; but he falls as large as he was, and only the last of the way shrinks him.
 	local small = if self.size == 0 then 0.25 else 1
+	if self.fall and small < 1 then
+		fall.high = fall.high or max(fall.y - self.at.Y, 1)
+		small = 1 - (1 - small) * smooth(1 - (fall.y - self.at.Y) / fall.high / 0.4)
+	end
 	self.small = (self.small or 1) + (small - (self.small or 1)) * (1 - exp(-dt * 14))
 	self.rider:Size(self.small)
 	local yaw = if self.Phase == "pull" or self.Phase == "thief" then self.yaw else self.me.yaw
@@ -1101,6 +1106,24 @@ function Minute:Catch(at: Vector2?)
 	table.clear(self.loose)
 end
 
+-- Both faces are what one looks at here: a light that would pass before them dives and passes below his chin.
+function Minute:_past(at: Vector3): Vector3
+	local lens, chin = self:_lens(0), (self.mama.place * self.mama:Local("eyes")).Position - V(0, CHIN, 0)
+	local way = chin - lens
+	local deep = way.Magnitude
+	way = way.Unit
+	local to = at - lens
+	local d = to:Dot(way)
+	if d > deep + 0.2 or d < 1 then
+		return at -- behind them
+	end
+	local right = way:Cross(V(0, 1, 0)).Unit
+	local side = math.abs(to:Dot(right)) / d * deep -- as wide as it looks beside his face
+	local dive = 1 - smooth((side - FACES) / 0.8)
+	local low = chin.Y + (lens.Y - chin.Y) * (1 - d / deep) -- the height in which it looks as high as his chin
+	return V(at.X, at.Y + (min(at.Y, low) - at.Y) * dive, at.Z)
+end
+
 function Minute:_catches(dt: number)
 	self:_at(0, "sit", function()
 		self.small = 1
@@ -1120,8 +1143,10 @@ function Minute:_catches(dt: number)
 	for i, one in self.loose do
 		local a = one.a + self.time * one.fast
 		local k = smooth(self.time / 0.35)
-		one.at = self.lap.Position
-			+ V(cos(a) * one.r * k, one.up + 0.35 * sin(self.time * 2.6 + i), sin(a) * one.r * k - 0.4)
+		one.at = self:_past(
+			self.lap.Position
+				+ V(cos(a) * one.r * k, one.up + 0.35 * sin(self.time * 2.6 + i), sin(a) * one.r * k - 0.4)
+		)
 		one.thing:At(
 			CFrame.new(one.at) * CFrame.Angles(0, a * 2, 0),
 			(0.36 + 0.05 * sin(self.time * 8 + i)) * max(0.05, k)
@@ -1532,9 +1557,11 @@ function Minute:_after(dt: number, from: Vector3, goal: Vector3, place: CFrame):
 		end
 	end
 	local u = 1 - exp(-a.time * 10)
-	local eye = place:VectorToWorldSpace(V(0, AFTER.up, AFTER.back))
+	local wide = 1 + 0.6 * clamp(((self.small or 1) - 0.25) / 0.75, 0, 1) -- all of him, as long as he is large
+	local eye = place:VectorToWorldSpace(V(0, AFTER.up, AFTER.back) * wide)
 	local to = sits + eye
-	local way = (-eye).Unit + (self.at + V(0, self.tall * 0.5, 0) - to).Unit
+	local him = V(0, 3.4 * (self.small or 1), 0) - eye -- his face, and it counts more than she does
+	local way = him.Unit * 1.4 + (self.at + V(0, self.tall * 0.5, 0) - to).Unit
 	local now = sits + a.from:Lerp(eye, u)
 	return from:Lerp(now, a.share), goal:Lerp(now + a.way:Lerp(way.Unit, u) * 12, a.share)
 end
