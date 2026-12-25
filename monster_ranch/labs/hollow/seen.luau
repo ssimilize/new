@@ -1,0 +1,231 @@
+--[[
+	The cord of a land, the walk of a Hill and the gold paws on the client, on stubs, in seconds: does every step run, is everything put away?
+
+		lune run labs/hollow/seen
+]]
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Loader = require("../../scripts/runtime/Loader")
+Loader.init((string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")))
+local expect = require("../../scripts/runtime/Expect")
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local camera = { CFrame = CFrame.new(0, 20, 0) }
+Loader.setGlobal("workspace", { CurrentCamera = camera })
+Loader.setGlobal("Instance", {
+	new = function()
+		return { Destroy = function() end }
+	end,
+})
+local Scripts = Loader.game:GetService("StarterPlayer").StarterPlayerScripts.Systems.Hills
+local Cord = Loader.require(Scripts.Cord)
+local Rounder = Loader.require(Scripts.Rounder)
+local Paws = Loader.require(Scripts.Paws)
+local Cords, Round = Loader.get("Systems.Hills.Cords"), Loader.get("Systems.Hills.Round")
+local Config = Loader.get("Systems.Hills.Config")
+
+local said: { [string]: number } = {}
+local function say(what: string)
+	said[what] = (said[what] or 0) + 1
+end
+local out, now, store, answer = 0, 1000, {}, nil
+local function put(name: string)
+	out += 1
+	return {
+		PivotTo = function(_, at)
+			assert(at.X == at.X and at.Y == at.Y and math.abs(at.X) < 1e5, name .. " has gone nowhere")
+		end,
+	}
+end
+local pet = setmetatable({}, {
+	__index = function(_, what)
+		return function(_, value)
+			if what == "Place" then
+				assert(value.X == value.X, "pet nowhere")
+			else
+				say("pet " .. what)
+			end
+		end
+	end,
+})
+local ctx: any = {
+	Player = { UserId = 1 },
+	Now = function()
+		return now
+	end,
+	Stage = {
+		Sound = {
+			Play = function(_, name)
+				say("sound " .. name)
+			end,
+			Voice = function(_, _, name)
+				say("voice " .. name)
+			end,
+		},
+		Fx = {
+			Burst = function(_, name)
+				say("burst " .. name)
+			end,
+		},
+		Camera = { Shake = function() end },
+		Buzz = function() end,
+	},
+	World = {
+		Kit = {
+			Expect = function()
+				return true
+			end,
+			Put = function(_, name)
+				return put(name)
+			end,
+			Drop = function()
+				out -= 1
+			end,
+		},
+	},
+	Critters = {
+		New = function()
+			return pet
+		end,
+	},
+	Store = {
+		Get = function(_, path)
+			return store[path]
+		end,
+	},
+	Net = {
+		Request = function()
+			say("REQUEST")
+			return answer
+		end,
+	},
+	Get = function(_, name)
+		return if name == "Land"
+			then {
+				Height = function()
+					return 6
+				end,
+				Water = function()
+					return 0
+				end,
+			}
+			else {
+				Frames = function(_, id, fn)
+					say((if fn then "frame " else "no frame ") .. id)
+				end,
+			}
+	end,
+}
+local function told(title: string)
+	local list = {}
+	for what, n in said do
+		table.insert(list, what .. " x" .. n)
+	end
+	table.sort(list)
+	print(title .. "\n    " .. table.concat(list, ", "))
+	table.clear(said)
+end
+Loader.setGlobal("task", {
+	spawn = function(fn)
+		fn()
+	end,
+})
+
+-- ─── The cord ───
+local row = Cords.ById.toon
+local cord = Cord.new(ctx, row)
+camera.CFrame = CFrame.new(row.x, 30, row.z + 80)
+local state: any = { full = true, spent = false, hands = {}, flowers = 0, free = 0 }
+local function go(seconds: number, me: any, size: number)
+	for _ = 1, seconds * 30 do
+		now += 1 / 30
+		cord:Step(now, 1 / 30, me, size, state)
+	end
+end
+local away, under = Vector3.new(row.x + 300, 6, row.z), Vector3.new(row.x + 6, 6, row.z)
+go(16, away, 0)
+expect(said["sound bell"]).toBe(3) -- it trembles: ready
+expect(said.REQUEST).toBe(nil)
+told("ready")
+answer = { rest = now + 900 }
+go(1, under, 0)
+expect(said.REQUEST).toBe(nil) -- a second is not enough
+go(4, under, 0)
+expect(said.REQUEST).toBe(1)
+state.hands, state.mine, state.free = { 1, 2 }, true, now + 900
+go(12, under, 0)
+expect(said.REQUEST).toBe(1) -- my mitten is there already
+expect(cord.up > 20).toBe(true)
+told("the land still rests")
+state.hands, state.mine, state.free, state.flowers = {}, false, 0, 4
+go(10, away, 0)
+answer = { at = now + 120 }
+go(3, under, 3)
+expect(said.REQUEST).toBe(1)
+state.spent = true
+go(8, away, 0)
+told("pulled")
+state.wonder = { land = "toon", at = now, till = now + 60 }
+go(1, away, 0)
+expect(cord.there).toBe(false)
+state.wonder = nil
+go(1, away, 0)
+cord:Destroy()
+expect(out).toBe(0)
+
+-- ─── The walk ───
+for _, one in Round.List do
+	local bed = {
+		root = { Position = Vector3.new(one.hill.x, 6, one.hill.z) },
+		Show = function() end,
+		Hole = function() end,
+	}
+	local walk = Rounder.new(ctx, one, bed, function()
+		return 6
+	end)
+	walk:Step(now)
+	expect(out).toBe(0)
+	local at = now
+	store["global.Hills.rounds." .. one.land] = at
+	local began, steps, most = os.clock(), 0, 0
+	while now < Round.till(one, at) + 1 do
+		now += 1 / 30
+		local x, y, z = Round.body(one, at, now, function()
+			return 6
+		end)
+		camera.CFrame = CFrame.new(x + 90, y + 60, z)
+		local from = os.clock()
+		walk:Step(now)
+		most = math.max(most, os.clock() - from)
+		steps += 1
+		if now - at < one.long - 1 then
+			expect(out).toBe(2)
+		end
+	end
+	expect(out).toBe(0)
+	told(
+		string.format(
+			"%s walks, %.3f ms a step (most %.2f)",
+			one.land,
+			(os.clock() - began) / steps * 1000,
+			most * 1000
+		)
+	)
+	store["global.Hills.rounds." .. one.land] = false
+	walk:Step(now)
+	walk:Destroy()
+end
+
+-- ─── The paws ───
+for _, hill in Config.Rows do
+	local paws = Paws.new(ctx, hill)
+	paws:Step({ budling = true }, true)
+	expect(out).toBe(1)
+	paws:Step({ budling = true, inklet = true }, true)
+	expect(out).toBe(2)
+	paws:Step({ budling = true }, false)
+	expect(out).toBe(0)
+	paws:Destroy()
+end
+expect(said["sound star"]).toBe(#Config.Rows)
+told("paws")
+print("all good")
