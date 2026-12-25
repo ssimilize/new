@@ -1537,7 +1537,7 @@ function Recipes.shape(line: string, stage: string, name: string, far: boolean, 
 		})
 	end
 
-	return { recipe = recipe, rig = rig, k = k, body = body, inner = inner, groups = groups }
+	return { recipe = recipe, rig = rig, k = k, body = body, inner = inner, groups = groups, parts = parts }
 end
 
 function Recipes.make(
@@ -1632,7 +1632,9 @@ function Recipes.make(
 			local bare = {}
 			for _, one in pictures do
 				if Shapes.BARE[one.name] then
-					table.insert(bare, { x = at[one].px, y = at[one].py, side = one.width })
+					local place = at[one]
+					one.skin = one.skin or { Shapes.skin(one, shape.parts, rig, pause) }
+					table.insert(bare, { x = place.px, y = place.py, side = one.width, skin = one.skin[1] })
 				end
 			end
 			local most = if far then Kept.Most.far else Kept.Most.near

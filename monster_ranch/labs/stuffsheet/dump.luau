@@ -100,9 +100,14 @@ local function dump(line: string, stuff: string)
 		for _, group in ipairs(shape.groups) do
 			for _, entry in group.entries do
 				local one = entry.part.like or entry.part
-				if not seen[one] and not Shapes.BARE[one.name] and not entry.whole and one.pixels then
+				if not seen[one] and one.pixels then
 					seen[one] = true
-					one.pixels = Kept.paint(Kept.new(one.pixels, one.width, {}, 512, none), ramp, none)
+					local bare = {}
+					if Shapes.BARE[one.name] then
+						local skin = Shapes.skin(one, shape.parts, shape.rig, none)
+						bare[1] = { x = 0, y = 0, side = one.width, skin = skin }
+					end
+					one.pixels = Kept.paint(Kept.new(one.pixels, one.width, bare, 512, none), ramp, none)
 				end
 			end
 		end

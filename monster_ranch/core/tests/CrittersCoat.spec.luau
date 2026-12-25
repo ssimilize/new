@@ -169,6 +169,65 @@ return function(t)
 			expect(one.G).toBeNear(0, 0.01)
 		end)
 
+		it("a head that lies in the part `face` wears the coat, its eyes and its mouth do not", function()
+			local c, _, g = client()
+			local Kept = c:require(c.core.Critters.Kept)
+			local Shapes = c:require(c.core.Critters.Shapes)
+			local function rest() end
+			local V3, V2 = g.Vector3.new, g.Vector2.new
+			local function sheet(
+				high: number,
+				bones: { number }
+			): any -- two halves side by side, each with a bone of its own
+				local part: any = { places = {}, uvs = {}, faces = {}, bones = {} }
+				for half = 0, 1 do
+					for corner = 0, 3 do
+						local u, v = (half + corner % 2) / 2, corner // 2
+						table.insert(part.places, V3(u, v * high, 0))
+						table.insert(part.uvs, V2(u, v))
+						table.insert(part.bones, { bones[half + 1] })
+					end
+					table.insert(part.faces, { half * 4 + 1, half * 4 + 2, half * 4 + 3 })
+					table.insert(part.faces, { half * 4 + 2, half * 4 + 4, half * 4 + 3 })
+				end
+				return part
+			end
+			local function isDrawn(bone: number): boolean
+				return bone == 2
+			end
+			local face, body = sheet(1, { 1, 2 }), sheet(1, { 1, 1 })
+			local skin = Kept.skin(face, body, isDrawn, rest)
+			expect(Kept.skin(face, sheet(40, { 1, 1 }), isDrawn, rest)).toBe(nil) -- a nose is left alone
+			local side = 32
+			local pixels = buffer.create(side * side * 4)
+			for i = 0, side * side - 1 do
+				buffer.writeu32(pixels, i * 4, 200 + 180 * 256 + 190 * 65536 + 0xFF000000)
+			end
+			local kept = Kept.new(pixels, side, { { x = 0, y = 0, side = side, skin = skin } }, side, rest)
+			local red = Kept.ramp({
+				strength = 1,
+				stops = { { 0, g.Color3.new(0, 0, 0) }, { 1, g.Color3.new(1, 0, 0) } },
+			})
+			local out = Kept.paint(kept, red, rest)
+			for y = 0, side - 1 do
+				expect(buffer.readu8(out, (y * side + 14) * 4 + 1)).toBe(0) -- the skin is red
+				expect(buffer.readu8(out, (y * side + 17) * 4 + 1)).toBeNear(180, 4) -- the eye is what it was
+			end
+			-- The real ones: the rabbit's head lies there, the kitten's does not.
+			for line, has in { mochibun = true, tinselkit = true, pengling = true, staticat = false } do
+				local rig = Shapes.rig(line, "1")
+				local parts = c:require(c.core.Critters.Unpack).parts(Shapes.raw(line, "1", true), rest)
+				local found
+				for _, one in parts do
+					if one.name == "face" then
+						found = Shapes.skin(one, parts, rig, rest)
+					end
+				end
+				expect(found ~= nil).toBe(has)
+			end
+			expect(problems(c)).toBe("")
+		end)
+
 		it("keeps a pattern readable in gold, also one that is only of hue", function()
 			local c, _, g = client()
 			local Kept = c:require(c.core.Critters.Kept)

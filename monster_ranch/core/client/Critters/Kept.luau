@@ -5,6 +5,9 @@
 	has cannot be read back, and unpacking or sewing a body again takes a second.
 
 		Kept.new(pixels, side, bare, most, rest) -> kept      bare = { { x, y, side } }: the squares no look touches (face, cloud)
+		                                                a square may have a `skin`, then a look touches what lies in that
+		Kept.skin(face, body, isDrawn, rest) -> skin?   some bodies have half their head in the part "face", ears and all: where in its
+		                                                picture that skin lies, without eyes, brows and mouths. nil: too little to matter
 		Kept.paint(kept, ramp, rest) -> pixels, side    ramp: what each brightness becomes; pixels as Shapes.paint wants them
 		Kept.Most = { far, near }                       pixels: a picture is kept no wider than that (Critters, by quality)
 
@@ -45,6 +48,16 @@ local APART, STRETCH = 0.62, 1.9 -- so far apart the tones of a body shall lie, 
 local HUE = 1025 -- where a ramp says that it wants the hue
 local floor, clamp = math.floor, math.clamp
 local EVERY = 8 -- rows between two looks at the clock
+local CELLS, MATTERS = 256, 0.04 -- the skin of a face is known in so many cells a side; it matters from this share of the body on
+
+local function inSkin(one: any, x: number, y: number): boolean
+	local skin = one.skin
+	if not skin then
+		return false
+	end
+	local cx, cy = (x - one.x) * CELLS // one.side, (y - one.y) * CELLS // one.side
+	return buffer.readu8(skin, cy * CELLS + cx) == 1
+end
 
 -- The brightness half of the body is darker than, without its face and, if she is not black herself, without her outlines.
 local function middleOf(light: buffer, side: number, bare: { any }): number
@@ -58,7 +71,9 @@ local function middleOf(light: buffer, side: number, bare: { any }): number
 	for _, one in bare do
 		for y = math.ceil(one.y / 3) * 3, one.y + one.side - 1, 3 do
 			for x = math.ceil(one.x / 3) * 3, one.x + one.side - 1, 3 do
-				count[buffer.readu8(light, y * side + x) + 1] -= 1
+				if not inSkin(one, x, y) then
+					count[buffer.readu8(light, y * side + x) + 1] -= 1
+				end
 			end
 		end
 	end
@@ -88,7 +103,10 @@ local function spreadOf(light: buffer, hue: buffer, side: number, bare: { any })
 			local free = l > LINE * 255
 			for _, one in bare do
 				free = free
-					and not (x >= one.x and x < one.x + one.side and y >= one.y and y < one.y + one.side)
+					and (
+						not (x >= one.x and x < one.x + one.side and y >= one.y and y < one.y + one.side)
+						or inSkin(one, x, y)
+					)
 			end
 			if free then
 				local at = (y // 2) * side + x
@@ -113,6 +131,77 @@ local function spreadOf(light: buffer, hue: buffer, side: number, bare: { any })
 		return 1
 	end
 	return { share(0.5), share(0.92) - share(0.08) }
+end
+
+local function area(part: any, rest: () -> (), counts: ((number) -> boolean)?): number
+	local places, sum = part.places, 0
+	for i, f in part.faces do
+		if not counts or counts(i) then
+			local a = places[f[1]]
+			local u, v = places[f[2]] - a, places[f[3]] - a
+			local x, y, z = u.Y * v.Z - u.Z * v.Y, u.Z * v.X - u.X * v.Z, u.X * v.Y - u.Y * v.X
+			sum += math.sqrt(x * x + y * y + z * z)
+		end
+		if i % 400 == 0 then
+			rest()
+		end
+	end
+	return sum
+end
+
+function Kept.skin(face: any, body: any, isDrawn: (number) -> boolean, rest: () -> ()): buffer?
+	local faces, uvs, bones = face.faces, face.uvs, face.bones
+	if not uvs or not bones or not body or not body.places then
+		return nil
+	end
+	local drawn = table.create(#faces)
+	for i, f in faces do
+		drawn[i] = isDrawn(bones[f[1]][1])
+	end
+	if area(face, rest, function(i)
+		return not drawn[i]
+	end) < MATTERS * area(body, rest) then
+		return nil
+	end
+	rest()
+	local out = buffer.create(CELLS * CELLS)
+	for pass = 1, 2 do -- first the skin, then the drawings: where both touch a cell it is theirs
+		for i, f in faces do
+			if drawn[i] == (pass == 2) then
+				local a, b, c = uvs[f[1]] * CELLS, uvs[f[2]] * CELLS, uvs[f[3]] * CELLS
+				local turn = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)
+				if turn < 0 then
+					b, c = c, b
+				end
+				local function edge(p: any, q: any): (number, number, number)
+					local dx, dy = q.X - p.X, q.Y - p.Y
+					local long = math.max(1e-6, math.sqrt(dx * dx + dy * dy))
+					dx, dy = dx / long, dy / long
+					return -dy, dx, dy * p.X - dx * p.Y + 0.71 -- half a cell beyond the edge
+				end
+				local ax, ay, a0 = edge(a, b)
+				local bx, by, b0 = edge(b, c)
+				local cx, cy, c0 = edge(c, a)
+				local value = 2 - pass
+				for y = math.max(0, floor(math.min(a.Y, b.Y, c.Y))), math.min(CELLS - 1, floor(math.max(a.Y, b.Y, c.Y))) do
+					for x = math.max(0, floor(math.min(a.X, b.X, c.X))), math.min(CELLS - 1, floor(math.max(a.X, b.X, c.X))) do
+						local px, py = x + 0.5, y + 0.5
+						if
+							ax * px + ay * py + a0 >= 0
+							and bx * px + by * py + b0 >= 0
+							and cx * px + cy * py + c0 >= 0
+						then
+							buffer.writeu8(out, y * CELLS + x, value)
+						end
+					end
+				end
+			end
+			if i % 40 == 0 then
+				rest()
+			end
+		end
+	end
+	return out
 end
 
 function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, rest: () -> ()): Kept
@@ -153,7 +242,7 @@ function Kept.new(pixels: buffer, side: number, bare: { any }, most: number, res
 	end
 	local squares = {}
 	for i, one in bare do
-		squares[i] = { x = one.x // step, y = one.y // step, side = one.side // step }
+		squares[i] = { x = one.x // step, y = one.y // step, side = one.side // step, skin = one.skin }
 	end
 	return {
 		side = small,
@@ -169,9 +258,13 @@ local function lay(kept: Kept, out: buffer, ramp: { number }?, square: any, rest
 	local side, light, hue = kept.side, kept.light, kept.hue
 	local read8, write32 = buffer.readu8, buffer.writeu32
 	local hued = ramp and ramp[HUE] ~= nil
+	local masked = not ramp and square.skin ~= nil
 	for y = square.y, square.y + square.side - 1 do
 		local hues = (y // 2) * side
 		for x = square.x, square.x + square.side - 1 do
+			if masked and inSkin(square, x, y) then
+				continue
+			end
 			local l = read8(light, y * side + x)
 			local at = hues + x // 2 * 2
 			local cr, cb = (read8(hue, at) - 128) * 2, (read8(hue, at + 1) - 128) * 2

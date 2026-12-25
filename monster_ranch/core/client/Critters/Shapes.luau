@@ -31,6 +31,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Kept = require(script.Parent.Kept)
 local Lines = require(script.Parent.Kit.Lines)
 local Bands = require(script.Parent.Stuffs.Bands)
+local Form = require(script.Parent.Stuffs.Form)
 local Unpack = require(script.Parent.Unpack)
 
 local Shapes = {}
@@ -409,6 +410,21 @@ local function middle(pixels: buffer): Color3
 	return Color3.new(r / n, g / n, b / n)
 end
 
+-- Where a look may touch the picture of a face (Kept.skin).
+function Shapes.skin(one: any, parts: { any }, rig: any, rest: () -> ()): buffer?
+	local body
+	for _, other in parts do
+		body = if other.name == "body" then other else body
+	end
+	if one.name ~= "face" or not body or not rig then
+		return nil
+	end
+	return Kept.skin(one, body, function(bone)
+		local name = rig.bones[bone].name
+		return Form.isDrawing(name) or name == "tongue"
+	end, rest)
+end
+
 -- The parts of a copy with all their pictures in one; at[name] = where a part's own picture lies in it, as shares.
 local function open(
 	line: string,
@@ -438,7 +454,8 @@ local function open(
 			end
 			one.pixels = nil
 			if Shapes.BARE[one.name] then
-				table.insert(bare, { x = place.x, y = place.y, side = place.width })
+				local skin = Shapes.skin(one, parts, rig, rest)
+				table.insert(bare, { x = place.x, y = place.y, side = place.width, skin = skin })
 			end
 			place.x, place.y, place.share = place.x / side, place.y / side, place.width / side
 			rest()
