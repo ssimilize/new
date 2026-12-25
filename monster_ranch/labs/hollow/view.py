@@ -1,4 +1,3 @@
-import math
 """A Hollow drawn on the processor, in seconds and without a slot: form, colour, where things stand. Light only roughly; films say the rest.
 
     lune run labs/hollow/dump Hills bolster/,hollow/door,hollow/picture build/hollow.json
@@ -423,6 +422,18 @@ if __name__ == "__main__":
             s.shot((-30, 16, 48), (-40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
             s.shot((8, 16, 48), (0, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
             s.shot((46, 16, 48), (40, 24, 0), 62, lights, (0.55, 0.55, 0.62)),
+        ], 2, out)
+    elif what == "round":
+        s = Scene(data)
+        for i, land in enumerate(("toon", "plush", "jelly")):
+            s.put("round/head_" + land, ((i - 1) * 60, 0, 0))
+            s.put("round/basket_" + land, ((i - 1) * 60, -14, 36))
+        lights = [((0, 60, 80), (0.95, 0.88, 0.75), 300)]
+        paste([
+            s.shot((0, 34, 130), (0, -2, 0), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((-38, 22, 48), (-60, 0, 8), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((22, 22, 48), (0, 0, 8), 60, lights, (0.55, 0.55, 0.62)),
+            s.shot((62, 6, 74), (60, -6, 30), 50, lights, (0.55, 0.55, 0.62)),
         ], 2, out)
     elif what == "sketch":
         den = data[".den"]

@@ -23,6 +23,7 @@ local Calendar = require(game:GetService("ReplicatedStorage").Content.Calendar)
 local Hearts = require(game:GetService("ReplicatedStorage").Content.Hearts)
 local Event = require(Shared.Event)
 local Lie = require(Shared.Lie)
+local Round = require(Shared.Round)
 local Actor = require(script.Actor)
 local Bed = require(script.Bed)
 local Cave = require(script.Cave)
@@ -34,6 +35,7 @@ local Gulp = require(script.Gulp)
 local Worlds = require(game:GetService("ReplicatedStorage").Content.Worlds)
 local Paws = require(script.Paws)
 local Pillar = require(script.Pillar)
+local Rounder = require(script.Rounder)
 local Omen = require(script.Omen)
 
 local Hills = {
@@ -251,8 +253,13 @@ end
 local rested = 0
 local blown: { [string]: number } = {} -- [key] = when it has sneezed somebody out
 local paws: { [string]: any } = {}
+local rounds: { [string]: any } = {} -- [key of a friend Hill] = its walk at sunset
 local meets: { [string]: any } = {} -- { since, look }: a Hill that knows me, and I am before it
 local pricks: { [string]: number } = {} -- 0 to 1: how far its ears are up
+local function walks(key: string): boolean
+	return rounds[key] ~= nil and rounds[key]:On(ctx:Now())
+end
+
 local GREETS, LEAVES = 210, 290 -- studs
 local SIDE = 15 -- degrees its nose goes to the side
 
@@ -305,7 +312,7 @@ local function asleep(dt: number, now: number, see: any)
 		local was = pricks[key] or 0
 		local up = was + (ear - was) * math.min(1, dt * (if ear > was then 7 else 1.5))
 		pricks[key] = if math.abs(up - ear) < 0.01 then ear else up
-		if see and see.key == key then
+		if see and see.key == key or walks(key) then
 			continue
 		end
 		local far = (bed.root.Position - camera).Magnitude
@@ -502,6 +509,9 @@ local function step(dt: number)
 	threads(now, dt)
 	under(now)
 	drawn(now, dt)
+	for _, one in rounds do
+		one:Step(now)
+	end
 	asleep(dt, now, see)
 	wet()
 	if see then
@@ -620,11 +630,19 @@ function Hills.Start()
 			end
 		end
 		ctx:Get("Land"):RegisterTop("hills", function(x, z)
-			return Lie.top(Hills:Awake(), ctx:Now(), x, z)
+			return Lie.top(Hills:Awake(), ctx:Now(), x, z, walks)
 		end)
 		for _, row in Cords.List do
 			if Lands.open(row.land) then
 				table.insert(cords, Cord.new(ctx, row))
+			end
+		end
+		for _, row in Round.List do
+			if Lands.open(row.land) then
+				rounds[row.key] = Rounder.new(ctx, row, beds[row.key], function(x, z)
+					local Land = ctx:Get("Land")
+					return math.max(Land:Height(x, z), Land:Water(x, z))
+				end)
 			end
 		end
 		omen, gulp = Omen.new(ctx), Gulp.new(ctx)
@@ -635,8 +653,10 @@ function Hills.Start()
 				dew = nil
 			end
 			omen:Destroy()
-			for _, one in cords do
-				one:Destroy()
+			for _, list in { cords, rounds } do
+				for _, one in list do
+					one:Destroy()
+				end
 			end
 			gulp:Destroy()
 			for _, one in paws do

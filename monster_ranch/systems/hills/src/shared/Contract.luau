@@ -59,6 +59,7 @@ return function(T, Content)
 			"Popped", -- nil, { key, size }
 			"Over", -- player, { key, land, share }: once for everybody who helped; share = his part, 0 to 1
 			"Wonder", -- nil, { land, at, till, by? }: by = true: its cord has been pulled, then the list of users whose it is; told minutes before the wonder of that land begins (content/Wonders)
+			"Round", -- nil, { land, key, at, till }: at sunset the friend Hill of the land goes its round (shared/Round)
 			"WonderSeen", -- player, { land, first }: once a week for each
 		},
 		State = { global = true, profile = true, session = true },

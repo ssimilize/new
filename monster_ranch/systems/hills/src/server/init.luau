@@ -12,9 +12,10 @@
 	          drawn = { [u<id>] = { kind, till } }: a drawing from Blot's Hollow goes after her, until she gets it wet, or a cloud from Mizzle's
 	          beat = { [key] = true }: won in the ring against a wild one of its family and stuff, as tall as a hill; paws = { [key] = { [family] = true } }:
 	          with one monster that stood there alone (NUMBERS 22.17)
+	          rounds = { [land] = unix }: since then the friend Hill of the land goes its round (server/Rounds)
 	          pulls, treats: the cord of a land (server/Marvel)
 	Session   hollow = false | key of the Hill she is under, shy = { [n] = true }: whom she has met there
-	Hears     Ring.Over. Else it asks Mount and Big five times a second, and only while one is awake
+	Hears     Ring.Over, Dusk.Came. Else it asks Mount and Big five times a second, and only while one is awake
 
 	Wonders   server/Marvel.luau: once a week each land does something itself; no gong falls into it
 
@@ -28,6 +29,7 @@
 	  Hills:Next() -> { land, hill, at }          what the coming gong will wake
 	  Hills:Want(player, land, hill, within) -> at     story: the gong due within that time wakes this one; if none is due it turns over
 	                                              for her alone, soon, as if called; if it was awake just now, another Hill of its land
+	  Hills:Round(land) -> unix                   scenes: its friend Hill gets up now for its walk at sunset
 	  Hills:Claim(from, long) -> at               dusk: the first time from then on that is free; gongs and wonders keep out of it
 	  Hills:Stats() -> { ms, most, steps }
 
@@ -51,6 +53,7 @@ local Forms = require(Shared.Forms)
 local Hollow = require(Shared.Hollow)
 local Lie = require(Shared.Lie)
 local Marvel = require(script.Marvel)
+local Rounds = require(script.Rounds)
 local Sketch = require(Shared.Sketch)
 
 local Hills = {
@@ -94,6 +97,8 @@ local due = 0 -- when that gong comes by the clock alone, before a wonder pushes
 local giants: any = nil -- { till, who = { [player] = true } }: who is as large as he likes for the picture
 local LIGHTS = 8
 local marvel: any -- the wonders of the lands
+local rounds: any -- their walks at sunset
+local king = { land = "", till = 0 } -- where the giant of the dusk sits, and until when at most
 local drew: { [any]: string } = {} -- [player] = what got up last, while she is in there
 local woke = 0 -- when the one that is awake heard the gong
 local LONG = Clock.rows[1].long
@@ -152,13 +157,13 @@ local function gather(): { any }
 end
 
 -- Nobody stands where a mountain gets up or lies down: he is put beside it, softly.
-local function clear(row: any)
+local function clear(row: any, keep: ((number, number) -> boolean)?)
 	local form = Forms[row.form]
 	for _, player in ctx:Players() do
 		local at = not Mount:Behind(player) and Mount:Where(player) -- who sits behind somebody is carried along
 		if at then
 			local x, z = Lie.into(row, at.x, at.z)
-			if Form.feet(form, x, z) > 0 then
+			if Form.feet(form, x, z) > 0 and not (keep and keep(at.x, at.z)) then
 				local fx, fz = Lie.beside(row, form, x, z, 10)
 				Mount:Put(player, fx, Land:Height(fx, fz), fz, "hill")
 			end
@@ -461,7 +466,7 @@ end
 
 function Hills:Wake(key: string, called: boolean?): boolean
 	local row = Config.ByKey[key]
-	if not row or event then
+	if not row or event or rounds:On(key) then
 		return false
 	end
 	shut()
@@ -550,6 +555,18 @@ end
 
 -- ─── The gong ────────────────────────────────────────────────────────────────────────
 
+-- Nobody wakes who is out for a walk: then another one of its land does.
+local function rests(key: string): string
+	if rounds:On(key) then
+		for _, row in Config.Rows do
+			if row.land == Config.ByKey[key].land and not rounds:On(row.key) then
+				return row.key
+			end
+		end
+	end
+	return key
+end
+
 -- Which one it will be: for whoever is here now, and where they are.
 local function choose()
 	local global, list = ctx:Global(), {}
@@ -566,6 +583,7 @@ local function choose()
 		end
 		return n
 	end).key
+	key = rests(key)
 	if global.coming ~= key then
 		global.coming = key
 		ctx:DirtyGlobal("coming")
@@ -577,7 +595,7 @@ local function plan(now: number)
 	local turn = Clock.next("gong", now) :: any
 	global.next = marvel:Free(turn.at, LONG)
 	planned, chosen, due = turn.n, false, turn.at
-	global.coming = Event.pick(Config.Rows, turn.n).key
+	global.coming = rests(Event.pick(Config.Rows, turn.n).key)
 	ctx:DirtyGlobal("next")
 	ctx:DirtyGlobal("coming")
 end
@@ -637,13 +655,17 @@ end
 local function gong()
 	local global, now = ctx:Global(), ctx:Exact()
 	marvel:Step(now)
+	rounds:Step(now)
 	photo(now)
 	rain(now)
 	runs(now)
 	if global.hollow and now >= global.hollow.till then
 		shut()
 	end
-	local first = heard[1]
+	local first = nil -- of those who have been called and are not out for a walk
+	for _, key in heard do
+		first = first or not rounds:On(key) and key or nil
+	end
 	-- One at a time: while one is awake, whoever has been called keeps on listening.
 	if turning and not event then
 		if now >= turning.at and free(now) then
@@ -693,7 +715,9 @@ function Hills:Want(_player: any, land: string, hill: number, within: number): n
 	end
 	if not Config.ByKey[key] then
 		return global.next
-	elseif global.next - now <= within then
+	end
+	key = rests(key)
+	if global.next - now <= within then
 		global.coming, chosen = key, true
 		ctx:DirtyGlobal("coming")
 		return global.next
@@ -739,6 +763,10 @@ local function cord(player: any, land: string): any
 	return if sure then { at = at } else { rest = at }
 end
 
+function Hills:Round(land: string): number
+	return rounds:Start(land)
+end
+
 function Hills:Claim(from: number, long: number): number
 	return marvel:Claim(from, long)
 end
@@ -763,6 +791,25 @@ function Hills.Init(context)
 			ctx:DirtyGlobal("next")
 		end,
 	})
+	rounds = Rounds.new(ctx, {
+		Mount = Mount,
+		Story = Story,
+		clear = clear,
+		ground = function(x, z)
+			return math.max(Land:Height(x, z), Land:Water(x, z))
+		end,
+		-- Not while somebody wants something else of it, and not into what is great in this land.
+		may = function(land, key, till)
+			local wonder = global.wonder
+			return not (event and event.row.key == key)
+				and not (turning and turning.key == key)
+				and not table.find(heard, key)
+				and not (global.hollow and global.hollow.key == key)
+				and not (global.coming == key and global.next < till + Clock.QUIET)
+				and not (wonder and wonder.land == land)
+				and not (king.land == land and ctx:Exact() < king.till)
+		end,
+	})
 	plan(ctx:Exact())
 
 	Big:RegisterKind("g", {
@@ -775,8 +822,11 @@ function Hills.Init(context)
 	for _, row in Config.Rows do
 		row.y = Land:Floor(row.x, row.z)
 	end
+	local function walks(key)
+		return rounds:On(key)
+	end
 	Land:RegisterTop("hills", function(x, z)
-		return Lie.top(global.awake, ctx:Exact(), x, z)
+		return Lie.top(global.awake, ctx:Exact(), x, z, walks)
 	end)
 
 	ctx.Net:Handle("Itch", function(player, args)
@@ -822,6 +872,9 @@ function Hills.Init(context)
 	end)
 
 	-- A fight with a wild one as tall as these: from then on the old one of its family knows her.
+	ctx.Bus:Subscribe("Dusk.Came", function(_, what)
+		king = { land = what.land, till = what.at + LONG * 2 }
+	end)
 	ctx.Bus:Subscribe("Ring.Over", function(player, what)
 		if not player or not what.won or what.kind ~= "wild" or what.foe.size ~= 3 then
 			return

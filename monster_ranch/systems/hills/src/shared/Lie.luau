@@ -4,7 +4,7 @@
 
 		Lie.into(row, x, z) -> x, z                  from the world into its frame
 		Lie.lies(awake, now) -> boolean              is the one that is awake lying in its bed just now?
-		Lie.top(awake, now, x, z) -> studs | nil     what Land:RegisterTop wants; awake = state global.Hills.awake
+		Lie.top(awake, now, x, z, up?) -> studs | nil     what Land:RegisterTop wants; awake = state global.Hills.awake
 		Lie.breath(now) -> studs                     how far its back is up at this moment
 		Lie.beside(row, form, x, z, out) -> x, z     the nearest place outside it, in the world; x, z in its frame
 ]]
@@ -42,11 +42,14 @@ function Lie.breath(now: number): number
 	return math.sin(now % 6 / 6 * 2 * math.pi) * 1.1
 end
 
-function Lie.top(awake: Any, now: number, x: number, z: number): number?
+-- up(key): this one is out for a walk (shared/Round).
+function Lie.top(awake: Any, now: number, x: number, z: number, up: ((string) -> boolean)?): number?
 	for _, row in Config.Rows do
 		local dx, dz = x - row.x, z - row.z
 		if
-			dx * dx + dz * dz < 26000 and not (awake and awake.key == row.key and not Lie.lies(awake, now))
+			dx * dx + dz * dz < 26000
+			and not (awake and awake.key == row.key and not Lie.lies(awake, now))
+			and not (up and up(row.key))
 		then
 			local fx, fz = Lie.into(row, x, z)
 			local y = Form.feet(Forms[row.form], fx, fz)
