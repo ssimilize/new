@@ -54,7 +54,7 @@ return function(t)
 		end)
 
 		it("opens for who walks up to the door, shows what is inside, and shuts behind", function()
-			local size, worlds, slot, inn = 0, {}, nil, nil
+			local size, worlds, slot, inn, firm = 0, {}, nil, nil, false
 			local h = t.TestKernel.new({
 				systems = { "big", "bag", "home" },
 				stubs = {
@@ -109,10 +109,14 @@ return function(t)
 						Place = function()
 							return c.character.PrimaryPart.CFrame
 						end,
-						Take = function() end,
+						Take = function()
+							return not firm
+						end,
 						Give = function() end,
 						Fling = function() end,
-						Carry = function() end,
+						Carry = function(_, carry)
+							c.character.PrimaryPart.CFrame = carry.hero
+						end,
 						Body = function() end,
 						Size = function()
 							return size
@@ -147,6 +151,11 @@ return function(t)
 			size = 0
 			stand(0, 15)
 			expect(type(worlds[1])).toBe("table")
+			-- One hop over the doorstep, and she is in the room.
+			local function own(): Vector3
+				return frame:PointToObjectSpace(c.character.PrimaryPart.Position)
+			end
+			expect(own().Z < 14).toBe(true)
 			expect(home:Yard().open).toBe(slot)
 			expect(home:Root(inner) ~= nil).toBe(true)
 			local walls = home:Yard().folder:FindFirstChild("HomeRoomLamp")
@@ -203,7 +212,28 @@ return function(t)
 			expect(#worlds).toBe(1)
 			expect(home:Yard().open).toBe(slot)
 			expect(whole()).toBe(false)
+			stand(0, 30)
+			-- She pushes on while the door waits, and slides along the round front: it is still this door she wants.
+			c:Advance(1, FRAME)
+			table.clear(worlds)
+			missing = { "toon/home_wall_" }
+			stand(0, 15)
+			stand(5, 14)
+			expect(#worlds).toBe(0)
+			missing = {}
+			c:Advance(1, FRAME)
+			expect(home:Yard().open).toBe(slot)
+			expect(math.abs(own().X) < 3 and own().Z < 14).toBe(true)
 			kit.Expect = nil
+			stand(0, 30)
+			-- Something holds her outside of the open room: it does not stay open.
+			c:Advance(1, FRAME)
+			firm = true
+			stand(0, 15)
+			expect(home:Yard().open).toBe(slot)
+			c:Advance(1.5, FRAME)
+			expect(home:Yard().open).toBeNil()
+			firm = false
 			stand(0, 30)
 			expect(whole()).toBe(true)
 			-- She falls asleep in her room, is far away in a dream, and wakes where she lay: the room is there again.
