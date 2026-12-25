@@ -24,6 +24,8 @@
 	      the control in this place, for what flies into it
 	  Hud:Where() -> Vector3?      where I am        Hud:Lead() -> { id, line, ... }?     whom I ride
 	  Hud:Marks() -> { { x, z, icon, colour } }      the pins that are shown, for the map
+	  Hud:Grow(size | nil)              the story would like her larger: a finger taps that silhouette once, for six
+	                                    seconds, when it helps (shared/Grow says when not)
 	  Hud:Goal({ x, z, y? } | nil)      the next thing of the story: nothing while she can see it, else a little light at
 	                                    the edge of the screen whose needle shows the way (never on a thumb or a face)
 	  Hud:Hide(user)      somebody I do not want to see: no signs, asks, joining, boarding, gate, in both directions
@@ -75,6 +77,8 @@ local Pals = require(script.Pals) :: any
 
 local Lands = require(ReplicatedStorage.Content.Lands) :: any
 local Fits = require(ReplicatedStorage.Systems.Hud.Fits) :: any
+local Grow = require(ReplicatedStorage.Systems.Hud.Grow) :: any
+local Sizes = require(ReplicatedStorage.Content.Big) :: any
 local Stuffs = require(script.Kit.Stuffs) :: any
 
 local Hud = { Name = "Hud", Kit = Kit, Roblox = Roblox, Screens = { "Map", "Settings", "Photo" } }
@@ -903,6 +907,41 @@ local function team()
 	end, { name = "Team", hz = 4 })
 end
 
+-- ─── Her body ────────────────────────────────────────────────────────────────────────
+
+local HOME = 90 -- studs: at home
+local function home(): boolean
+	local Home = ctx:Get("Home")
+	local at, here = Home and Home:Where(), world.Me()
+	return at ~= nil and here ~= nil and (at.X - here.X) ^ 2 + (at.Z - here.Z) ^ 2 < HOME * HOME
+end
+
+local wanted: number? = nil
+local grow: any = nil
+
+-- The story would like her to be this large now (nil: it would not). Whether a finger says so is the hud's to say (Grow).
+function Hud:Grow(size: number?)
+	wanted = size
+end
+
+local function facts(size: number): any
+	local Mount, Big = ctx:Get("Mount"), ctx:Get("Big")
+	local now = if Mount then Mount:Size() else 0
+	return {
+		light = Big == nil or Big:Free() >= Sizes.cost(size) - Sizes.cost(now),
+		home = home(),
+		busy = now >= size or next(quiet) ~= nil or toast ~= nil or gift.Open() or pals.Open() or Env.peek(
+			world.Prompted
+		) ~= nil or (Mount ~= nil and Mount:Busy()),
+		done = ctx.Store:Get("profile.Hud.grown") or 0,
+	}
+end
+
+local function body(dt: number)
+	grow(dt, wanted, if wanted then facts(wanted) else nil)
+	Kit.Fold(next(quiet) == nil and finger.Shown() == nil and home())
+end
+
 function Hud.Init(context)
 	ctx = context
 	local Core = Players.LocalPlayer.PlayerScripts:WaitForChild("Core") :: any
@@ -1017,6 +1056,28 @@ function Hud.Init(context)
 	friends.letter = function()
 		return Keys.letter(Enum.KeyCode.E)
 	end
+	friends.wide = function()
+		return sizeOf().X
+	end
+	-- What the flags of the team leave free at the top, from where to where, in points; and how far down the flags hang.
+	friends.room = function(): (number, number, number)
+		local from, to, low = 0, sizeOf().X, 0
+		for _, id in { "team", "map" } do
+			local root = puts[id] and puts[id].out < 0.5 and puts[id].root
+			for _, one in if root then { root, table.unpack(root:GetDescendants()) } else {} do
+				if one:IsA("GuiButton") and one.Visible then
+					local at = (one.AbsolutePosition - layer.AbsolutePosition) / scaleOf()
+					if id == "team" then
+						local size = one.AbsoluteSize / scaleOf()
+						from, low = math.max(from, at.X + size.X), math.max(low, at.Y + size.Y)
+					else
+						to = math.min(to, at.X)
+					end
+				end
+			end
+		end
+		return from, to, low
+	end
 	friends.busy = function()
 		return next(quiet) ~= nil
 	end
@@ -1050,6 +1111,15 @@ function Hud.Init(context)
 		pals.step(1 / 8, next(quiet) ~= nil or gift.Open())
 	end, { name = "World", hz = 8 })
 	ctx:OnStep(fitting, { name = "Fits", hz = 1 })
+	grow = Grow.new(function(size)
+		return Hud:Finger("tap", size)
+	end)
+	ctx:OnStep(body, { name = "Body", hz = 4 })
+	if ctx:Get("Big") then
+		ctx.Cue:Subscribe("Big.Tapped", function()
+			Kit.Stir()
+		end)
+	end
 
 	-- M or right on the cross: the map. T or left: whom I ride. A question or a page that is open keeps its keys.
 	local function key(code: Enum.KeyCode)

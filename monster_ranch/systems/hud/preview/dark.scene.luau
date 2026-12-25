@@ -35,7 +35,7 @@ return function(s)
 		for _, icon in { "egg", "book", "flame", "crown" } do
 			Kit.Fits({ icon = icon, pool = 7 })
 			go(0.7)
-			s:Shot("seven and one hole: " .. icon)
+			s:Shot("seven and one hole, " .. icon)
 		end
 		local camera = workspace.CurrentCamera
 		camera.CameraType = Enum.CameraType.Scriptable

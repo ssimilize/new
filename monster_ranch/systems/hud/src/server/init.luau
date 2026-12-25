@@ -5,7 +5,8 @@
 	And the other way round: friends on Roblox find each other (Pals.luau).
 
 	API       Hud:Hidden(player, other) -> boolean
-	Save      hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
+	Save      grown = how often she has taken a larger body (three at most: then no finger shows her that any more)
+	          hides = { [u<id>] = when }                      Session   hidden = { [u<id>] = true }: everybody here with whom it is so,
 	                                                          whichever of the two wanted it.  pals: see Pals
 	Actions   Hide { user }    Show {}: everybody again, but not those blocked in Roblox    Blocked { users }: of those who are here
 	          Go, Call, Yes: see Pals
@@ -19,7 +20,7 @@ local Hud = {
 	Profile = {
 		Version = 1,
 		Default = function()
-			return { hides = {} }
+			return { hides = {}, grown = 0 }
 		end,
 	},
 }
@@ -86,8 +87,21 @@ local function hide(player: any, args: any)
 	return {}
 end
 
+-- Her own body and her friends' are keys m_<user>_... (mount). Up from the smallest counts.
+local function grew(player: any, what: any)
+	local own = player and ctx:Section(player)
+	local mine = own and string.match(what.key, "^m_(%d+)_") == tostring(player.UserId)
+	if mine and what.was == 0 and what.size > 0 and (own.grown or 0) < 3 then
+		own.grown = (own.grown or 0) + 1
+		ctx:Dirty(player, "grown")
+	end
+end
+
 function Hud.Init(context)
 	ctx = context
+	if ctx:HasSystem("Big") then
+		ctx.Bus:Subscribe("Big.Sized", grew)
+	end
 	ctx.Net:Handle("Hide", hide)
 	ctx.Net:Handle("Show", function(player)
 		ctx:Section(player).hides = {}

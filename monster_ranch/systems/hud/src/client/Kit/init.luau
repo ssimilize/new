@@ -1722,6 +1722,15 @@ function Kit.Fits(one: any)
 	ladders().fits(one)
 end
 
+-- May the ladder fold to the body she is (at home, nothing going on)? And: a size was asked for, open it.
+function Kit.Fold(on: boolean)
+	ladders().fold(on)
+end
+
+function Kit.Stir()
+	ladders().poke()
+end
+
 function Kit.Team(props: any): any
 	local Big = require(ReplicatedStorage.Content.Big)
 	return (require(script.Team) :: any).build(Kit, { Live = Live, Make = Make, Env = Env, Big = Big }, props)

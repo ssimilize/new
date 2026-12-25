@@ -30,6 +30,8 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 	local MOST = Big.cost(3)
 
 	local DARK = 1.7 -- seconds the missing lights are shown
+
+	local QUIET = 8 -- seconds with nothing going on before it may fold
 	local RUN = 0.07 -- seconds from light to light
 	local SETTLE = 0.12 -- size and lights change one after the other: only what stays counts
 	local LONG = 20 -- seconds a size that is lit for the first time glows, if nobody takes it
@@ -37,6 +39,16 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 	local moment = Live.Value(nil :: any)
 	function Ladder.lit(size: number)
 		moment({ size = math.clamp(size, 0, 3) })
+	end
+
+	-- At home with nothing going on a ladder folds to the body she is (Kit.Fold says when that may be).
+	local mayFold = Live.Value(false)
+	local poked = Live.Value(0) -- a size was asked for, by any finger or key
+	function Ladder.fold(on: boolean)
+		mayFold(on)
+	end
+	function Ladder.poke()
+		poked(Env.peek(poked) + 1)
 	end
 
 	-- what would fill the one missing light: { icon, pool }, the same for every ladder there is
@@ -86,6 +98,44 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 		local turn = 0
 		local great = false -- the great moment is on its way or there: nothing small in between
 
+		-- Eight quiet seconds, and it may fold. A change, a tap or a key opens it, and so does whatever makes a size matter.
+		local awake = Live.Value(true)
+		local watch = 0
+		local function stir()
+			watch += 1
+			local mine = watch
+			awake(true)
+			Motion.after(QUIET, function()
+				if mine == watch then
+					awake(false)
+				end
+			end)
+		end
+		local folded = Live.Map(function()
+			if not mayFold() or awake() or halo() or heart() then
+				return false
+			end
+			return not (props.Wants and read(props.Wants)) and not (props.Dizzy and props.Dizzy())
+		end)
+		Live.Effect(function()
+			now()
+			reach()
+			dark()
+			fits()
+			poked()
+			halo()
+			heart()
+			if props.Wants then
+				read(props.Wants)
+			end
+			Live.Untrack(function()
+				stir()
+				return nil
+			end)
+		end)
+		local spread: { any } = {} -- the thread and the lights: gone while folded
+		local faces: { any } = {}
+
 		local function state(size: number): string
 			local shines = halo()
 			if shines and shines.size == size and size ~= now() and Big.cost(size) <= reach() then
@@ -109,7 +159,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 			local a, b = spot(TURN[size], INNER), spot(TURN[size + 1], INNER)
 			local half = math.rad(TURN[size + 1] - TURN[size]) / 2
 			table.insert(
-				children,
+				spread,
 				Kit.Line({
 					Name = "Thread" .. size,
 					From = a,
@@ -123,6 +173,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 					end,
 				})
 			)
+			table.insert(children, spread[#spread])
 		end
 		-- the lights on it
 		for light = 1, MOST do
@@ -148,6 +199,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 				scale.Scale = math.max(0.2, k)
 			end)
 			table.insert(children, bead)
+			table.insert(spread, bead)
 		end
 
 		-- lights from here to there jump, one after the other
@@ -294,9 +346,15 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 						return is == "chalk" or is == "no"
 					end,
 					No = function()
+						stir()
 						ask(size)
 					end,
 					Do = function()
+						local closed = Env.peek(folded)
+						stir()
+						if closed then
+							return -- the first touch only opens it
+						end
 						local shines = Env.peek(halo)
 						if shines and shines.size == size then
 							turn += 1
@@ -366,6 +424,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 					swells[size + 1] = Motion.spring(1, 2.6, 0.32, function(k)
 						swell.Scale = math.clamp(k, 0.6, 1.6)
 					end)
+					faces[size + 1] = root
 					return root, art
 				end)
 			)
@@ -451,11 +510,11 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 			end
 			return sun
 		end)
-		-- The one dark hole says, small and in chalk, what would fill it: only when the next body wants exactly one more light
+		-- The one dark hole says, small and dim, what would fill it: only when the next body wants exactly one more light
 		-- than she has, and not one that is merely out of the house for a while.
 		table.insert(children, function()
 			local one = fits()
-			if not one then
+			if not one or folded() then
 				return nil
 			end
 			local has = reach()
@@ -470,7 +529,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 						Name = "Fits",
 						Size = 18,
 						On = "page",
-						Chalk = true,
+						State = "no", -- in the shade; in chalk alone the four were one white speckle
 						AnchorPoint = CENTRE,
 						Position = UDim2.fromOffset(at.X, at.Y),
 						ZIndex = 5,
@@ -482,7 +541,7 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 		-- more lights than the largest size needs: a number is honest here
 		table.insert(children, function()
 			local more = reach() - MOST
-			if more <= 0 then
+			if more <= 0 or folded() then
 				return nil
 			end
 			local at = spot(TURN[4] - 4, INNER - 19)
@@ -495,6 +554,15 @@ return function(Kit: any, Live: any, Make: any, Env: any, Big: any, Motion: any)
 				Position = UDim2.fromOffset(at.X, at.Y - 6),
 				ZIndex = 5,
 			})
+		end)
+		Live.Effect(function()
+			local closed, mine = folded(), now()
+			for index, face in faces do
+				face.Visible = not closed or index == mine + 1
+			end
+			for _, piece in spread do
+				piece.Visible = not closed
+			end
 		end)
 		return Make("Frame", {
 			Name = "Ladder",

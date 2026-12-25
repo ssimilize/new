@@ -362,7 +362,7 @@ return function(ctx: any, Kit: any, tools: any): any
 	local goal: any = nil -- { x, z, y? }
 	local arrow: any = nil -- { frame, destroy, turn }, only while the goal is out of sight
 	local HERE, SAME = 30, 40 -- studs: she is there; a pin so near the goal shows the way itself
-	local HALF = 22 -- of the pointer with its needle
+	local HALF = 26 -- of the pointer with its arrow
 
 	local function make(): any
 		local made: any = { time = 0 }
@@ -397,12 +397,13 @@ return function(ctx: any, Kit: any, tools: any): any
 						BackgroundTransparency = 1,
 						AnchorPoint = V2(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.fromOffset(60, 6),
+						Size = UDim2.fromOffset(62, 22),
 						Rotation = made.turn,
 						ZIndex = 0,
 						Children = {
-							Kit.Needle({
-								Size = 24,
+							Kit.Icon("arrowRight", { -- a needle was too thin to say which way
+								Size = 22,
+								On = "page",
 								AnchorPoint = V2(1, 0.5),
 								Position = UDim2.fromScale(1, 0.5),
 							}),
@@ -441,7 +442,7 @@ return function(ctx: any, Kit: any, tools: any): any
 			local x, y = made.frame.Position.X.Offset, made.frame.Position.Y.Offset
 			table.insert(taken, Rect.new(x - 19, y - 64, x + 19, y))
 		end
-		local middle, room = size / 2, V2(size.X / 2 - 30, size.Y / 2 - 30)
+		local middle, room = size / 2, V2(size.X / 2 - 34, size.Y / 2 - 34)
 		local true_ = math.atan2(way.Y, way.X)
 		for step = 0, 71 do
 			local turn = math.ceil(step / 2) * math.rad(5) * (if step % 2 == 1 then 1 else -1)
