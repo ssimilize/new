@@ -555,7 +555,10 @@ function Inside:_hop()
 			fits = true,
 			soft = true,
 			done = function()
-				self.deep = self.deep or self.here and self.piece == piece
+				local now = yard.me()
+				if now and self.here and self.piece == piece and not Rooms.left(frame, self.size, now) then
+					self.deep = true
+				end
 			end,
 		}
 	)

@@ -189,8 +189,7 @@ return function(t)
 				h:System("Bag"):Add(p, "stuff", "ink", 900, "test")
 			end)
 			w.stand(0, 20)
-			w.press("HomeBuild")
-			w.press("HomeMake")
+			w.press("HomeBuild") -- an empty bag: it opens on what can be made
 			local card
 			for _, one in w.c.playerGui:GetDescendants() do
 				if one:IsA("GuiButton") and string.sub(one.Name, 1, 6) == "Shelf_" then

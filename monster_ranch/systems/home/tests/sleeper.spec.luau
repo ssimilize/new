@@ -97,6 +97,7 @@ return function(t)
 		it("opens one eye for whoever walks against him, and smiles when his nose is stroked", function()
 			local w = boot({ seen = { eye = true } })
 			local him = w.him()
+			w.stand(30, -20) -- out of his reach
 			w.c:Advance(8, FRAME) -- he has looked who is coming
 			expect(him:Face()).toBeNil()
 			expect(w.offers["home.nose"]).toBeNil()

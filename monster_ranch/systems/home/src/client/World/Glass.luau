@@ -53,6 +53,10 @@ function Glass:_see(): { [any]: boolean }
 	if not me or yard.room.slot or yard.quiet or yard.player.ride then
 		return seen -- in a room the walls are its business; who builds or is carried sees all of it
 	end
+	local _, films = self.ctx.Stage.Camera:Blind()
+	if films ~= "Mount" then
+		return seen -- a film and a photo show what is there
+	end
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local tall = yard:_tall()
 	local head = me + Vector3.new(0, tall * 0.6, 0)
