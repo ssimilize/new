@@ -6,7 +6,7 @@ return {
 		["This cord is wound up until tomorrow."] = "Este cordón está recogido hasta mañana.",
 		["The way down is closed."] = "La bajada está cerrada.",
 		["The door is over there."] = "La puerta está allí.",
-		["You're too big for this door."] = "Eres demasiado grande para esta puerta.",
+		["You're too big for this door."] = "¡No cabes por esta puerta!",
 	},
 	pt = {
 		["You do not know its chord yet."] = "Você ainda não conhece o acorde dele.",
