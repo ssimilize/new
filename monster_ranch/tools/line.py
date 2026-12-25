@@ -30,6 +30,17 @@ RED = re.compile(r"fail|error|not ok|✗|expected|slot: ENDED|Traceback|:\d+:", 
 say_lock = threading.Lock()
 
 
+def patient(do, tries=60):
+    """Windows says no for a moment to whoever replaces or opens a file a scanner looks at (WinError 5 and 32): ask again, for three seconds."""
+    for n in range(tries):
+        try:
+            return do()
+        except PermissionError:
+            if n == tries - 1:
+                raise
+            time.sleep(0.05)
+
+
 class Line:
     """The list of one lane in a file; open it only for a moment, two programs may write into it."""
 
@@ -48,17 +59,29 @@ class Line:
                 except OSError:
                     time.sleep(0.05)
             try:
-                with open(self.path, encoding="utf-8") as f:
-                    jobs = json.load(f)
-            except (OSError, ValueError):
-                jobs = []
-            answer = what(jobs)
-            with open(self.path + ".new", "w", encoding="utf-8") as f:
-                json.dump(jobs, f, ensure_ascii=False, indent=0)
-            os.replace(self.path + ".new", self.path)
-            gate.seek(0)
-            msvcrt.locking(gate.fileno(), msvcrt.LK_UNLCK, 1)
+                jobs = patient(self._read)
+                answer = what(jobs)
+                text = json.dumps(jobs, ensure_ascii=False, indent=0)
+                with open(self.path + ".new", "w", encoding="utf-8") as f:
+                    f.write(text)
+                try:
+                    patient(lambda: os.replace(self.path + ".new", self.path), 6)
+                except PermissionError:  # somebody reads it without a pause: into it, then; .new stays beside it as the spare
+                    with open(self.path, "w", encoding="utf-8") as f:
+                        f.write(text)
+            finally:
+                gate.seek(0)
+                msvcrt.locking(gate.fileno(), msvcrt.LK_UNLCK, 1)
             return answer
+
+    def _read(self):
+        for path in (self.path, self.path + ".new"):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    return json.load(f)
+            except (FileNotFoundError, ValueError):
+                continue
+        return []
 
     def jobs(self):
         return self.change(lambda jobs: list(jobs))
