@@ -49,7 +49,7 @@ function Machine.Tick(shelf: any, place: any, now: any)
 	local news = a ~= now.a or b ~= now.b or c ~= now.c
 	now.a, now.b, now.c = a, b, c
 	for _, body in who do
-		local user = string.match(body.key, "^m_(%d+)_")
+		local user = string.match(body.key, "^m_(%-?%d+)_")
 		if user then
 			now.who["u" .. user] = true
 		end

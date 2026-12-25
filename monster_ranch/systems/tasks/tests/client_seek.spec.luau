@@ -16,6 +16,7 @@ return function(t)
 		})
 		c:Advance(1, FRAME)
 		local r, friend = Real.new(h, c, p, 4), Real.new(h, c, q, 4)
+		friend:Body(q.UserId)
 		local place = h:System("Tasks"):Place(ID)
 		r:Go(place.x + 12, place.z)
 		friend:Go(place.x - 12, place.z)
@@ -25,6 +26,17 @@ return function(t)
 			one:Go(spot.x, spot.z)
 			one.Big:SetSize(who, one.Mount:Lead(who), spot.size)
 			c:Advance(Plan.STILL + 1, FRAME)
+			local now, at = h.kernel.State:GlobalRoot("Tasks").open[ID].now, one.Mount:Where(who)
+			if not now.hid["u" .. who.UserId] then
+				local may = now.may["u" .. who.UserId]
+				local since = h.adapters.Clock.Unix() - now.at
+				error(
+					`she is nothing: may {may}, {since} of {now.count} s, wanted {spot.x} {spot.z} size {spot.size}, `
+						.. `is at {at.x} {at.z} size {one.Big:Size(one.Mount:Lead(who))}, busy {one.Mount:Busy(
+							who
+						)}`
+				)
+			end
 		end
 		return { h = h, c = c, p = p, q = q, r = r, friend = friend, hide = hide, view = r:View(ID) }
 	end

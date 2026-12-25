@@ -25,7 +25,11 @@ end
 function Duel.On(shelf: any, place: any): { any }
 	local list = {}
 	for _, player in shelf.Mount:Within(place.x, place.z, Sumo.wide(1) + 1) do
-		if shelf.Size(player) <= Plan.LARGEST and not shelf.Mount:Busy(player) then
+		if
+			shelf.Size(player) <= Plan.LARGEST
+			and not shelf.Mount:Busy(player)
+			and not shelf.Behind(player)
+		then
 			table.insert(list, player)
 		end
 	end

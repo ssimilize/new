@@ -14,10 +14,12 @@ local WetRun = {}
 local GENTLE = 0.6 -- so much of the dripping for who has asked for more time
 local AROUND = 90 -- studs round the bath, and round each chick, in which somebody still runs it
 
-local wets: { [string]: { [any]: { water: number, size: number, helped: boolean, off: number } } } = {}
+local wets: { [string]: { [any]: { water: number, size: number, off: number } } } = {}
+
+local helps: { [string]: { [any]: boolean } } = {} -- [task][player] = has given one a drink, also when she is dry again
 
 function WetRun.Open(_shelf: any, place: any, seed: number): any
-	wets[place.id] = {}
+	wets[place.id], helps[place.id] = {}, {}
 	local chicks = Plan.make(seed, place)
 	return { seed = seed, chicks = chicks, wet = table.create(#chicks, false), drops = {}, shook = {} }
 end
@@ -30,28 +32,29 @@ end
 
 local function finish(shelf: any, place: any, now: any)
 	local helped = {}
-	for player, one in wets[place.id] do
-		if one.helped and shelf.Mount:Where(player) then
+	for player in helps[place.id] do
+		if shelf.Mount:Where(player) then
 			table.insert(helped, player)
 		end
 	end
 	local paid = shelf.Solve(place.id, helped)
 	for player in paid do
-		if wets[place.id][player].water >= Plan.WELL then
+		local one = wets[place.id][player]
+		if one and one.water >= Plan.WELL then
 			shelf.Treat(player, place.land, now.seed, "wetrun")
 		end
 	end
 end
 
 -- -> true when everybody has had a drink
-local function shake(shelf: any, now: any, player: any, one: any, size: number): boolean
+local function shake(shelf: any, place: any, now: any, player: any, one: any, size: number): boolean
 	local at, time = shelf.Mount:Where(player), shelf.Now()
 	local n, wrong = Plan.hit(now.chicks, at.x, at.z, size)
 	one.water -= Plan.SHAKE
 	now.shook["u" .. player.UserId] = { at = time, x = at.x, z = at.z, size = size, n = n, no = wrong }
 	if n then
 		now.wet[n] = time + Plan.DRY
-		one.helped = true
+		helps[place.id][player] = true
 		for _, till in now.wet do
 			if not till then
 				return false
@@ -77,7 +80,7 @@ function WetRun.Tick(shelf: any, place: any, now: any, seconds: number)
 	local bx, bz, r = Plan.bath(place)
 	for _, player in shelf.Mount:Within(bx, bz, r) do
 		if shelf.Mount:Lead(player) and not shelf.Mount:Busy(player) then
-			local one = mine[player] or { water = 0, size = shelf.Size(player), helped = false, off = 0 }
+			local one = mine[player] or { water = 0, size = shelf.Size(player), off = 0 }
 			one.water, one.size = Plan.FULL + Plan.drip(shelf.Size(player), seconds), shelf.Size(player)
 			mine[player] = one
 		end
@@ -93,7 +96,7 @@ function WetRun.Tick(shelf: any, place: any, now: any, seconds: number)
 		one.water -= Plan.drip(size, seconds) * (if shelf.Gentle({ player }) then GENTLE else 1)
 		if size ~= one.size and one.water > 0 then
 			one.size, show = size, true
-			done = shake(shelf, now, player, one, size) or done
+			done = shake(shelf, place, now, player, one, size) or done
 		end
 		one.size = size
 		local near = shelf.Mount:Near(player, bx, bz, r + AROUND)
@@ -126,7 +129,7 @@ function WetRun.Idle(shelf: any, place: any, now: any)
 end
 
 function WetRun.Close(_shelf: any, place: any, _now: any)
-	wets[place.id] = nil
+	wets[place.id], helps[place.id] = nil, nil
 end
 
 -- To the bath while she is dry; then to the next thirsty one, with another size, and there into its own.

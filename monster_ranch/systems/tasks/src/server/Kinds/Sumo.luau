@@ -12,10 +12,12 @@ local Duel = require(script.Parent.Parent.Duel)
 
 local Sumo = {}
 
+local FORGETS = 12 -- seconds with nobody on it, and the match is over
+local swept: { [string]: number } = {} -- [task] = when the push began that has ended: from then on he passes nobody
 local met: { [string]: { [any]: number } } = {} -- [task][player] = when the push began that has passed her
 
 function Sumo.Open(_shelf: any, place: any, seed: number): any
-	met[place.id] = {}
+	met[place.id], swept[place.id] = {}, nil
 	return {
 		seed = seed,
 		n = 0,
@@ -111,7 +113,7 @@ local function passes(shelf: any, place: any, now: any, time: number)
 	local wind = Plan.clock(round(now))
 	local gone = math.min(now.far, (time - now.at - wind) * Plan.SPEED)
 	for _, player in on(shelf, place, now) do
-		if met[place.id][player] == now.at then
+		if met[place.id][player] == now.at or shelf.Behind(player) then
 			continue
 		end
 		local at = shelf.Mount:Where(player)
@@ -157,6 +159,9 @@ function Sumo.Tick(shelf: any, place: any, now: any)
 	elseif now.n == 0 then
 		if time > now.at + 2 and #on(shelf, place, now) > 0 then
 			push(shelf, place, now, now.x, now.z, Plan.GREET)
+		elseif time > now.at + FORGETS and next(now.who) then
+			now.won, now.lost, now.who = 0, 0, {}
+			shelf.Show(place.id)
 		end
 		return
 	end
@@ -167,12 +172,13 @@ function Sumo.Tick(shelf: any, place: any, now: any)
 		return
 	end
 	local x, z, phase, share = Plan.at(now, time)
-	if phase == "slide" or phase == "dizzy" then
+	if phase == "slide" or phase == "dizzy" and swept[place.id] ~= now.at then
 		local n = now.n
 		passes(shelf, place, now, time)
 		if now.n ~= n or now.n == 0 then
 			return
 		end
+		swept[place.id] = if phase == "dizzy" then now.at else nil
 	end
 	if phase == "dizzy" then
 		for _, player in on(shelf, place, now) do

@@ -73,7 +73,7 @@ return function(t)
 			local place = w.Tasks:Place(ID)
 			w:Go(p, place.x - 15, place.z)
 			w:Go(q, place.x + 15, place.z)
-			w.h:Advance(2.6)
+			w:Wait(2.6)
 			return w, p, q, place, w:State(ID).now
 		end
 		-- a runs at b in this size and b flies out of the pan, as her phone would do it
@@ -83,13 +83,13 @@ return function(t)
 			w:Go(b, place.x + 12, place.z)
 			for n = 0, 8 do
 				w:Go(a, place.x - 14 + n * 4, place.z)
-				w.h:Advance(0.2)
+				w:Wait(0.2)
 				if now.duel.hit then
 					break
 				end
 			end
 			w:Go(b, place.x + 60, place.z)
-			w.h:Advance(0.4)
+			w:Wait(0.4)
 		end
 
 		it(
@@ -100,7 +100,7 @@ return function(t)
 				for round = 1, Duel.WIN do
 					w:Go(p, place.x - 15, place.z)
 					w:Go(q, place.x + 15, place.z)
-					w.h:Advance(Duel.READY + 0.4)
+					w:Wait(Duel.READY + 0.4)
 					expect({ round, now.duel.n, next(now.duel.inn) ~= nil }).toEqual({ round, round, true })
 					push(w, p, q, place, now)
 					expect({ round, now.duel.hit.what, now.duel.hit.by, now.duel.points["u" .. p.UserId] }).toEqual({
@@ -110,7 +110,7 @@ return function(t)
 						round,
 					})
 					if round < Duel.WIN then
-						w.h:Advance(Duel.PAUSE)
+						w:Wait(Duel.PAUSE)
 					end
 				end
 				expect(w:State(ID).till ~= false).toBe(true)
@@ -123,9 +123,9 @@ return function(t)
 			for _ = 1, Duel.DRAWS do
 				w:Go(p, place.x - 15, place.z)
 				w:Go(q, place.x + 15, place.z)
-				w.h:Advance(Duel.READY + 0.4)
+				w:Wait(Duel.READY + 0.4)
 				w:Go(q, place.x + 80, place.z)
-				w.h:Advance(Duel.PAUSE + 0.4)
+				w:Wait(Duel.PAUSE + 0.4)
 			end
 			expect({ now.duel, w.paid.star, w:State(ID).till }).toEqual({ false, 0, false })
 		end)
@@ -133,11 +133,24 @@ return function(t)
 		it("when the other one rides off he pushes again himself", function()
 			local w, p, q, place, now = two()
 			w:Go(q, 5000, 5000)
-			w.h:Advance(Duel.READY + Duel.LATE + 1)
+			w:Wait(Duel.READY + Duel.LATE + 1)
 			expect(now.duel).toBe(false)
 			w:Go(p, place.x + 10, place.z)
-			w.h:Advance(4)
+			w:Wait(4)
 			expect(now.n > 0).toBe(true)
+		end)
+
+		it("a friend who sits behind her is nobody to push against", function()
+			local w = World.new()
+			local p, q = w:Join(3), w:Join(3)
+			local place = w.Tasks:Place(ID)
+			w.Mount.Behind = function(_, player)
+				return if player == q then p else nil
+			end
+			w:Go(p, place.x + 15, place.z)
+			w:Go(q, place.x + 15, place.z)
+			w:Wait(4)
+			expect({ w:State(ID).now.duel, w:State(ID).now.n > 0 }).toEqual({ false, true })
 		end)
 
 		it("somebody beside the pan does not disturb whoever plays with him", function()
@@ -146,7 +159,7 @@ return function(t)
 			local place = w.Tasks:Place(ID)
 			w:Go(p, place.x + 15, place.z)
 			w:Go(q, place.x + 60, place.z)
-			w.h:Advance(4)
+			w:Wait(4)
 			expect({ w:State(ID).now.duel, w:State(ID).now.n > 0 }).toEqual({ false, true })
 		end)
 
@@ -173,7 +186,7 @@ return function(t)
 						end
 					end
 				end
-				w.h:Advance(0.2)
+				w:Wait(0.2)
 				seconds += 0.2
 			end
 			expect({ w:State(ID).till ~= false, seconds < 150 }).toEqual({ true, true })

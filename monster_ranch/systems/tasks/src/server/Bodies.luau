@@ -1,16 +1,17 @@
 --[[
 	Bodies: who and what stands around a place, for whatever does not mind who helps.
 
-		Bodies.at(shelf, place, reach) -> { { key, x, z, size, wild? } }, { player }
-		    what the players ride, the friends they have set down, things somebody has made another size, wild ones; x z from the place
+		Bodies.at(shelf, place, reach, players?) -> { { key, x, z, size, wild? } }, { player }
+		    what the players ride, the friends they have set down, things somebody has made another size, wild ones; x z from the place;
+		    players = how far away they still count, else Config.PAYS
 ]]
 local Config = require(game:GetService("ReplicatedStorage").Systems.Tasks.Config)
 
 local Bodies = {}
 
-function Bodies.at(shelf: any, place: any, reach: number): ({ any }, { any })
+function Bodies.at(shelf: any, place: any, reach: number, players: number?): ({ any }, { any })
 	local Big, Mount, Friends = shelf.Big, shelf.Mount, shelf.Friends
-	local bodies, here = {}, Mount:Within(place.x, place.z, Config.PAYS)
+	local bodies, here = {}, Mount:Within(place.x, place.z, players or Config.PAYS)
 	local function add(key: string, x: number, z: number, wild: boolean?)
 		table.insert(
 			bodies,

@@ -44,7 +44,7 @@ return function(t)
 					if not fine then
 						table.insert(
 							bad,
-							row.id .. " (" .. row.kind .. "): " .. string.sub(tostring(why), -80)
+							`{row.id} ({row.kind}): {string.sub(tostring(why), -260)} [{w:Tell(p, row.id)}]`
 						)
 						pcall(function()
 							w.h:Call(p, "Tasks.Leave")

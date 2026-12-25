@@ -25,6 +25,9 @@ return function(t)
 		it("has none of them in the dog", function()
 			local Dog = t.Shared("Land", "Dog")
 			for _, row in Config.PLACES.toon do
+				if row.hill then
+					continue -- his own nose
+				end
 				local n = 0
 				for a = 0, 5.5, 0.5 do
 					n += if Dog.top(row.x + math.sin(a) * 13, row.z + math.cos(a) * 13) then 1 else 0

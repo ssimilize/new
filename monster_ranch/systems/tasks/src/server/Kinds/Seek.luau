@@ -237,8 +237,11 @@ function Seek.Hint(shelf: any, place: any, now: any, player: any): any
 		return { x = place.x, z = place.z }
 	end
 	local own = player and now.hid[id(player)]
-	if own and not own.found and own.mask then
-		return { x = own.x, z = own.z, size = own.size } -- she holds still
+	if own and not own.found then
+		if own.mask then
+			return { x = own.x, z = own.z, size = own.size } -- she holds still
+		end
+		return if own.turns >= 0 then nook(place, now, player) else nil -- somewhere else, as another thing; or only away
 	elseif player and now.may[id(player)] and shelf.Now() - now.at < now.count then
 		local spot = nook(place, now, player)
 		if spot then
@@ -252,7 +255,11 @@ function Seek.Hint(shelf: any, place: any, now: any, player: any): any
 	end
 	for _, row in now.hid do
 		if not row.found and row ~= own then
-			return { x = row.x, z = row.z, size = row.size }
+			local him = not row.mask and shelf.Player(row.user)
+			local at = him and shelf.Mount:Where(him)
+			return if at
+				then { x = at.x, z = at.z, size = shelf.Size(him) }
+				else { x = row.x, z = row.z, size = row.size }
 		end
 	end
 	return { x = place.x, z = place.z }

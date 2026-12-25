@@ -59,7 +59,7 @@ local function tickle(shelf: any, place: any, seconds: number): { any }
 end
 
 local function blow(shelf: any, place: any, now: any)
-	local bodies = Bodies.at(shelf, place, Plan.FAR + 20)
+	local bodies = Bodies.at(shelf, place, Plan.FAR + 20, AROUND + 10)
 	for _, body in bodies do
 		body.x, body.z = frame(place, body.x + place.x, body.z + place.z)
 	end

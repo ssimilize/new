@@ -132,6 +132,11 @@ function shelf.Size(player: any): number
 	return if key then shelf.Big:Size(key) else 0
 end
 
+-- A friend who sits behind her: he is where she is, and nobody of his own in a game of bodies.
+function shelf.Behind(player: any): boolean
+	return shelf.Mount.Behind ~= nil and shelf.Mount:Behind(player) ~= nil
+end
+
 -- She has asked for more time (settings), and nobody else plays here with her.
 function shelf.Gentle(here: { any }): boolean
 	local Settings = if #here == 1 then shelf.Settings else nil

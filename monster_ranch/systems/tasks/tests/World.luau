@@ -122,6 +122,29 @@ return function(t)
 		assert(fine, why)
 	end
 
+	-- h:Advance jumps a second at a time; whoever has to stand still for less than that is only seen in the steps of the game.
+	function World:Wait(seconds: number)
+		for _ = 1, math.ceil(seconds / 0.2 - 0.001) do
+			self.h:Advance(0.2)
+		end
+	end
+
+	-- What one would want to know when it did not go as it should.
+	function World:Tell(player: any, task: string): string
+		local state, at, big = self:State(task), self.where[player], self.h:Session(player, "Big")
+		local list = {}
+		for key, value in state.now do
+			table.insert(list, `{key}={if type(value) == "table" then "{}" else value}`)
+		end
+		table.sort(list)
+		for _, loan in big and big.loans or {} do
+			table.insert(list, `light {loan.key} {loan.n}`)
+		end
+		local size = self.Big:Size("m_" .. player.UserId .. "_1")
+		return `she {at.x // 1} {at.z // 1} size {size} free {self.Big:Free(player)}, it {state.x // 1} {state.z // 1}, `
+			.. table.concat(list, " ")
+	end
+
 	function World:State(task: string): any
 		return self.h.kernel.State:GlobalRoot("Tasks").open[task]
 	end
@@ -147,7 +170,7 @@ return function(t)
 			end
 			self.h:Advance(0.2)
 		end
-		error(task .. " is not solved in time")
+		error(`{task} is not solved in time: {self:Tell(player, task)}`)
 	end
 
 	return World

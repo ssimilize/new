@@ -122,5 +122,31 @@ return function(t)
 			expect({ most, now.lost, now.won, w.paid.star }).toEqual({ 1, 0, 0, 0 })
 			expect(w:State(ID).till).toBe(false)
 		end)
+
+		it("runs over nobody any more once he stands at the rim with his head turning", function()
+			local w, p, place, now = ready(1)
+			-- she waits behind him, where he does not go
+			w:Size(p, 0)
+			w:Go(p, place.x + now.x - now.dx * 12, place.z + now.z - now.dz * 12)
+			local seconds = 0
+			while select(3, Plan.at(now, w.h.adapters.Clock.Unix())) ~= "dizzy" and seconds < 8 do
+				w.h:Advance(0.2)
+				seconds += 0.2
+			end
+			w.h:Advance(0.2)
+			local lost, n = now.lost, now.n
+			-- and walks onto his track as the size he would have knocked away
+			w:Go(p, place.x + now.x + now.dx * 2, place.z + now.z + now.dz * 2)
+			w.h:Advance(0.4)
+			expect({ now.lost, now.n }).toEqual({ lost, n })
+		end)
+
+		it("forgets a match when they have all gone", function()
+			local w, p, place, now = ready(1)
+			now.won = 1
+			w:Go(p, place.x + 80, place.z)
+			w.h:Advance(25)
+			expect({ now.won, now.lost, next(now.who) }).toEqual({ 0, 0, nil })
+		end)
 	end)
 end
