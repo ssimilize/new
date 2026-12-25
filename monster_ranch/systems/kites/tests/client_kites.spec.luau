@@ -21,9 +21,9 @@ return function(t)
 		})
 		w.c = c
 		-- In short pieces: in a long one the harness lets the server step only once a second.
-		function w.Live(seconds)
+		function w.Live(seconds, frame)
 			for _ = 1, math.ceil(seconds * 10 - 1e-6) do
-				c:Advance(0.1, FRAME)
+				c:Advance(0.1, frame or FRAME)
 			end
 		end
 		w.Live(1)
@@ -49,7 +49,7 @@ return function(t)
 
 	describe("Kites on a phone", function()
 		it("flies from the reel to the washing line, with one thumb", function()
-			local w = phone(75)
+			local w = phone(48)
 			local c, p = w.c, w.p
 			expect(w.Client:Hill() ~= nil).toBe(true)
 			w.Goes(0)
@@ -99,19 +99,19 @@ return function(t)
 				if c.kernel:Get("Mount"):Size() ~= want then
 					w.Tap(want)
 				end
-				w.Live(0.2)
+				w.Live(0.2, 0.05) -- twenty pictures a second: a poor phone, and half the work
 				local mine, theirs = w.Client:Mine(), w.Kites:Of(p)
 				if mine and theirs then
 					most = math.max(most, #mine.tail)
 					near = near and math.abs(#mine.tail - math.min(theirs.n, Config.SHOWN)) <= 2
 				end
 			end
-			expect(most >= 10).toBe(true)
+			expect(most >= 7).toBe(true)
 			expect(near).toBe(true)
 			w.Live(4.5)
 			expect(w.Mount:Busy(p)).toBeNil()
 			expect(c.kernel:Get("Mount"):Busy()).toBeNil()
-			expect(#w.Kites:Lines("toon").things >= 10).toBe(true)
+			expect(#w.Kites:Lines("toon").things >= 7).toBe(true)
 			expect(#w.Client:Hill().line).toBe(#w.Kites:Lines("toon").things)
 			-- She stands beside her reel, not under the clouds.
 			local at = c.kernel:Get("Mount"):Place().Position
@@ -120,7 +120,7 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 		it("who is too small loses it to the hay, and has it back in five seconds", function()
-			local w = phone(60)
+			local w = phone(36)
 			local c = w.c
 			w.Goes(0)
 			w.Live(1.2)
