@@ -56,6 +56,8 @@ def main():
         run(["lune", "run", "scripts/kits", "--", "packages/Craft/Index.luau"], TREE)
     if "--shelves" in sys.argv:
         print(run(["lune", "run", "scripts/shelves", "--", "core/server/ShelfIndex.luau"], TREE))
+    if os.path.isfile(os.path.join(TREE, "scripts", "strip.luau")):  # what only people read stays at home; the compiler proves that nothing else is gone
+        print(run(["lune", "run", "scripts/strip", "--", "boot", "content", "core", "packages", "systems"], TREE))
     run(["rojo", "build", "-o", out], TREE)
     if os.path.isfile(os.path.join(TREE, "scripts", "pack.luau")):  # 80 MB become 57, every block compared with what it was
         print(run(["lune", "run", "scripts/pack", "--", out], TREE))

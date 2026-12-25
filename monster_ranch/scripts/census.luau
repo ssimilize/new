@@ -8,7 +8,8 @@
 	  mesh_parts      MeshPart        unions  UnionOperation
 	  unique_meshes   distinct MeshPart/SpecialMesh/FileMesh mesh ids
 	  texture_refs    non-empty image content ids; unique_textures  distinct ones
-	  scripts         every LuaSourceContainer; script_bytes  their Source lengths
+	  scripts         every LuaSourceContainer; script_bytes  their Source lengths as they are published, without comments and indentation
+	                  (scripts/strip); script_bytes_written  as they were typed
 	  script_bytes_client  the part of script_bytes the client receives: sources under ReplicatedStorage,
 	                  ReplicatedFirst, StarterPlayer, StarterGui, StarterPack (script_bytes counts a shared
 	                  module once per mirror it is in, so script_bytes minus this is mostly the server mirror)
@@ -30,6 +31,7 @@ local roblox = require("@lune/roblox")
 local stdio = require("@lune/stdio")
 
 local Json = require("./lib/json")
+local strip = require("./lib/strip")
 
 local args = table.clone(process.args)
 if args[1] == "--" then
@@ -129,6 +131,7 @@ local c = {
 	texture_refs = 0,
 	scripts = 0,
 	script_bytes = 0,
+	script_bytes_written = 0,
 	script_bytes_client = 0,
 	script_bytes_joining = 0,
 	gui_objects = 0,
@@ -227,6 +230,8 @@ for _, inst: any in place:GetDescendants() do
 			return inst.Source
 		end)
 		if ok and type(source) == "string" then
+			c.script_bytes_written += #source
+			source = strip.text(source)
 			c.script_bytes += #source
 			if clientSees(inst) then
 				c.script_bytes_client += #source
