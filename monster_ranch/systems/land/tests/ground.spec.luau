@@ -160,6 +160,100 @@ return function(t)
 			end
 		)
 
+		it("covers every place around her once: fine near her, coarser up to the horizon", function()
+			local Drawn = t.Shared("Land", "Drawn")
+			local function at(x: number, z: number, near: number, middle: number, far: number)
+				local list = {}
+				Drawn.around(x, z, near, middle, far, function(grain, cx, cz, d, open)
+					expect(math.abs(d - Drawn.off(x, z, grain, cx, cz)) < 1e-6).toBe(true)
+					if not open then
+						table.insert(list, { grain, cx, cz })
+					end
+				end)
+				local function many(px: number, pz: number): (number, number)
+					local n, coarsest = 0, 0
+					for _, one in list do
+						local size = Drawn.SIZE * one[1]
+						if (px - 2) // size == one[2] and (pz - 2) // size == one[3] then
+							n += 1
+							coarsest = math.max(coarsest, one[1])
+						end
+					end
+					return n, coarsest
+				end
+				return many, list
+			end
+			local x, z = -317, 205
+			local many = at(x, z, 150, 380, 900)
+			for turn = 0, 350, 10 do
+				for _, far in { 1, 80, 149, 300, 379, 700, 899 } do
+					local px, pz = x + math.cos(math.rad(turn)) * far, z + math.sin(math.rad(turn)) * far
+					local n, grain = many(px, pz)
+					expect(n).toBe(1)
+					expect(grain <= (if far < 150 then 1 elseif far < 380 then 2 else 4)).toBe(true)
+				end
+			end
+			local only, list = at(x, z, 130, 0, 0) -- a weak phone
+			expect((only(x + 129, z))).toBe(1)
+			expect((only(x + 300, z))).toBe(0)
+			for _, one in list do
+				expect(one[1]).toBe(1)
+			end
+		end)
+
+		it(
+			"draws the distance with the same rule: over the ground, light, and no road is lost in the wide grid",
+			function()
+				local Drawn, Ground = t.Shared("Land", "Drawn"), t.Shared("Land", "Ground")
+				local road, seen =
+					t.Shared("Land", "Palette").Slots[t.Shared("Land", "Palette").Of.toon.road][3], 0
+				for _, grain in { 2, 4 } do
+					local size = Drawn.SIZE * grain
+					for cx = -1, 0 do
+						local tile = Drawn.tile(cx, 0, nil, grain)
+						expect(#tile.faces < 7000).toBe(true)
+						expect(#tile.places == #tile.normals and #tile.places == #tile.paints).toBe(true)
+						for i, p in tile.places do
+							expect(math.max(math.abs(p.X), math.abs(p.Z)) <= size / 2 + 2 * grain).toBe(true)
+							if i % 7 == 0 then
+								local over = p.Y
+									- Ground.Floor(p.X + (cx + 0.5) * size + 2, p.Z + size / 2 + 2)
+								expect(over > -14 and over < 14).toBe(true) -- between two corners a bank is cut short
+							end
+						end
+						-- Wherever the ground is a road, sand is drawn near by.
+						local sand = {}
+						for i, p in tile.places do
+							local c = tile.paints[i]
+							if
+								math.abs(c.R - road.R) + math.abs(c.G - road.G) + math.abs(c.B - road.B)
+								< 0.25
+							then
+								table.insert(sand, p)
+							end
+						end
+						for x = 20, size - 20, 13 do
+							for z = 20, size - 20, 17 do
+								local _, _, edge = Ground.Fine(cx * size + 2 + x, 2 + z)
+								if edge < -3 then
+									local best = 1e9
+									for _, p in sand do
+										best = math.min(
+											best,
+											math.abs(p.X + size / 2 - x) + math.abs(p.Z + size / 2 - z)
+										)
+									end
+									expect(best < 14 * grain).toBe(true)
+									seen += 1
+								end
+							end
+						end
+					end
+				end
+				expect(seen > 40).toBe(true)
+			end
+		)
+
 		it(
 			"sews the quilt with whole stitches, evenly, and none is torn where two tiles meet",
 			nine(function()

@@ -45,6 +45,98 @@ return function(t)
 		end)
 	end)
 
+	describe("The drawn ground around her", function()
+		it(
+			"never lays two squares over each other, and leaves none empty while a finer one is made",
+			function()
+				local h = t.TestKernel.new({ systems = { "big", "land" } })
+				local c = t.ClientHarness.new(h, h:Join(), { clients = { "big", "land" }, ground = false })
+				local Drawn =
+					c:require(c.world.game:GetService("Players").LocalPlayer.PlayerScripts.Systems.Land.Drawn)
+				local Plan, V3 = t.Shared("Land", "Drawn"), t.Roblox.Vector3
+				local drawn
+				c.world:Run(function()
+					drawn = Drawn.new({
+						Prefs = {
+							Quality = function()
+								return 2
+							end,
+						},
+					})
+					function drawn:_there()
+						return true
+					end
+					-- instead of the engine: a tile is there as soon as the spec says so
+					function drawn:_lay(grain, cx, cz)
+						self._busy = { grain, cx, cz }
+					end
+				end)
+				local Folder = c.world.game:GetService("Workspace"):FindFirstChild("DrawnLand")
+				local function made()
+					local one = drawn._busy
+					drawn._busy = false
+					if one then
+						local size, part = Plan.SIZE * one[1], nil
+						c.world:Run(function()
+							part = c.world.env.Instance.new("Folder")
+						end)
+						drawn:_keep(one[1], one[2], one[3], part, nil)
+						return size
+					end
+					return nil
+				end
+				local function covered(x: number, z: number): number
+					local n = 0
+					for _, tile in drawn._tiles do
+						local size = Plan.SIZE * tile.grain
+						if
+							tile.part.Parent == Folder
+							and x >= tile.x
+							and x < tile.x + size
+							and z >= tile.z
+							and z < tile.z + size
+						then
+							n += 1
+						end
+					end
+					return n
+				end
+				local function step(x: number, z: number)
+					c.world:Run(function()
+						drawn:Step(V3.new(x, 20, z))
+					end)
+				end
+				for _ = 1, 90 do
+					step(0, 300)
+					made()
+				end
+				step(0, 300)
+				local lies, wanted, coarse = drawn:Count()
+				expect(wanted + coarse).toBe(0)
+				expect(lies > 20).toBe(true)
+				for x = -800, 800, 160 do
+					expect(covered(x, 300)).toBe(1)
+				end
+				-- She walks on, and only every third look brings a new tile.
+				for n = 1, 60 do
+					local x = n * 11
+					step(x, 300)
+					if n % 3 == 0 then
+						made()
+					end
+					step(x, 300)
+					for _, ahead in { 60, 260, 520 } do
+						expect(covered(x + ahead, 300) <= 1).toBe(true)
+					end
+					expect(covered(x + 260, 300)).toBe(1) -- where a coarse one lay, there is always one
+				end
+				c.world:Run(function()
+					drawn:Destroy()
+				end)
+			end
+		)
+	end)
+
 	describe("Sewing at the hem", function()
 		it("draws a finger over the cloth, and the threads lie there", function()
 			local V2 = t.Roblox.Vector2

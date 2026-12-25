@@ -1,16 +1,19 @@
 --!native
 --!optimize 2
 --[[
-	Drawn: lays the drawn ground (shared/Drawn) around whoever looks, one tile of 128 studs after the other, the nearest first.
+	Drawn: lays the drawn ground (shared/Drawn) around whoever looks, one tile after the other: squares of 128 studs near the eye, and beyond
+	them coarse ones of 256 and 512, up to the horizon. At every place lies one of them and never two: a coarse one stays until all four
+	that shall take its place are there, and where a coarse one is not made yet, what is left of the finer ones stands in for it.
 
-	A tile lies only where the real ground has arrived: over an empty place it is a plate in the air, and one sees the sea under it.
+	A fine tile lies only where the real ground has arrived: over an empty place it is a plate in the air, and one sees the sea under it.
 	While she runs they come slowly (Config.PACE), on a weak phone only the one under her feet, and they stay for a while: the engine makes
 	each one in one piece.
 
 	By night the threads of the cloth shine, as if somebody had a lamp under the blanket: they are a part of their own in each tile, and
 	only its material and colour change, so nothing is made at dusk.
 
-		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Count() -> tiles, still wanted      drawn:Destroy()
+		Drawn.new(ctx) -> drawn      drawn:Step(eye)  now and then      drawn:Destroy()
+		drawn:Count() -> tiles that lie, fine ones still wanted, coarse ones still wanted
 		drawn:Night(dark)            a few times a second; dark = 0..1 as the lamps know it: the seams light up one square after the other
 ]]
 
@@ -29,7 +32,7 @@ local CLOSE = 30 -- studs from her: this one comes first and fast, whatever else
 local LATER = 0.6 -- seconds until a bare place is asked again
 local SHINE, WHITE = Color3.fromRGB(255, 176, 72), Color3.new(1, 1, 1) -- the threads by night, over their own paint, and by day
 local FAINT = 0.3 -- share of the light with which they begin
-local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
+local max, min = math.max, math.min
 
 local Drawn = {}
 Drawn.__index = Drawn
@@ -49,19 +52,20 @@ function Drawn.new(ctx: any)
 	return setmetatable({
 		_ctx = ctx,
 		_folder = folder,
-		_tiles = {}, -- [key] = { x, z, part or false, asked: when, bare: no ground under it just now }
+		-- [key] = { grain, cx, cz, x, z, part or false, sewn, lies: seen just now, used: when last, asked: when, bare: no ground under it }
+		_tiles = {},
 		_bare = {}, -- [key] = until when nobody asks
 		_ground = ground, -- nil in pictures without an engine: there the ground is a mesh and always there
 		_ray = ray,
 		_wanted = 0,
+		_coarse = 0,
 		_busy = false,
 		_since = os.clock(),
 	}, Drawn)
 end
 
-function Drawn:_far(eye: Vector3, x: number, z: number): number
-	local dx, dz = max(x - eye.X, eye.X - x - SIZE, 0), max(z - eye.Z, eye.Z - z - SIZE, 0)
-	return sqrt(dx * dx + dz * dz)
+local function key(grain: number, cx: number, cz: number): number
+	return grain * 2 ^ 26 + (cx + 2048) * 4096 + cz + 2048
 end
 
 -- Is the real ground there, in every corner of the tile that begins at x, z?
@@ -82,7 +86,26 @@ function Drawn:_there(x: number, z: number): boolean
 	return true
 end
 
-function Drawn:_lay(cx: number, cz: number, close: boolean)
+function Drawn:_keep(grain: number, cx: number, cz: number, part: any, sewn: any)
+	local size = SIZE * grain
+	self._tiles[key(grain, cx, cz)] = {
+		grain = grain,
+		cx = cx,
+		cz = cz,
+		sewn = sewn,
+		when = 0.3 + Rng.seed("seam", cx, cz) % 100 / 100 * 0.35, -- so dark it is when its threads begin to shine
+		lit = 0,
+		x = cx * size + 2,
+		z = cz * size + 2,
+		part = part or false,
+		lies = false,
+		used = os.clock(),
+		asked = os.clock(),
+		bare = false,
+	}
+end
+
+function Drawn:_lay(grain: number, cx: number, cz: number, close: boolean)
 	self._busy = true
 	task.spawn(function()
 		local slice = if close then 0.003 else 0.001
@@ -94,7 +117,7 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 					more = Cover.Work(slice, 0.006)
 				end
 			end
-			local tile = Plan.tile(cx, cz, rest)
+			local tile = Plan.tile(cx, cz, rest, grain)
 			if not tile then
 				return nil, nil
 			end
@@ -116,6 +139,7 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 			self._rest = os.clock() + (if close then 0.3 else 2) -- no room for a live mesh just now: again a little later
 			return
 		end
+		local size = SIZE * grain
 		if part then
 			if self._over then
 				part:Destroy()
@@ -125,70 +149,138 @@ function Drawn:_lay(cx: number, cz: number, close: boolean)
 				return
 			end
 			part.Name = "Drawn"
-			part.CFrame += Vector3.new(cx * SIZE + 2 + SIZE / 2, 0, cz * SIZE + 2 + SIZE / 2)
+			part.CFrame += Vector3.new(cx * size + 2 + size / 2, 0, cz * size + 2 + size / 2)
 			if sewn then
 				sewn.Name = "Threads"
-				sewn.CFrame += Vector3.new(cx * SIZE + 2 + SIZE / 2, 0, cz * SIZE + 2 + SIZE / 2)
+				sewn.CFrame += Vector3.new(cx * size + 2 + size / 2, 0, cz * size + 2 + size / 2)
 				sewn.Parent = part -- it comes and goes with it
 			end
-			part.Parent = self._folder
 		end
-		self._tiles[cx * 4096 + cz] = {
-			sewn = sewn,
-			when = 0.3 + Rng.seed("seam", cx, cz) % 100 / 100 * 0.35, -- so dark it is when its threads begin to shine
-			lit = 0,
-			x = cx * SIZE + 2,
-			z = cz * SIZE + 2,
-			part = part or false,
-			asked = os.clock(),
-			bare = false,
-		}
+		self:_keep(grain, cx, cz, part, sewn)
 	end)
+end
+
+-- Which of the tiles that are there shall lie now: [key] = true. want, open (studs to it): from Plan.around.
+function Drawn:_choose(want: any, open: any, tops: { any }): any
+	local tiles, lies = self._tiles, {}
+	local function quarters(square: any, fn: (any) -> ())
+		local grain = square[1] // 2
+		for i = 0, 1 do
+			for j = 0, 1 do
+				fn({ grain, square[2] * 2 + i, square[3] * 2 + j })
+			end
+		end
+	end
+	-- Is there everything that shall lie in this square?
+	local function ready(square: any): boolean
+		local k = key(square[1], square[2], square[3])
+		if not open[k] then
+			return tiles[k] ~= nil
+		end
+		local all = true
+		quarters(square, function(one)
+			all = all and ready(one)
+		end)
+		return all
+	end
+	-- What is left of the finer ones in it.
+	local function left(square: any)
+		if square[1] > 1 then
+			quarters(square, function(one)
+				local k = key(one[1], one[2], one[3])
+				if tiles[k] then
+					lies[k] = true
+				else
+					left(one)
+				end
+			end)
+		end
+	end
+	local function lay(square: any)
+		local k = key(square[1], square[2], square[3])
+		-- Under her own feet no coarse one stands in: it hovers over the grass.
+		if open[k] and (open[k] < CLOSE or not tiles[k] or ready(square)) then
+			quarters(square, lay)
+		elseif tiles[k] then
+			lies[k] = true
+		elseif want[k] then
+			left(square)
+		end
+	end
+	for _, square in tops do
+		lay(square)
+	end
+	return lies
 end
 
 function Drawn:Step(eye: Vector3)
 	local quality = self._ctx.Prefs.Quality()
-	local reach = Config.DRAWN[quality] or Config.DRAWN[2]
-	reach += min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), Config.RISE[quality] or 80) -- from high up one sees farther
+	local high = min(max(eye.Y - Ground.Height(eye.X, eye.Z), 0), Config.RISE[quality] or 80) -- from high up one sees farther
+	local near = (Config.DRAWN[quality] or Config.DRAWN[2]) + high
+	local coarse = Config.COARSE[quality] or Config.COARSE[2]
+	local middle, far = coarse[1] + high, coarse[2]
 	local now = os.clock()
 	local flat = Vector3.new(eye.X, 0, eye.Z)
 	if self._eye and (flat - self._eye).Magnitude > Config.HASTE * (now - self._seen) then
 		self._runs = now + 0.7
 	end
 	self._eye, self._seen = flat, now
+
+	local want, open, tops, list = {}, {}, {}, {}
+	self._wanted, self._coarse = 0, 0
+	Plan.around(eye.X, eye.Z, near, middle, far, function(grain, cx, cz, d, opens)
+		local k = key(grain, cx, cz)
+		if grain == 4 or far <= near then
+			table.insert(tops, { grain, cx, cz })
+		end
+		if opens then
+			open[k] = d
+			return
+		end
+		want[k] = true
+		if not self._tiles[k] and now >= (self._bare[k] or 0) then
+			-- A coarse one is made as fast as a fine one and covers four or sixteen times as much: far away they come first.
+			table.insert(list, { if d < CLOSE and grain == 1 then d - 1e4 else d / grain, grain, cx, cz, d })
+			if grain == 1 then
+				self._wanted += 1
+			else
+				self._coarse += 1
+			end
+		end
+	end)
+
+	local lies = self:_choose(want, open, tops)
 	local oldest = nil
-	for key, tile in self._tiles do
-		if self:_far(eye, tile.x, tile.z) > reach * Config.KEEP then
+	for k, tile in self._tiles do
+		if lies[k] or want[k] then
+			tile.used = now
+		end
+		if
+			now - tile.used > Config.STAYS
+			or not lies[k]
+				and Plan.off(eye.X, eye.Z, tile.grain, tile.cx, tile.cz) > near * Config.KEEP * tile.grain
+		then
 			if tile.part then
 				tile.part:Destroy()
 			end
-			self._tiles[key] = nil
-		elseif not oldest or tile.asked < oldest.asked then
+			self._tiles[k] = nil
+			continue
+		end
+		if tile.grain == 1 and (not oldest or tile.asked < oldest.asked) then
 			oldest = tile
+		end
+		local shows = lies[k] == true and not tile.bare
+		if tile.part and tile.lies ~= shows then
+			tile.lies = shows
+			tile.part.Parent = if shows then self._folder else nil
 		end
 	end
 	-- The ground goes again when memory is short: then what lies on it goes too, and comes back with it.
 	if oldest and self._ground then
 		oldest.asked = now
-		local bare = not self:_there(oldest.x, oldest.z)
-		if oldest.part and bare ~= oldest.bare then
-			oldest.bare = bare
-			oldest.part.Parent = if bare then nil else self._folder
-		end
+		oldest.bare = not self:_there(oldest.x, oldest.z)
 	end
-	local list = {}
-	for cx = floor((eye.X - reach) / SIZE), floor((eye.X + reach) / SIZE) do
-		for cz = floor((eye.Z - reach) / SIZE), floor((eye.Z + reach) / SIZE) do
-			local key = cx * 4096 + cz
-			if not self._tiles[key] and now >= (self._bare[key] or 0) then
-				local d = self:_far(eye, cx * SIZE + 2, cz * SIZE + 2)
-				if d < reach then
-					table.insert(list, { d, cx, cz })
-				end
-			end
-		end
-	end
-	self._wanted = #list
+
 	if #list == 0 or self._busy or now < (self._rest or 0) then
 		return
 	end
@@ -196,20 +288,21 @@ function Drawn:Step(eye: Vector3)
 		return a[1] < b[1]
 	end)
 	if now < (self._runs or 0) and now - self._since > 6 then
-		local pace = Config.PACE[quality] or list[1][1] < CLOSE and Config.UNDER
+		local pace = Config.PACE[quality] or list[1][5] < CLOSE and Config.UNDER
 		if not pace or now - (self._laid or 0) < pace then
 			return
 		end
 	end
 	for n = 1, min(ASKS, #list) do
-		local cx, cz = list[n][2], list[n][3]
-		if self:_there(cx * SIZE + 2, cz * SIZE + 2) then
-			self._bare[cx * 4096 + cz] = nil
+		local grain, cx, cz = list[n][2], list[n][3], list[n][4]
+		local k = key(grain, cx, cz)
+		if grain > 1 or self:_there(cx * SIZE + 2, cz * SIZE + 2) then
+			self._bare[k] = nil
 			self._laid = now
-			self:_lay(cx, cz, list[n][1] < CLOSE)
+			self:_lay(grain, cx, cz, list[n][5] < CLOSE and grain == 1)
 			return
 		end
-		self._bare[cx * 4096 + cz] = now + LATER
+		self._bare[k] = now + LATER
 		self._wanted -= 1
 	end
 end
@@ -229,17 +322,22 @@ function Drawn:Night(dark: number)
 	end
 end
 
-function Drawn:Count(): (number, number)
+function Drawn:Count(): (number, number, number)
 	local many = 0
-	for _ in self._tiles do
-		many += 1
+	for _, tile in self._tiles do
+		many += if tile.part and tile.lies then 1 else 0
 	end
-	return many, self._wanted
+	return many, self._wanted, self._coarse
 end
 
 function Drawn:Destroy()
 	self._over = true
 	self._folder:Destroy()
+	for _, tile in self._tiles do
+		if tile.part then
+			tile.part:Destroy()
+		end
+	end
 	table.clear(self._tiles)
 end
 

@@ -636,7 +636,8 @@ function Ground.Draw(
 	h: number,
 	slope: number,
 	edge: number,
-	put: (number, number, number) -> ()
+	put: (number, number, number) -> (),
+	all: boolean? -- the plain meadow everywhere, not only beside the roads (the coarse tiles of the distance)
 )
 	local id, lx, lz, near = where(x, z)
 	local look = Palette.Of[id]
@@ -648,7 +649,9 @@ function Ground.Draw(
 	local steep = max(slope, 0.2)
 	put(500, 0.8 - edge, look.road)
 	local plain = season(look, lx, lz)
-	if edge < 11 then
+	if all then
+		put(10, h - 0.4, if plain == "top" then look.top else look[plain])
+	elseif edge < 11 then
 		put(10, min(VERGE - edge, seam), if plain == "top" then look.top else look[plain])
 	end
 	if near < Seam.REACH then

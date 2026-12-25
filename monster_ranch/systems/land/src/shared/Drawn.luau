@@ -6,8 +6,17 @@
 	their true line (marching squares over Ground.Draw) and with a line around them: ink in Toon, stitches in Plush, gold in Foil. Between two sides of a cell an edge goes
 	over a third point, so it is a curve and no polygon.
 
-		Drawn.SIZE                                studs of a tile
-		Drawn.tile(cx, cz, rest?) -> tile | nil   nil where nothing lies. Pure; the client makes the part (client/Drawn)
+	From a hill one sees two lands at once, and far away the terrain has no edges at all, only smears. So there are coarse tiles for the
+	distance as well: the same rule asked every 8 or 16 studs, wider lines, no small things, and the plain meadow all over, for a colour
+	of the terrain runs out by as much as its voxels are wide there. They lie some studs higher: far away the terrain is less true too.
+
+		Drawn.SIZE                                       studs of a tile
+		Drawn.tile(cx, cz, rest?, grain?) -> tile | nil  nil where nothing lies. Pure; the client makes the part (client/Drawn)
+		      grain = 1, 2 or 4: so many times as large and as coarse, and cx, cz count tiles of that size
+		Drawn.around(x, z, near, middle, far, fn)        which tiles lie around a place: fn(grain, cx, cz, studs, open) for each square, the
+		      large ones first; open: too close for it, its four quarters follow. Up to `near` they are fine, up to `middle` grain 2 at
+		      most. far = 0: only the fine ones, up to near
+		Drawn.off(x, z, grain, cx, cz) -> studs          to that square
 		      tile = { places, normals, paints, faces = { { a, b, c } }, low = Vector3, high = Vector3 }    x and z from the
 		      middle of the tile, y from the water
 		      tile.sewn = nil | the same for its threads alone: by night they are a light of their own (client/Drawn)
@@ -19,8 +28,8 @@ local Palette = require(ReplicatedStorage.Systems.Land.Palette)
 
 local noise, abs, max, min, clamp, sqrt = math.noise, math.abs, math.max, math.min, math.clamp, math.sqrt
 
-local STUD, CELLS = 4, 32
-local SIZE, W = STUD * CELLS, CELLS + 1
+local VOXEL, CELLS = 4, 32
+local TILE, W = VOXEL * CELLS, CELLS + 1
 -- layers 0 to 7: the verge of a road, greens, blooms, prints, banks, roads, patches, their pattern; the field of blossoms (290) and the swirl
 -- in it lie over the blooms, each a little higher
 local LIFT = { 0.08, 0.11, 0.14, 0.2, 0.23, 0.26, 0.29, 0.33 }
@@ -30,6 +39,9 @@ local LAWN, STRIPE = 198, 12 -- the keys of the line around a lawn, and of the s
 local PRINT = 280 -- the key of what is printed on the quilt (Ground.Draw)
 local BEND = 0.22 -- studs: an edge that bends less than this between two sides of a cell stays straight there
 local STITCH, GAP = 2.7, 1.7 -- studs: of a running stitch, and up to the next one
+-- By grain: studs a tile lies over the ground, how far apart its skins are, how wide its lines, and studs around a corner in which a road
+-- or a brook is still found (between two corners 16 studs apart one of 12 would be lost and come back as a row of beads).
+local RISE, APART, WIDE, FIND = { 0, 0.6, 1.4, 2.2 }, { 1, 2.5, 5, 7 }, { 1, 1.7, 2.5, 3.2 }, { 0, 0, 0, 3 }
 local STEEP = 0.78 -- how far up a cloth has to look to be sewn in any direction: on a wall only along it, or the threads hang like rags
 -- The corners of a cell in turn: 0,0  0,1  1,1  1,0; and the two triangles of it, folded along the one diagonal or the other.
 local ACROSS, ALONG = { { 1, 2, 3 }, { 1, 3, 4 } }, { { 1, 2, 4 }, { 2, 3, 4 } }
@@ -110,10 +122,63 @@ for _, lines in LINES do -- cloth is cloth in every land: a dark fold around it,
 	lines[7] = line(0xFFF6E6, 0.7, true)
 end
 
-local Drawn = { SIZE = SIZE }
+-- What nobody can make out from there, or what the wide grid only cuts into splinters: threads sewn into the cloth, prints, and further
+-- off the stripes of a lawn, patterns and banks too.
+local function small(key: number, grain: number): boolean
+	local layer = key // 100
+	return key >= 292 and key < 300
+		or key == PRINT
+		or layer == 3
+		or grain > 2 and (key == STRIPE or key == 291 or layer == 7 or layer == 4)
+end
 
-function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
+local Drawn = { SIZE = TILE }
+
+-- Studs from a place to a square, 0 inside it.
+function Drawn.off(x: number, z: number, grain: number, cx: number, cz: number): number
+	local size = TILE * grain
+	local x0, z0 = cx * size + 2, cz * size + 2
+	local dx, dz = max(x0 - x, x - x0 - size, 0), max(z0 - z, z - z0 - size, 0)
+	return sqrt(dx * dx + dz * dz)
+end
+
+function Drawn.around(
+	x: number,
+	z: number,
+	near: number,
+	middle: number,
+	far: number,
+	fn: (number, number, number, number, boolean) -> ()
+)
+	local function look(grain: number, cx: number, cz: number)
+		local d = Drawn.off(x, z, grain, cx, cz)
+		local open = grain == 4 and d < middle or grain == 2 and d < near
+		fn(grain, cx, cz, d, open)
+		if open then
+			for i = 0, 1 do
+				for j = 0, 1 do
+					look(grain // 2, cx * 2 + i, cz * 2 + j)
+				end
+			end
+		end
+	end
+	local grain, reach = if far > near then 4 else 1, max(far, near)
+	local size = TILE * grain
+	for cx = math.floor((x - 2 - reach) / size), math.floor((x - 2 + reach) / size) do
+		for cz = math.floor((z - 2 - reach) / size), math.floor((z - 2 + reach) / size) do
+			if Drawn.off(x, z, grain, cx, cz) < reach then
+				look(grain, cx, cz)
+			end
+		end
+	end
+end
+
+function Drawn.tile(cx: number, cz: number, rest: (() -> ())?, grain_: number?): any
 	local pause = rest or function() end
+	local grain = grain_ or 1
+	local STUD, SIZE = VOXEL * grain, TILE * grain
+	local find, wider = FIND[grain], WIDE[grain]
+	local bend, dash, gap = BEND * grain, STITCH * wider, GAP * wider
 	local x0, z0 = cx * SIZE + 2, cz * SIZE + 2 -- the corners of the terrain's surface lie in the middle of the voxels
 	local B = W + 2
 	local heights, edges = table.create(B * B), table.create(B * B)
@@ -135,6 +200,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 	local ups, east, south = table.create(W * W), table.create(W * W), table.create(W * W)
 	local n = 0
 	local function put(key: number, value: number, slot: number)
+		if grain > 1 and small(key, grain) then
+			return
+		end
 		local layer = layers[key]
 		if not layer then
 			layer = table.create(W * W, -0.05)
@@ -157,11 +225,37 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			n = i * W + j + 1
 			ups[n] = Vector3.new(-dx, 1, -dz).Unit
 			east[n], south[n] = dx, dz
-			Ground.Draw(x0 + i * STUD, z0 + j * STUD, heights[at], max(abs(dx), abs(dz)), edges[at], put)
+			local x, z = x0 + i * STUD, z0 + j * STUD
+			if grain == 1 then
+				Ground.Draw(x, z, heights[at], max(abs(dx), abs(dz)), edges[at], put)
+			else -- the slope is that of the place, not of the whole cell
+				local h, edge = heights[at], edges[at]
+				local hx = Ground.Fine(x + VOXEL, z)
+				local hz = Ground.Fine(x, z + VOXEL)
+				local slope = max(abs(hx - h), abs(hz - h)) / VOXEL
+				if find > 0 then
+					h = min(h, hx, hz) -- a brook stays a brook
+				end
+				Ground.Draw(x, z, h, slope, edge - find, put, grain > 2)
+			end
 		end
 		if i % 2 == 1 then
 			pause()
 		end
+	end
+
+	if grain > 1 then -- between two corners the ground bulges: so much higher they lie, or it looks through
+		local over = table.clone(heights)
+		for i = 0, W - 1 do
+			for j = 0, W - 1 do
+				local at = (i + 1) * B + j + 2
+				local h = heights[at]
+				local bulge = max(2 * h - heights[at - B] - heights[at + B], 0)
+					+ max(2 * h - heights[at - 1] - heights[at + 1], 0)
+				over[at] = h + RISE[grain] + min(bulge / 8, RISE[grain])
+			end
+		end
+		heights = over
 	end
 
 	local places, normals, paints, faces = {}, {}, {}, {}
@@ -189,7 +283,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			far[i] = far[i - 1] + sqrt((q.x - p.x) ^ 2 + (q.z - p.z) ^ 2)
 		end
 		local long = far[#points]
-		local many = math.floor(long / (STITCH + GAP) + 0.5)
+		local many = math.floor(long / (dash + gap) + 0.5)
 		if many < 1 then
 			return
 		end
@@ -203,11 +297,11 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			return p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t, p.up
 		end
 		local one = points[1].one
-		local colour, wide = one.colour, one.wide * 0.5
+		local colour, wide = one.colour, one.wide * 0.5 * wider
 		for nth = 0, many - 1 do
-			local from = (nth + 0.5) * step - STITCH / 2
+			local from = (nth + 0.5) * step - dash / 2
 			local x1, y1, z1, up = at(from)
-			local x2, y2, z2 = at(from + STITCH)
+			local x2, y2, z2 = at(from + dash)
 			local dx, dy, dz = x2 - x1, y2 - y1, z2 - z1
 			local size = sqrt(dx * dx + dy * dy + dz * dz)
 			if size > 0.8 and (up.Y > STEEP or abs(dy) < 0.35 * size) then
@@ -219,7 +313,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				-- pointed at both ends, where it goes through the cloth
 				local tip = knot(x1 + ox, y1 + oy, z1 + oz, up, colour)
 				local other = knot(x2 + ox, y2 + oy, z2 + oz, up, colour)
-				local side = min(0.55, size * 0.25)
+				local side = min(0.55 * wider, size * 0.25)
 				local a = knot(
 					x1 + dx * side + across.X + tx,
 					y1 + dy * side + across.Y + ty,
@@ -268,6 +362,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		local lift = LIFT[layer + 1]
 			+ FIELD
 				* (if print_ or key == STRIPE then 1 elseif layer == 2 then clamp(key % 100 - 89, 0, 3) else 0)
+		lift *= APART[grain]
 		local studs = layer >= 4 -- the value is a distance, not a noise
 		local corners, cuts = {}, {}
 		local bare = select(2, next(slot)) == 0 -- only its line is drawn
@@ -320,9 +415,9 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 		-- Half as wide as the line is there: a pen presses and lets go, a thread does not.
 		local function press(one: any, x: number, z: number): number
 			if one.dashed then
-				return one.wide * 0.5
+				return one.wide * wider * 0.5
 			end
-			return one.wide * clamp(0.44 + 0.75 * noise(x / 11, z / 11, 1.5), 0.15, 0.85)
+			return one.wide * wider * clamp(0.44 + 0.75 * noise(x / 11, z / 11, 1.5), 0.15, 0.85)
 		end
 		-- One vertex on each side of the line.
 		local function rim(at: any)
@@ -352,7 +447,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				px, pz, qx, qz = ux, uz, ux, uz
 			end
 			local k = long / 8
-			if abs((px - qx) * uz - (pz - qz) * ux) * k < BEND then
+			if abs((px - qx) * uz - (pz - qz) * ux) * k < bend then
 				return nil
 			end
 			local up = (p.up + q.up).Unit
@@ -439,6 +534,24 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 			return false
 		end
 
+		-- Does another skin cover this whole cell?
+		local function hidden(at: number): boolean
+			for _, other in keys do
+				if other // 100 > layer and select(2, next(slots[other])) ~= 0 then
+					local there = layers[other]
+					if
+						there[at] > 0
+						and there[at + 1] > 0
+						and there[at + W] > 0
+						and there[at + W + 1] > 0
+					then
+						return true
+					end
+				end
+			end
+			return false
+		end
+
 		local ink = {}
 		local ci, cj = { 0, 0, 1, 1 }, { 0, 1, 1, 0 }
 		for i = 0, CELLS - 1 do
@@ -453,7 +566,7 @@ function Drawn.tile(cx: number, cz: number, rest: (() -> ())?): any
 				local yd, yc = heights[(i + 2) * B + j + 2], heights[(i + 2) * B + j + 3]
 				local across = abs(ya - yc) <= abs(yb - yd)
 				if a > 0 and b > 0 and c > 0 and d > 0 then
-					if bare then
+					if bare or grain > 1 and hidden(at) then
 						continue
 					end
 					local p, q, r, s = corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j)

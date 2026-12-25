@@ -216,28 +216,29 @@ for line in string.gmatch(fs.readFile(args[1]), "[^\r\n]+") do
 		-- the drawn ground
 		v.tiles = {}
 		local S = Drawn.SIZE
-		for tx = math.floor((ex - 180) / S), math.floor((ex + 180) / S) do
-			for tz = math.floor((ez - 180) / S), math.floor((ez + 180) / S) do
-				if seen((tx + 0.5) * S, (tz + 0.5) * S, S * 0.75) then
-					local both = Drawn.tile(tx, tz)
-					for _, tile in if both then { both, both.sewn } else {} do
-						local t = { x = (tx + 0.5) * S + 2, z = (tz + 0.5) * S + 2, p = {}, c = {}, f = {} }
-						for i, p in tile.places do
-							for _, k in { p.X, p.Y, p.Z } do
-								table.insert(t.p, round(k * 100) / 100)
-							end
-							t.c[i] = hex(tile.paints[i])
-						end
-						for _, f in tile.faces do
-							for k = 1, 3 do
-								table.insert(t.f, f[k])
-							end
-						end
-						table.insert(v.tiles, t)
+		local reach = if args[5] == "near" then { 230, 0, 0 } else { 150, 380, 900 } -- as the client lays them at middle quality
+		Drawn.around(ex, ez, reach[1], reach[2], reach[3], function(grain, tx, tz, _, open)
+			local size = S * grain
+			if open or not seen((tx + 0.5) * size, (tz + 0.5) * size, size * 0.75) then
+				return
+			end
+			local both = Drawn.tile(tx, tz, nil, grain)
+			for _, tile in if both then { both, both.sewn } else {} do
+				local t = { x = (tx + 0.5) * size + 2, z = (tz + 0.5) * size + 2, p = {}, c = {}, f = {} }
+				for i, p in tile.places do
+					for _, k in { p.X, p.Y, p.Z } do
+						table.insert(t.p, round(k * 100) / 100)
+					end
+					t.c[i] = hex(tile.paints[i])
+				end
+				for _, f in tile.faces do
+					for k = 1, 3 do
+						table.insert(t.f, f[k])
 					end
 				end
+				table.insert(v.tiles, t)
 			end
-		end
+		end)
 		-- the pictures on the fold: with "sewn" as the fourth word a third of them are done
 		local land = Hem.land()
 		if land and (Hem.near(land, n[1], n[3])) < 700 then
