@@ -254,8 +254,11 @@ if __name__ == "__main__":
         den, floor = data[".den"], data[".floor"]
         s = Scene(data)
         y = lambda x, z: floor.get(f"{round(x / 2) * 2} {round(z / 2) * 2}", 0)
-        for n in ("walls", "roof", "floor", "tongue", "ropes"):
+        for n in ("walls", "seams", "roof", "floor", "tongue", "ropes"):
             s.put("suds/" + n)
+        for i, d in enumerate(((4, 14), (-14, -3), (25, -24), (5, 13), (-13, -5))):
+            s.put("suds/drop", (d[0], 6 + i * 6, d[1]), turn(0, 180))
+        s.put("suds/bubble", (-13, 12, 0), turn(0, 180))
         s.put("hollow/door", (0, 0, 55), turn(180), 1.4)
         s.put("suds/machine", (0, 0, -43))
         s.put("suds/eyes", (0, 0, -43))

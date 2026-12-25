@@ -9,6 +9,24 @@ return function(t)
 	local M = Wash.MACHINE
 
 	describe("Mizzle's Hollow", function()
+		it("throws back whoever leans on a button, and never at the way out", function()
+			for n = 1, Wash.BUTTON.many do
+				local a = (n - 0.5) / Wash.BUTTON.many * 2 * math.pi
+				local x, z = math.cos(a) * 51, math.sin(a) * 51
+				expect(Wash.button(x, z)).toBe(n)
+				expect(Wash.button(x * 0.9, z * 0.9)).toBe(nil)
+			end
+			for x = -Hollow.EXIT, Hollow.EXIT do
+				expect(Wash.button(x, 53)).toBe(nil)
+			end
+			for n, one in Wash.PUDDLES do
+				expect(Wash.puddle(one.x, one.z)).toBe(n)
+				expect((one.x - Wash.MAT.x) ^ 2 + (one.z - Wash.MAT.z) ^ 2 > (Wash.MAT.r + one.r) ^ 2).toBe(
+					true
+				) -- not where one waits
+			end
+		end)
+
 		it("has everything inside its walls and out of each other", function()
 			local list = { { "tongue", 0, -36, 6 }, { "way in", 0, 40, 5 } }
 			for i, p in Wash.Throws do

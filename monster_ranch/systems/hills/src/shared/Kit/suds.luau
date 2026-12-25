@@ -58,6 +58,69 @@ local function walls(make: Any): Any
 	return plush(make, seed(Shape, out, 0, 8, -WALL - 2):Calm(0.3))
 end
 
+-- What holds the lining: a thread that shines, stitch by stitch through the valleys of the quilt, and a button where two of them cross.
+local BUTTONS = { 0xFF7F9E, 0xFFC94D, 0x6FD9A0, 0x67B9FF, 0xC29BFF, 0xFF9D5C }
+local function seams(make: Any): Any
+	local Shape = make.Shape
+	local mix = Shape.Colour.mix
+	local thread, buttons = Shape.new(), Shape.new()
+	local ROUND, RINGS, TALL, FAR = 96, 16, 46, WALL + 0.35
+	-- side: across the stitch, along the wall; deep: into the room.
+	local function at(k: number, i: number, side: number, deep: number): number
+		local a, far = k / ROUND * TAU + side / FAR, FAR - deep
+		return thread:Vertex(math.cos(a) * far, -2 + i / RINGS * TALL, math.sin(a) * far)
+	end
+	for n = 0, 11 do
+		for way = -1, 1, 2 do
+			for i = 1, RINGS - 1 do
+				local k = n * 8 + way * i
+				if i < 6 and (k + way * 0.5 - 24) % ROUND < 2.4 then
+					continue -- there is the way out
+				end
+				-- A ridge of two faces.
+				local colour = mix(0xFFB84A, 0x8FA6FF, i / RINGS)
+				local rows = {}
+				for e, u in { 0.2, 0.8 } do
+					local kk, ii = k + way * u, i + u
+					rows[e] = { at(kk, ii, 0.55, 0), at(kk, ii, 0, 0.5), at(kk, ii, -0.55, 0) }
+				end
+				local low, up = rows[1], rows[2]
+				thread:Quad(low[1], up[1], up[2], low[2], colour, -1, 0)
+				thread:Quad(low[2], up[2], up[3], low[3], colour, -1, 0)
+			end
+		end
+	end
+	for v = 1, 3 do
+		for n = 0, 11 do
+			local a = (n + v % 2 * 0.5) / 12 * TAU -- every other row stands between those of the last one
+			local one = Shape.lathe(
+				{ { 0, 0.5 }, { 1.15, 0.55 }, { 1.55, 0.95 }, { 2.1, 0.6 }, { 1.9, -0.2 } },
+				{ sides = 9, colour = BUTTONS[(n + v * 2) % #BUTTONS + 1], soft = 60 }
+			)
+			for hole = 0, 3 do
+				local b = hole / 4 * TAU + 0.785
+				one:Add(
+					Shape.box(Vector3.new(0.42, 0.1, 0.42), { colour = INK }),
+					math.cos(b) * 0.55,
+					0.56,
+					math.sin(b) * 0.55
+				)
+			end
+			-- Its face into the room.
+			local y = -2 + v * 4 / RINGS * TALL
+			buttons:Add(
+				one:Turn(90, 0, 0)
+					:Turn(0, -math.deg(a) - 90, 0)
+					:Move(math.cos(a) * (FAR - 0.4), y, math.sin(a) * (FAR - 0.4))
+			)
+		end
+	end
+	return {
+		make.Craft.piece(thread, "Neon"),
+		make.Craft.piece(buttons, "SmoothPlastic", { reflectance = 0.06 }),
+	}
+end
+
 -- Over it all the belly of a cloud; it hangs down in heaps.
 local function roof(make: Any): Any
 	local Shape = make.Shape
@@ -609,8 +672,25 @@ local function drop(make: Any): Any
 	return { make.Craft.piece(glow, "Neon", { transparency = 0.1 }) }
 end
 
+-- One round somebody who has stood in a puddle: she falls up in it. 5 across.
+local function bubble(make: Any): Any
+	local Shape = make.Shape
+	local skin = Shape.lathe(
+		{ { 0, 4.2 }, { 0.8, 2.6 }, { 2.1, 0.9 }, { 2.6, -0.6 }, { 1.9, -2 }, { 0, -2.6 } },
+		{ sides = 18, smooth = 2, colour = 0x9ED8FF, soft = 180 }
+	)
+	local shine =
+		Shape.ball(Vector3.new(0.5, 1.1, 0.4), 1):Paint(0xFFFFFF):Turn(0, 0, 24):Move(-1.4, 0.8, 1.7)
+	return {
+		make.Craft.piece(skin, "Glass", { transparency = 0.62, reflectance = 0.05 }),
+		make.Craft.piece(shine, "Neon", { transparency = 0.15 }),
+	}
+end
+
 return {
 	["suds/walls"] = big(walls),
+	["suds/seams"] = big(seams),
+	["suds/bubble"] = bubble,
 	["suds/roof"] = big(roof),
 	["suds/floor"] = big(floor),
 	["suds/tongue"] = tongue,

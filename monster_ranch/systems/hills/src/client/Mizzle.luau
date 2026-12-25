@@ -9,6 +9,8 @@
 	  door shuts, everything goes round, out it flies, clean, onto a peg, and rains what it likes. With each of them the rainbow comes up a fifth.
 	- The machine has always eaten one sock of two, and looks at the ceiling when somebody asks. After the last lamb it has to burp.
 	- Whoever climbs over its tongue into the drum is washed too, and spat out with foam.
+	- Out of the puddles it rains upwards. Whoever stands in one for a moment is in the next drop, falls to the ceiling and drops out of it.
+	- The buttons of the lining are sewn on tight: whoever runs into the quilt under one is thrown back into the room, each with a note of its own.
 	- Under a clean one, for a moment: it lets go of the rope and comes along, also outside (server: global.Hills.drawn).
 ]]
 
@@ -23,11 +25,14 @@ Mizzle.__index = Mizzle
 local C, A = CFrame.new, CFrame.Angles
 local AWAY = C(0, -400, 0)
 local sin, cos, clamp, abs = math.sin, math.cos, math.clamp, math.abs
-local M, MAT, MANY = Wash.MACHINE, Wash.MAT, #Wash.LAMBS
+local M, MAT, MANY, ROOF = Wash.MACHINE, Wash.MAT, #Wash.LAMBS, Wash.ROOF
 local HOP, WASH, FLY = 0.9, 2.8, 1.5 -- seconds: into the drum, in it, out to the peg
 local OPEN = math.rad(-115)
 local WAIT = 0.8 -- under a clean one
 local SOCK = 0.9
+local DROPS, RISE = 6, 13 -- drops that fall up at one time, studs a second
+local STAND, UP = 0.7, 58 -- seconds in a puddle until the drop has her; how fast it falls up with her
+local NOTES = { 1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2 } -- up one half of the wall, down the other
 
 function Mizzle.new(cave: any): any
 	local ctx, frame = cave.ctx, cave.frame
@@ -49,7 +54,12 @@ function Mizzle.new(cave: any): any
 	local function put(name: string, at: CFrame, options: any?): any
 		return cave:_put("suds/" .. name, at, options)
 	end
-	for _, name in { "walls", "roof", "floor", "tongue", "ropes" } do
+	self.drops, self.wet, self.sprung = {}, 0, -9
+	for i = 1, DROPS do
+		self.drops[i] = { thing = put("drop", AWAY), from = i % #Wash.PUDDLES + 1, y = i / DROPS * ROOF }
+	end
+	self.bubble = put("bubble", AWAY)
+	for _, name in { "walls", "seams", "roof", "floor", "tongue", "ropes" } do
 		put(name, C())
 	end
 	self.body, self.eyes = put("machine", C(0, 0, M.z)), put("eyes", C(0, 0, M.z))
@@ -291,6 +301,84 @@ function Mizzle:_me(now: number, dt: number, at: Vector3)
 	end
 end
 
+-- It rains upwards here.
+function Mizzle:_rain(now: number, dt: number, at: Vector3)
+	local Stage = self.ctx.Stage
+	for i, one in self.drops do
+		one.y += RISE * dt * (0.5 + one.y / ROOF) -- it falls: faster and faster
+		if one.y > ROOF - 1 then
+			local spot = Wash.PUDDLES[one.from]
+			Stage.Fx:Burst(
+				"splash",
+				self:_at(Vector3.new(one.x or spot.x, ROOF - 3, one.z or spot.z)),
+				{ size = 0.8 }
+			)
+			one.from = one.from % #Wash.PUDDLES + 1
+			one.y, one.x = 0.4, nil
+		end
+		local spot = Wash.PUDDLES[one.from]
+		if not one.x then
+			local a = now * 2.4 + i * 1.7
+			one.x, one.z = spot.x + cos(a) * spot.r * 0.55, spot.z + sin(a) * spot.r * 0.4
+		end
+		local grown = clamp(one.y / 2.5, 0.2, 1)
+		-- The tip behind it, so it points down.
+		one.thing:PivotTo(
+			self.frame
+				* C(one.x + 0.3 * sin(now * 3 + i), one.y + 1.05 * grown, one.z)
+				* A(math.pi, 0, 0.1 * sin(now * 4 + i))
+		)
+	end
+	local ride = self.ride
+	if ride then
+		local s = now - ride
+		if s > 0.35 and (at.Y > ROOF - 9 or at.Y < 1.5 or s > 2.4) then
+			self.ride, self.wet = nil, -2 -- dry herself first
+			self.bubble:PivotTo(self.frame * AWAY)
+			Stage.Sound:Play("pop", { at = self:_at(at), pitch = 1.3 })
+			Stage.Fx:Burst("splash", self:_at(at), { size = 3, ground = self.frame.Y })
+			Stage.Fx:Burst("sparkle", self:_at(at), { size = 2 })
+		else
+			self.bubble:PivotTo(
+				self.frame * C(at + Vector3.new(0, 2.2, 0)) * A(math.pi, now * 2, 0.08 * sin(now * 15))
+			)
+		end
+		return
+	end
+	local n = Wash.puddle(at.X, at.Z)
+	local Mount = self.ctx:Get("Mount")
+	if n and at.Y < 3 and Mount:Size() == 0 then
+		if self.wet == 0 then
+			Stage.Sound:Play("bubble", { at = self:_at(at), pitch = 0.9 })
+		end
+		self.wet += dt
+		if self.wet > STAND then
+			self.ride, self.cave.lit = now, now
+			Mount:Fling(UP)
+			Stage.Sound:Play("bubble", { at = self:_at(at), pitch = 1.4 })
+			Stage.Fx:Burst("bubbles", self:_at(at), { size = 3 })
+		end
+	else
+		self.wet = math.min(0, self.wet + dt)
+	end
+end
+
+function Mizzle:_buttons(now: number, at: Vector3)
+	local n = Wash.button(at.X, at.Z)
+	if not n or at.Y > Wash.BUTTON.y + 3 or now - self.sprung < 0.8 then
+		return
+	end
+	local Stage = self.ctx.Stage
+	self.sprung = now
+	local a = (n - 0.5) / Wash.BUTTON.many * 2 * math.pi
+	local spot = self:_at(Vector3.new(cos(a) * 55, Wash.BUTTON.y, sin(a) * 55))
+	local way = self.frame:VectorToWorldSpace(Vector3.new(-cos(a) * 40, 0, -sin(a) * 40))
+	self.ctx:Get("Mount"):Fling(36, way.X, way.Z)
+	Stage.Sound:Play("bounce", { at = spot, pitch = 1.1 })
+	Stage.Sound:Play("bell", { at = spot, pitch = NOTES[if n <= 6 then n else 13 - n] })
+	Stage.Fx:Burst("sparkle", spot, { size = 2.6 })
+end
+
 function Mizzle:_machine(now: number, dt: number)
 	local Stage = self.ctx.Stage
 	local inside = self:_washes()
@@ -377,6 +465,8 @@ function Mizzle:Step(now: number, at: Vector3)
 	local dt = clamp(now - (self.now or now), 0, 0.1)
 	self.now, self.me = now, at
 	self:_me(now, dt, at)
+	self:_rain(now, dt, at)
+	self:_buttons(now, at)
 	for _, one in self.lambs do
 		if one.doing == "sulk" or one.doing == "follow" or one.doing == "hop" or one.doing == "wash" then
 			self:_grey(one, now, dt, at)

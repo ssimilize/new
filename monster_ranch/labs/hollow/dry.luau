@@ -114,6 +114,13 @@ local walks: { [string]: () -> { { number } } } = {
 			table.insert(list, { Wash.MAT.x + 3, Wash.MAT.z + 9, 7 })
 			table.insert(list, { Wash.PEGS[i].x, Wash.PEGS[i].z, 3 })
 		end
+		for _, one in Wash.PUDDLES do
+			table.insert(list, { one.x, one.z, 3 })
+		end
+		for n = 1, Wash.BUTTON.many do
+			local a = (n - 0.5) / Wash.BUTTON.many * 2 * math.pi
+			table.insert(list, { math.cos(a) * 51, math.sin(a) * 51, 1 })
+		end
 		table.insert(list, { 0, 10, 8 })
 		return list
 	end,

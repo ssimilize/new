@@ -56,7 +56,7 @@ return function(t)
 				h:Advance(0.25)
 			end
 			local long = h.kernel.Clock.Unix() - began
-			h:Advance(4)
+			h:Advance(8) -- the ending is seen to its end
 			local held = h:Client(p).session.Hold.now
 			expect(held and held.line).toBe(LINES[land])
 			local lights = held.lights

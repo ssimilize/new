@@ -318,7 +318,7 @@ Round.HEAD = {
 }
 Round.BASKET = {
 	half = 9,
-	low = -5,
+	low = -14, -- it goes up 73 studs a second: whoever is in it stays in it over a hitch of a fifth of a second
 	high = 40,
 	ground = function(x: number, z: number): number?
 		return if x * x + z * z < Round.WIDE ^ 2 then 0 else nil

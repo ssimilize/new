@@ -9,6 +9,8 @@
 		Wash.KINDS                      lamb1..5: what may come out with her
 		Wash.push(x, z, r) -> x, z, deep    out of the machine; only its mouth is open. deep = how far it was pushed, 0 = not
 		Wash.drum(x, z) -> boolean      stands in the drum
+		Wash.puddle(x, z) -> n | nil    stands in one of the PUDDLES { x, z, r }: out of these it rains upwards
+		Wash.button(x, z) -> n | nil    leans against the quilt under one of its buttons (they hold the lining at BUTTON.y); 1 to 12 round the wall
 		Wash.PEGS                       { x, y, z } each: where it hangs when it is clean; 6 and 7 for two socks
 		Wash.Throws, Shy, Crumbs, ROOF  as in shared/Deep
 ]]
@@ -44,6 +46,29 @@ local Wash = {
 		{ x = -18.6, y = 20.6, z = 16 },
 	},
 }
+
+Wash.PUDDLES = { { x = 4, z = 14, r = 5 }, { x = -14, z = -3, r = 4 }, { x = 25, z = -24, r = 4.5 } }
+Wash.BUTTON = { many = 12, y = 9.5, far = 49, wide = 5 }
+
+function Wash.puddle(x: number, z: number): number?
+	for n, one in Wash.PUDDLES do
+		if (x - one.x) ^ 2 + (z - one.z) ^ 2 < one.r ^ 2 then
+			return n
+		end
+	end
+	return nil
+end
+
+function Wash.button(x: number, z: number): number?
+	local b, far = Wash.BUTTON, math.sqrt(x * x + z * z)
+	if far < b.far then
+		return nil
+	end
+	local step = 2 * math.pi / b.many
+	local n = math.floor(math.atan2(z, x) % (2 * math.pi) / step) -- each in the middle of its twelfth
+	local a = (n + 0.5) * step
+	return if (x - math.cos(a) * far) ^ 2 + (z - math.sin(a) * far) ^ 2 < b.wide ^ 2 then n + 1 else nil
+end
 
 function Wash.height(x: number, z: number): number
 	local far = math.sqrt(x * x + z * z)
@@ -104,9 +129,9 @@ Wash.Crumbs = {
 	{ "suds/peg", 23, 10, 200, 1.1 },
 	{ "suds/peg", -36, 14, 130, 0.9 },
 	{ "suds/iron", -40, -26, 60, 1 },
-	{ "suds/puddle", 4, 14, 20, 1 },
-	{ "suds/puddle", -14, -3, 140, 0.8 },
-	{ "suds/puddle", 25, -24, 260, 0.9 },
+	{ "suds/puddle", Wash.PUDDLES[1].x, Wash.PUDDLES[1].z, 20, 1 },
+	{ "suds/puddle", Wash.PUDDLES[2].x, Wash.PUDDLES[2].z, 140, 0.8 },
+	{ "suds/puddle", Wash.PUDDLES[3].x, Wash.PUDDLES[3].z, 260, 0.9 },
 } :: { Any }
 
 function Wash.names(): { string }
@@ -114,6 +139,7 @@ function Wash.names(): { string }
 	for _, name in
 		{
 			"walls",
+			"seams",
 			"roof",
 			"floor",
 			"tongue",
@@ -127,6 +153,7 @@ function Wash.names(): { string }
 			"grey",
 			"sock",
 			"drop",
+			"bubble",
 		}
 	do
 		table.insert(out, "suds/" .. name)

@@ -143,7 +143,7 @@ function Pancake:_airs(now: number, dt: number, at: Vector3)
 				1,
 				dt * 4
 			)
-			if self.open then
+			if self.open and now < self.open + 22 then
 				one.doing, one.since, one.from = "show", now, one.at
 			end
 		elseif one.doing == "back" then
