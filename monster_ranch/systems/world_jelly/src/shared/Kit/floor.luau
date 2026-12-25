@@ -3,7 +3,6 @@
 	her mouth is at y = -91; the place turns her over (client/Medusa.luau). From below one sees rays of light, four lit rings
 	and all that hangs from her; from above her face, and the way goes through her mouth.
 ]]
-local Critter = require(script.Parent.Parent.Critter)
 local Goo = require(script.Parent.Parent.Goo)
 
 local TAU = 2 * math.pi
@@ -46,7 +45,7 @@ return {
 				thick = 9,
 				colour = SKIN,
 				at = function(u, v)
-					local turn = u * TAU
+					local turn = (u + 0.5) * TAU -- its seam runs from the mouth to the chin, not over her brow
 					local far = HOLE.radius + (reach(turn) - HOLE.radius) * v ^ 1.25
 					local x, y = math.sin(turn) * far, HOLE.y + math.cos(turn) * far
 					return x, y, dome(x, y)
@@ -63,10 +62,13 @@ return {
 				local tone = mix(SKIN, 0xFF9AD2, ray * math.clamp(r / 90, 0, 1) * 0.8)
 				return mix(tone, PALE, math.clamp((r - 96) / 26, 0, 1) ^ 1.5)
 			end)
-			local pieces = Critter.wet(make, bell, {
+			local pieces = Goo.deep(make, bell, nil, {
 				unit = 120,
+				gap = 3.4,
+				shift = { 0, 0, -3.4 }, -- one walks on her skin (Place.face of system jelly), the heart lies below
 				glow = 0xFF9AD2,
-				gloss = 5,
+				bubbles = 34,
+				dusk = 0.5, -- she is pale and as wide as a square: more would be a lamp
 				wobble = 0,
 				face = {
 					cute = true,
@@ -82,9 +84,6 @@ return {
 					lid = 0.04,
 					skin = SKIN,
 				},
-				where = function(_, _, z)
-					return z > 8
-				end,
 			})
 			local out = pieces[1].shape
 			-- Lips, wet, around the way.
@@ -132,7 +131,7 @@ return {
 			local Shape = make.Shape
 			local light = Shape.new()
 			local function under(x: number, y: number): number
-				return dome(x, y) - 10.4
+				return dome(x, y) - 13.8
 			end
 			for i = 0, 15 do
 				local a = i / 16 * TAU

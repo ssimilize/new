@@ -3,6 +3,8 @@
 
 		Goo.clear(make, shape, solid?, options)   jelly one looks into: shell, and `solid` in it in a piece of its own
 		Goo.glaze(make, shape, solid?, options)   the same light and gloss, but one piece one cannot look through: cheap
+		Goo.deep(make, shape, solid?, options)    jelly light goes through: a clear skin over a deeper heart, two pieces { heart, skin }.
+		                                          For what is large or stands near; the skin costs its triangles once more
 		Goo.look(body, into, { x, y, apart, size, mood, ... })   a face on the skin of a body
 		Goo.drip(Shape, r, long, colour)          hangs down from 0, with a heavy round end
 		Goo.arc(points, bend)                     points of a closed ring in the plane z = 0
@@ -259,6 +261,198 @@ function Goo.glaze(make: Any, shape: Any, solid: Any?, options: Any): Any
 		all:Add(solid)
 	end
 	return { make.Craft.piece(all, "SmoothPlastic", { reflectance = 0.04 }) }
+end
+
+-- The same shape with some of its triangles.
+local function sift(shape: Any, keep: (number) -> boolean): Any
+	local out = shape:Clone()
+	local f, c, k, g, o = {}, {}, {}, {}, {}
+	for t = 1, #shape.o do
+		if keep(t) then
+			local n = #f
+			for i = 1, 3 do
+				f[n + i], c[n + i] = shape.f[t * 3 - 3 + i], shape.c[t * 3 - 3 + i]
+			end
+			table.insert(k, shape.k[t])
+			table.insert(g, shape.g[t])
+			table.insert(o, shape.o[t])
+		end
+	end
+	out.f, out.c, out.k, out.g, out.o = f, c, k, g, o
+	return out:Touch()
+end
+
+--[[
+	The jelly of the land as the monsters have it (core/client/Critters/Stuffs, Of.jelly): at the edge one looks through the skin, in the
+	middle at a deeper heart; the far side from the sun is the bright one; the sun's spot is the engine's own, so it wanders with
+	the eye; small bubbles hang between the two. At night the heart shines by itself (`dusk`, World.Kit:Lit).
+	  out     so much of the gap lies outside of the body (0); for a tube one flies through
+	  shift   { x, y, z }: the heart is not thinner but lies so far beside the skin: for a wide sheet with a seam
+	  gap     studs between skin and heart (0.055 of unit)       clear   of the skin (0.54)
+	  deep    how much darker the heart is (0.36)                glow    colour that gathers at its foot
+	  bubbles how many (7)      dusk   how strongly it shines at night (0.9), false = never
+	  face    carved into the heart (Craft.Faces), its skin is drawn in around eyes and mouth so that nothing lies over them
+	What `solid` has lies on the skin and belongs to the heart's piece. Gives the pieces, and what stands for the body when something is
+	laid on it later.
+]]
+function Goo.deep(make: Any, shape: Any, solid: Any?, options: Any): (Any, Any)
+	local o = options or {}
+	local Shape, Colour = make.Shape, make.Shape.Colour
+	local ax, ay, az, bx, by, bz = shape:Bounds()
+	local unit = o.unit or (bx - ax + by - ay + bz - az) / 3
+	local tall = math.max(by - ay, 1e-3)
+	local gap = o.gap or unit * 0.055
+	local glow = o.glow
+	local lx, ly, lz = Shape.LIGHT[1], Shape.LIGHT[2], Shape.LIGHT[3]
+	shape:Lumps(unit * (o.wobble or 0.005), unit * 0.5, o.seed or 1)
+	-- Thin parts (soles, a badge) have no room for a heart: they stay whole, outside, and get no skin.
+	local fit, thin = shape:Fit(), {}
+	for p, part in fit do
+		thin[p] = math.min(part.sx, part.sy, part.sz)
+	end
+	local skin: Any = sift(shape, function(t)
+		return (thin[shape.o[t]] or math.huge) > gap * 2.6
+	end)
+	local heart = shape
+	local out = o.out or 0
+	if out > 0 then
+		skin:Inflate(gap * out)
+	end
+	if o.shift then
+		heart:Move(o.shift[1], o.shift[2], o.shift[3])
+	else
+		local reach = table.create(#heart.x, gap)
+		for t = 1, #heart.o do
+			local room = thin[heart.o[t]] or math.huge
+			local own = if room > gap * 2.6 then math.min(gap * (1 - out), room * 0.24) else 0
+			for i = t * 3 - 2, t * 3 do
+				reach[heart.f[i]] = own
+			end
+		end
+		local nx, ny, nz = heart:Smooth()
+		local x, y, z = heart.x, heart.y, heart.z
+		for i = 1, #x do
+			x[i] -= nx[i] * reach[i]
+			y[i] -= ny[i] * reach[i]
+			z[i] -= nz[i] * reach[i]
+		end
+		heart:Touch()
+	end
+	local face = o.face and make.Craft.Faces.carve(heart, o.face)
+	local function free(x: number, y: number, z: number): boolean
+		return not face or face.free(x, y, z)
+	end
+	-- 0 far from eyes and mouth, 1 on them.
+	local wide = (o.face and o.face.size or 0) * 0.55
+	local function near(x: number, y: number, z: number): number
+		if not face then
+			return 0
+		end
+		local hits = if free(x, y, z) then 0 else 5
+		for k = 1, 16 do
+			local a, r = k * math.pi / 4, if k > 8 then wide else wide * 0.5
+			if not free(x + math.cos(a) * r, y + math.sin(a) * r, z) then
+				hits += 1
+			end
+		end
+		return math.min(1, hits / 9)
+	end
+	if face then
+		-- Around eyes and mouth the skin dives under the heart: the face looks out of it.
+		local nx, ny, nz = skin:Smooth()
+		local x, y, z = skin.x, skin.y, skin.z
+		for i = 1, #x do
+			local down = gap * 2.2 * near(x[i], y[i], z[i])
+			x[i] -= nx[i] * down
+			y[i] -= ny[i] * down
+			z[i] -= nz[i] * down
+		end
+		-- And it has a hole where they are: a mouth is deeper than any skin.
+		skin = sift(skin, function(t)
+			local a, b, c = skin.f[t * 3 - 2], skin.f[t * 3 - 1], skin.f[t * 3]
+			return free((x[a] + x[b] + x[c]) / 3, (y[a] + y[b] + y[c]) / 3, (z[a] + z[b] + z[c]) / 3)
+		end)
+	end
+	local deep = o.deep or 0.36
+	heart:Paint(function(x, y, z, nx, ny, nz, colour)
+		local high = math.clamp((y - ay) / tall, 0, 1)
+		local through = math.clamp(0.5 - 0.5 * (nx * lx + ny * ly + nz * lz), 0, 1)
+		local low = Colour.mix(Colour.light(colour, 0.12), glow or colour, 0.5)
+		-- Bare skin of the heart, around the face, is as light as what lies under the clear skin.
+		return Colour.mix(
+			Colour.dark(colour, deep * (1 - 0.7 * near(x, y, z))),
+			low,
+			math.clamp(0.95 - high * 1.5, 0, 1) * 0.8 + through * 0.2
+		)
+	end)
+	heart:Shade({ top = 0.2, bottom = 0, hollow = 0.3, contact = 0.1, fall = 0 })
+	local many = o.bubbles or 7
+	if many > 0 then
+		local bubble = Shape.ball(1, 1):Paint(0xFFFFFF):Soft(180):Minor()
+		local random = Shape.stream((o.seed or 1) * 13 + 3)
+		for _, at in heart:Spots(many, (o.seed or 1) + 5, { where = free }) do
+			local size = gap * (0.35 + 0.6 * random())
+			local out = size * 0.5 + (gap - size) * random()
+			heart:Place(
+				bubble,
+				size,
+				at[1] + at[4] * out,
+				at[2] + at[5] * out,
+				at[3] + at[6] * out,
+				1,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				1
+			)
+		end
+	end
+	if face then
+		face.finish(heart)
+	end
+	skin:Paint(function(_, y, _, nx, ny, nz, colour)
+		local through = math.clamp(0.5 - 0.5 * (nx * lx + ny * ly + nz * lz), 0, 1)
+		local low = math.clamp(0.7 - (y - ay) / tall * 1.4, 0, 1)
+		return Colour.mix(
+			Colour.light(colour, 0.04 + 0.26 * through ^ 1.5),
+			glow or Colour.light(colour, 0.3),
+			low * 0.3
+		)
+	end)
+	if solid then
+		heart:Add(solid)
+	end
+	local pieces: Any = {
+		make.Craft.piece(
+			heart,
+			"SmoothPlastic",
+			{ reflectance = 0.03, dusk = o.dusk ~= false and (o.dusk or 0.9) or nil }
+		),
+		make.Craft.piece(skin, "SmoothPlastic", {
+			transparency = o.clear or 0.54,
+			reflectance = 0.05,
+			tile = "jelly",
+			unit = unit,
+		}),
+	}
+	local on = {
+		Front = function(_, x: number, y: number)
+			local a, ax_, ay_, az_ = skin:Front(x, y)
+			local b, bx_, by_, bz_ = heart:Front(x, y)
+			if a and (not b or a > b) then
+				return a, ax_, ay_, az_
+			end
+			return b, bx_, by_, bz_
+		end,
+		Add = function(_, ...)
+			return heart:Add(...)
+		end,
+	}
+	return pieces, on
 end
 
 return Goo

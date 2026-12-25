@@ -47,6 +47,8 @@ type Kind = {
 	glow: any,
 	gloss: number?,
 	unit: number?,
+	gap: number?, -- between its skin and its heart
+	dusk: number?, -- how strongly it shines at night: what is pale needs less, or it burns out to white
 	late: ((Any, Any) -> ())?,
 	light: boolean?, -- its face is put on, not carved
 }
@@ -99,6 +101,7 @@ Kinds.frog = {
 
 -- Pink, six feathers around its face, always pleased.
 Kinds.axolotl = {
+	dusk = 0.58,
 	glow = 0xFFD9E8,
 	body = function(Shape)
 		local skin = 0xFF8FBE
@@ -203,6 +206,7 @@ Kinds.hippo = {
 
 -- Mango. Held its breath too long; wears the cherry of the whole tower.
 Kinds.puffer = {
+	dusk = 0.7,
 	glow = 0xFFF08A,
 	body = function(Shape)
 		local skin = 0xFF9A2E
@@ -284,14 +288,13 @@ local function gummy(glad: boolean): Kind
 	return {
 		glow = 0xFFFFFF,
 		unit = 34,
-		gloss = 3,
 		body = function(Shape)
 			local out = Shape.puff({
 				{ 0, -8, 0, 13.4 },
 				{ 0, 13, 1, 12 },
 				{ 0, 9.6, 9, 6.4 },
 			}, { detail = 3, blend = 0.3, colour = 0xFFFFFF })
-			-- Arms and legs are lumps of their own, as in the mould they come from; the soles have a heart.
+			-- Arms and legs are lumps of their own, as in the mould they come from.
 			for _, side in { -1, 1 } do
 				out:Add(
 					ball(Shape, 21, 13, 13, 2, 0xFFFFFF):Turn(0, side * -14, side * 14),
@@ -300,10 +303,7 @@ local function gummy(glad: boolean): Kind
 					2
 				)
 				out:Add(ball(Shape, 14.6, 20, 16, 2, 0xFFFFFF):Turn(-24, 0, side * 14), side * 9, -21, 5)
-				out:Add(ball(Shape, 9, 3, 8.4, 1, 0xFFD9E6):Turn(-24, 0, side * 14), side * 11.4, -29.4, 9)
 			end
-			-- A tummy one would like to poke.
-			on(out, ball(Shape, 17, 15, 4, 2, 0xFFEAF3), 0, -9, -0.6)
 			for _, side in { -1, 1 } do
 				local one = ball(Shape, 10, 10, 6, 2, 0xFFFFFF)
 				one:Add(ball(Shape, 5.6, 5.6, 3, 1, 0xFFD9E6), 0, -0.4, 2.2)
@@ -460,6 +460,7 @@ Kinds.octopus = {
 
 -- A cow in a swimming ring, 60 long. Nobody has asked her.
 Kinds.cow = {
+	dusk = 0.55,
 	glow = 0xFFE3F0,
 	body = function(Shape)
 		local out = Shape.puff({
@@ -541,6 +542,7 @@ Kinds.cow = {
 
 -- A young whale, 72 long, on its way somewhere. She sings.
 Kinds.calf = {
+	dusk = 0.58,
 	glow = 0xA0F6FF,
 	unit = 40,
 	body = function(Shape)
@@ -572,17 +574,19 @@ Kinds.calf = {
 function Critter.make(make: Any, kind: string): Any
 	local row = Kinds[kind]
 	local Shape = make.Shape
-	local pieces = Critter.wet(make, row.body(Shape), {
+	local pieces, body = Goo.deep(make, row.body(Shape), nil, {
 		unit = row.unit or 70,
 		glow = row.glow,
-		gloss = row.gloss or 3,
+		gap = row.gap,
+		dusk = row.dusk,
+		wobble = 0.005,
 		face = if row.light then nil else row.face,
 	})
 	if row.light then
-		wake(Shape, pieces[1].shape, row.face)
+		wake(Shape, body, row.face)
 	end
 	if row.late then
-		row.late(Shape, pieces[1].shape)
+		row.late(Shape, body)
 	end
 	return pieces
 end

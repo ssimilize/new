@@ -146,9 +146,12 @@ return {
 	end,
 
 	-- Gummy bears: white, the clone brings the colour. 60 tall, 56 from hand to hand.
-	["jelly/bear"] = function(make)
-		return Critter.make(make, "bear")
-	end,
+	["jelly/bear"] = {
+		landmark = true,
+		make = function(make)
+			return Critter.make(make, "bear")
+		end,
+	},
 	["jelly/bear_glad"] = {
 		landmark = true,
 		make = function(make)

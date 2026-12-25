@@ -36,10 +36,11 @@ local function pudding(glad: boolean)
 			end,
 		})
 		body:Scale(2 - squash, squash, 2 - squash)
-		local pieces = Critter.wet(make, body, {
+		local pieces = Goo.deep(make, body, nil, {
 			unit = 60,
+			dusk = 0.6,
+			seed = 2,
 			glow = 0xFFA82E,
-			gloss = 4,
 			face = {
 				cute = true,
 				cell = 1.2,

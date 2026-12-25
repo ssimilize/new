@@ -241,6 +241,7 @@ function Recipes.compute(entry: Any): Any
 			reflectance = one.reflectance or 0,
 			light = one.light,
 			blink = one.blink,
+			dusk = one.dusk,
 			tile = one.tile or nil,
 			span = span, -- studs, one picture of it
 			problems = nil,

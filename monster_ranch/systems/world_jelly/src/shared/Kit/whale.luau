@@ -58,9 +58,14 @@ return {
 			skin:Split(function(x, y, z)
 				return if y < -20 + 0.12 * z then math.sin(math.atan2(x, -y) * 14) - 0.62 else -1
 			end, 0x9BE3E6)
-			local all = Goo.glaze(make, skin, nil, { unit = 90, glow = 0x7CF5FF, gloss = 5, wobble = 0.004 })
+			local all = Goo.deep(
+				make,
+				skin,
+				nil,
+				{ unit = 90, gap = 5, out = 0.5, dusk = 0.5, glow = 0x7CF5FF, wobble = 0.004, bubbles = 16 }
+			)
 			local inside = Shape.lathe(
-				{ { 35, -97 }, { 40, -86 }, { 52, -50 }, { 59, 0 }, { 59, 52 }, { 54, 90 }, { 53, 100 } },
+				{ { 33, -97 }, { 38.6, -86 }, { 51, -50 }, { 59, 0 }, { 59, 52 }, { 54, 90 }, { 53, 100 } },
 				{ sides = 20, smooth = 1, colour = GOLD, soft = 180, open = true }
 			):Turn(90, 0, 0)
 			-- Folds of light, and darker towards the mouth like a throat.
@@ -161,11 +166,11 @@ return {
 			door:Add(Shape.ball(4, 2):Paint(0xFFFFFF), 11, -4, 3)
 			lid:Add(door)
 			local wall = Goo.disc(Shape, 74, 74, 0xFF7E22, 18):Move(0, -36, 0.5)
-			local all = Goo.glaze(
+			local all = Goo.deep(
 				make,
 				lid:Move(0, -36, 0),
 				nil,
-				{ unit = 60, glow = 0x7CF5FF, gloss = 2, wobble = 0 }
+				{ unit = 60, gap = 3, glow = 0x7CF5FF, wobble = 0, bubbles = 5 }
 			)
 			-- It shines by itself: no sun comes in here.
 			table.insert(all, make.Craft.piece(wall, "Neon"))
@@ -174,7 +179,7 @@ return {
 	},
 	["jelly/whale_fin"] = function(make)
 		local fin = make.Shape.ball(Vector3.new(62, 10, 32), 3):Paint(0x1BAFC9):Move(24, 0, 0)
-		return Goo.glaze(make, fin:Bend(24, 180), nil, { unit = 30, gloss = 1 })
+		return Goo.deep(make, fin:Bend(24, 180), nil, { unit = 30, gap = 1.6, bubbles = 4 })
 	end,
 	["jelly/whale_heart"] = function(make)
 		local Shape = make.Shape

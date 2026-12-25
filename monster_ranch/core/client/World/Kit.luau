@@ -19,6 +19,8 @@
 		                                      placed); false = some are still plain
 		Kit:Has(name)                         is there such a recipe?
 		Kit:Names(world?) -> { string }       all recipes, or those of one world
+		Kit:Lit(dark, now?)                   how dark the sky is, 0..1, about twice a second: pieces with `dusk` in their recipe (the
+		                                      heart of deep jelly) shine at night, a few more with every call; now = all at once
 		Kit:Watch(instance, fn) -> stop       fn() when a plain thing has become the real one (Life uses it)
 		Kit:Plain(within?) -> count           how many placed things (so many studs around the eye) still wait for their real form
 		Kit:Bare() -> count                   how many placed things near the camera still wait for their surface (pictures)
@@ -46,6 +48,7 @@ local Packages = ReplicatedStorage.Packages
 local Bake = require(Packages.Craft.Bake)
 local Bin = require(Packages.Bin)
 local Cover = require(script.Parent.Parent.Cover)
+local Glow = require(Packages.Craft.Glow)
 local Recipes = require(Packages.Craft.Recipes)
 local Skins = require(script.Parent.Skins)
 
@@ -92,6 +95,9 @@ local NEAR_MIN, NEAR_MAX = 24, 90 -- ... but at least and at most so many studs
 local NEAR_SPAN = 4 -- and no further than so many pictures of its tile: a live picture has no small ones, far fur turns to grit
 local FAR = 1.2 -- and takes it off this much farther away
 local COATS = 12 -- so many things change their coat in one look
+local DUSK, DAWN = 0.55, 0.45 -- so dark the first hearts begin to shine, and so light the last ones stop
+local KINDLE = 5 -- so many with every call of Lit
+local THINNER = 0.4 -- of the skin over a heart that shines: thick, it would leave a light patch around the eyes, where it is drawn in
 local AGAIN = 10 -- seconds until the server is asked once more for what it was still baking
 
 function Kit.new(kernel: Any)
@@ -121,6 +127,8 @@ function Kit.new(kernel: Any)
 		_dues = 0,
 		_megabytes = 0,
 		_bare = 0,
+		_lit = false, -- do the hearts shine now, and have some still to follow
+		_kindling = false,
 	}, Kit)
 	self.Roomy = not UserInputService.TouchEnabled
 	self._most = if self.Roomy then ROOMY else MEGABYTES
@@ -627,7 +635,7 @@ local function formOf(template: Any): Any
 	end
 	local pivot = template:GetPivot():Inverse()
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	local span = math.huge
+	local span, dusk = math.huge, false
 	for index, part in list do
 		parts[index] = {
 			template = part,
@@ -636,13 +644,21 @@ local function formOf(template: Any): Any
 			colour = part.Color,
 			shadow = part.CastShadow,
 			tile = part:GetAttribute("Tile"),
+			dusk = part:GetAttribute("Dusk"),
 		}
+		dusk = dusk or parts[index].dusk ~= nil
 		span = math.min(span, part:GetAttribute("Span") or math.huge)
 		local middle, half = parts[index].offset.Position, part.Size / 2
 		low, high = low:Min(middle - half), high:Max(middle + half)
 	end
 	local size = high - low
-	return { template = template, parts = parts, largest = math.max(size.X, size.Y, size.Z), span = span }
+	return {
+		template = template,
+		parts = parts,
+		largest = math.max(size.X, size.Y, size.Z),
+		span = span,
+		dusk = dusk,
+	}
 end
 
 function Kit:_computed(entry: Any, result: Any)
@@ -745,6 +761,9 @@ local function dress(
 			-- The engine ignores the colour of a part under such a picture, so a tinted thing goes without.
 			part.TextureContent = if colour then BARE else one.template.TextureContent
 		end
+		if form.dusk then -- from the shelf it may come as it was at night
+			part.Material, part.Transparency = one.template.Material, one.template.Transparency
+		end
 	end
 end
 
@@ -768,6 +787,47 @@ function Kit:_shadow(form: Any, record: Any): boolean
 		record.casts = record.shadow
 	end
 	return record.casts
+end
+
+-- The heart of deep jelly turns into light and its skin gets thinner, or back.
+function Kit:_kindle(instance: any, record: any)
+	record.lit = self._lit
+	for index, part in pieces(instance, record.form) do
+		local one = record.form.parts[index]
+		local template = one.template
+		if one.dusk then
+			local share = if self._lit then Glow.PAINT * one.dusk else 1
+			local own, colour = one.colour, record.colour or Color3.new(1, 1, 1)
+			part.Color =
+				Color3.new(own.R * colour.R * share, own.G * colour.G * share, own.B * colour.B * share)
+			part.Material = if self._lit then Enum.Material.Neon else template.Material
+		elseif template.Transparency > 0.3 then
+			part.Transparency = if self._lit
+				then 1 - (1 - template.Transparency) * THINNER
+				else template.Transparency
+		end
+	end
+end
+
+function Kit:Lit(dark: number, now: boolean?)
+	local lit = dark > (if self._lit then DAWN else DUSK)
+	if lit ~= self._lit then
+		self._lit, self._kindling = lit, true
+	end
+	if not self._kindling then
+		return
+	end
+	local left = if now then math.huge else KINDLE
+	for instance, record in self._put do
+		if record.form and record.form.dusk and (record.lit or false) ~= lit then
+			self:_kindle(instance, record)
+			left -= 1
+			if left <= 0 then
+				return
+			end
+		end
+	end
+	self._kindling = false
 end
 
 -- Those that wait, while the camera comes nearer or goes.
@@ -827,6 +887,9 @@ function Kit:_fill(model: Any)
 	end
 	record.shown = parts
 	record.form = form
+	if form.dusk and self._lit then
+		self:_kindle(model, record)
+	end
 	record.near = nil
 	record.veiled = nil
 	self:_veil(model, record)
@@ -1005,6 +1068,9 @@ function Kit:Put(name: string, cframe: CFrame, options: Any): Any
 		record.real = true
 		record.form = form
 		self._put[instance] = record
+		if form.dusk and self._lit then
+			self:_kindle(instance, record)
+		end
 	else
 		instance = Instance.new("Model")
 		instance.Name = name

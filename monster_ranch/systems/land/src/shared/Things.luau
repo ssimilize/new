@@ -43,6 +43,7 @@ local Seam = require(script.Parent.Seam)
 local Sizes = require(script.Parent.Sizes)
 local Spots = require(script.Parent.Spots)
 local Words = require(script.Parent.Words)
+local Hues = require(ReplicatedStorage.Systems.WorldJelly.Hues)
 
 local abs, clamp, max, min, sqrt, cos, sin, rad, atan2 =
 	math.abs, math.clamp, math.max, math.min, math.sqrt, math.cos, math.sin, math.rad, math.atan2
@@ -177,6 +178,7 @@ local function build(id: string, rest: () -> (), other: string?): any
 			far = o.far,
 			flat = o.flat,
 			lost = o.lost,
+			colour = Hues.of(recipe, x, z), -- what is made white: gummy bears, moulds
 		}
 		return row
 	end
