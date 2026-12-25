@@ -23,7 +23,7 @@
 16. Faults of the strict reader (`bugs_client_hud.md`) mended: 1, 4, 5, 6, 8, 9, 10, 11, 13. A page and the photo close when fight, film or hold
     begins; `Hud:Quiet("game")` hides what "task" hides and is never touched by hands(). `Hud:Trick{ Again }` leans in before each question.
 17. 25 Dec, order of the lead after the first play: `ctx.UI.Toast` and `ctx.UI.Ask` are hud's own form for everybody (`client/Ask.luau`,
-    README "One look"), a page has paper before its cloth, the letter of the prompt keeps off the numbers of the sizes. `look.spec` (8) counts
+    README "One look"), a page has paper before its cloth, the letter of the prompt keeps off the numbers of the sizes. `look.spec` (9) counts
     the old kit in the open world. Pictures: `previews/reports/hud_questions.jpg`, scenes `ask` and `unpainted`. Not seen in Studio.
 
 ## Open

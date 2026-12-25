@@ -2005,11 +2005,12 @@ end
 function Kit.Card(props: any): any
 	return Kit.Pressable(props, function(on)
 		local pad, badge = props.Pad or 0, props.Badge
+		local function tone(): string
+			return if read(props.Kind) == "main" then "main" else "page"
+		end
 		local art = Kit.Patch({
 			Name = "Art",
-			Tone = function()
-				return if read(props.Kind) == "main" then "main" else "bit"
-			end,
+			Tone = tone,
 			Round = 14,
 			Seed = props.Seed,
 			Size = props.Size,
@@ -2030,10 +2031,10 @@ function Kit.Card(props: any): any
 							return tostring(read(badge) or "")
 						end,
 						Raw = true,
-						Tall = 11,
-						On = "bit",
+						Tall = 12,
+						On = tone,
 						AnchorPoint = Vector2.new(1, 1),
-						Position = UDim2.new(1, -5, 1, -4),
+						Position = UDim2.new(1, -8, 1, -7),
 						ZIndex = 3,
 					})
 					else nil,

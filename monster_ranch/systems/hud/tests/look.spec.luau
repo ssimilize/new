@@ -176,6 +176,43 @@ return function(t)
 			expect(c:Problems()).toEqual({})
 		end)
 
+		it("has a card that takes the place of the old one in a row", function()
+			local c, Hud = boot(nil, true)
+			local taps, size = 0, t.Roblox.UDim2.fromOffset(66, 66)
+			Hud:Put("tray", function()
+				return c.kernel.Core.UI.Row({
+					Gap = 8,
+					Children = {
+						Hud.Kit.Card({
+							Name = "Post_a",
+							Size = size,
+							LayoutOrder = 1,
+							Do = function()
+								taps += 1
+							end,
+							Children = { c.kernel.Core.UI.Make("Frame", { Name = "Picture" }) },
+						}),
+						Hud.Kit.Card({
+							Name = "Post_b",
+							Size = size,
+							LayoutOrder = 2,
+							Kind = "main",
+							Badge = "3",
+						}),
+					},
+				})
+			end)
+			c:Advance(1)
+			local a, b = find(c.playerGui.Hud.Layer, "Post_a"), find(c.playerGui.Hud.Layer, "Post_b")
+			expect(find(a, "Picture") ~= nil).toBe(true)
+			expect(find(b, "Letters").Text).toBe("3")
+			expect(b.AbsolutePosition.X - a.AbsolutePosition.X >= 66).toBe(true)
+			c:Click(a)
+			c:Advance(0.5)
+			expect(taps).toBe(1)
+			expect(c:Problems()).toEqual({})
+		end)
+
 		it("shows a page on paper at once, also before its cloth is painted", function()
 			local c, _, _ = boot()
 			local Kit = c.kernel:Get("Hud").Kit

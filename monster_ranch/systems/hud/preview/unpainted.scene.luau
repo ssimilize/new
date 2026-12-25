@@ -18,6 +18,30 @@ return function(s)
 			off()
 			s:Step(0.6)
 		end
+		local remove = Hud:Put("tray", function()
+			local list = {}
+			for n, icon in { "bag", "gift", "home" } do
+				list[n] = Kit.Card({
+					Name = "Card" .. n,
+					Size = UDim2.fromOffset(66, 66),
+					LayoutOrder = n,
+					Kind = if n == 2 then "main" else nil,
+					Badge = if n == 3 then "12" else nil,
+					Children = {
+						Kit.Icon(icon, {
+							Size = 34,
+							On = if n == 2 then "main" else "page",
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.45),
+						}),
+					},
+				})
+			end
+			return s.Core.UI.Row({ Gap = 8, Children = list })
+		end)
+		s:Step(1.6)
+		s:Shot("cards")
+		remove()
 		s:Step(1)
 		Kit.Loom.step = function() end -- a slow phone: nothing is painted yet
 		c.kernel.Router:Open("Hud.Settings")
