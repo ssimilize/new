@@ -356,7 +356,7 @@ function Thumb.take(bot: any, t: any)
 				action = action,
 				args = args,
 				how = how,
-				shown = shown,
+				shown = if action == "Big.Size" and not how and blind then blind else shown,
 				fine = answer.ok,
 				why = answer.err,
 			})

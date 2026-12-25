@@ -21,7 +21,7 @@ local ENDS = { bed = true, night = true, gate = true, sleepers = true }
 
 local function hours(options: any): any
 	local own = table.clone(options)
-	own.day, own.first, own.after, own.players = 2, 1, "small", 1
+	own.day, own.first, own.after, own.players = 2, 1, nil, 1
 	own.away = 24 - options.minutes / 60
 	return own
 end
@@ -29,7 +29,6 @@ end
 function Small.play(first: any, t: any, options: any): string
 	local Bot, Steps, Day2 = require("./Bot"), require("./Steps"), require("./Day2")
 	local later = hours(options)
-	local Hills = t.Shared("Hills", "Config")
 	local tried, done, gave, lines, days = {}, {}, {}, {}, {}
 	local out: any = { hill = nil, called = nil }
 	local bot = first
@@ -37,12 +36,11 @@ function Small.play(first: any, t: any, options: any): string
 	local start = options.evening or 1
 	for day = start, options.days or 10 do
 		if day > 1 then
-			later.user = first.player.UserId
+			later.user, later.after = first.player.UserId, "small" .. day - 1
 			bot = Bot.new(t, later)
 		end
 		if day == start and day > 1 then
-			tried, done, gave, out = table.unpack(bot.rows)
-			bot.rows = nil
+			tried, done, gave, out = table.unpack(bot.handed)
 		end
 		local steps = Steps(bot, t)
 		local second = {}
@@ -155,7 +153,42 @@ function Small.play(first: any, t: any, options: any): string
 		for _ in kinds do
 			count += 1
 		end
+		-- Nothing had been new for a minute: what the light showed her then, and what she did instead.
+		local light, order = {}, {}
+		for _, one in bot.calls or {} do
+			local row = light[one.what]
+			if not row then
+				row = { n = 0, took = {} }
+				light[one.what] = row
+				table.insert(order, one.what)
+			end
+			row.n += 1
+			if one.took and not table.find(row.took, one.took) then
+				table.insert(row.took, one.took)
+			end
+		end
+		table.sort(order, function(a, b)
+			return if light[a].n ~= light[b].n then light[a].n > light[b].n else a < b
+		end)
+		for index, what in order do
+			local row = light[what]
+			order[index] = string.format(
+				"%s %dx (%s)",
+				what,
+				row.n,
+				table.concat(row.took, ", ", 1, math.min(4, #row.took))
+			)
+		end
 		local quiet, fresh, had2, dull = {}, {}, {}, ""
+		if bot.vain then
+			dull = "\n\nTried in vain: " .. table.concat(bot.vain, "; ", 1, math.min(14, #bot.vain)) .. "."
+		end
+		if #order > 0 then
+			dull ..= "\n\nThe light, when nothing had been new for a minute, and in brackets what she did: " .. table.concat(
+				order,
+				"; "
+			) .. "."
+		end
 		for _, one in n.quiet do
 			if one.long > 240 then
 				dull ..= string.format(
@@ -237,7 +270,7 @@ function Small.play(first: any, t: any, options: any): string
 			)
 		)
 		bot:_say(lines[#lines] .. "\n")
-		bot:_keep(later, "small", { tried, done, gave, out })
+		bot:_keep(later, "small" .. day, { tried, done, gave, out })
 		if options.minutes < 30 and out.called and day > out.called then
 			break
 		end

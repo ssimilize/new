@@ -29,5 +29,41 @@ return function(t)
 			expect(c.playerGui.Hud.Layer:FindFirstChild("Goal") ~= nil).toBe(true)
 			expect(c:Problems()).toEqual({})
 		end)
+
+		it("shows her a cord that only all who are here can pull together", function()
+			local Phone = require("./Phone")
+			local Cords = t.Shared("Hills", "Cords")
+			local phone = Phone.start(t, { x = -10, z = 250, all = true })
+			local c = phone.c
+			local seen = {} -- her first evening is long over
+			for _, row in t.Shared("Story", "Config").STEPS do
+				seen[row.id] = true
+			end
+			local Hud, Store = c.kernel:Get("Hud"), c.kernel.Store
+			local told: any, together = nil, false
+			local own, get = Hud.Goal, Store.Get
+			Hud.Goal = function(self, goal)
+				told = goal
+				own(self, goal)
+			end
+			-- The server counts the hands (hills, Marvel); here somebody with the missing hearts has come in.
+			Store.Get = function(self, path, ...)
+				if path == "global.Hills.reach.toon" then
+					return together
+				elseif path == "profile.Story.seen" then
+					return seen
+				end
+				return get(self, path, ...)
+			end
+			c:Advance(3)
+			expect(told ~= nil and told.id ~= "cord").toBe(true)
+			together = true
+			phone:Until(4, function()
+				return told ~= nil and told.id == "cord"
+			end)
+			expect(told and told.id).toBe("cord")
+			expect({ told.x, told.z }).toEqual({ Cords.ById.toon.x, Cords.ById.toon.z })
+			expect(c:Problems()).toEqual({})
+		end)
 	end)
 end

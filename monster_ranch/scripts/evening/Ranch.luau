@@ -43,6 +43,33 @@ return function(bot, t)
 				free = id
 			end
 		end
+		-- Two who have seen enough of the world together.
+		local Friends, C, R = bot:Sys("Friends"), t.Shared("Nests", "Config"), t.Shared("Nests", "Rules")
+		if
+			bot:Sys("Big"):Pool(bot.player) >= C.LIGHTS
+			and R.lying(save) < R.nests(bot:Sys("Home"):Step(bot.player))
+		then
+			local all = Friends:List(bot.player)
+			for i, a in all do
+				for j = i + 1, #all do
+					local b = all[j]
+					local one, two = Friends:Get(bot.player, a), Friends:Get(bot.player, b)
+					local first, second = if a < b then one else two, if a < b then two else one
+					if R.shared(one, two) >= C.SHARED and R.news(first, second, save.lived[R.pair(a, b)]) then
+						add("two at the nest", "lay " .. R.pair(a, b), place.x, place.z, function()
+							bot:Walk(place.x, place.z, 6)
+							bot:Ask("Nests.Lay", { a = a, b = b })
+							bot:Wait(6)
+						end)
+						free, all = nil, {}
+						break
+					end
+				end
+				if #all == 0 then
+					break
+				end
+			end
+		end
 		if free and beds < (place.count or 1) then
 			local most, soft = 0, nil
 			for stuff, n in bot.h:Section(bot.player, "Bag").stuff or {} do

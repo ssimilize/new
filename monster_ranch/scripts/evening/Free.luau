@@ -30,7 +30,8 @@ return function(bot, t, hands)
 	local had: { [string]: number }, tried: { [string]: boolean }, turn = {}, {}, 0
 	local before: string? = nil
 	local called: { [string]: number } = {}
-	local Pull = t.Shared("Story", "Pull")
+	local Pull, LEAD = t.Shared("Story", "Pull"), t.Shared("Story", "Config").LEAD
+	local forgets = LEAD.forget
 
 	local function save(system: string): any
 		return bot.h:Section(bot.player, system)
@@ -455,7 +456,18 @@ return function(bot, t, hands)
 			end
 			-- Nothing has been new for a minute: the light flies to what she has never done, and a star goes up over it (Pull.new).
 			local call = bot:Light(called)
-			call = call.quiet >= DULL and Pull.new(call) or nil
+			if bot:Now() > forgets then -- as the light itself does (story client, lead)
+				forgets = bot:Now() + LEAD.forget
+				for id in called do
+					called[id] = 0
+				end
+			end
+			local dull = call.quiet >= DULL
+			local light = dull and Pull.where(call) or nil
+			call = dull and Pull.new(call) or nil
+			if light and not call then
+				called[light.id] = (called[light.id] or 0) + 1
+			end
 			if call then
 				called["new " .. call.what] = (called["new " .. call.what] or 0) + 1
 				if call.whom then
@@ -474,22 +486,24 @@ return function(bot, t, hands)
 			end
 			local best, least = nil, math.huge
 			for _, idea in list do
-				local dull = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
+				local worth = bot:Far(idea.x, idea.z) / 50 + AGAIN * (had[idea.kind] or 0)
 				if idea.kind == "wake a hill" or idea.kind == "under a cap" then
-					dull -= 2 * CALLS
+					worth -= 2 * CALLS
 				end
-				if call and math.abs(idea.x - call.x) + math.abs(idea.z - call.z) < 12 then
-					dull -= CALLS
+				local to = call or light
+				if to and math.abs(idea.x - to.x) + math.abs(idea.z - to.z) < 12 then
+					worth -= CALLS
 				end
-				if idea.kind ~= before and dull < least and not (tired and other and idea.verb == tired) then
-					best, least = idea, dull
+				if idea.kind ~= before and worth < least and not (tired and other and idea.verb == tired) then
+					best, least = idea, worth
 				end
 			end
-			if call then
+			if dull then
+				local to = call or light
 				local row = {
 					at = bot:Now(),
-					what = call.what,
-					far = bot:Far(call.x, call.z),
+					what = if call then call.what elseif light then "only " .. light.id else "nothing at all",
+					far = if to then bot:Far(to.x, to.z) else 0,
 					took = best and best.kind,
 				}
 				bot.calls = bot.calls or {}
@@ -519,6 +533,8 @@ return function(bot, t, hands)
 				tried[best.id] = true -- not today
 				note.system = if type(problem) == "table" then problem.system else "?"
 				note.why = if type(problem) == "table" then problem.why else tostring(problem)
+				bot.vain = bot.vain or {} -- for a whole week of it (Small)
+				table.insert(bot.vain, string.format("%s: %s (%s)", best.kind, note.why, note.system))
 				bot:Try("Tasks.Leave")
 			end
 			table.insert(notes, note)

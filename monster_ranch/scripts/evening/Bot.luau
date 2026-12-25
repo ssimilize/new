@@ -160,6 +160,7 @@ function Bot.new(t, options)
 		self.before = from.before or 0
 		if morning then
 			self.before += from.unix - from.start
+			self.handed = self.rows -- for whoever plays more than one evening (Small)
 			self.diary, self.rows, from.start = Diary.after(self.diary), nil, time
 		end
 	end
@@ -696,9 +697,10 @@ function Bot:Be(size: number, borrow: boolean?)
 		end)
 	end
 	local fine, why = self:Try("Big.Size", { key = key, size = size })
+	-- Whatever the words are: too few lights at hand, and enough of them hers.
 	if
 		not fine
-		and string.find(tostring(why), "more Big")
+		and Big:Free(self.player) + self.Big.cost(self:Size()) < self.Big.cost(size)
 		and Big:Pool(self.player) >= self.Big.cost(size)
 	then
 		-- They are in a friend she has set down: she whistles, and it comes running with them.

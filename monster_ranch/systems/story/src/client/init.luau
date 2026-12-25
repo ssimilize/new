@@ -363,11 +363,13 @@ local function wool(at: Vector3): any
 	return best
 end
 
--- The nearest cord she may pull today and has not been shown today (Hills.Cords).
+-- The nearest cord she may pull today and has not been shown today (Hills.Cords): with ten hearts of her own, or because all who are
+-- here just now have the ten between them.
 local function tassel(at: Vector3, day: number): any
 	local best, least = nil, math.huge
 	for land, bloom in blooms do
-		local top = bloom.cord >= 1 and not today.cords[land] and bloom:Top()
+		local down = bloom.cord >= 1 or ctx.Store:Get("global.Hills.reach." .. land) == true
+		local top = down and not today.cords[land] and bloom:Top()
 		local far = top and (top.X - at.X) ^ 2 + (top.Z - at.Z) ^ 2
 		if far and far < least and ctx.Store:Get("profile.Hills.pulls." .. land) ~= day then
 			best, least = { x = top.X, z = top.Z }, far

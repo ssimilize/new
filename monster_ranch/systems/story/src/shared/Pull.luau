@@ -15,7 +15,7 @@
 		              came = { land id }? (new this morning),
 		              company = { [who] = true }: guests and new families it has flown to today, got = hearts she has got today
 		              (NUMBERS.md 22, SIM.md: one of them a day, the next one after a heart),
-		              cord = { x, z }? of a land whose ten hearts she has, which she has not pulled today and has not been shown today,
+		              cord = { x, z }? of a land whose ten hearts she has (or all who are here together), which she has not pulled today and has not been shown today,
 		              shows = Pull.shows(..),
 		              quiet = seconds since something was new to her (Pull.known), first = { { id, x, z } }? rows of content/Firsts that
 		              she could do now and never has (session.Story.first), sun = Firsts.sun(now) }

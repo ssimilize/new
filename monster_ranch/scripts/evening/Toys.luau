@@ -49,6 +49,34 @@ return function(bot, t)
 			end)
 		end)
 
+		-- Four dents in a row, one for each of her bodies: the last one hums while the first still does. The hill comes first, it is the
+		-- one she has to borrow for.
+		local D = C.DENTS
+		if bot:Sys("Big"):Pool(bot.player) >= 4 then
+			add("the four dents", "dents", D[3].x, D[3].z, function()
+				local n = 0
+				local gone = bot.h.kernel.Bus:Subscribe("Toon.Dents", function(who)
+					n += if who == bot.player then 1 else 0
+				end)
+				bot:Walk(D[4].x, D[4].z, 6)
+				bot:Be(3, true)
+				for size = 3, 0, -1 do
+					local dent = D[size + 1]
+					bot:Be(size)
+					bot:Walk(dent.x, dent.z, dent.r * 0.6)
+					bot:Wait(0.6)
+				end
+				local sang = bot:Wait(3, function()
+					return n > 0
+				end) or n > 0
+				if type(gone) == "function" then
+					gone()
+				end
+				bot:Need(sang, "toon", "in all four dents one after the other, and no chord")
+				bot:Wait(4)
+			end)
+		end
+
 		-- In a basket round half of the land.
 		local P = C.POST
 		add("a balloon", "float", P.x, P.z, function()
@@ -205,6 +233,48 @@ return function(bot, t)
 			bot:Need(bot:Wait(8, function()
 				return (list["Plush.Kicked"] or 0) > before
 			end) or (list["Plush.Kicked"] or 0) > before, "plush", "she tickles the toe and nobody kicks")
+		end)
+		-- A whisker, and then beside something as large as herself, quite still, until she has given up.
+		toy("hide and seek", "hide", C.ById.whisker, function()
+			local Seek, Land = t.Shared("Plush", "Seek"), bot:Sys("Land")
+			bot:Be(1)
+			pull("whisker")
+			local at = bot:At()
+			local best, least = nil, math.huge
+			local hides = Seek.hides(Land:Rows("plush"), function(row)
+				return Land:Place(row).Position.Y - Land:Floor(row.x, row.z)
+			end)
+			for _, hide in hides do
+				local far = (hide.x + C.LAND.x - at.x) ^ 2 + (hide.z + C.LAND.z - at.z) ^ 2
+				if far < least and Seek.passes(1, hide.x, hide.z, { hide }) then
+					best, least = hide, far
+				end
+			end
+			bot:Need(best, "plush", "nothing in the land is as large as a horse")
+			go(best.x, best.z, best.wide / 2 + 5)
+			bot:Need(news("Plush.Sought", 130, function() end), "plush", "she never gives up looking")
+		end)
+		-- They heave, she stands; they get their breath, she walks. Alone that takes a hill.
+		toy("the tug", "tug", C.TUG, function()
+			bot:Be(3, true) -- she looks for the lights round about: only then to the rope
+			go(C.TUG.x, C.TUG.z, C.TUG.reach * 0.6)
+			bot:Ask("Plush.Grab", { cord = "tug" })
+			local list, till, walks = hears(), bot:Now() + 60, nil
+			local before = list["Plush.Tug"] or 0
+			while (list["Plush.Tug"] or 0) == before and bot:Now() < till do
+				local tug = bot:Client("global.Plush.tug")
+				local walk = not (tug and tug.heaves)
+				if walk ~= walks and bot:Try("Plush.Lean", { walk = walk }) then
+					walks = walk
+				end
+				bot:Wait(0.2)
+			end
+			bot:Try("Plush.Let", {})
+			bot:Need(
+				(list["Plush.Tug"] or 0) > before,
+				"plush",
+				"60 s at the rope, and nobody sits in the buttons"
+			)
 		end)
 		toy("the washer", "wash", C.WASH.mouth, function()
 			bot:Be(1)
