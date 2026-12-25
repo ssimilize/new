@@ -162,7 +162,8 @@ end
 function Wild:Near(x: number, z: number, reach: number): { any }
 	local found = {}
 	for _, h in life.herds do
-		if (h.x - x) ^ 2 + (h.z - z) ^ 2 < (reach + h.r + 260) ^ 2 then
+		local also, far = h.also, (reach + h.r + 260) ^ 2
+		if (h.x - x) ^ 2 + (h.z - z) ^ 2 < far or also and (also.x - x) ^ 2 + (also.z - z) ^ 2 < far then
 			for _, m in h.list do
 				local d = (m.x - x) ^ 2 + (m.z - z) ^ 2
 				if d < reach * reach then
@@ -650,6 +651,7 @@ function Wild:Herd(set): { string }
 		till = set.till,
 		alone = set.life ~= nil,
 		guest = set.guest,
+		still = set.still,
 	})
 	herd.lost = {}
 	local keys = {}

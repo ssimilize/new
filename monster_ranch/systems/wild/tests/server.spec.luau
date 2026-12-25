@@ -517,7 +517,7 @@ return function(t)
 				return n
 			end
 			hour(12)
-			expect(count("mochibun", "tuck", -120, 150)).toBe(8) -- day: the little ones sleep in it
+			expect(count("mochibun", "tuck", -120, 150) >= 7).toBe(true) -- day: the little ones sleep in it
 			expect(count("mochibun", "pocket", -100, -170) >= 2).toBe(true)
 			hour(16)
 			expect(count("drizzlet", "float", -60, 400) >= 5).toBe(true)

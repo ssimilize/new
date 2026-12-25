@@ -770,9 +770,6 @@ function Life:_settle(h, now: number, hour: number)
 	h.asleep = not self:_out(h, hour)
 	h.scene, h.trip = nil, nil
 	self:_stage(h)
-	if h.perches == nil then
-		h.perches = self.env.Perches and self.env.Perches(h) or false
-	end
 	h.sceneAt = now + (8 + self.rng:Next() * 25) * late(h)
 	h.driftAt = now + 30 + self.rng:Next() * 40
 	local storm = h.habit.storm == "sea" and self:Storms(h)
@@ -856,7 +853,7 @@ function Life:_plan(h, now: number, hour: number)
 			self:Alone(m)
 			halt(m)
 			m.bedAt = now + m.luck * (if asleep then 9 else 12)
-			m.up = nil
+			m.up, m.laid = nil, nil
 		end
 	end
 	if asleep or h.alone then
@@ -1094,7 +1091,9 @@ function Life:_sleep(h, m, now: number, dt: number)
 	end
 	if not m.tx then
 		local x, z, r = bed(h, m)
-		if (x - m.x) ^ 2 + (z - m.z) ^ 2 > (0.5 * m.studs) ^ 2 then
+		-- Once is enough: where a cottage stands on its bed it lies down beside it.
+		if not m.laid and (x - m.x) ^ 2 + (z - m.z) ^ 2 > (0.5 * m.studs) ^ 2 then
+			m.laid = true
 			go(m, x, z, walks(m), "yawn", r, 2.6)
 		else
 			m.after, m.face, m.till = if m.act == CODE.yawn then sleeper(h, m) else "yawn", r, 0
@@ -1185,9 +1184,16 @@ function Life:Step(now: number, hour: number, players: { any }, part: number, pa
 				self:_blocks(h)
 			end
 		end
-		local near = 1e9
+		if h.perches == nil then
+			h.perches = self.env.Perches and self.env.Perches(h) or false
+			h.also = h.perches and h.perches.also or nil
+		end
+		local near, also = 1e9, h.also
 		for _, p in players do
 			local d = (p.x - h.x) ^ 2 + (p.z - h.z) ^ 2
+			if also then
+				d = min(d, (p.x - also.x) ^ 2 + (p.z - also.z) ^ 2)
+			end
 			if d < near then
 				near = d
 			end

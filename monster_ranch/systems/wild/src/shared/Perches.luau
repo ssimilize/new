@@ -197,6 +197,12 @@ function find.cometkit(Land, herd, found)
 	end
 	if #bed > 0 then
 		found.bed = bed
+		-- Far from where they play: who stands here wakes the herd, too.
+		local x, z = 0, 0
+		for _, spot in bed do
+			x, z = x + spot.x / #bed, z + spot.z / #bed
+		end
+		found.also = { x = x, z = z }
 	end
 end
 
