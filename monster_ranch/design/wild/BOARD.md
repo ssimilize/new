@@ -6,12 +6,12 @@ a run that somebody who did not build it has looked at.** What is written in a c
 
 | | Point | Toon | Plush | Jelly |
 |---|---|---|---|---|
-| 1 | Looks like its page, four sizes, day and night, seam and middle: ten pictures | night seen, good (00:28Z); the dog's back half is a rock from the south-west; then ten pictures (**land**) | belly quilted, lamps, walls: in, not seen; then ten pictures (**land**) | light through jelly is in, not seen; soft drops instead of pyramids (**land**); mouth and blush of the face (**jelly**); then ten pictures |
+| 1 | Looks like its page, four sizes, day and night, seam and middle: ten pictures | night seen, good, in Roblox too (01:00Z); the dog's back half is a rock from the south-west; then ten pictures (**land**) | belly quilted, lamps, walls: in, not seen; then ten pictures (**land**) | light through jelly is in, not seen; soft drops instead of pyramids (**land**); mouth and blush of the face (**jelly**); then ten pictures |
 | 2 | What it asks of the hands, three places, every size, five minutes of fun | client spec of the toys; an answer for a hill at cannon and basket (**land**) | washer, flight, kick, bear, pockets proven (**dreams**) | bounce proven: client_jelly, client_lift, sugar, hiccups (**jelly**) |
 | 3 | Its law ridden, its bath for everybody | the ink ramp seen in play (**body**, **land**) | climbing toys of page 4; bath seen (**dreams**) | bath and lagoon together in one spec (**jelly**) |
-| 4 | Four families at home, met, fought, held, befriended | street and storm seen, good; roof, lamp and the hill that is none need new cameras (**wild**) | balloons, scarf, pockets, railway (**wild**) | a herd seen; thunder brings the sea ones (**wild**) |
-| 5 | Three champions, three Hills, camp | all nine insides of Hills are built, to be seen as one strip (**hills**); champions seen where they stand (**folk**) | champions seen where they stand (**folk**); feast in the land (**hills**) | champions seen where they stand (**folk**); Burble in the land (**hills**) |
-| 6 | The Baron, and the change that stays | dusk under the pants, sunflowers that lift their heads: seen, wonderful; one mushroom hangs in the air (**start**) | slide in the lining, rope: in, not seen (**start**) | Whale Bay seen, a joy; two cameras inside a wall (**start**) |
+| 4 | Four families at home, met, fought, held, befriended | street and storm seen, good; roof, lamp and the hill that is none need new cameras (**wild**) | penguins in a row, cloud sheep on strings, kittens and rabbits in pockets: seen, a joy (01:11Z); the rose rabbits shine like plastic (**stuff**); scarf, railway (**wild**) | a herd seen; thunder brings the sea ones (**wild**) |
+| 5 | Three champions, three Hills, camp | all nine insides of Hills are built, to be seen as one strip (**hills**); champions seen where they stand (**folk**) | champions seen where they stand (**folk**); Granny Bun asleep: lovely from the side, a wall of fur from the front (**hills**); feast in the land (**hills**) | champions seen where they stand (**folk**); Burble in the land (**hills**) |
+| 6 | The Baron, and the change that stays | dusk under the pants, sunflowers that lift their heads: seen, wonderful; one mushroom hangs in the air (**start**) | the hole in the quilt sewn shut, the needle with eyes that stays, the rope, the patch that opens: seen, wonderful (01:11Z); the Baron himself in his fight (**start**) | Whale Bay seen, a joy; two cameras inside a wall (**start**) |
 | 7 | Six activities and one only here; kitten floor; footprint | under the dog and out at the ear; four insides of holes (**games**); the kitten floor is alive and somebody in the lake has a face: in, not seen (**land**, **start**) | a house opens the lining (in); the zip's slider (in); one hole into the lining (**games**) | one hole of its own (**games**); footprint seen (**start**) |
 | 8 | Weather, night, once a week, music | night seen, good; rain judged (**land**); music: the owner's page is out since 00:15Z (**sound**) | "the game is over" as written (**dreams**); music (**sound**) | night from below, old Gulperlings (**jelly**); music (**sound**) |
 | 9 | The bot, 45 minutes there: nothing quiet for longer than two minutes | 4:13 and 6:31 closed (**start**, **games**) | plays the toys of the land; longest quiet stretch 3:02, was 13:53 (**start**) | the same run (**start**) |
@@ -22,10 +22,15 @@ a run that somebody who did not build it has looked at.** What is written in a c
 - **The first and the second evening** (`previews/reports/evening*.md`): 23 of 23 and 21 of 22 by the bot. Open: her gate on evening two (**home**), the phone (**start**).
 - **Evenings seven and thirty** (`DAY7.md`, `DAY30.md`): every sleeper has a place (**caps**), then the bot (**start**).
 - **Friends** (`previews/reports/together.md`, `NUMBERS.md` 22): find each other, "come!", ten minutes with four hands (**together**).
-- **Studio**: the home (day and night) and a fight are filmed (18:53 local); the night sky was black and is mended, not filmed. M1.5 needs one clean film of a change of size, a wild one, a fight and the home (**engine**).
+- **Studio** (films of 00:55Z to 01:12Z, `previews/film/bus5_*.mp4`, built from the state of 00:54Z): night sky with stars, a fight, a holding, the home by
+  day, at dusk and at night, a ride through all four sizes: beautiful. Three faults stand between them and M1.5: after a holding the eye jumps in and
+  out of a black body, and at hill size her own monster is veiled for four seconds (**body**, one root); behind the front door there is only the lawn
+  (**home**). Then one clean film: size beside something everybody knows, a wild one from the first look to her first step, a fight, home (**engine**).
 - **The tenth heart**: the cord that wakes the land, `NUMBERS.md` 22 E (**hills**, **start**); joined holes (**games**).
-- **The place** weighs 57 MB instead of 80 since it packs itself anew (**engine**); Studio has to open it.
-- **Read by strangers, tonight**: cheats, saves, phone speed, bugs of the core, every text (`previews/reports/cheats.md`, `saves.md`, `frame.md`, `bugs_core.md`, `words.md`).
+- **The place** weighs 57 MB instead of 80 since it packs itself anew, and Studio opens it (01:00Z).
+- **Read by strangers, tonight** (`previews/reports/`): cheats, cheats_2, saves, frame (phone speed), bugs_core, bugs_client, rules, words, names (nine names
+  that belonged to somebody else are ours now). Under way: activities, away (coming back), roblox_rules, inputs, shelves, full_server, comfort, pulse;
+  `DAY14.md` and `DAY60.md` for the long run.
 - **The way to a player**: her own four bodies first, the server bakes by land, late shelves (**engine**).
 
 Names that are no lane of their own but a helper of the lead: *jelly, barons, stuff, together, caps*.
