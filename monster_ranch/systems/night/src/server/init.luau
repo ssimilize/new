@@ -40,7 +40,7 @@ local Waves = require(Shared.Waves)
 local Night = {
 	Name = "Night",
 	Dependencies = { "Big", "Home", "Mount", "Bag" },
-	OptionalDependencies = { "Caps" },
+	OptionalDependencies = { "Caps", "Folk", "Hud" }, -- Hud and Folk: who may knock, asked only while the game runs
 	Profile = {
 		Version = 1,
 		Default = function()
@@ -64,6 +64,7 @@ local ctx, Home, Mount, Big, Bag
 local live: { [number]: any } = {}
 local asks: { [any]: any } = {} -- [owner] = { user, till }: who stands at her bell
 local quiet: { [any]: { [number]: number } } = {} -- [owner] = { [user id] = until then this one may not ask }
+local noes: { [any]: { [number]: any } } = {} -- [owner] = { [user id] = { day, n } }: three no, and it is quiet for this day
 
 local function name(user: number): string
 	return "u" .. user
@@ -385,6 +386,12 @@ local function atBell(player: any, owner: any): boolean
 	return x ~= nil and Mount:Near(player, x, z, Config.REACH)
 end
 
+-- One of the two does not want to see the other (PEOPLE.md 1).
+local function hidden(player: any, other: any): boolean
+	local Hud = ctx:GetSystem("Hud")
+	return Hud ~= nil and Hud:Hidden(player, other)
+end
+
 -- Friends who have won enough hear the bell. Asking Roblox takes a moment.
 local function call(owner: any)
 	ctx.Services.Spawn(function()
@@ -393,6 +400,7 @@ local function call(owner: any)
 				other ~= owner
 				and ctx:IsReady(other)
 				and ctx:Section(other).best >= Config.CALLED
+				and not hidden(other, owner)
 				and ctx.Services.Players.IsFriendsWith(other, owner.UserId)
 				and ctx:IsReady(other)
 				and not ctx:Session(other).night
@@ -472,6 +480,15 @@ local function ownDay(player: any): number
 	return Calendar.day(ctx:Now()) - Calendar.day(ctx:Meta(player).created)
 end
 
+-- May she ask at all? Whoever is refused here is told nothing, and it costs nobody her quiet time.
+local function may(player: any, owner: any): boolean
+	local no, Folk = (noes[owner] or {})[player.UserId], ctx:GetSystem("Folk")
+	if hidden(player, owner) or no and no.day == Calendar.day(ctx:Now()) and no.n >= Config.NOES then
+		return false
+	end
+	return Folk == nil or Folk:MayAsk(player, owner) == true -- her setting, the first day, the hammer in her hand
+end
+
 local function knock(player: any, args: any): any
 	local owner, now = ctx:PlayerByUserId(args.user), ctx:Now()
 	if not owner or owner == player or not ctx:IsReady(owner) then
@@ -504,8 +521,11 @@ local function knock(player: any, args: any): any
 		if not ctx.Services.Players.IsFriendsWith(player, owner.UserId) then
 			ctx:Fail("Only friends open the door to you yet.")
 		end
-		check() -- Roblox took a moment to answer
 	end
+	if not may(player, owner) then
+		ctx:Fail("Not just now.")
+	end
+	check() -- Roblox took a moment to answer
 	quiet[owner] = quiet[owner] or {}
 	quiet[owner][player.UserId] = now + Config.QUIET
 	asks[owner] = { user = player.UserId, till = now + Config.ASK }
@@ -537,6 +557,13 @@ local function answer(owner: any, args: any): any
 	end
 	if args.yes or args.later then
 		quiet[owner][args.user] = nil
+	else
+		local mine, today = noes[owner] or {}, Calendar.day(ctx:Now())
+		noes[owner] = mine
+		if not mine[args.user] or mine[args.user].day ~= today then
+			mine[args.user] = { day = today, n = 0 }
+		end
+		mine[args.user].n += 1
 	end
 	ctx.Net:Fire(guest, "Answered", { user = owner.UserId, yes = args.yes })
 	return {}
@@ -799,6 +826,18 @@ function Night.Init(context)
 			close(live[player.UserId]) -- the ranch walks away under the night
 		end
 	end)
+	-- Hiding ends a question that waits.
+	ctx.Bus:Subscribe("Hud.Hid", function(row)
+		for owner, ask in asks do
+			if
+				row.on
+				and (ask.user == row.by or ask.user == row.who)
+				and (owner.UserId == row.by or owner.UserId == row.who)
+			then
+				asks[owner] = nil
+			end
+		end
+	end)
 	ctx:Every(Config.STEP, function()
 		for _, at in table.clone(live) do
 			step(at, Config.STEP)
@@ -829,7 +868,7 @@ function Night.PlayerAdded(player)
 end
 
 function Night.PlayerRemoving(player)
-	asks[player], quiet[player] = nil, nil
+	asks[player], quiet[player], noes[player] = nil, nil, nil
 	local own = live[player.UserId]
 	if own then
 		close(own)

@@ -39,6 +39,8 @@ return function(t)
 					end,
 				},
 				Caps = more and more.Caps,
+				Hud = more and more.Hud,
+				Folk = more and more.Folk,
 				Friends = {
 					Families = function()
 						return 4
@@ -385,6 +387,49 @@ return function(t)
 			w.h:Advance(2)
 			expect(w.h:Session(guest, "Night").night).toBe(owner.UserId)
 		end)
+
+		it(
+			"is not knocked at by whom she hides or does not let ask, and that costs nobody her quiet time",
+			function()
+				local hides, asks = true, true
+				local w = boot({
+					Hud = {
+						Hidden = function()
+							return hides
+						end,
+					},
+					Folk = {
+						MayAsk = function()
+							return asks
+						end,
+					},
+				})
+				local owner, guest = w.join(), w.join()
+				w.h:Section(guest, "Night").best = 4
+				w.h.adapters.friends[guest.UserId] = { [owner.UserId] = true }
+				w.h.adapters.friends[owner.UserId] = { [guest.UserId] = true }
+				w.stand(owner, owner, 0, 0)
+				w.stand(guest, owner, Field.bell(w.h:System("Home"):Pieces(owner)))
+				local ask = { user = owner.UserId }
+				local function knocks(): boolean
+					w.h:Advance(2)
+					return w.h:Invoke(guest, "Night.Knock", ask).ok
+				end
+				expect(knocks()).toBe(false)
+				hides, asks = false, false
+				expect(knocks()).toBe(false)
+				expect(w.h:LastEvent(owner, "Night.Knocks") == nil).toBe(true)
+				asks = true
+				-- Three no on one day, each after ten minutes; the fourth time she is not asked at all.
+				for _ = 1, Config.NOES do
+					expect(knocks()).toBe(true)
+					w.h:Call(owner, "Night.Answer", { user = guest.UserId, yes = false })
+					w.h.adapters.advance(Config.QUIET + 1)
+					expect(n > 0).toBe(true)
+				end
+				expect(knocks()).toBe(false)
+			end
+		)
 
 		it("remembers whose home she has saved, once, and hangs the night on both walls", function()
 			local w = boot()
