@@ -473,6 +473,15 @@ function Feel:Did(me: any, what: any)
 			if name == "flat" then "splat" else "whoosh",
 			{ at = at, volume = 0.5, pitch = 1.3 - me.size * 0.2 }
 		)
+	elseif name == "skid" then
+		Stage.Sound:Play(
+			if me.size < 2 then "rustle" else "sweep",
+			{ at = at, pitch = ({ 1.4, 0.9, 1, 0.7 })[me.size + 1] }
+		)
+		Stage.Fx:Burst("dust", at, { size = max(me.tall / 6, 0.5) })
+		if critter then
+			critter:Squash(0.14)
+		end
 	elseif name == "ice" then
 		Stage.Sound:Play("clink", { at = at, pitch = ({ 1.3, 1, 0.7, 0.5 })[me.size + 1] })
 	elseif name == "splash" then

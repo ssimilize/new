@@ -68,6 +68,7 @@ export type State = {
 	cut: boolean, -- the jump was let go
 	slam: boolean,
 	on: any, -- the thing she stands on
+	skids: boolean, -- she brakes hard to go straight back
 	swim: number, -- 0 dry .. 1 swims
 	ice: boolean, -- she stands on frozen water, or did when she left the ground
 	level: number, -- the ground under her
@@ -118,6 +119,7 @@ function Motion.new(x: number, y: number, z: number, yaw: number, size: number):
 		cut = false,
 		slam = false,
 		on = nil,
+		skids = false,
 		swim = 0,
 		ice = false,
 		level = y,
@@ -374,8 +376,14 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		local rate = feel.turn * (3 - 2 * share) * (if slick then Config.ICE.turn else grip)
 		-- far off the way: brake first, then turn on the spot
 		local off = abs(angle)
-		-- no room to turn beside a wall: she stops, and goes the other way
-		local halts = leans and off > 1.2 and v > 1.5
+		-- No room to turn beside a wall: she stops, and goes the other way. The same for exactly back: a curve would always go round
+		-- by the same side, and whoever rubs to and fro (Plush's toe) would drift off.
+		local skids = v > 1.5 and off > Config.BACK.off and not slick and not me.glides
+		local halts = v > 1.5 and leans and off > 1.2 or skids
+		if skids and not me.skids and not me.air and v > rule.speed * 0.5 then
+			table.insert(did, { "skid", v / rule.speed })
+		end
+		me.skids = skids
 		if halts then
 			rate = 0
 		elseif v <= 1.5 then
@@ -400,7 +408,8 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 						* dt
 			)
 		else
-			v = max(pace, v - (if slick then rule.speed / Config.ICE.stands else feel.stop * grip) * dt)
+			local stop = feel.stop * grip * (if skids then Config.BACK.skid[size + 1] else 1)
+			v = max(pace, v - (if slick then rule.speed / Config.ICE.stands else stop) * dt)
 		end
 		me.vx, me.vz = -sin(way) * v, -cos(way) * v
 		local look = clamp(wrap(way - me.yaw), -14 * dt, 14 * dt)

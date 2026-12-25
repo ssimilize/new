@@ -334,6 +334,12 @@ return function(t)
 		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.new(1, 0, 0))
 		c:Advance(1)
 		expect(mine:Place().Position.X - from.X > 12).toBe(true)
+		-- straight back: she skids and is off the other way, on the same line
+		local before = mine:Place().Position
+		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.new(-1, 0, 0))
+		c:Advance(1)
+		expect(before.X - mine:Place().Position.X > 8).toBe(true)
+		expect(math.abs(before.Z - mine:Place().Position.Z) < 1).toBe(true)
 		RobloxMock.rawSet(human, "MoveDirection", t.Roblox.Vector3.zero)
 		c:Advance(1)
 		expect(math.abs(Mount:Where(p).x - mine:Place().Position.X) < 1).toBe(true)

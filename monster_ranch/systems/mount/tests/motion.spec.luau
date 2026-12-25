@@ -118,6 +118,46 @@ return function(t)
 			end
 		end)
 
+		it(
+			"rubbing to and fro stays in its place, in every size, also with a thumb that is not exact",
+			function()
+				for size = 0, 3 do
+					for _, every in { 0.25, 0.5 } do
+						for _, slant in { 0, 0.1 } do
+							local me, world, aside = Motion.new(0, 0, 0, 0, size), meadow({}), 0
+							for i = 1, 300 do
+								local way = if (i * DT) // every % 2 == 0 then -1 else 1
+								Motion.step(me, { x = slant * way, z = way, hold = false }, DT, world)
+								aside = math.max(aside, math.abs(me.x))
+							end
+							if aside > 4 + 40 * slant then
+								error(
+									string.format(
+										"size %d every %.2f s: %.0f studs aside",
+										size,
+										every,
+										aside
+									)
+								)
+							end
+						end
+					end
+				end
+				-- and whoever turns round is off the other way soon
+				for number, most in { 0.3, 0.75, 0.9, 1.1 } do
+					local size = number - 1
+					local me, world = Motion.new(0, 0, 0, 0, size), meadow({})
+					run(me, world, GO, 2)
+					local took = run(me, world, { x = 0, z = 1, hold = false }, 3, function(now)
+						return now.vz > Rules.SIZES[size + 1].speed * 0.5
+					end)
+					if took > most then
+						error(string.format("size %d takes %.2f s to turn round", size, took))
+					end
+				end
+			end
+		)
+
 		it("keeps its speed when it changes: a horse that becomes a kitten is a rocket", function()
 			local world = meadow({})
 			local me = Motion.new(0, 0, 0, 0, 1)

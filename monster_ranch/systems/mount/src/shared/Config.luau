@@ -23,6 +23,8 @@ return {
 	OVER = 0.9, -- seconds in which too much speed fades on the ground (a horse that becomes a kitten is a rocket)
 	OVER_AIR = 6,
 	AURORA = 0.5, -- what everything weighs in an aurora: twice as high, twice as far
+	-- Straight back (radians off her way): she skids, so many times harder than she stops by herself, and starts the other way.
+	BACK = { off = 2.9, skid = { 2, 2.4, 2, 1.7 } },
 	ICE = { turn = 0.4, rush = 0.55, stands = 5, over = 3.5 }, -- frozen water: shares of what the ground gives; seconds until she stands
 	GROW = 0.16, -- seconds until a body fills its new size for walls and floors (the eye sees a spring, Critter:Pop)
 	SEAT = 0.9, -- where the rider sits, share of the height: in the air he stays there when the body changes
