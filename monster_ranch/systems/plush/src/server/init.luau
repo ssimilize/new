@@ -323,7 +323,8 @@ local function toe(player: any, me: any)
 		or Mount:Behind(player)
 		or ctx:Session(player).cord
 		or not Mount:Lead(player)
-		or not under and not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1])
+		or not under
+			and (up > TOE.tall or not near(player, TOE.x, TOE.z, TOE.reach + Config.WIDE[mine + 1]))
 	then
 		me.rubbed = 0
 		return

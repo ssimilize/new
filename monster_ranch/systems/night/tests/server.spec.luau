@@ -92,7 +92,7 @@ return function(t)
 		function w.room(seen)
 			local best, least, all = nil, math.huge, {}
 			for id, thing in seen.things do
-				local has = thing.lights + thing.coming
+				local has = thing.lights + thing.coming -- one that sleeps, if there is any: a stranger may wake no other
 				table.insert(
 					all,
 					string.format("%s size %d of %d, %d lights", id, thing.size, thing.cap, has)
@@ -280,7 +280,9 @@ return function(t)
 			expect(w.h:Session(q, "Night").night).toBe(false)
 			tries()
 			-- Open: she is in, helps with her own light, and what is the owner's she leaves alone.
+			-- The home has walked her out (80 studs away) when the gate closed: she comes in again.
 			gate("all")
+			w.stand(q, p, 0, 50)
 			w.h:Advance(1)
 			expect(w.h:Session(q, "Night").night).toBe(p.UserId)
 			w.till(30, function()

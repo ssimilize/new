@@ -650,7 +650,9 @@ local function matters(at: any, news: any)
 		end
 	elseif news.what == "parcel" then
 		local player = news.user and ctx:PlayerByUserId(news.user)
-		if player and at.riders[player] and Pay.left(ctx:Section(player).pay, day()) > 0 then
+		local rider = player and at.riders[player]
+		local moved = rider and (rider.moved or at.play.moved[player.UserId]) == true
+		if rider and Pay.parcel(ctx:Section(player).pay, day(), moved) then
 			Bag:Add(player, "stuff", stuffOf(row), Config.PARCEL, "night")
 		end
 	elseif news.what == "over" then

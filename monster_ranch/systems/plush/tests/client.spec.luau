@@ -113,11 +113,11 @@ return function(t)
 		end)
 
 		it("is kicked by the foot into the heap of cloud, and rides on from there", function()
-			local w = start(1, Config.TOE.x + 24, Config.TOE.z)
+			local w = start(1, Config.TOE.x + 20, Config.TOE.z)
 			local high, side = 0, -1
 			for _ = 1, 90 do
 				-- To and fro before the toe, as a thumb does it: always towards a spot eight studs to this or that side of it.
-				local x, z = Config.at(Config.TOE.x + 24 + side * 8, Config.TOE.z)
+				local x, z = Config.at(Config.TOE.x + 20 + side * 8, Config.TOE.z)
 				local dx, dz = x - w.at().X, z - w.at().Z
 				local far = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
 				if far < 5 then

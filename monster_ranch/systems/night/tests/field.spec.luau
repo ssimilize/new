@@ -68,7 +68,7 @@ return function(t)
 						for id in field.places do
 							n += if one.near[id][index].small then 1 else 0
 						end
-						assert(n >= 3, "night " .. night .. " way " .. index .. " has only " .. n)
+						assert(n >= 4, "night " .. night .. " way " .. index .. " has only " .. n)
 					end
 					for id, what in field.acts do
 						expect(what ~= "plain" and field.things[id] ~= nil).toBe(true)
@@ -94,6 +94,23 @@ return function(t)
 			Field.table(field2, again, 7, Field.keep(field, book))
 			expect(Field.keep(field2, again.book)).toEqual(Field.keep(field, book))
 		end)
+
+		it(
+			"leaves something asleep for a guest in every night, and light enough for her to wake it",
+			function()
+				for night = 1, 60, 7 do
+					for _, pieces in { START, town() } do
+						local one, field, book = play(pieces, night)
+						Field.table(field, one, 7, {})
+						local asleep = 0
+						for _, thing in book.things do
+							asleep += if thing.lights + thing.coming == 0 then 1 else 0
+						end
+						assert(asleep >= #field.yard, "night " .. night .. ": only " .. asleep .. " asleep")
+					end
+				end
+			end
+		)
 
 		it("goes on piece by piece when it is asked to", function()
 			local rests = 0

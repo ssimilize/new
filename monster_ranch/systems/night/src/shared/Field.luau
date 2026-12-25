@@ -10,6 +10,9 @@
 	  Field.table(field, play, user, saved)       sets the table: as last time ({ [slot] = size }), the rest where many come by
 	  Field.keep(field, book) -> { [slot] = size }       what to remember of it
 
+	One thing of each way stays asleep when the table is set: that is what a guest can do with her lantern (a stranger wakes only what sleeps),
+	and where the owner puts the light she has left. With three to a way there was nothing for a guest until night 5 (labs/night/guest).
+
 	The giant lends: on each way at least NEAR things have an act. Whoever has just moved in has a mill and a daisy, and a night all the same.
 ]]
 
@@ -26,7 +29,7 @@ local AROUND = 58 -- studs from the middle to a gate
 local TURNS = { 0, 90, -90, 180, 135, -45 } -- of the gates, in degrees from the front one
 local BELL = 4 -- studs of free ground around it
 local ASIDE, BESIDE = 12.5, 7 -- so near to a way a thing plays; so far beside it stands what is lent
-local MOST, NEAR = 24, 3
+local MOST, NEAR = 24, 4
 local SPOTS = { 0.62, 0.42, 0.24, 0.52, 0.32, 0.74, 0.84 } -- of the way still to go
 -- What the giant has under his belly. The first two are those of the first night.
 local LENDS = {
@@ -237,8 +240,13 @@ function Field.table(field: any, play: any, user: any, saved: { [string]: number
 		if book.hands[user] < 1 then
 			return
 		end
-		local row = rows[(step - 1) % #field.yard + 1]
-		for _, one in row or {} do
+		local row = rows[(step - 1) % #field.yard + 1] or {}
+		local asleep = 0
+		for _, one in row do
+			local thing = book.things[one.id]
+			asleep += if thing.lights + thing.coming == 0 then 1 else 0
+		end
+		for _, one in if asleep > 1 then row else {} do
 			local thing = book.things[one.id]
 			if not taken[one.id] and thing.lights == 0 and thing.coming == 0 then
 				taken[one.id] = true

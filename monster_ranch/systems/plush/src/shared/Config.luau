@@ -168,7 +168,8 @@ end
 Config.TOE = {
 	x = 474,
 	z = -62,
-	reach = 26,
+	reach = 34, -- the ball of the foot is solid: a horse that rubs it stands 16 studs off
+	tall = 20, -- so high over the grass one still rubs that; between it and the toes nothing tickles
 	under = { x = 452, z = -62, wide = 26, low = 54, high = 140, times = 2 }, -- heights over the grass
 	rub = 2.6,
 	curls = 1.6,

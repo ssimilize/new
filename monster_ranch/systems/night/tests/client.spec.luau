@@ -5,7 +5,19 @@ return function(t)
 
 	local function boot(options)
 		local h = t.TestKernel.new({
-			systems = { "big", "bag", "land", "friends", "mount", "home", "folk", "night" },
+			systems = {
+				"big",
+				"bag",
+				"land",
+				"friends",
+				"mount",
+				"home",
+				"ring",
+				"wild",
+				"story",
+				"folk",
+				"night",
+			},
 		})
 		local p = h:Join()
 		h:Section(p, "Home").step = 3 -- from here on there is a bell
