@@ -10,6 +10,9 @@
 8. **Not measured:** gain of the skip for far ones, of the server's third and fifth turns; `foe` read 18 ms once for a new rival's forms, headless.
 9. **For others:** `Wild:Waits/Veil/Soon/Meets/Bulks`, `Friends:Has/Worn/Order/Perch/Swap`, `Calendar.due/creeps`; ways end with `Wild:Give`.
 10. **Only with the lead's word:** somebody on the cloud of the beanstalk.
+11. **Who is wild wears one piece in the fur** (client/Mark, `Wild:Wear`): client 7 of 7. In the ring and on the lap only when ring calls it (asked 25 Dec 00:36 local); a picture on real heads (`wild/mark`) waits in the line.
+12. **Who comes by itself stays** 40 s and until looked at for three (Notice `stay`): life 19 of 19. That the golden visitor of night_1 came by `sniff` or `come` is read from the code, no log says it.
+13. **Red:** server spec, wet socks at 22:00 (fewer than three hang): 25 of 26. Being looked into (`build/wildlook/socks.spec.luau`).
 - 2026-12-24T21:07:35Z doing: wild: blankets, album hanger and bowl, eleven first times, tricks and weather pages, weekly gift, law of shadow written and committed; specs and two films wait in the queue
 - 2026-12-24T21:49:45Z doing: wild: guests three days, leaf over whoever has no body, Wild:Soon, cap from the egg committed; specs and four films wait in the line
 - 2026-12-24T23:42:56Z doing: wild: roofs, lamps, strings, scarf, pockets, storm herd and the hill that is none are committed; specs and three films wait in the line
