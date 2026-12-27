@@ -45,6 +45,42 @@ return function(t)
 	end
 
 	describe("Motion", function()
+		it("up a ledge the eye sees her go softly, and a slope, a jump and a journey as they are", function()
+			for size = 1, 3 do
+				local me = Motion.new(0, 0, 0, 0, size)
+				local high = Config.FEEL[size + 1].step * 0.9
+				local world = meadow({})
+				world.ground = function(_, z)
+					return if z < -30 then high else 0
+				end
+				local most, was = 0, 0
+				for _ = 1, 240 do
+					Motion.step(me, GO, DT, world)
+					local y = Motion.seen(me, DT)
+					most, was = math.max(most, math.abs(y - was)), y
+				end
+				expect(me.y).toBe(high)
+				expect(math.abs(was - high) < 0.01 * high).toBe(true)
+				expect(most < high * 0.3).toBe(true) -- all of it in one picture before
+			end
+			local me = Motion.new(0, 0, 0, 0, 1)
+			local world = meadow({})
+			world.ground = function(_, z)
+				return -z * 0.3
+			end
+			for i = 1, 120 do
+				Motion.step(me, GO, DT, world)
+				expect(math.abs(Motion.seen(me, DT) - me.y) < (if i > 60 then 0.05 else 1.2)).toBe(true)
+			end
+			Motion.step(me, { x = 0, z = -1, press = true, hold = true }, DT, world)
+			for _ = 1, 10 do
+				Motion.step(me, GO, DT, world)
+				expect(math.abs(Motion.seen(me, DT) - me.y) < 0.05).toBe(true)
+			end
+			me.y += 200
+			expect(math.abs(Motion.seen(me, DT) - me.y) < 0.001).toBe(true)
+		end)
+
 		it("whatever length a frame has, also none at all, she stays a body and is as fast", function()
 			local world = meadow({ { "toon/cottage", 0, -60 }, { "toon/decor_bouncer", 6, -20 } })
 			local lengths = { 0, 1e-9, 1 / 240, 1 / 60, 1 / 25, 0.1, 0.4 }

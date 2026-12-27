@@ -1403,6 +1403,7 @@ local function step(dt: number)
 				pal.vx, pal.vy, pal.vz, pal.air, pal.called = 0, 0, 0, false, nil
 			end
 		end
+		me.eyeY, me.seenY, me.lag = nil, nil, 0
 		if body then
 			body:Carried(dt, if alone then { hero = alone, pose = "stand" } else carry)
 		end
@@ -1495,7 +1496,11 @@ local function step(dt: number)
 
 	local speed = Motion.speed(me)
 	if body then
-		local at = CFrame.new(me.x, me.y, me.z) * CFrame.Angles(0, me.yaw, 0)
+		me.eyeY = if front or deck then nil else Motion.seen(me, dt)
+		if not me.eyeY then
+			me.seenY, me.lag = nil, 0
+		end
+		local at = CFrame.new(me.x, me.eyeY or me.y, me.z) * CFrame.Angles(0, me.yaw, 0)
 		body:Step(dt, {
 			at = at,
 			speed = speed,
@@ -1952,7 +1957,7 @@ function Mount.Start()
 			local seen = front or body or {}
 			seen.eyed = os.clock()
 			return {
-				at = V3(me.x, me.y, me.z),
+				at = V3(me.x, me.eyeY or me.y, me.z),
 				yaw = me.yaw,
 				size = if me.foot then 0.8 else size,
 				tall = tall,

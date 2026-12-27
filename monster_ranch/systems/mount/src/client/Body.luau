@@ -437,6 +437,9 @@ function Body:Step(dt: number, now: any)
 		self.aloft = if now.air then self.aloft + dt else 0
 		critter:Drive(now.speed, now.turn)
 		self:_ahead(dt, not legs, now.speed)
+		if critter.Ridden then
+			critter:Ridden(if legs then nil elseif self.size >= 2 then perch(critter) else "back")
+		end
 		if critter.Trail then
 			-- out of the picture: he looks past it, on a house and a hill also when she stands
 			local low = now.speed > 2 or self.size >= 2 and os.clock() - (self.eyed or -9) < 1

@@ -53,6 +53,36 @@ local GULP = 0.62 -- seconds a mouthful travels
 local WIDEST = 2.1 -- so many times her own width as a pancake, however flat she is
 local TRAIL = 36 -- degrees a tail goes down when she trails it
 local CLOUD = 0.9 -- lengths of her leg that a cloud on it sinks and stays behind then
+-- The workshop has made her run for 7.6 leg lengths a second. Ridden she covers up to 45, and hop, lurch and steps grow with it without end:
+-- from SWIFT on her legs come nearer and nearer to SWIFT + MORE, and the ground goes by a little faster than they do.
+local SWIFT, MORE, SOON = 8.5, 4, 14
+-- Whoever is ridden runs under her rider: so much is taken from what these channels swing about their own middle.
+local EVEN = {
+	gx = 0.9,
+	gz = 0.9,
+	ry = 0.75,
+	y = 0.5,
+	pitch = 0.6,
+	arch = 0.4,
+	roll = 0.6,
+	yaw = 0.6,
+	rpitch = 0.7,
+	rroll = 0.7,
+	ryaw = 0.8,
+	side = 0.5,
+	nod = 0.5,
+	hy = 0.5,
+	squash = 0.5,
+}
+local MIDDLE = 1.6 -- a second of her own time: how fast that middle moves
+-- And whatever her line does besides: the seat swings about its middle by no more than this. Shares of her height by form: up, along, aside.
+local SWING = {
+	{ 0.05, 0.03, 0.03 },
+	{ 0.05, 0.025, 0.025 },
+	{ 0.022, 0.014, 0.014 },
+	{ 0.012, 0.008, 0.008 },
+}
+local SEAT = 2 -- a second of her own time: how fast the middle of the seat moves
 
 local function vector(list: { number }): Vector3
 	return v3(list[1], list[2], list[3])
@@ -60,6 +90,11 @@ end
 
 local function window(t: number, a: number, b: number, c: number, d: number): number
 	return clamp((t - a) / (b - a), 0, 1) * clamp((d - t) / (d - c), 0, 1)
+end
+
+-- As it is while it is small, and never more than `most`.
+local function within(x: number, most: number): number
+	return x / sqrt(1 + (x / most) ^ 2)
 end
 
 -- ─── What other files ask a rig for ──────────────────────────────────────────────────
@@ -427,6 +462,53 @@ function Puppet:_over(pose, face, dt: number)
 		end
 	end
 	self.wide = wide
+	self:_evens(pose, dt)
+end
+
+-- She carries somebody: her legs run, her back goes quietly.
+function Puppet:_evens(pose, dt: number)
+	local goal = if self.critter.ridden then 1 else 0
+	local share = (self.share or 0) + clamp(goal - (self.share or 0), -3 * dt, 3 * dt)
+	self.share = share
+	local middle = self.middle
+	if share <= 0 then
+		self.middle = nil
+		return
+	elseif not middle then
+		middle = {}
+		self.middle = middle
+	end
+	local ease = 1 - exp(-dt * MIDDLE)
+	for name, much in EVEN do
+		local now = pose[name] or 0
+		local mid = middle[name] or now
+		mid += (now - mid) * ease
+		middle[name] = mid
+		pose[name] = now + (mid - now) * much * share
+	end
+end
+
+-- Where her rider sits, after the bones: what is still too much for him the whole of her gives way to. -> how far, in her own units.
+function Puppet:_rides(back: CFrame, dt: number): Vector3
+	local critter = self.critter
+	local share = self.share or 0
+	local mark = critter.rig.marks[critter.ridden or self.seatOn or "back"]
+	if share <= 0 or not mark then
+		self.seat = nil
+		return ZERO
+	end
+	self.seatOn = critter.ridden or self.seatOn
+	local bone = mark.bones[1]
+	local at = back * self.solver.M[critter.rig.names[bone]] * (mark.at - critter.rig.p[bone])
+	local mid = self.seat
+	if not mid or self.seatAt ~= mark or (at - mid).Magnitude > 0.6 then
+		mid = at
+	end
+	mid += (at - mid) * (1 - exp(-dt * SEAT))
+	self.seat, self.seatAt = mid, mark
+	local most = SWING[critter.form] or SWING[4]
+	local off = at - mid
+	return (v3(within(off.X, most[3]), within(off.Y, most[1]), within(off.Z, most[2])) - off) * share
 end
 
 function Puppet:Look(point: Vector3?)
@@ -473,6 +555,9 @@ function Puppet:Step(dt: number)
 	-- How fast the legs go: the ground's speed in leg lengths and in her own time, so no foot slides.
 	local going = (critter.gait or 0) > 0.01
 	local speed = if going then critter.speed / (solver.leg * k * quick) else 0
+	if speed > SWIFT then
+		speed = SWIFT + MORE * (1 - exp((SWIFT - speed) / SOON))
+	end
 	local turn = if going then math.deg(critter.turn) / quick else 0
 	if speed > 0.05 or abs(turn) > 4 then
 		player:Move(speed, turn)
@@ -515,6 +600,10 @@ function Puppet:Step(dt: number)
 	local back = home:Inverse()
 	if manner and manner.lift ~= 0 then
 		back = cf3(0, manner.lift, 0) * back
+	end
+	local gives = self:_rides(back, dt * quick)
+	if gives ~= ZERO then
+		back = cf3(gives) * back
 	end
 	self.back = back
 	local sway = manner and manner.sway or ZERO

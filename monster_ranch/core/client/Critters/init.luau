@@ -54,6 +54,7 @@
 	critter:Squash(amount)                   1 = flat; negative = tall; springs back
 	critter.press = 0.1 .. 2.4 | nil         stays so: a pancake, 1 = as she is, pulled long and thin (feet on the ground)
 	critter:Trail(0 .. 1 | nil)              a long tail lies out behind her instead of up: somebody sits on her
+	critter:Ridden(mark | nil)              somebody sits on this mark: she runs evenly under him
 	critter:Role(role?)                      as in New, when it changes
 	critter:Quiet(on)                        no sound, dust or shaking from her for a while
 	critter:Dress(outfit)  critter:Rank(number)
@@ -580,7 +581,8 @@ function World:_rank()
 	local fulls = if self.crowd then limits.named else limits.full
 	local lights = if self.crowd then limits.crowd else limits.light
 	for index, critter in list do
-		critter.first = index <= 2 and not critter.portrait
+		-- the one I ride as well: it runs under my eyes, a picture left out is a jolt
+		critter.first = (index <= 2 or critter.own and critter.ridden ~= nil) and not critter.portrait
 	end
 	-- No room for one more full body: whoever wears a light one keeps it until somebody has gone.
 	local packed = self.meshes:Weight() + self.skins:Weight() > limits.mb
@@ -650,7 +652,7 @@ function World:_rank()
 		end
 		if critter.puppet then
 			local drawn = critter.manner and critter.manner.every or 0 -- pictures made by hand
-			critter.every = if pixels >= 200
+			critter.every = if pixels >= 200 or critter.ridden and (critter.own or pixels >= 90)
 				then 0
 				elseif pixels >= 110 then 1 / 30
 				elseif pixels >= 50 then 1 / 20
@@ -730,7 +732,9 @@ function World:_step(dt: number)
 				continue
 			end
 			critter.since += dt
-			local due = critter.now or critter.since >= critter.every
+			-- Large in the picture, the nearest frame: every second one is every second one.
+			local early = if critter.portrait or critter.every > 1 / 30 then 0 else dt * 0.5
+			local due = critter.now or critter.since >= critter.every - early
 			if due and critter.puppet and not critter.portrait and not critter.show then
 				if critter.first then -- one of the two largest: always
 					left += 1

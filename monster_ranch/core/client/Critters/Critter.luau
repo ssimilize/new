@@ -862,6 +862,12 @@ function Critter:Trail(share: number?)
 	return self
 end
 
+-- Somebody sits on this mark ("back", "head", ..): her legs run, but the place under him goes quietly. nil: nobody.
+function Critter:Ridden(mark: string?)
+	self.ridden = mark
+	return self
+end
+
 -- Positive presses her flat, negative pulls her tall; she springs back by herself.
 -- No sound, no dust, no shaking ground from her while somebody else tells the story.
 function Critter:Quiet(on: boolean)

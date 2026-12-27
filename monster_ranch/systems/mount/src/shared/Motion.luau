@@ -5,6 +5,7 @@
 	game. The client runs it every frame; what it says at once is what one sees.
 
 		local me = Motion.new(x, y, z, yaw, size)
+		Motion.seen(me, dt) -> y                             how high the eye sees her: up a stone she goes softly
 		Motion.step(me, input, dt, world) -> { did }        input = { x, z (way, up to 1), hold = jump is down, press = was pressed }
 		Motion.resize(me, size) -> flung                    the body changes: speed stays, see below
 		Motion.room(me, size, world) -> x, z | nil          where a body of that size finds room near by; nil = nowhere
@@ -745,6 +746,27 @@ function Motion.step(me: State, input: any, dt: number, world: any): { any }
 		end
 	end
 	return did
+end
+
+-- How high one sees her: a stone or a kerb is one picture for her feet (Motion.step puts her on it at once), for the eye she goes up it
+-- softly. Slopes, jumps and journeys are as they are. Once a picture, after the last Motion.step.
+function Motion.seen(me: any, dt: number): number
+	local was, wasAir = me.seenY, me.seenAir
+	me.seenY, me.seenAir = me.y, me.air
+	local step = (if me.foot then Config.FOOT.feel else Config.FEEL[me.size + 1]).step
+	local rose = if was then me.y - was else 0
+	if me.air or wasAir or abs(rose) > step * 1.5 then
+		me.even = 0
+		me.lag = if abs(rose) > step * 1.5 and not me.air then 0 else (me.lag or 0) * exp(-dt * 14)
+		return me.y - me.lag
+	end
+	-- what the slope of the last pictures lets expect; the rest came at once
+	local even = me.even or 0
+	local jolt = rose - even * dt
+	local flat = sqrt(me.vx * me.vx + me.vz * me.vz)
+	me.even = if dt > 0 then even + (clamp(rose / dt, -flat, flat) - even) * (1 - exp(-dt * 14)) else even
+	me.lag = clamp(((me.lag or 0) + jolt) * exp(-dt * (if me.size >= 2 then 9 else 14)), -step, step)
+	return me.y - me.lag
 end
 
 return Motion
