@@ -15,7 +15,11 @@ return function(t)
 				told = goal
 				own(self, goal)
 			end
-			phone:Be(1) -- the first light: a horse; next the story wants her at the four mushrooms
+			phone:Be(1) -- the first light: a horse; she knows her hideout already: next the story wants her at the four mushrooms
+			for _, id in { "hideout", "place", "team" } do
+				phone.h:Section(phone.p, "Story").seen[id] = true
+			end
+			phone.h.kernel.State:Dirty(phone.p, { "profile", "Story", "seen" })
 			c:Advance(1.5)
 			-- far from it, and with her back to it: the camera follows behind her
 			local from = t.Roblox.Vector3.new(-10, 0, 250)

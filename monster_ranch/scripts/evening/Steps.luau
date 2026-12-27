@@ -638,6 +638,24 @@ return function(bot, t)
 			end,
 		},
 		{
+			id = "hideout",
+			does = "build",
+			minute = 5,
+			text = "Her hideout lies near the bridge; she is there, and the first thing to build is a present",
+			before = free,
+			run = function()
+				local site =
+					bot:Need(bot:Sys("Home"):Site(bot.player), "home", "a player without a ranch (Home:Site)")
+				bot:Be(1)
+				bot:Walk(site.x, site.z, 20)
+				story("hideout")
+				local toy = t.Shared("Home", "Config").FIRST_TOY
+				bot:Ask("Home.Make", { id = toy, have = 0 })
+				bot:Ask("Home.Place", { recipe = toy, x = -10, z = 14, turn = 0 })
+				story("place")
+			end,
+		},
+		{
 			id = "touch",
 			does = "play with sizes",
 			minute = 6,

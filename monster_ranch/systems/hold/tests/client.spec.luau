@@ -134,9 +134,9 @@ return function(t)
 	end)
 
 	it("two pictures: it gets its Big back and comes along", function()
-		local food = Config.favourite("inklet")
+		local food = Config.favourite("floelet")
 		local h, p, c, hold = phone(
-			{ line = "inklet", stuff = "ink", size = 2, way = "giveBack", lights = 3 },
+			{ line = "floelet", stuff = "ink", size = 2, way = "giveBack", lights = 3 },
 			{ [food] = 1 },
 			3
 		)
@@ -153,7 +153,7 @@ return function(t)
 		end
 		c:Click(root:FindFirstChild("Treat"))
 		c:Advance(2.5)
-		expect(c:Store("profile.Friends.trust.inklet")).toBe(need("inklet") - 1)
+		expect(c:Store("profile.Friends.trust.floelet")).toBe(need("floelet") - 1)
 		root = c.kernel:Get("Hud"):Find("ring")
 		expect(root:FindFirstChild("Treat")).toBeNil()
 		c:Click(root:FindFirstChild("Back"))
@@ -166,6 +166,26 @@ return function(t)
 
 		local Friends = h:System("Friends")
 		expect(#Friends:List(p)).toBe(2)
+		expect(c:Problems()).toEqual({})
+	end)
+
+	it("won is won: it says how it wants to be held, stays by itself, and is called hers", function()
+		local h, p, c, hold =
+			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
+		c:Advance(0.5)
+		expect(c:HasText("Rub its belly")).toBe(true)
+		plays(c, hold)
+		c:Advance(1)
+		expect(c.kernel:Get("Hud"):Find("ring")).toBeNil() -- nothing to choose
+		expect(c:HasText("Tulibun is yours!")).toBe(true)
+		local word = c.kernel:Get("Hud"):Find("toast"):FindFirstChild("Word", true)
+		expect(word.AbsolutePosition.X >= 0 and word.AbsolutePosition.X + word.AbsoluteSize.X <= 568).toBe(
+			true
+		)
+		expect(until_(c, 6, function()
+			return hold:Lap() == nil
+		end)).toBe(true)
+		expect(#h:System("Friends"):List(p)).toBe(2)
 		expect(c:Problems()).toEqual({})
 	end)
 
@@ -277,7 +297,7 @@ return function(t)
 
 	it("a lost word is said again", function()
 		local h, p, c, hold =
-			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 }, nil, 2)
+			phone({ line = "inklet", stuff = "ink", size = 2, way = "giveBack", lights = 3 }, nil, 2)
 		local lap = hold:Lap()
 		c:Advance(0.8)
 		lap.touch.good, lap.touch.full = 0.99, 0.999 -- sooner than the server believes, and then the answer gets lost
@@ -323,7 +343,7 @@ return function(t)
 			return hold:Lap() == nil
 		end)).toBe(true)
 		expect(c.kernel:Get("Hud"):Find("wake")).toBeNil()
-		expect(#h:System("Friends"):List(p)).toBe(1)
+		expect(#h:System("Friends"):List(p)).toBe(2) -- won is won
 		local ok, got = nil, nil
 		c.world:Run(function()
 			ok, got = hold:Treat("berry", h:System("Friends"):List(p)[1])
@@ -520,7 +540,7 @@ return function(t)
 
 	it("nobody has to: it hops down by itself, and the server ends what never ends", function()
 		local h, p, c, hold =
-			phone({ line = "budling", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
+			phone({ line = "floelet", stuff = "ink", size = 2, way = "giveBack", lights = 3 })
 		local lap = hold:Lap()
 		expect(until_(c, Touch.MOST + 5, function()
 			return lap.phase ~= "play" and lap.phase ~= "sit"
@@ -529,7 +549,7 @@ return function(t)
 		expect(until_(c, Config.MOST, function()
 			return hold:Lap() == nil
 		end)).toBe(true)
-		expect(c:Store("profile.Friends.trust.budling") or 0).toBe(0)
+		expect(c:Store("profile.Friends.trust.floelet") or 0).toBe(0)
 		expect(#h:System("Friends"):List(p)).toBe(1)
 		c:Advance(1)
 		for _, thing in c.world.game:GetService("Workspace"):GetChildren() do

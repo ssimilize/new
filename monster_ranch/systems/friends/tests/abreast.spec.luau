@@ -67,7 +67,7 @@ return function(t)
 						table.insert(seen, now)
 					end
 				end
-				expect(seen).toEqual({ "0 0 0", "3 0 0", "3 0 2", "3 1 2" }) -- Big Mama has lived the most, then the one that holds a house
+				expect(seen).toEqual({ "0 0 0", "3 0 0", "3 2 0", "3 2 1" }) -- as they stand in her team
 				expect(Ledger:Free(p)).toBe(0)
 				-- Nobody stands in the other.
 				local out = Friends:Out(p)
@@ -119,7 +119,7 @@ return function(t)
 			expect(#Friends:Out(p)).toBe(0)
 			at[p] = { x = 335, y = 5, z = 330, r = 0, land = "toon" }
 			h:Advance(15)
-			expect(sizes(Ledger, Friends, p)).toEqual({ 3, 1, 2 })
+			expect(sizes(Ledger, Friends, p)).toEqual({ 3, 2, 1 })
 		end)
 
 		it("takes what there is when a light of hers is somewhere else", function()
@@ -128,7 +128,7 @@ return function(t)
 			join(Friends, p, "mochibun", 2)
 			Ledger:Leave(p, 1, "lamp")
 			h:Advance(15)
-			expect(sizes(Ledger, Friends, p)).toEqual({ 3, 0, 2 })
+			expect(sizes(Ledger, Friends, p)).toEqual({ 3, 2, 0 })
 		end)
 	end)
 end

@@ -120,7 +120,7 @@ return function(t)
 			h:Advance(4)
 			expect(#w.friends[p]).toBe(1)
 			expect(w.Big:Pool(p)).toBe(3)
-			expect(w.Story:Step(p)).toBe("touch")
+			expect(w.Story:Step(p)).toBe("hideout")
 			h:Advance(60)
 			expect(#w.friends[p]).toBe(1) -- it comes along once
 			expect(w.spawned[key]).toBe(nil)
@@ -216,9 +216,18 @@ return function(t)
 			expect(w.Story:Step(p)).toBe("horse")
 			w.h:System("Friends"):Join(p, { line = "staticat", way = "giveBack" }) -- a friend before the bridge
 			expect(w.Story:Did(p, "bridge")).toBe(true)
-			expect(w.Story:Step(p)).toBe("touch")
+			expect(w.Story:Did(p, "hideout")).toBe(true) -- who has built there was there
+			expect(w.Story:Step(p)).toBe("team")
+			expect(w.Big:Pool(p)).toBe(3)
+			w.h:System("Friends"):Join(p, { line = "inklet", way = "giveBack" })
+			expect(w.Big:Pool(p)).toBe(4) -- the second and the third bring a light each, the fourth none
+			w.h:System("Friends"):Join(p, { line = "floelet", way = "giveBack" })
+			w.h:System("Friends"):Join(p, { line = "mochibun", way = "giveBack" })
+			expect(w.Big:Pool(p)).toBe(5)
+			-- A save from before there was this step.
+			h:Section(p, "Story").seen.hideout = nil
 			p = h:Rejoin(p, 10)
-			expect(w.Story:Step(p)).toBe("touch")
+			expect(w.Story:Step(p)).toBe("team")
 		end)
 
 		it("asks for her first Hill when she is three, and again when she has missed it", function()

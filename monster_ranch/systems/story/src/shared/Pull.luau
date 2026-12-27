@@ -62,7 +62,8 @@
 		Pull.sight(state, reach) -> { { id, x, z, far } }
 		    everything that pulls within so many studs, nearest first. After any end it should be three (scripts/evening counts)
 
-	What is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
+	As long as the beginning lasts (shared/First) it is the next step of that and nothing else; pour = a friend asks for her light just now.
+	After it, what is happening now comes first (an old one is awake; she is a hill herself and could play with a cloud; borrowed lights burn, and the nearest thing that needs just that body stands there), then the cap over the land,
 	then, when nothing has been new for a minute, what she has never done, then the first evening in its order, then what waits at home, the three stones when the land is happy enough, its cord, the land
 	with a new family, somebody whose family would light one of the last dark lamps on the giant's collar, then what the Baron did, a champion who takes her seriously by now, the footprint, and what is open near by: first
 	what still has a heart of the land in it, for somebody who follows the light from thing to thing calls a Hill on her second evening;
@@ -78,7 +79,9 @@ local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local HillConfig = require(ReplicatedStorage.Systems.Hills.Config) :: any
+local FriendsConfig = require(ReplicatedStorage.Systems.Friends.Config) :: any
 local Config = require(script.Parent.Config)
+local First = require(script.Parent.First)
 local Rules = require(script.Parent.Rules)
 
 local Pull = {}
@@ -506,6 +509,23 @@ local function champion(state: any, land: string): any
 	return best
 end
 
+-- For the first two of her own: the nearest one that comes along after one fight, and whom she has not got yet. A rare one is as good as far away.
+local FAR = 400
+local function easy(state: any): any
+	local has, best, least = families(state), nil, math.huge
+	for _, row in state.wild or {} do
+		local line = Lines.ById[row.line]
+		if line and not has[row.line] and meets(row) then
+			local far = math.sqrt((row.x - state.at.x) ^ 2 + (row.z - state.at.z) ^ 2)
+				+ (FriendsConfig.HEARTS[line.rarity] - 1) * FAR
+			if far < least then
+				best, least = row, far
+			end
+		end
+	end
+	return best
+end
+
 local WAYS: { [string]: (any) -> any } = {
 	bridge = function()
 		return Config.BRIDGE
@@ -525,9 +545,13 @@ local WAYS: { [string]: (any) -> any } = {
 	pocket = function()
 		return Config.WASHING
 	end,
+	hideout = function(state)
+		return state.site
+	end,
 	place = function(state)
 		return state.site
 	end,
+	team = easy,
 	work = function(state)
 		return state.site
 	end,
@@ -658,6 +682,7 @@ local ICONS: { [string]: string } = {
 	came = "friends",
 	errand = "gift",
 	stolen = "bag",
+	hideout = "home",
 	place = "home",
 	work = "home",
 	home = "home",
@@ -763,7 +788,7 @@ for _, id in { "pants", "stolen", "giant" } do
 			goal
 	end
 end
-for _, id in { "place", "work", "eye" } do
+for _, id in { "hideout", "place", "work", "eye" } do
 	STILL[id] = function(state) -- he may have carried it somewhere else
 		return nil, state.site
 	end
@@ -832,6 +857,22 @@ function Pull.where(state: any): any
 		end
 		return goal
 	end
+	-- The beginning: one thing after the other, and nothing else calls.
+	if First.on(state.seen) then
+		if state.pour then
+			return nil -- a friend asks for her light just now
+		end
+		for _, id in First.STEPS do
+			if id == "horse" and not state.seen.horse then
+				-- The hand shows it. Whoever walks off as a kitten instead must not be without an aim: the one on the bridge waits for a kitten, too.
+				local dx, dz = state.at.x - Config.SNEEZE.x, state.at.z - Config.SNEEZE.z
+				return if dx * dx + dz * dz > Config.LEAD.strays ^ 2 then to("bridge", Config.BRIDGE) else nil
+			elseif not state.seen[id] then
+				local at = WAYS[id](state)
+				return to(id, at, { step = state.step, line = if id == "team" and at then at.line else nil })
+			end
+		end
+	end
 	-- Nobody is called to a Hill before she has a home: it takes more light than she has, and she has just learned to follow.
 	if state.hill and (state.seen.place or state.seen.hill) then
 		local far = math.sqrt((state.hill.x - state.at.x) ^ 2 + (state.hill.z - state.at.z) ^ 2)
@@ -886,10 +927,6 @@ function Pull.where(state: any): any
 		local found = to(id, way and way(state), { step = state.step })
 		if found then
 			return found
-		elseif id == "horse" then
-			-- The hand shows it. Whoever walks off as a kitten instead must not be without an aim: the one on the bridge waits for a kitten, too.
-			local dx, dz = state.at.x - Config.SNEEZE.x, state.at.z - Config.SNEEZE.z
-			return if dx * dx + dz * dz > Config.LEAD.strays ^ 2 then to("bridge", Config.BRIDGE) else nil
 		elseif id == "mama" then
 			return nil -- she is in a film
 		end

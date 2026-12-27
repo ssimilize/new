@@ -7,8 +7,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 
 ## What the player sees
 
-- **Big Mama** from the first second; on the screen she is called Mama Mountain. Every friend can be every body, if the lights are there: what
-  has lived too little for it gets dizzy after 12 s and sinks back (`Holds`, Big; NUMBERS.md 21.9). All four sizes have one name (21.10).
+- **Big Mama** from the first second; on the screen she is called Mama Mountain. Every friend can be every body, if the lights are there. **Light
+  is all it takes to grow**: nobody shrinks by herself any more (27 Dec 2026; it was 12 s, NUMBERS.md 21.9). All four sizes have one name (21.10).
 - **Three walk together.** You ride the first. The other two are kittens and run behind you; when you gallop they jump on your back, when you
   are a house one sits on your head; when you stand they get off, play with each other, and curl up when you stay long (`client/Pal`).
 - **The album** (`Screens/Album`): one friend a page; its four bodies as outlines that fill (3, 8 and 20 different first times), and the 36
@@ -29,8 +29,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section friends. Message
 - A friend that comes along at once because her hands are full says so on a label (`Join { tell }`).
 
 - **The evening of the twelfth light** (`server/Abreast`, DAY14.md 6): her three grow once by themselves, one every 1.2 s, a hill, a house and a horse
-  side by side: twelve is exactly that. It waits until she has three, is free and stands where there is room; whoever has lived most is the hill. It
-  stays so until she changes it (who has lived too little gets dizzy, as always). Once for ever: `grown` in the save.
+  side by side: twelve is exactly that. It waits until she has three, is free and stands where there is room; the first of the team is the hill. It
+  stays so until she changes it. Once for ever: `grown` in the save.
 
 ## Decided here
 

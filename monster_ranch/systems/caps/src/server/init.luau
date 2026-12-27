@@ -152,7 +152,8 @@ end
 local function housed(player: any): boolean
 	local Story, Home = ctx:GetSystem("Story"), ctx:GetSystem("Home")
 	if Story then
-		return Story:Did(player, "place")
+		-- Not before the beginning is over: until then one thing after the other is said, and no cap hangs there as well.
+		return Story:Did(player, "place") and (Story:Did(player, "team") or Story:Did(player, "hill"))
 	end
 	return Home == nil or next(Home:Pieces(player)) ~= nil
 end

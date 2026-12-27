@@ -50,25 +50,17 @@ return {
 			local all = (save() or {}).monsters or {}
 			return all[shown()]
 		end
-		local function count(): number
-			local n = 0
-			for _ in (monster() or { memories = {} }).memories do
-				n += 1
-			end
-			return n
+		-- The largest body her light can make of it, and how far she is on the way to the next one.
+		local pool = ctx:Use("session.Big.pool")
+		local function can(): number
+			return Big.sizeOf(pool() or Big.START)
 		end
-		local function holds(): number
-			local one = monster()
-			return if one then Big.holds(count(), one.start) else 0
-		end
-		-- How far the seam to the next body is sewn.
 		local function far(): number
-			local n, size = count(), holds()
+			local n, size = pool() or Big.START, can()
 			if size >= 3 then
 				return 1
 			end
-			local from = if size == 0 then 0 else Big.MEMORIES[size]
-			return math.clamp((n - from) / (Big.MEMORIES[size + 1] - from), 0, 1)
+			return math.clamp((n - Big.cost(size)) / (Big.cost(size + 1) - Big.cost(size)), 0, 1)
 		end
 		local function place(): number?
 			return table.find((save() or {}).team or {}, shown())
@@ -358,7 +350,7 @@ return {
 						Form = size + 1,
 						Size = side,
 						State = function()
-							return if size <= holds() then "now" else "chalk"
+							return if size <= can() then "now" else "chalk"
 						end,
 						AnchorPoint = Vector2.new(0, 1),
 						Position = UDim2.fromOffset(x, 46),
@@ -518,7 +510,7 @@ return {
 									then Kit.Picture({
 										Name = "Hoop",
 										Line = one.line,
-										Form = holds() + 1,
+										Form = can() + 1,
 										Stuff = one.stuff,
 										Coat = one.coat or nil,
 										Outfit = if one.hat then { hat = Hats.piece(one.hat) } else nil,

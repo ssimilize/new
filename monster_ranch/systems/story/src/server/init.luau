@@ -458,6 +458,15 @@ local function feet(player: any)
 	end
 end
 
+-- She stands on her own ground: it is hers, and from now on she knows it.
+local function hideout(player: any)
+	local save, Home = ctx:Section(player), ctx:GetSystem("Home")
+	local site = Home and save.seen.friend and not save.seen.hideout and Home:Site(player)
+	if site and Mount:Near(player, site.x, site.z, Config.HOME) then
+		did(player, "hideout")
+	end
+end
+
 local function eye(player: any, now: number)
 	local Home = ctx:GetSystem("Home")
 	local minutes = played(player, now)
@@ -533,7 +542,15 @@ local function listen()
 			pours:Open(player)
 		end
 		did(player, "friend")
-		Big:Grant(player, "friend")
+		-- New friends bring light, and light makes monsters grow: the first one enough for a house, the next two one each.
+		local own = 0
+		for _, id in Friends:List(player) do
+			local one = Friends:Get(player, id)
+			own += if one and one.way == "mama" then 0 else 1
+		end
+		for n = 1, math.clamp(own, 1, 3) do
+			Big:Grant(player, if n == 1 then "friend" else "friend_" .. n)
+		end
 		for _, land in Lands.List do -- its family is glad at home, wherever it was met
 			local n = table.find(land.homes, what.line)
 			if n then
@@ -554,7 +571,7 @@ local function listen()
 		end
 	end)
 	on("Bag.Got", function(player, what)
-		if what.kind == "thing" then
+		if what.kind == "thing" and what.why ~= "made" then -- the toy she makes at her hideout was in no pocket
 			did(player, "pocket")
 		end
 	end)
@@ -651,6 +668,7 @@ function Story.Init(context)
 		local now = ctx:Exact()
 		for _, player in ctx:Players() do
 			bridge(player, now)
+			hideout(player)
 			prints:Step(player)
 			pours:Step(player, now)
 			for _, tale in tales do
@@ -680,6 +698,9 @@ function Story.PlayerAdded(player)
 	party:Came(player, ctx:Players())
 	-- A film the last build did not have yet, a step that was taken out: the pointer is always worked out anew.
 	local save = ctx:Section(player)
+	if save.seen.place then
+		save.seen.hideout = true -- whoever has built there was there: the step is younger than such a save
+	end
 	save.step = Rules.next(save.seen)
 	-- When this evening began, as if it had been played in one go: the light on her screen goes by it (client Story:Hour).
 	local played = ctx:Meta(player).playSeconds or 0

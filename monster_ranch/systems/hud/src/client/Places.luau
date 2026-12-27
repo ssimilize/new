@@ -9,6 +9,7 @@
 	  asks    somebody waits for an answer: with a pad its first button (`first`: this one) is chosen by itself (Answer.luau)
 	  back    B and Backspace press the first of these that is there; twice: the first B only pulls it half out
 	  keys    the letters on its buttons for who plays with a keyboard: [name of the button, "" = the place itself]
+	  middle  in the middle of what the team and the map leave free
 	  fight   where it stands in a fight instead
 	  A place that is not built in this table: Hud:Put says so and does nothing.
 ]]
@@ -103,6 +104,8 @@ local Places = {
 		asks = true,
 		back = { "SwapLeave", "HomeAway", "HomeDone", "WorkGoodNight" },
 	},
+	-- What comes now, in words, as long as the beginning lasts (Hud:Path): between the team and the map when there is room, else below them
+	path = { at = Vector2.new(0.5, 0), off = Vector2.new(0, 14), hides = Vector2.new(0, -140), middle = true },
 	toast = {
 		at = Vector2.new(0.5, 0),
 		off = Vector2.new(0, 12),

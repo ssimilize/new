@@ -10,6 +10,7 @@
 	  Print    the footprint in the lake
 	  Treads   the others: Pond (Jelly), Pool (Plush), Tub (Foil), Puddle (Clay). Giant = whoever they belong to
 	  Spark    the light on her shoulder: it flies ahead a little when nothing happens
+	  Path     the beginning in words: one line, what comes now (shared/First)
 	  Guide    where to (shared/Pull, shared/Lead), and what it does when she has followed: it stands there, shows, and thanks her
 	  Lambs    the same for Fluff: twelve sheep as small as snowflakes
 	  Lion     the same for Painted: a lion who is still a pencil drawing      Gust = the whole land feels it
@@ -33,6 +34,7 @@
 	  Story:Lead(x, z, y?) -> boolean           the light on her shoulder flies ahead to there, once; false = it is busy
 	  Story:Skip()                              puts the film away, as a finger on "I know this" does; test scenes begin after it
 	  Story:Reel() -> Minute | nil              the film itself, for specs that look at its pictures
+	  Story:Path() -> Path                      the line that says what comes now, for specs
 	  Story:Guide() -> Guide                    whoever leads the light on her shoulder, for specs
 	  Story:Mill() -> mill                      the mill and the washing of Toon (Minute/Mill): their size is mine alone
 	Cues   Minute (phase | false)
@@ -44,6 +46,8 @@ local Workspace = game:GetService("Workspace")
 local Hearts = require(ReplicatedStorage.Content.Hearts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local First = require(ReplicatedStorage.Systems.Story.First)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Rules = require(ReplicatedStorage.Systems.Story.Rules)
 local Mill = require(script.Minute.Mill)
 local Bay = require(script.Bay)
@@ -54,6 +58,7 @@ local Lambs = require(script.Lambs)
 local Lion = require(script.Lion)
 local Minute = require(script.Minute)
 local Thing = require(script.Minute.Thing)
+local Path = require(script.Path)
 local Pea = require(script.Pea)
 local Plate = require(script.Plate)
 local Pond = require(script.Pond)
@@ -90,7 +95,7 @@ local Story = {
 local ctx: any
 local folder: any
 local blooms: { [string]: any } = {}
-local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, guide: any, lambs: any, lion: any, seam: any, bay: any
+local minute: any, skip: any, trail: any, hop: any, mill: any, washing: any, footprint: any, spark: any, guide: any, path: any, lambs: any, lion: any, seam: any, bay: any
 local built = false -- all that stands in the lands is there
 local photo = false -- one was taken since she came
 local treads: { [string]: any } = {} -- [land] = the footprint one has to do something at
@@ -183,6 +188,10 @@ end
 
 function Story:Guide(): any
 	return guide
+end
+
+function Story:Path(): any
+	return path
 end
 
 function Story:Mill(): any
@@ -365,6 +374,23 @@ local function sentence(dt: number, free: boolean, at: Vector3?)
 	end
 end
 
+-- How far that is, from the moment the friend has come along: nothing else is said or shown meanwhile.
+local function pouring(): string | false
+	if pour then
+		return pour.phase
+	end
+	local waits = pour == nil and ctx.Store:Get("session.Story.pour") == true
+	return if waits and not Story:Did("hole") and not save(".poured") then "calm" else false
+end
+
+local function newcomer(): string
+	local Friends = ctx:Get("Friends")
+	local id = Friends and Friends:Team()[2]
+	local one = id and Friends:Get(id)
+	local line = one and Lines.ById[one.line]
+	return if line then line.name else ""
+end
+
 local function pull(dt: number)
 	local step = Story:Step()
 	if step ~= now then
@@ -534,14 +560,20 @@ function Story.Start()
 	end
 	trail, hop = Trail.new(ctx, folder), Hop.new(ctx, folder)
 	spark = Spark.new(ctx, shelf("Spark"))
-	guide = Guide.new(ctx, Story, spark, { Feet = feet, Blooms = blooms, Save = save })
+	guide = Guide.new(ctx, Story, spark, { Feet = feet, Blooms = blooms, Save = save, Pour = pouring })
+	path = Path.new(ctx, { Save = save, Pour = pouring, Who = newcomer })
 	ctx:OnStep(step, { name = "Story" })
 	ctx:OnStep(function() -- what is where asks half the save: once a second, in a frame that has time for it
 		if built then
-			guide:Mark(minute ~= nil)
+			guide:Mark(minute ~= nil or First.on(save(".seen") or {}))
 			guide:Second(not minute or minute.told == true, eye ~= nil)
 		end
 	end, { name = "Goal", hz = 1 })
+	ctx:OnStep(function(dt)
+		if built then
+			path:Step(dt, not minute)
+		end
+	end, { name = "Path", hz = 4 })
 	local Big = ctx:Get("Big")
 	if Big then
 		Big:OnTap("story", function(size)
@@ -637,6 +669,9 @@ function Story.Start()
 		point(nil)
 		if guide then
 			guide:Destroy()
+		end
+		if path then
+			path:Destroy()
 		end
 		trail:Destroy()
 		if not hop.gone then

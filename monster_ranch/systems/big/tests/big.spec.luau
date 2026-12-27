@@ -611,7 +611,7 @@ return function(t)
 				expect(Big:Pool(p) + Big:Over(p)).toBe(1 + n)
 				expect(Big:Pool(p) <= 12).toBe(true)
 			end
-			expect({ Big:Pool(p), Big:Over(p) }).toEqual({ 12, 9 })
+			expect({ Big:Pool(p), Big:Over(p) }).toEqual({ 12, 11 })
 			expect(Big:Free(p)).toBe(12)
 		end)
 

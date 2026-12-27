@@ -21,7 +21,7 @@
 	  Friends:Get(player, id) -> row in monsters | nil          Friends:List(player) -> { id }
 	  Friends:Team(player) -> { id }                            one to three, the first is the lead        Friends:Lead(player) -> id
 	  Friends:Key(player, id) -> m_<user>_<n>                   Friends:Of(key) -> user id, id
-	  Friends:Holds(player, id) -> 0..3                         what it holds for good; larger it gets dizzy (Big)
+	  Friends:Holds(player, id) -> 0..3                         the largest it can be: a hill, light is all it needs
 	  Friends:Remember(player, kind, id?) -> count              without id the whole team; each kind (content/Memories) once for each monster
 	  Friends:Trust(player, line, hearts) -> hearts, full       Friends:Knows(player, line) -> boolean
 	  Friends:Wish(player, { line }, land) -> { line, stuff } | nil      who comes to her by a way (WAYS.md 1, rule 4): the first of
@@ -48,7 +48,6 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Rules = require(ReplicatedStorage.Content.Big)
 local Coats = require(ReplicatedStorage.Content.Coats)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Lines = require(ReplicatedStorage.Content.Lines)
@@ -243,7 +242,7 @@ end
 
 function Friends:Holds(player: any, id: string): number
 	local monster = Friends:Get(player, id)
-	return if monster then Rules.holds(count(monster), monster.start) else 0
+	return if monster then 3 else 0
 end
 
 function Friends:Full(player: any): boolean
@@ -344,17 +343,15 @@ local function remember(player: any, kind: string, id: string): number
 		return count(monster)
 	end
 	local x, z = where(player)
-	local before = Friends:Holds(player, id)
 	monster.memories[kind] = string.format(
 		"%s %d %d",
 		if x then Lands.at(x, z) else "toon",
 		Big:Size(key(player, id)),
 		ctx:Now() // 86400
 	)
-	local holds = Friends:Holds(player, id)
 	ctx:Dirty(player, "monsters", id)
 	ctx.Bus:Publish("Remembered", player, { id = id, kind = kind })
-	ctx.Net:Fire(player, "Remembered", { id = id, kind = kind, holds = holds, grew = holds > before })
+	ctx.Net:Fire(player, "Remembered", { id = id, kind = kind })
 	return count(monster)
 end
 
@@ -946,7 +943,6 @@ function Friends.Init(context)
 			return {
 				natural = 0,
 				cap = 3, -- lights alone decide (NUMBERS.md 21.9)
-				holds = Friends:Holds(owner, id), -- beyond this it gets dizzy (Big)
 				owner = user,
 				purse = if home then "home" else "hand",
 				-- A kitten that runs behind her holds no lights: she sets it down first, or it hops into the ring (then only the ring

@@ -58,6 +58,7 @@
 	  Hud:Weather{ Made = fn() -> { [coat] = count }, Thanks = fn() -> number } -> gui, 510 by 194
 	      the last page of the book: ten clouds, those one has made are dyed (Weather.luau)
 	  Hud:Toast{ Text, Icon?, Seconds? }
+	  Hud:Path({ Text, Icon } | nil)       what comes now, in words: it stays until the next one (story, while the beginning lasts)
 	      a woven label comes down for a moment; the same words twice are one
 ]]
 
@@ -189,7 +190,7 @@ local function glass(): { Rect }
 	for id, put in puts do
 		if put.root and put.out < 0.5 and id ~= "toast" then
 			local function add(gui: any)
-				if gui:IsA("GuiButton") and gui.Visible then
+				if (gui:IsA("GuiButton") or id == "path" and gui == put.root) and gui.Visible then
 					local at, size =
 						(gui.AbsolutePosition - layer.AbsolutePosition) / scaleOf(),
 						gui.AbsoluteSize / scaleOf()
@@ -206,11 +207,34 @@ local function glass(): { Rect }
 end
 
 local function arrange(put: any)
+-- Where words of this width stand at the top: between the team and the map when there is room, else below them.
+local function middle(wide: number, high: number): (number, number)
+	local whole, team = sizeOf(), puts.team
+	local from = if team
+			and team.root
+			and team.out < 0.5
+		then team.root.Position.X.Offset + team.root.Size.X.Offset
+		else 0
+	local to = whole.X - 76
+	if whole.X / 2 - wide / 2 >= from + 8 then
+		return whole.X / 2, high
+	elseif to - from >= wide + 16 then
+		return (from + to) / 2, high
+	end
+	return whole.X / 2, 92
+end
+
 	local place = Places[put.id]
 	local root = put.root
 	if not root then
 		return
 	end
+	elseif place.middle then
+		local x, y = middle(root.Size.X.Offset, place.off.Y)
+		root.AnchorPoint = Vector2.new(0.5, 0)
+		root.Position = UDim2.fromOffset(x, y + place.hides.Y * put.out)
+		root.Visible = put.out < 0.98 and not (gift and gift.Open()) -- a card comes down over it
+		return
 	local other = quiet.fight and place.fight or place
 	local at, off, hides = other.at, other.off, place.hides
 	if place.thumb and Env.peek(info).mirror then
@@ -858,17 +882,12 @@ local function nextToast()
 				ZIndex = 12,
 			})
 			-- between the team and the map when there is room, else below them
-			local whole = sizeOf()
-			local from = if puts.team and puts.team.root
-				then puts.team.root.Position.X.Offset + puts.team.root.Size.X.Offset
-				else 0
-			local to = whole.X - 76
-			local wide = label.Size.X.Offset
-			local x, y = whole.X / 2, if over then 6 else 16
-			if not over and x - wide / 2 < from + 8 then
-				x = (from + to) / 2
-				if to - from < wide + 16 then
-					x, y = whole.X / 2, 92
+			local x, y = sizeOf().X / 2, 6
+			if not over then
+				x, y = middle(label.Size.X.Offset, 16)
+				local said = puts.path and puts.path.root
+				if said and puts.path.out < 0.5 then -- what comes now stays; this one goes below it
+					y = math.max(y, said.Position.Y.Offset + said.Size.Y.Offset + 5)
 				end
 			end
 			spring = Motion.spring(0, 2.8, 0.5, function(p)
@@ -906,6 +925,30 @@ function Hud:Toast(one: any)
 end
 
 -- ─── The team ────────────────────────────────────────────────────────────────────────
+-- What comes now, in words: it stays until the next one, or nil. { Text, Icon }, Text as in Hud:Toast
+local path: any = nil
+function Hud:Path(row: any?)
+	local words = row and tostring(row.Icon) .. Kit.Say(row)
+	if words == (path and path.words) then
+		return
+	elseif path then
+		path.off()
+		path = nil
+	end
+	if row then
+		path = { words = words }
+		path.off = Hud:Put("path", function()
+			return Kit.Label({
+				Name = "Path",
+				Text = row.Text,
+				Icon = row.Icon,
+				Tall = 14,
+				Most = sizeOf().X * 0.6,
+			})
+		end)
+	end
+end
+
 
 -- It stays where I stand, or comes back.
 local function place(id: string)
@@ -1061,7 +1104,7 @@ function Hud.Init(context)
 						gui.AbsoluteSize / scaleOf()
 					table.insert(boxes, Rect.new(at.X - 3, at.Y, at.X + size.X + 3, at.Y + size.Y + 4))
 				end
-				if put.root:IsA("GuiButton") then
+				if put.root:IsA("GuiButton") or id == "path" then -- a button in the world hangs below the line
 					add(put.root)
 				end
 				for _, one in put.root:GetDescendants() do
@@ -1200,6 +1243,9 @@ function Hud.Init(context)
 		answer.step()
 		gift.step(1 / 8, next(quiet) ~= nil)
 		pals.step(1 / 8, next(quiet) ~= nil or gift.Open())
+		if puts.path then -- the team grows, a card comes
+			arrange(puts.path)
+		end
 	end, { name = "World", hz = 8 })
 	ctx:OnStep(fitting, { name = "Fits", hz = 1 })
 	grow = Grow.new(function(size)

@@ -17,13 +17,15 @@ local STEPS: { Step } = {
 	{ id = "horse", minute = 1, help = 4 }, -- the one light: a tap, and she is a horse
 	{ id = "bridge", minute = 1, help = 8 }, -- the big one on the bridge: the written fight
 	{ id = "friend", minute = 3, help = 10, covers = { "horse", "bridge" } }, -- held, its Big given back, it comes along: 3 lights
-	{ id = "touch", minute = 6, help = 20 }, -- a finger on a thing, up or down
-	{ id = "gap", minute = 7, help = 40 }, -- the first thing in the wrong size put right
-	{ id = "hole", minute = 8, help = 60 }, -- through a mouse hole
-	{ id = "pocket", minute = 10, help = 60 }, -- a house in the pocket
-	{ id = "place", minute = 11, help = 40 }, -- and it stands at home
-	{ id = "work", minute = 13, help = 40 }, -- one of them has shown its work
-	{ id = "team", minute = 18, help = 120 }, -- three friends
+	-- Up to `team` it is the beginning: one line says what comes now, and nothing else calls (shared/First).
+	{ id = "hideout", minute = 5, help = 10 }, -- she stands on her own ground for the first time: it is hers
+	{ id = "place", minute = 6, help = 10, covers = { "hideout" } }, -- and the first thing stands there, a present
+	{ id = "team", minute = 8, help = 20 }, -- three friends
+	{ id = "touch", minute = 10, help = 20 }, -- a finger on a thing, up or down
+	{ id = "gap", minute = 11, help = 40 }, -- the first thing in the wrong size put right
+	{ id = "hole", minute = 12, help = 60 }, -- through a mouse hole
+	{ id = "pocket", minute = 13, help = 60 }, -- a house in the pocket
+	{ id = "work", minute = 15, help = 40 }, -- one of them has shown its work
 	{ id = "hill", minute = 25, help = 300 }, -- helped when a Hill woke
 	{ id = "giant", minute = 32, help = 120 }, -- a hill oneself
 	{ id = "eye", minute = 42, film = true, help = 60 }, -- the hill under the ranch opens an eye
@@ -210,6 +212,7 @@ return {
 		plush = { x = PLUSH.HOLE.x + 10, z = PLUSH.HOLE.z, r = 18, up = 92, long = 78, step = 3 }, -- from the eye of the needle
 	},
 	BRIDGE = { x = -10, z = 352 },
+	HOME = 46, -- studs from the middle of her ranch: she is there, it is hers
 	GARDEN = 34, -- studs from the middle of her ranch: here she hops off when she comes home for the first time
 	BANK = { x = -125, z = 395 }, -- four mushrooms in four sizes: the first things a finger is tried on
 	LAKE = { x = 0, z = -9 }, -- the heel of the first footprint

@@ -5,7 +5,7 @@
 		Abreast.start({ ctx, Friends, Big, Land, Mount, Put = fn(player, id, x, z, r), Free = fn(player) -> boolean })
 
 	She rides the first; the other two are set down at her sides, as far away as they will be large. It waits until she is free and stands on
-	ground with room for all three. Who has lived the most becomes the hill. What Big does not allow (a light is lent, a hill lies at
+	ground with room for all three. The first of the team becomes the hill. What Big does not allow (a light is lent, a hill lies at
 	home) becomes one size less. The save says when it was (grown).
 ]]
 

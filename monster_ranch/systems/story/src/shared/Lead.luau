@@ -23,8 +23,18 @@ local NEVER = 1000 -- today
 local Lead = {}
 Lead.__index = Lead
 
-local NEAR: { [string]: number } =
-	{ hill = 130, home = 70, grow = 24, place = 70, work = 70, eye = 70, came = 60, show = 80, errand = 25 }
+local NEAR: { [string]: number } = {
+	hill = 130,
+	hideout = 30,
+	home = 70,
+	grow = 24,
+	place = 70,
+	work = 70,
+	eye = 70,
+	came = 60,
+	show = 80,
+	errand = 25,
+}
 
 function Lead.new(): any
 	return setmetatable(

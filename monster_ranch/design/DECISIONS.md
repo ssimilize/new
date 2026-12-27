@@ -86,3 +86,19 @@ State of the six risks of `PITCH.md` (milestone M1.4). It decides nothing new; t
 | R6 | Wide is not samey. *Killed if one size is used more than half the time, or one trick solves three activities in a row* | **First evening: keep with a change** (24 Dec). Second evening by the bot, 70 minutes (`previews/reports/evening_day2.md`): size holds (kitten 39 %, horse 43 %, house 16 %, hill 2 %), 22 to 33 activities in ten minutes. **Not held:** a run of three fights, and 7:25 minutes without anything new; its diary says "not wide yet". Since then: a week of the same bot (seed 1), longest stretch without anything new 3 to 12 minutes; the player of 25 Dec would go on tomorrow "for the sizes, the fights and to see the other lands", but missed something of their own to put into the garden (mended that night) | A second run after that is mended, then somebody who plays it and says how it feels |
 
 In short: R1 is open, R2, R3 and R5 are answered as far as machines can, R4 and the second hour of R6 are not.
+
+## 2026-12-27: The start is simple: win it and it is yours, light makes it grow, the hideout is a gift
+
+**Asked for by the owner**, in these words: "the game is still incredibly hard to understand even for me we need to simplify everything at the start begining with how the player obtains and grows new mosnters and how they obtain theyre hideout". How it is done was decided by the session, not voted.
+
+**Decided.**
+- **Getting a monster:** a won fight is a new friend. Rare families want two meetings, the rarest three (`HEARTS` 1, 1, 2, 3; it was 2 and more). The screen says what is missing.
+- **Growing it:** light, nothing else. The hidden limit by memories and the shrinking after 12 seconds are gone. The first friend brings 2 lights, the second and third one each.
+- **The hideout:** the plot nearest to the bridge (227 studs, it was more than 800). Arriving makes it hers; one button sets the first thing down, for nothing.
+- **One goal at a time, in words** (`systems/story/src/shared/First.luau`) until three walk together. Until then no Hill, cloud, cap or pin calls.
+
+**Measured** (`lune run scripts/evening`): first friend at 1:19, light into it 1:34, hideout with the first thing 1:38, team of three about 2:10 for somebody who follows the light. All 24 steps reached.
+
+**Not answered.** Whether it is understood: only somebody who has never played can say that.
+
+**Replaces** NUMBERS.md 21.9 (who has lived too little sinks back) and the two hearts of the first families.

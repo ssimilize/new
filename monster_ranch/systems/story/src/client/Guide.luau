@@ -5,9 +5,10 @@
 	  3. nothing comes of it: it stands where she has to stand, or flies from her into what wants her light (action How, from Tasks:Hint)
 	  4. still nothing: a finger, on the silhouette she needs or on the thing
 	  5. done: it dances around her in gold and goes home. Only then the next one
-	No word, no arrow over anybody's head, and nobody has to go.
+	No arrow over anybody's head, and nobody has to go. The one line that says it in words while the beginning lasts is client/Path.
 
-		local guide = Guide.new(ctx, Story, spark, { Feet = fn() -> Vector3?, tall, Blooms = { [land] = bloom }, Save = fn(path) })
+		local guide = Guide.new(ctx, Story, spark, { Feet = fn() -> Vector3?, tall, Blooms = { [land] = bloom }, Save = fn(path),
+		                                            Pour = fn() -> phase | false })
 		guide:Second(told, eye)               once a second: what is where asks half the save. told = the first minute is over
 		guide:Step(dt, free, row, at, idle)   every frame. free = her hands are; row = the step of the first evening; idle = seconds since the last
 		guide:Mark(minute)                    the two marks for later: today's cap, this week's blanket
@@ -23,6 +24,7 @@ local Calendar = require(ReplicatedStorage.Content.Calendar)
 local Firsts = require(ReplicatedStorage.Content.Firsts)
 local Lands = require(ReplicatedStorage.Content.Lands)
 local Config = require(ReplicatedStorage.Systems.Story.Config)
+local First = require(ReplicatedStorage.Systems.Story.First)
 local Grows = require(ReplicatedStorage.Systems.Story.Grows)
 local Lead = require(ReplicatedStorage.Systems.Story.Lead)
 local Pull = require(ReplicatedStorage.Systems.Story.Pull)
@@ -228,6 +230,7 @@ function Guide:State(at: Vector3): any
 		gapes = Pull.gapes(Store:Get("global.Hills.hollow"), ctx:Now()),
 		under = Store:Get("session.Hills.hollow"),
 		seen = save(".seen") or {},
+		pour = self.env.Pour and self.env.Pour() or false,
 		minutes = Story:Minutes(),
 		hearts = Story:Hearts("toon"),
 		step = Story:Land("toon").step,
@@ -350,7 +353,7 @@ end
 function Guide:_ahead(dt: number, calm: boolean, row: any, at: Vector3?, idle: number)
 	local LEAD, ctx = Config.LEAD, self.ctx
 	local Mount = ctx:Get("Mount")
-	local pace = if self.Story:Did("friend") then LEAD else LEAD.first
+	local pace = if First.on(self.env.Save(".seen") or {}) then LEAD.first else LEAD
 	if not calm then
 		self.stood, self.led = 0, math.min(self.led, pace.again / 2)
 		return

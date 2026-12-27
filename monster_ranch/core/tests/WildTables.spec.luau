@@ -31,14 +31,14 @@ return function(t)
 			expect(seen).toEqual({ 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })
 		end)
 
-		it("grows what a monster can hold at 3, 8 and 20 memories, never below its start", function()
-			local got = {}
-			for _, count in { 0, 2, 3, 7, 8, 19, 20, 36 } do
-				table.insert(got, Big.holds(count))
+		it("gives a light more with the second and the third friend, so that growing is felt", function()
+			local grants, seen = {}, {}
+			for _, reason in { "friend", "friend_2", "friend_3" } do
+				grants[reason] = true
+				table.insert(seen, Big.pool(grants))
 			end
-			expect(got).toEqual({ 0, 0, 1, 1, 2, 2, 3, 3 })
-			expect(Big.holds(0, 3)).toBe(3)
-			expect(Big.holds(8, 1)).toBe(2)
+			expect(seen).toEqual({ 3, 4, 5 })
+			expect(Big.sizeOf(seen[1])).toBe(2) -- a house, with the very first one
 		end)
 
 		it("bigger wins, but a kitten tickles giants", function()

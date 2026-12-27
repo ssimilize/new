@@ -238,7 +238,8 @@ local function said(result: any, back: boolean)
 	choice:Done()
 	local joined = result.joined and true or false
 	Hold._joined = result.joined
-	if now.own then
+	choice:Ends(joined)
+	if now.sure then
 		over = lap:Stay()
 	elseif back then
 		local spot = Hold._spot
@@ -307,6 +308,7 @@ end
 local function ask()
 	if lap and not over then
 		choice:Ask(if now.hearts < now.need then treat() else nil)
+		choice:Wants()
 	end
 end
 
@@ -339,7 +341,7 @@ local function full()
 	end)
 end
 
--- Before its game is over: it hops down and waves. The first friend of all has no ribbon: he stays.
+-- Before its game is over: it hops down and waves; one she has won stays all the same. The first friend of all has no ribbon.
 function Hold:Go()
 	if lap and not over and not now.own then
 		request("Give", { back = false }, false)

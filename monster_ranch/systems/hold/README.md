@@ -6,7 +6,8 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section hold. Messages: 
 ## What the player sees
 Two hands, and in them somebody very small who looks up. Its body asks: a belly that is held up, an ear that leans over, a shiver, a
 hum. The finger answers. When it is right it shuts its eyes and leans into the hand, and a heart fills. Then two pictures: keep its lights for a
-while, or give them back. Given back, they fly into it, it hops home and is large again. With all its hearts it comes along.
+while, or give them back. **Whoever wins has a new friend** (27 Dec 2026): most families come along after one won fight, whatever the hands do. Only a rare
+one wants to be met twice and the rarest three times; then the screen says how many hearts are missing, and that giving its light back is worth one.
 
 | Game | It asks | One does |
 |---|---|---|
@@ -19,11 +20,12 @@ while, or give them back. Given back, they fly into it, it hops home and is larg
 | hum | opens its mouth and hums | holds while it hums |
 | look | peeps through its paws, looks away | comes closer only while it looks away |
 
-Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. Nobody shows it in words; after 2 s without a finger a mitten of chalk does.
+Pad: A holds, the left stick moves the hand. Keys: Space and the arrows. One line of words under the hearts says what to do ("Rub its belly"); after 2 s without a finger a mitten of chalk does.
 
 ## Decided here
 - **Any touch gives the heart.** How right it was (from 50 %) is only told in the topic `Held`: nobody goes home without a heart for being clumsy.
-- **Keeping its Big never makes it join**, except when somebody else has given it full trust (`hearts = true`).
+- **Who is sure to come along is sure** (`sure`): it joins also when she keeps its Big, goes away or loses the line, and its lights fly home by themselves.
+- **A rare one whose Big is kept does not join**: giving it back is the heart that is missing.
 - **Without lights** there is nothing to give back, so the only question is its favourite treat.
 - **Its favourite** is something to eat from its own world.
 - **It ends by itself**: a game after at most 20 s (from 9 s on it helps along), holding after 45 s. Whoever puts the phone away loses nothing.

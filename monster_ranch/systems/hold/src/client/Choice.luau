@@ -1,19 +1,22 @@
 --[[
 	Choice: what the glass shows while it sits in her hands. Above, the hearts of its family; the next one fills while she holds
 	it right. Below, when it is held: two pictures. Its lights in a hand: I keep them. Itself, large, with a heart: they go back.
-	A third one between them when her basket has what it loves. No word.
+	A third one between them when her basket has what it loves. Under the hearts stands in words how it wants to be held, then
+	what is missing until it is hers, and at the end that it is (27 Dec 2026: nobody understood it from the pictures alone).
 
 		Choice.new(ctx, now, { Give = fn(back), Treat = fn(food) }) -> choice
 		choice:Fill(share)          0 to 1: how far the next heart is      choice:Hearts(n)
 		choice:Fly(place, n)        n hearts come out of a place (world), fly to the next heart of the row and go in there
 		choice:Step(dt)
 		choice:Ask(food | nil)      the pictures come up                    choice:Done()     and go
+		choice:Wants()               the words for the choice       choice:Ends(joined)     and for the good-bye
 		choice:Destroy()
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Live = require(ReplicatedStorage.Packages.Live)
+local Lines = require(ReplicatedStorage.Content.Lines)
 local Config = require(ReplicatedStorage.Systems.Hold.Config)
 
 local Choice = {}
@@ -21,6 +24,17 @@ Choice.__index = Choice
 
 local FLY, NEXT, FLYERS = 0.6, 0.07, 10 -- seconds a heart flies, seconds between two, how many there are
 local STEP = 40 -- from one heart of the row to the next, points
+
+local HOW = {
+	rub = "Rub its belly",
+	scratch = "Scratch it behind the ear",
+	rock = "Rock it slowly, left and right",
+	lift = "Lift it up, then down again",
+	still = "Hold your hand on it, very still",
+	tickle = "Tap where it wriggles",
+	hum = "Hold it while it hums",
+	look = "Stroke it while it looks away",
+}
 
 local MIDDLE, CENTRE = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 
@@ -35,6 +49,7 @@ function Choice.new(ctx, now, does)
 		flyers = {},
 		asks = Live.Value(false),
 		food = Live.Value(nil :: string?),
+		words = Live.Value(HOW[now.game] or HOW.rub :: any),
 		backs = {},
 	}, Choice) :: any
 	local Hud = ctx:Get("Hud")
@@ -98,6 +113,31 @@ function Choice:_row(Kit): any
 		self.flyers[n] = { icon = icon, t = nil }
 		table.insert(hearts, icon)
 	end
+	table.insert(
+		hearts,
+		Make("Frame", {
+			Name = "Words",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 40),
+			Size = UDim2.fromOffset(0, 0),
+			ZIndex = 4,
+			Children = {
+				function()
+					local text = self.words()
+					return text
+							and Kit.Label({
+								Name = "Word",
+								Text = text,
+								Tall = 12,
+								Most = 330,
+								AnchorPoint = Vector2.new(0.5, 0),
+							})
+						or nil
+				end,
+			},
+		})
+	)
 	self.row = Make("Frame", {
 		Name = "Hearts",
 		BackgroundTransparency = 1,
@@ -313,6 +353,29 @@ end
 function Choice:Hearts(n: number)
 	self.hearts(n)
 	self.fill(0)
+end
+
+-- What is missing until it is hers.
+local function missing(self): any
+	local lacks = self.now.need - self.hearts()
+	return if lacks == 1
+		then "One more heart and it is yours"
+		else { "%s more hearts and it is yours", lacks }
+end
+
+function Choice:Wants()
+	self.words(if self.now.lights > 0 then "Give its light back: that is worth a heart" else missing(self))
+end
+
+function Choice:Ends(joined: boolean)
+	local row = Lines.ById[self.now.line]
+	if joined then
+		self.words({ "%s is yours!", row.name })
+	elseif self.now.first then
+		self.words(missing(self))
+	else
+		self.words("It has met you today. Look for another one")
+	end
 end
 
 function Choice:Ask(food: string?)

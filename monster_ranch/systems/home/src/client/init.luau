@@ -11,6 +11,8 @@
 	  Home:Yard(user?) -> Yard | nil     a ranch in sight; without user my own
 	  Home:Mine() -> { id, x, z } | nil  my site
 	  Home:Sign() -> Vector3 | nil       where the sign of my next step stands
+	  Home:Here() -> boolean             I stand on my own ground
+	  Home:First()                       hammer out, and the first toy, a present, stands before me at once (story, client/Path)
 	  Home:Where() -> Vector3 | nil      the middle of my ranch, also when he has carried it to another land
 	  Home:Go() -> ok, why               takes me to my gate
 	  Home:Errand() -> { x, z } | nil    where the next bit of what she would like to build lies (Errand)
@@ -728,6 +730,19 @@ end
 -- Something of another system stands at my home and may stand before the eye; nil before it goes back to the Kit.
 function Home:Glass(id: string, other: any?)
 	Glass.Other(id, other)
+end
+
+-- She stands on her own ground.
+function Home:Here(): boolean
+	return mine ~= nil and peek(here) == ctx.Player.UserId
+end
+
+-- The very first thing: the hammer is out, and the present stands before her at once.
+function Home:First()
+	Home:Build()
+	if Home:Placing() and ctx.Store:Get("profile.Home.toy") == false then
+		make(Config.FIRST_TOY)
+	end
 end
 
 function Home:Go(): (boolean, any)

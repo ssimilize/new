@@ -9,8 +9,9 @@
 	                 Big given back: one of the two)     gift = it will drop one of its favourite treats as it leaves
 	                 spare = a second reason still brings that treat today
 	                 eager = every pop of it was the one it loves: it
-	                 jumps into her hands by itself, half content already   own = the first friend of all: it is only stroked,
-	                 one light hops back into it, and it stays
+	                 jumps into her hands by itself, half content already   own = the first friend of all
+	                 sure = she has won it: it is only stroked, its lights hop back by themselves, and it stays. So it is
+	                 with every one whose last missing heart this meeting gives; only the rare ones ask for more meetings
 	Save      beaten = { day, [line] = n }: real defeats of today       comfort = the week in which she was comforted last
 	          treated = the real day of the last treat for a second reason (NUMBERS.md 22.35)
 	Hears     Ring.Over: won = she holds it; the third real defeat by one family on one day = it brings her a heart
@@ -97,6 +98,7 @@ function Hold:Offer(player: any, row: any): boolean
 		end
 	end
 	local hearts = Friends:Trust(player, row.line, 0)
+	local need, first = TRUST[Lines.ById[row.line].rarity], row.first ~= false
 	local now = {
 		key = row.key or false,
 		line = row.line,
@@ -107,12 +109,13 @@ function Hold:Offer(player: any, row: any): boolean
 		at = ctx:Exact(),
 		lights = row.lights or 0,
 		done = false,
-		first = row.first ~= false,
+		first = first,
 		hearts = hearts,
-		need = TRUST[Lines.ById[row.line].rarity],
+		need = need,
 		left = Config.HEARTS,
 		eager = row.eager == true,
 		own = row.own == true,
+		sure = false,
 		pleased = false,
 		gift = false,
 		spare = ctx:Section(player).treated ~= Calendar.day(ctx:Now()),
@@ -120,6 +123,14 @@ function Hold:Offer(player: any, row: any): boolean
 	}
 	for _ = 1, math.min(row.loves or 0, 2) do
 		please(player, now)
+	end
+	-- Whoever has won it has it: nothing she does in the hands, and nothing she lets be, can lose it again.
+	now.sure = now.own
+		or row.hearts == true
+		or now.hearts + (if first then math.min(now.left, 1) else 0) >= need
+	if now.sure and not row.hearts then
+		row = table.clone(row)
+		row.hearts = true
 	end
 	local mine = { row = row, now = now, stands = key }
 	hands[player] = mine
@@ -145,7 +156,7 @@ function Hold._over(player: any, back: boolean): string | false
 	local joined = nil
 	local trusts = now.done and now.hearts >= now.need and (back or now.lights == 0)
 	if row.hearts or trusts then
-		Friends:Trust(player, row.line, now.need)
+		now.hearts = Friends:Trust(player, row.line, now.need)
 		joined = Friends:Join(player, {
 			line = row.line,
 			stuff = row.stuff,
@@ -189,6 +200,12 @@ end
 
 local function answer(player: any, now: any, over: boolean, back: boolean): any
 	local joined: string | false = false
+	if not over and now.done and now.hearts >= now.need then -- its last heart: there is nothing left to choose
+		if now.lights > 0 then
+			give(player, now)
+		end
+		over, back = true, true
+	end
 	if over then
 		joined = Hold._over(player, back)
 	else
@@ -270,11 +287,13 @@ function Hold.Init(context)
 			player,
 			{ key = now.key, line = now.line, right = args.share >= Config.RIGHT }
 		)
-		if now.own then
-			give(player, now)
+		if now.sure then
+			if now.lights > 0 then
+				give(player, now)
+			end
 			return answer(player, now, true, true)
 		end
-		return answer(player, now, hands[player].row.hearts and now.lights == 0 or idle(player, now), false)
+		return answer(player, now, idle(player, now), false)
 	end)
 
 	ctx.Net:Handle("Give", function(player, args)
@@ -285,7 +304,11 @@ function Hold.Init(context)
 			end
 			please(player, now)
 			give(player, now)
-		elseif not now.done and now.first and not now.own then
+		elseif now.sure then -- she has seen it often enough: it is hers all the same, and has its lights back
+			if now.lights > 0 then
+				give(player, now)
+			end
+		elseif not now.done and now.first then
 			Bag:Add(player, "star", "all", Config.EARLY, "hold") -- she has let it go early: no hard feelings (HANDS.md 4)
 		end
 		return answer(player, now, true, args.back)

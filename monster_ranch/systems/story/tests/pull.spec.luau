@@ -48,16 +48,60 @@ return function(t)
 			expect(id({ seen = after("mama") })).toBe("bridge") -- she has walked off as a kitten
 			expect(id({ seen = after("horse") })).toBe("bridge")
 			expect(id({ seen = after("bridge") })).toBe("friend")
-			expect(id({})).toBe("touch")
+			expect(id({})).toBe("hideout")
+			expect(id({ seen = after("hideout") })).toBe("place")
+			expect(id({ seen = after("team") })).toBe("touch")
 			expect(id({ seen = after("touch") })).toBe("gap")
 			expect(id({ seen = after("gap") })).toBe("hole")
 			expect(id({ seen = after("hole") })).toBe("pocket")
-			expect(id({ seen = after("pocket") })).toBe("place")
+			expect(id({ seen = after("pocket") })).toBe("work")
 			expect(id({ seen = after("giant"), minutes = 20 })).toBe("eye")
 			expect(id({ seen = after("giant"), minutes = 19 }) ~= "eye").toBe(true) -- he sleeps: nobody is sent home for nothing
 			local early = after("giant")
 			early.hill = nil
 			expect(id({ seen = early, minutes = 40 }) ~= "eye").toBe(true)
+		end)
+
+		it("sends her to the nearest one that comes along after one fight, until she is three", function()
+			local seen = after("place")
+			local rare, plain = nil, nil
+			for _, row in t.Content("Lines").List do
+				rare = rare or row.rarity == 4 and row.id
+				plain = plain or row.rarity == 1 and row.id ~= "budling" and row.id
+			end
+			local wild = {
+				{ line = "budling", x = 5, z = 300, size = 1 }, -- she has one
+				{ line = rare, x = 20, z = 300, size = 1 },
+				{ line = plain, x = 30, z = 300, size = 3 }, -- a hill
+				{ line = plain, x = 300, z = 300, size = 1 },
+			}
+			local now = { seen = seen, wild = wild, book = { budling_plain = 1 } }
+			local goal = Pull.where(state(now))
+			expect({ goal.id, goal.line, goal.x }).toEqual({ "team", plain, 300 })
+			expect(Pull.icon(goal)).toBe("paw")
+			expect((Pull.still(state(now), goal))).toBe("on")
+			now.book = { budling_plain = 1, [plain .. "_plain"] = 1 }
+			expect((Pull.still(state(now), goal))).toBe("done")
+			expect(Pull.where(state({ seen = seen }))).toBe(nil) -- none near by: then nothing, and no detour
+		end)
+
+		it("lets nothing else call while the beginning lasts", function()
+			local much = {
+				hill = { x = 0, z = 300 },
+				cloud = { x = 0, z = 300, y = 90 },
+				body = 2,
+				cap = { id = "race", x = 0, z = 300 },
+				quiet = 99,
+				waits = true,
+			}
+			for _, step in { "friend", "hideout" } do
+				much.seen = after(step)
+				expect(id(much)).toBe(if step == "friend" then "hideout" else "place")
+			end
+			much.seen, much.pour = after("friend"), "asks"
+			expect(id(much)).toBe(nil) -- a friend asks for her light
+			much.seen, much.pour = after("team"), false
+			expect(id(much)).toBe("hill")
 		end)
 
 		it("takes the nearest task that is open and not paid today", function()
@@ -68,10 +112,10 @@ return function(t)
 		end)
 
 		it("lets an old one that is awake come first, but not before she has a home", function()
-			expect(id({ hill = { x = 365, z = -75 }, seen = after("place") })).toBe("hill")
+			expect(id({ hill = { x = 365, z = -75 }, seen = after("team") })).toBe("hill")
 			expect(id({ hill = { x = 365, z = -75 }, seen = after("horse") })).toBe("bridge")
-			expect(id({ hill = { x = 365, z = -75 } })).toBe("touch")
-			expect(id({ hill = { x = 365, z = 2600 }, seen = after("place") }) ~= "hill").toBe(true)
+			expect(id({ hill = { x = 365, z = -75 } })).toBe("hideout")
+			expect(id({ hill = { x = 365, z = 2600 }, seen = after("team") }) ~= "hill").toBe(true)
 		end)
 
 		it(
@@ -182,7 +226,7 @@ return function(t)
 			local seen = after("hill")
 			local goal = Pull.where(state({ seen = seen, door = door }))
 			expect({ goal.id, goal.x, goal.most }).toEqual({ "hollow", door.x, 1 })
-			expect(id({ seen = after("gap"), door = door })).toBe("hole") -- she has not got so far yet
+			expect(id({ seen = after("friend"), door = door })).toBe("hideout") -- she has not got so far yet
 			expect(id({ seen = seen, door = door, shown = { hollow = 9 } }) ~= "hollow").toBe(true)
 			expect(id({ seen = seen, door = door, at = { x = -1600, z = 0 } }) ~= "hollow").toBe(true) -- too far
 			expect(id({ seen = seen, door = door, hill = { x = 0, z = 300 } })).toBe("hill")
@@ -240,7 +284,7 @@ return function(t)
 			expect(house.id).toBe("wants")
 			expect(house.x).toBe(300)
 			expect(Pull.where(state({ seen = seen, open = open, body = 3 })).x).toBe(400)
-			expect(id({ seen = after("friend"), open = open, body = 2 })).toBe("touch") -- first her hands learn it
+			expect(id({ seen = after("team"), open = open, body = 2 })).toBe("touch") -- first her hands learn it
 			expect(id({ seen = seen, open = open })).toBe("gap")
 		end)
 
@@ -367,7 +411,7 @@ return function(t)
 				{ pond = { kind = "pond", x = 20, z = 300 }, plug = { kind = "plug", x = 90, z = 300 } }
 			local function go(full: number?): any
 				local change: any =
-					{ seen = after("place"), step = 9, open = open, quiet = 61, paid = { x = 1 } }
+					{ seen = after("team"), step = 9, open = open, quiet = 61, paid = { x = 1 } }
 				change.ponds = full and { pond = { size = 1, at = 0, play = 0, full = full } }
 				return Pull.where(state(change)).what
 			end
@@ -377,7 +421,7 @@ return function(t)
 		end)
 
 		it("calls her to what she has never done, when nothing has been new for a minute", function()
-			local all = after("place")
+			local all = after("team")
 			local open = {
 				race = { kind = "race", x = 20, z = 300 },
 				race2 = { kind = "race", x = 10, z = 320 },

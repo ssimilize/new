@@ -6,7 +6,6 @@
 		Big.SIZES[size + 1]     the row of a size            Big.cost(size) -> lights
 		Big.sizeOf(lights)      the largest size they fill   Big.pool(grants) -> a player's own lights, 12 at most
 		Big.over(grants) -> what was granted beyond those: it burns at home
-		Big.holds(memories, start?) -> the largest size a monster with so many memories holds for good
 		Big.clash(a, b)         1 when a wins, -1 when b wins, 0 at the same size
 
 	studs = height of the body; speed = studs a second; hero = height of the hero on it, 1 = normal; beat = seconds of a
@@ -42,6 +41,8 @@ Big.START = 1
 -- does at home and with others: steps of the home, pages of the book, champions of the lands.
 Big.GRANTS = {
 	friend = 2,
+	friend_2 = 1, -- whoever comes along brings light, so the first three are felt: with each of them more fits into her
+	friend_3 = 1,
 	toon = 1,
 	jelly = 1,
 	clay = 1,
@@ -61,8 +62,7 @@ Big.GRANTS = {
 	champions_18 = 1,
 	champions_27 = 1,
 } :: { [string]: number }
-Big.MEMORIES = { 3, 8, 20 } -- so many different memories and it holds a horse, a house, a hill for good; it can be each of them at once
-Big.DIZZY = 12 -- seconds it holds a body that it has not lived enough for
+Big.DIZZY = 12 -- seconds a body is held that is too large for it (Look.holds). No monster of hers has such a limit: light alone makes it grow
 Big.CUPS = { small = 3, great = 8 }
 
 function Big.cost(size: number): number
@@ -94,16 +94,6 @@ end
 
 function Big.over(grants: { [string]: boolean }): number
 	return math.max(granted(grants) - Big.MOST, 0)
-end
-
-function Big.holds(memories: number, start: number?): number
-	local size = 0
-	for step, count in Big.MEMORIES do
-		if memories >= count then
-			size = step
-		end
-	end
-	return math.max(size, start or 0)
 end
 
 -- Bigger wins, but a kitten tickles giants: it beats house and hill, and only a horse catches it.

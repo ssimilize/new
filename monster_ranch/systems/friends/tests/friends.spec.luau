@@ -75,26 +75,15 @@ return function(t)
 			no()
 		end)
 
-		it("grows with what it has seen: three first times a horse, eight a house, twenty a hill", function()
+		it("remembers each first time once, for one of them or for the whole team", function()
 			local h, Friends = world()
 			local p = h:Join()
 			local id = Friends:Join(p, wild("budling", { start = 0 }))
-			local holds = {}
 			for n = 1, 20 do
 				expect(Friends:Remember(p, Memories.List[n].id, id)).toBe(n)
-				holds[n] = Friends:Holds(p, id)
 			end
-			expect({ holds[2], holds[3], holds[7], holds[8], holds[19], holds[20] }).toEqual({
-				0,
-				1,
-				1,
-				2,
-				2,
-				3,
-			})
 			expect(Friends:Remember(p, Memories.List[1].id, id)).toBe(20)
 			expect(#h:Events(p, "Friends.Remembered")).toBe(20)
-			expect(h:LastEvent(p, "Friends.Remembered").payload.grew).toBe(true)
 			expect(Friends:Remember(p, "race")).toBe(21) -- the whole team
 			expect(Friends:Get(p, "m1").memories.race ~= nil).toBe(true)
 		end)
@@ -236,7 +225,7 @@ return function(t)
 			expect(sewn).toEqual({ toonrain1 = true, toonrain2 = true })
 		end)
 
-		it("can be every body from the first minute, and says what it holds for good", function()
+		it("can be every body from the first minute, and stays as large as her light makes it", function()
 			local h, Friends = world()
 			local p = h:Join()
 			local id = Friends:Join(p, wild("budling", { start = 0 }))
@@ -245,11 +234,9 @@ return function(t)
 			h:Advance(3)
 			h:Call(p, "Big.Size", { key = Friends:Key(p, id), size = 2 })
 			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
-			expect(Friends:Holds(p, id)).toBe(0)
-			h:Advance(3)
-			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2)
-			h:Advance(12)
-			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(0) -- too dizzy, the lights are back in her hand
+			h:Advance(60)
+			expect(h:System("Big"):Size(Friends:Key(p, id))).toBe(2) -- nothing takes it back by itself
+			expect(h:Client(p).global.Big.dizzy).toEqual({})
 		end)
 
 		it("has somebody who notices every one of the first times", function()

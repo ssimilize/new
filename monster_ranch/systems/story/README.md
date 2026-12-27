@@ -16,8 +16,11 @@ Contract, cheat and budget: `design/wild/CONTRACTS.md`, section story. Messages:
 - **What his bag loses** (`client/Trail`, `client/Hop`): gold in two rows to the bridge. The short one goes over a bale that throws a horse
   over by itself, and whoever taps while she rises (`shared/Over`) goes through a ring; the long one goes through a puddle.
 - **The bridge**: somebody large sits on it. A written fight that cannot be lost, then it comes along, whatever the ring or the hands answer.
-- **Nobody is told where to go.** When she stands for ten seconds the gold light on her shoulder flies a little way ahead and comes back
-  (`client/Spark`). Where to is `shared/Pull`: the awake hill first, then the next thing of the evening, then whatever is near. It
+- **The beginning is said in words, one line at a time** (`shared/First`, `client/Path`, 27 Dec 2026): tap the horse, catch your first monster, tap
+  it and it gets your light, go to your hideout, build something, catch one more. What is done gets a tick. Until then nothing else calls: no Hill, no
+  cloud, no cap, no pins. The hideout lies in sight of the bridge; there a card with one button gives her the first thing, for nothing.
+- **After that nobody is told where to go.** When she stands for ten seconds the gold light on her shoulder flies a little way ahead and comes back
+  (`client/Spark`). Where to is `shared/Pull`: the beginning first, then the awake hill, then the next thing of the evening, then whatever is near. It
   holds on to that one goal (`shared/Lead`) until she is there, stands over it, shows the body or the spot with a finger, and dances
   round her when it is done. What she has stood before for more than a minute does not call again today. When nothing has been new for
   a minute it goes where something is: a game she has never played, a family she does not have, an empty page of her book (`page`), here

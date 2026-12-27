@@ -20,7 +20,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
-local Rules = require(ReplicatedStorage.Content.Big)
 local Lines = require(ReplicatedStorage.Content.Lines)
 local Rng = require(ReplicatedStorage.Packages.Rng)
 local Config = require(ReplicatedStorage.Systems.Friends.Config)
@@ -65,15 +64,7 @@ function Friends:Key(id: string): string
 end
 
 function Friends:Holds(id: string): number
-	local monster = Friends:Get(id)
-	if not monster then
-		return 0
-	end
-	local count = 0
-	for _ in monster.memories do
-		count += 1
-	end
-	return Rules.holds(count, monster.start)
+	return if Friends:Get(id) then 3 else 0 -- a hill: light is all it needs
 end
 
 function Friends:Called(id: string): string

@@ -97,8 +97,9 @@ return {
 	-- the light of each size is: 48, 16 or 6 hours. It becomes a bell flower in the stuff of its nearest neighbour.
 	SEED = { id = "home_seed", hours = 48, light = { 0, 1, 3, 8 } },
 
-	-- Which free place a newcomer gets first (lands/toon.md 2): nearest to Washing Street. Then by number.
-	FIRST = { "s20", "s1", "s19", "s2", "s21", "s3", "s22", "s4" },
+	-- Which free place a newcomer gets first: nearest to the bridge where the first friend comes along, for that is where she comes from (27 Dec
+	-- 2026; before that it was Washing Street, half a land away). Then by number.
+	FIRST = { "s15", "s16", "s14", "s17", "s13", "s18", "s20", "s1" },
 	-- What stands on a new ranch: the first workplace, a mill without wind.
 	START = { { "work_mill", -14, 4, 1 } },
 }

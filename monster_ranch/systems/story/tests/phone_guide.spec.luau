@@ -11,7 +11,7 @@ return function(t)
 			local c, h, p = phone.c, phone.h, phone.p
 			local guide = c.kernel:Get("Story"):Guide()
 			local lead, spark = guide.lead, guide.spark
-			for _, id in { "touch" } do
+			for _, id in { "hideout", "place", "team", "touch" } do
 				h:Section(p, "Story").seen[id] = true
 				h.kernel.State:Dirty(p, { "profile", "Story", "seen" })
 			end

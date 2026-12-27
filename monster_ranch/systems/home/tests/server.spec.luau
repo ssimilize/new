@@ -97,7 +97,7 @@ return function(t)
 			local h, at, row = boot()
 			local p, Big, Bag = h:Join(), h:System("Big"), h:System("Bag")
 			local Home = h:System("Home")
-			expect(Home:Site(p).id).toBe("s20")
+			expect(Home:Site(p).id).toBe("s15") -- nearest to the bridge
 			expect(Home:Find(p, "work_mill")).toBe("p1")
 			at[p.UserId] = { x = row.x + 5, z = row.z }
 			expect(h:Reject(p, "Home.Pocket", { key = row.key })).toBe("It must be as small as a kitten.")

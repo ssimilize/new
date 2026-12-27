@@ -106,7 +106,7 @@ return function(t)
 				h:System("Bag"):Add(p, "thing", "toon/cottage", 2, "test")
 			end)
 			local site = home:Mine()
-			expect(site.id).toBe("s20")
+			expect(site.id).toBe("s15") -- nearest to the bridge
 			stand(c, site, 0, 20)
 			press(c, "HomeBuild")
 			expect(home:Placing()).toBe(true)
